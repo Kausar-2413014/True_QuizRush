@@ -7,37 +7,55 @@ export async function POST(request: Request) {
     const body = await request.json();
     const { identifier, password } = body;
     
-    // Tentukan path ke file users.json
     const filePath = path.join(process.cwd(), 'data', 'users.json');
     
-    // 1. Cek apakah file users.json sudah ada
     if (!fs.existsSync(filePath)) {
-      return NextResponse.json({ error: 'Akun tidak ditemukan. Silakan Sign Up terlebih dahulu.' }, { status: 404 });
+      return NextResponse.json(
+        { error: 'Akun tidak ditemukan. Silakan Sign Up terlebih dahulu.' }, 
+        { status: 404 }
+      );
     }
 
-    // 2. Baca isi file users.json
     const fileData = fs.readFileSync(filePath, 'utf8');
-    let users = [];
-    if (fileData.trim() !== '') {
-      users = JSON.parse(fileData);
-    }
+    const users = fileData.trim() !== '' ? JSON.parse(fileData) : [];
     
-    // 3. Cari user berdasarkan username (karena di form Sign Up kita menggunakan username)
     const foundUser = users.find((user: any) => user.username === identifier);
 
-    // 4. Validasi: Jika user tidak ada ATAU password tidak cocok
     if (!foundUser || foundUser.password !== password) {
-      return NextResponse.json({ error: 'Username atau Password salah!' }, { status: 401 });
+      return NextResponse.json(
+        { error: 'Username atau Password salah!' }, 
+        { status: 401 }
+      );
     }
 
-    // 5. Jika lolos validasi, login berhasil
-    return NextResponse.json({ 
-      message: 'Login berhasil!', 
-      user: { name: foundUser.name, role: foundUser.role } 
-    }, { status: 200 });
+    // Buat response sukses
+    const response = NextResponse.json(
+      { 
+        message: 'Login berhasil!', 
+        user: { 
+          name: foundUser.name, 
+          username: foundUser.username,
+          role: foundUser.role,
+          schoolLevel: foundUser.schoolLevel
+        } 
+      }, 
+      { status: 200 }
+    );
+
+    // Simpan username ke dalam HTTP-Only Cookie untuk sesi server
+    response.cookies.set('quizrush_session', foundUser.username, {
+      httpOnly: true,
+      path: '/',
+      maxAge: 60 * 60 * 24, // Berlaku 1 hari (24 jam)
+    });
+
+    return response;
     
   } catch (error) {
     console.error('Error saat login:', error);
-    return NextResponse.json({ error: 'Terjadi kesalahan pada server' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Terjadi kesalahan pada server' }, 
+      { status: 500 }
+    );
   }
 }

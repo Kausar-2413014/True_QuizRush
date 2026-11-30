@@ -1,0 +1,29 @@
+[
+  {
+    "id": "cls_1796022925288",
+    "code": "AB6U99",
+    "name": "Belajar Nana ML",
+    "subject": "Mobile Legends",
+    "schoolLevel": "SD",
+    "teacherName": "Mr. Manggo",
+    "teacherUsername": "manggo",
+    "bannerTheme": "purple",
+    "students": [],
+    "createdAt": "2026-11-30T07:15:25.288Z"
+  },
+  {
+    "id": "cls_1796020934576",
+    "code": "HUQJRM",
+    "name": "Tutor Brody ML",
+    "subject": "Top Global Brody",
+    "schoolLevel": "SMP",
+    "teacherName": "Mr. Manggo",
+    "teacherUsername": "manggo",
+    "bannerTheme": "cyan",
+    "students": [
+      "2413039",
+      "Kausar303"
+    ],
+    "createdAt": "2026-11-30T06:42:14.576Z"
+  }
+]
