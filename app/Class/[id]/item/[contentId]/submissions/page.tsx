@@ -19,6 +19,9 @@ import {
   ZoomIn,
   Clock,
   Award,
+  Eye,
+  EyeOff,
+  FileCheck2,
 } from 'lucide-react';
 import Background from '@/app/Login/components/Background';
 import DashboardNavbar from '@/app/Dashboard/components/DashboardNavbar';
@@ -99,12 +102,10 @@ function TaskSubmissionsContent() {
   const [loading, setLoading] = useState<boolean>(true);
   const [isQuizModalOpen, setIsQuizModalOpen] = useState<boolean>(false);
 
-  // Filter, Pencarian & Siswa Terpilih
   const [filterStatus, setFilterStatus] = useState<FilterStatus>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedUsername, setSelectedUsername] = useState<string>('');
 
-  // Form Penilaian & Komentar Pribadi
   const [gradeInputs, setGradeInputs] = useState<Record<string, string>>({});
   const [feedbackInputs, setFeedbackInputs] = useState<Record<string, string>>(
     {}
@@ -113,6 +114,7 @@ function TaskSubmissionsContent() {
   const [processingStudent, setProcessingStudent] = useState<string | null>(
     null
   );
+  const [togglingPublish, setTogglingPublish] = useState<boolean>(false);
   const [sendingPrivateComment, setSendingPrivateComment] =
     useState<boolean>(false);
 
@@ -189,6 +191,9 @@ function TaskSubmissionsContent() {
   }
 
   const isPastDeadline = checkDeadlinePassed(item.dueDate, item.dueTime);
+  const isQuizUlangan =
+    item.type === 'Ulangan' && Boolean(item.linkedQuizCode);
+
   const activeSubmissions = (item.submissions || []).filter(
     (s) => s.status !== 'unsubmitted'
   );
@@ -253,9 +258,33 @@ function TaskSubmissionsContent() {
     filteredRows[0] ||
     allStudentRows[0];
 
-  const handleGradeStudent = async (sub: StudentSubmission) => {
-    if (sub.status !== 'submitted') return;
+  const handleTogglePublishGrades = async () => {
+    setTogglingPublish(true);
+    try {
+      const res = await fetch(`/api/classes/${classId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'toggle_publish_grades',
+          contentId: item.id,
+          publish: !Boolean(item.isGradePublished),
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.item) {
+        setItem(data.item);
+        alert(data.message);
+      } else {
+        alert(data.error || 'Gagal mengubah status publikasi nilai.');
+      }
+    } catch {
+      alert('Gagal menghubungi server.');
+    } finally {
+      setTogglingPublish(false);
+    }
+  };
 
+  const handleGradeStudent = async (sub: StudentSubmission) => {
     const rawGrade = gradeInputs[sub.studentUsername] ?? '';
     const rawFeedback = feedbackInputs[sub.studentUsername] ?? '';
 
@@ -406,11 +435,11 @@ function TaskSubmissionsContent() {
                   {item.title}
                 </span>
                 <span className="text-cyan-500">/</span>
-                <span className="text-cyan-300 font-bold">Pengumpulan</span>
+                <span className="text-cyan-300 font-bold">Penilaian</span>
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {item.dueDate && (
                 <span
                   className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0b1026] border text-[11px] font-bold ${
@@ -424,6 +453,32 @@ function TaskSubmissionsContent() {
                 </span>
               )}
 
+              {/* TOMBOL PUBLIKASI NILAI KE SISWA KHUSUS ULANGAN */}
+              {item.type === 'Ulangan' && (
+                <button
+                  type="button"
+                  disabled={togglingPublish}
+                  onClick={handleTogglePublishGrades}
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold border transition-all cursor-pointer ${
+                    item.isGradePublished
+                      ? 'bg-emerald-500/20 hover:bg-emerald-500/30 border-emerald-400 text-emerald-200'
+                      : 'bg-amber-500/20 hover:bg-amber-500/30 border-amber-400 text-amber-200'
+                  }`}
+                >
+                  {item.isGradePublished ? (
+                    <>
+                      <Eye className="w-3.5 h-3.5" />
+                      <span>Nilai Dipublikasikan (Klik Sembunyikan)</span>
+                    </>
+                  ) : (
+                    <>
+                      <EyeOff className="w-3.5 h-3.5" />
+                      <span>Publikasikan Nilai ke Siswa</span>
+                    </>
+                  )}
+                </button>
+              )}
+
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold border bg-purple-500/15 text-purple-300 border-purple-400/40">
                 <Sparkles className="w-3.5 h-3.5" />
                 PENILAIAN SISWA
@@ -433,12 +488,58 @@ function TaskSubmissionsContent() {
         </div>
 
         <main className="flex-1 w-full max-w-7xl mx-auto px-4 py-6 space-y-6">
+          {/* Banner Info Publikasi Nilai Ulangan */}
+          {item.type === 'Ulangan' && (
+            <div
+              className={`rounded-2xl px-5 py-3.5 border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                item.isGradePublished
+                  ? 'bg-emerald-950/50 border-emerald-400/40 text-emerald-200'
+                  : 'bg-amber-950/50 border-amber-400/40 text-amber-200'
+              }`}
+            >
+              <div className="flex items-center gap-2.5 text-xs">
+                {item.isGradePublished ? (
+                  <Eye className="w-4 h-4 text-emerald-400 shrink-0" />
+                ) : (
+                  <EyeOff className="w-4 h-4 text-amber-400 shrink-0" />
+                )}
+                <span>
+                  {item.isGradePublished
+                    ? 'Status Publikasi: Nilai ulangan SUDAH DIPUBLIKASIKAN dan dapat dilihat oleh masing-masing siswa.'
+                    : 'Status Publikasi: Nilai ulangan MASIH DISEMBUNYIKAN dari siswa (hanya tampil di halaman Penilaian Pengajar ini).'}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                disabled={togglingPublish}
+                onClick={handleTogglePublishGrades}
+                className={`px-4 py-2 rounded-xl text-xs font-black shrink-0 cursor-pointer ${
+                  item.isGradePublished
+                    ? 'bg-white/10 hover:bg-white/20 text-white'
+                    : 'bg-emerald-500 hover:bg-emerald-400 text-[#071324]'
+                }`}
+              >
+                {item.isGradePublished
+                  ? 'Tarik / Sembunyikan Nilai'
+                  : 'Publikasikan Sekarang'}
+              </button>
+            </div>
+          )}
+
           {/* Header & Ringkasan Statistik */}
           <div className="rounded-3xl bg-[#151c36]/90 backdrop-blur-md border border-cyan-500/30 p-5 md:p-6 shadow-[0_0_30px_rgba(0,195,255,0.12)] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div>
-              <p className="text-[11px] font-extrabold text-cyan-400 uppercase tracking-wider">
-                Daftar Pengumpulan • {item.type}
-              </p>
+              <div className="flex items-center gap-2">
+                <p className="text-[11px] font-extrabold text-cyan-400 uppercase tracking-wider">
+                  Daftar Pengumpulan • {item.type}
+                </p>
+                {isQuizUlangan && (
+                  <span className="px-2 py-0.5 rounded-full bg-purple-500/20 border border-purple-400/40 text-purple-200 text-[10px] font-bold">
+                    Quiz #{item.linkedQuizCode} (1x Percobaan)
+                  </span>
+                )}
+              </div>
               <h1 className="text-xl md:text-2xl font-extrabold text-white mt-0.5">
                 {item.title}
               </h1>
@@ -574,14 +675,16 @@ function TaskSubmissionsContent() {
                             </p>
                             <p className="text-[11px] text-gray-400 truncate">
                               {sub
-                                ? `${sub.files.length} file • ${new Date(
-                                    sub.submittedAt
-                                  ).toLocaleDateString('id-ID', {
-                                    day: 'numeric',
-                                    month: 'short',
-                                    hour: '2-digit',
-                                    minute: '2-digit',
-                                  })}`
+                                ? sub.quizResult
+                                  ? `Benar ${sub.quizResult.correctCount}/${sub.quizResult.totalQuestions} soal`
+                                  : `${sub.files.length} file • ${new Date(
+                                      sub.submittedAt
+                                    ).toLocaleDateString('id-ID', {
+                                      day: 'numeric',
+                                      month: 'short',
+                                      hour: '2-digit',
+                                      minute: '2-digit',
+                                    })}`
                                 : `@${row.username}`}
                             </p>
                           </div>
@@ -632,7 +735,6 @@ function TaskSubmissionsContent() {
 
                   return (
                     <div className="rounded-3xl bg-[#151c36]/95 backdrop-blur-md border-2 border-purple-500/35 p-6 md:p-7 shadow-[0_0_30px_rgba(168,85,247,0.14)] space-y-6">
-                      {/* Header Profil Siswa Terpilih */}
                       <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-white/10">
                         <div className="flex items-center gap-3.5">
                           <div className="w-12 h-12 rounded-2xl bg-purple-500/20 border border-purple-400/45 flex items-center justify-center text-base font-black text-purple-200">
@@ -654,7 +756,7 @@ function TaskSubmissionsContent() {
                             {sub.status === 'accepted' ? (
                               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/45 text-emerald-300 text-xs font-extrabold">
                                 <Award className="w-3.5 h-3.5" />
-                                Accepted • {sub.grade}/100
+                                Dinilai • {sub.grade}/100
                               </span>
                             ) : sub.status === 'returned' ? (
                               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/45 text-rose-300 text-xs font-extrabold">
@@ -686,15 +788,50 @@ function TaskSubmissionsContent() {
                         ) : (
                           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 border border-white/15 text-gray-400 text-xs font-bold">
                             <Clock className="w-3.5 h-3.5" />
-                            Belum Mengumpulkan
+                            Belum Mengerjakan
                           </span>
                         )}
                       </div>
 
-                      {/* Isi Pengumpulan Siswa */}
                       {sub ? (
                         <>
-                          {sub.note && (
+                          {/* KARTU HASIL QUIZ ULANGAN OTOMATIS */}
+                          {sub.quizResult && (
+                            <div className="p-4 rounded-2xl bg-purple-950/45 border border-purple-400/40 space-y-3">
+                              <div className="flex items-center justify-between">
+                                <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-purple-200">
+                                  <FileCheck2 className="w-4 h-4 text-purple-300" />
+                                  Hasil Quiz Ulangan Otomatis (#
+                                  {sub.quizResult.quizCode})
+                                </span>
+                                <span className="text-lg font-black text-amber-300">
+                                  {sub.grade} / 100
+                                </span>
+                              </div>
+
+                              <div className="grid grid-cols-2 gap-2.5 text-xs">
+                                <div className="p-3 rounded-xl bg-[#0b1026] border border-white/10">
+                                  <span className="text-gray-400 block">
+                                    Jawaban Benar
+                                  </span>
+                                  <span className="text-sm font-black text-emerald-300">
+                                    {sub.quizResult.correctCount} dari{' '}
+                                    {sub.quizResult.totalQuestions} Soal
+                                  </span>
+                                </div>
+                                <div className="p-3 rounded-xl bg-[#0b1026] border border-white/10">
+                                  <span className="text-gray-400 block">
+                                    Status Percobaan
+                                  </span>
+                                  <span className="text-sm font-black text-cyan-300">
+                                    Selesai (1 / 1x)
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+                          )}
+
+                          {sub.note && !sub.quizResult && (
                             <div className="p-3.5 rounded-2xl bg-[#0b1026] border border-white/10 text-xs text-gray-200">
                               <span className="font-bold text-cyan-300 block mb-1">
                                 Catatan Siswa:
@@ -703,59 +840,61 @@ function TaskSubmissionsContent() {
                             </div>
                           )}
 
-                          {/* Lampiran File Siswa */}
-                          <div className="space-y-2.5">
-                            <p className="text-xs font-extrabold text-cyan-300 uppercase tracking-wider">
-                              File Lampiran Siswa ({sub.files.length} File)
-                            </p>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                              {sub.files.map((file, idx) =>
-                                isImageAttachment(file) ? (
-                                  <a
-                                    key={`${file.url}-${idx}`}
-                                    href={file.url}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="group relative block overflow-hidden rounded-2xl border border-cyan-500/30 bg-[#0b1026] hover:border-cyan-400 transition-all"
-                                  >
-                                    <img
-                                      src={file.url}
-                                      alt={file.name}
-                                      className="max-h-52 w-full object-contain transition duration-200 group-hover:scale-[1.02]"
-                                    />
-                                    <span className="absolute bottom-2 right-2 inline-flex items-center gap-1.5 rounded-xl bg-black/80 backdrop-blur-sm px-2.5 py-1 text-[11px] font-semibold text-cyan-300 border border-cyan-500/30">
-                                      <ZoomIn className="w-3.5 h-3.5" />
-                                      {file.name}
-                                    </span>
-                                  </a>
-                                ) : (
-                                  <a
-                                    key={`${file.url}-${idx}`}
-                                    href={file.url}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="flex items-center justify-between gap-2.5 px-4 py-3 rounded-2xl bg-[#0b1026] border border-cyan-500/30 hover:border-cyan-400 hover:bg-cyan-500/10 text-xs text-cyan-200 font-semibold transition-all"
-                                  >
-                                    <div className="flex items-center gap-2 min-w-0">
-                                      <FileText className="w-4 h-4 shrink-0 text-cyan-400" />
-                                      <span className="truncate">
+                          {/* Lampiran File (Jika ada) */}
+                          {sub.files.length > 0 && (
+                            <div className="space-y-2.5">
+                              <p className="text-xs font-extrabold text-cyan-300 uppercase tracking-wider">
+                                File Lampiran Siswa ({sub.files.length} File)
+                              </p>
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                {sub.files.map((file, idx) =>
+                                  isImageAttachment(file) ? (
+                                    <a
+                                      key={`${file.url}-${idx}`}
+                                      href={file.url}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="group relative block overflow-hidden rounded-2xl border border-cyan-500/30 bg-[#0b1026] hover:border-cyan-400 transition-all"
+                                    >
+                                      <img
+                                        src={file.url}
+                                        alt={file.name}
+                                        className="max-h-52 w-full object-contain transition duration-200 group-hover:scale-[1.02]"
+                                      />
+                                      <span className="absolute bottom-2 right-2 inline-flex items-center gap-1.5 rounded-xl bg-black/80 backdrop-blur-sm px-2.5 py-1 text-[11px] font-semibold text-cyan-300 border border-cyan-500/30">
+                                        <ZoomIn className="w-3.5 h-3.5" />
                                         {file.name}
                                       </span>
-                                    </div>
-                                    <ExternalLink className="w-3.5 h-3.5 shrink-0 text-cyan-400" />
-                                  </a>
-                                )
-                              )}
+                                    </a>
+                                  ) : (
+                                    <a
+                                      key={`${file.url}-${idx}`}
+                                      href={file.url}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="flex items-center justify-between gap-2.5 px-4 py-3 rounded-2xl bg-[#0b1026] border border-cyan-500/30 hover:border-cyan-400 hover:bg-cyan-500/10 text-xs text-cyan-200 font-semibold transition-all"
+                                    >
+                                      <div className="flex items-center gap-2 min-w-0">
+                                        <FileText className="w-4 h-4 shrink-0 text-cyan-400" />
+                                        <span className="truncate">
+                                          {file.name}
+                                        </span>
+                                      </div>
+                                      <ExternalLink className="w-3.5 h-3.5 shrink-0 text-cyan-400" />
+                                    </a>
+                                  )
+                                )}
+                              </div>
                             </div>
-                          </div>
+                          )}
 
-                          {/* Status Penilaian: Hanya tampilkan form jika status === 'submitted' */}
+                          {/* Form Penilaian / Penyesuaian Nilai */}
                           {sub.status === 'accepted' ? (
                             <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-400/35 space-y-2">
                               <div className="flex items-center justify-between gap-2">
                                 <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-300">
                                   <CheckCircle2 className="w-4 h-4" />
-                                  Tugas Sudah Dinilai (Accepted)
+                                  Nilai Tercatat di Penilaian Pengajar
                                 </span>
                                 <span className="inline-flex items-center gap-1 text-sm font-black text-amber-300">
                                   <Award className="w-4 h-4" />
@@ -768,14 +907,6 @@ function TaskSubmissionsContent() {
                                     Catatan Guru:
                                   </strong>{' '}
                                   {sub.feedback}
-                                </p>
-                              )}
-                              {sub.gradedAt && (
-                                <p className="text-[11px] text-gray-400">
-                                  Dinilai pada{' '}
-                                  {new Date(sub.gradedAt).toLocaleString(
-                                    'id-ID'
-                                  )}
                                 </p>
                               )}
                             </div>
@@ -793,10 +924,6 @@ function TaskSubmissionsContent() {
                                   {sub.feedback}
                                 </p>
                               )}
-                              <p className="text-[11px] text-gray-400">
-                                Opsi penilaian akan muncul kembali setelah siswa
-                                mengumpulkan revisi tugas.
-                              </p>
                             </div>
                           ) : (
                             (() => {
@@ -870,16 +997,16 @@ function TaskSubmissionsContent() {
                       ) : (
                         <div className="rounded-2xl bg-[#0b1026]/80 border border-dashed border-white/15 p-8 text-center space-y-1.5">
                           <p className="text-sm font-bold text-gray-300">
-                            Siswa ini belum mengumpulkan tugas
+                            Siswa ini belum mengerjakan ulangan
                           </p>
                           <p className="text-xs text-gray-500">
-                            Anda tetap dapat mengirim pesan pengingat melalui
-                            komentar pribadi di bawah.
+                            Nilai akan masuk ke panel ini secara otomatis begitu
+                            siswa selesai mengerjakan.
                           </p>
                         </div>
                       )}
 
-                      {/* Thread Komentar Pribadi dengan Siswa Terpilih */}
+                      {/* Thread Komentar Pribadi */}
                       <div className="pt-4 border-t border-white/10 space-y-3">
                         <span className="text-xs font-extrabold text-purple-300 flex items-center gap-1.5">
                           <MessageSquare className="w-3.5 h-3.5" />

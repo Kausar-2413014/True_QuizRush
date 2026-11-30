@@ -15,6 +15,8 @@ import {
   Calendar,
   Clock,
   ShieldAlert,
+  Sparkles,
+  Eye,
 } from 'lucide-react';
 import { ContentType, ClassContentItem } from '@/app/api/classes/[id]/route';
 
@@ -23,6 +25,17 @@ const MAX_TEACHER_FILES = 10;
 interface SelectedFileItem {
   file: File;
   previewUrl: string | null;
+}
+
+interface UlanganQuizOption {
+  id: string;
+  gameCode: string;
+  title: string;
+  subject: string;
+  schoolLevel: string;
+  mode: string;
+  authorUsername?: string;
+  questions: unknown[];
 }
 
 interface CreateClassContentModalProps {
@@ -59,15 +72,74 @@ export default function CreateClassContentModal({
   const [selectedFiles, setSelectedFiles] = useState<SelectedFileItem[]>([]);
   const [submitting, setSubmitting] = useState<boolean>(false);
 
+  // State khusus menautkan Quiz Ulangan
+  const [availableUlanganQuizzes, setAvailableUlanganQuizzes] = useState<
+    UlanganQuizOption[]
+  >([]);
+  const [loadingQuizzes, setLoadingQuizzes] = useState<boolean>(false);
+  const [selectedQuizCode, setSelectedQuizCode] = useState<string>('');
+  const [publishGradeImmediately, setPublishGradeImmediately] =
+    useState<boolean>(false);
+
   useEffect(() => {
     setType(isTeacher ? initialType : 'Pengumuman');
   }, [initialType, isTeacher, isOpen]);
+
+  // Muat daftar Quiz Ulangan milik pengajar saat modal terbuka
+  useEffect(() => {
+    if (!isOpen || !isTeacher) return;
+
+    let active = true;
+    setLoadingQuizzes(true);
+
+    fetch('/api/quizzes', { cache: 'no-store' })
+      .then((res) => res.json())
+      .then((data) => {
+        if (!active) return;
+        const rawList: UlanganQuizOption[] = Array.isArray(data.quizzes)
+          ? data.quizzes
+          : Array.isArray(data)
+          ? data
+          : [];
+
+        const ulanganOnly = rawList.filter((q) => q.mode === 'Ulangan');
+        const ownedUlangan = authorUsername
+          ? ulanganOnly.filter((q) => q.authorUsername === authorUsername)
+          : ulanganOnly;
+
+        setAvailableUlanganQuizzes(
+          ownedUlangan.length > 0 ? ownedUlangan : ulanganOnly
+        );
+      })
+      .catch(() => {
+        if (active) setAvailableUlanganQuizzes([]);
+      })
+      .finally(() => {
+        if (active) setLoadingQuizzes(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [isOpen, isTeacher, authorUsername]);
 
   if (!isOpen) return null;
 
   const availableTypes: ContentType[] = isTeacher
     ? ['Materi', 'Tugas', 'Ulangan', 'Pengumuman']
     : ['Pengumuman'];
+
+  const chosenQuiz = availableUlanganQuizzes.find(
+    (q) => q.gameCode === selectedQuizCode
+  );
+
+  const handleSelectQuiz = (code: string) => {
+    setSelectedQuizCode(code);
+    const found = availableUlanganQuizzes.find((q) => q.gameCode === code);
+    if (found && !title.trim()) {
+      setTitle(found.title);
+    }
+  };
 
   const handleFilesChange = (e: ChangeEvent<HTMLInputElement>) => {
     const filesArray = Array.from(e.target.files || []);
@@ -148,6 +220,15 @@ export default function CreateClassContentModal({
         );
       }
 
+      if (finalType === 'Ulangan' && chosenQuiz) {
+        formData.append('linkedQuizCode', chosenQuiz.gameCode);
+        formData.append('linkedQuizTitle', chosenQuiz.title);
+        formData.append(
+          'isGradePublished',
+          publishGradeImmediately ? 'true' : 'false'
+        );
+      }
+
       if (linkUrl.trim()) {
         formData.append('linkUrl', linkUrl.trim());
       }
@@ -169,6 +250,8 @@ export default function CreateClassContentModal({
         setDueDate('');
         setDueTime('');
         setAllowLateSubmission(false);
+        setSelectedQuizCode('');
+        setPublishGradeImmediately(false);
         setLinkUrl('');
         clearAllFiles();
         onCreated(data.item);
@@ -238,6 +321,70 @@ export default function CreateClassContentModal({
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
+          {/* PEMILIH QUIZ ULANGAN KHUSUS TAB ULANGAN */}
+          {type === 'Ulangan' && isTeacher && (
+            <div className="rounded-2xl bg-purple-950/35 border border-purple-400/35 p-4 space-y-3">
+              <div className="flex items-center justify-between">
+                <label className="flex items-center gap-1.5 text-xs font-extrabold text-purple-200">
+                  <Sparkles className="w-3.5 h-3.5 text-purple-300" />
+                  Tautkan Quiz Ulangan (1x Pengerjaan Otomatis)
+                </label>
+                {loadingQuizzes && (
+                  <Loader2 className="w-3.5 h-3.5 text-purple-300 animate-spin" />
+                )}
+              </div>
+
+              <select
+                value={selectedQuizCode}
+                onChange={(e) => handleSelectQuiz(e.target.value)}
+                className="w-full px-3.5 py-2.5 bg-[#0b1026] border border-purple-400/40 rounded-xl text-xs font-semibold text-white focus:outline-none focus:border-purple-300"
+              >
+                <option value="">
+                  -- Tanpa Quiz (Ulangan Upload File Biasa) --
+                </option>
+                {availableUlanganQuizzes.map((q) => (
+                  <option key={q.id || q.gameCode} value={q.gameCode}>
+                    #{q.gameCode} — {q.title} ({q.subject} • {q.questions.length}{' '}
+                    Soal)
+                  </option>
+                ))}
+              </select>
+
+              {chosenQuiz && (
+                <div className="space-y-2.5 pt-1">
+                  <div className="p-2.5 rounded-xl bg-[#0b1026]/90 border border-purple-400/30 text-[11px] text-purple-200 leading-relaxed">
+                    Siswa hanya dapat mengerjakan{' '}
+                    <strong>{chosenQuiz.title}</strong> sebanyak{' '}
+                    <strong>1 kali</strong>. Nilai otomatis masuk ke{' '}
+                    <strong>Penilaian Siswa</strong> setelah siswa selesai.
+                  </div>
+
+                  <label className="flex items-start gap-2.5 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={publishGradeImmediately}
+                      onChange={(e) =>
+                        setPublishGradeImmediately(e.target.checked)
+                      }
+                      className="mt-0.5 w-4 h-4 rounded accent-emerald-500 cursor-pointer"
+                    />
+                    <div className="text-xs leading-relaxed">
+                      <span className="font-bold text-emerald-300 flex items-center gap-1.5">
+                        <Eye className="w-3.5 h-3.5 shrink-0" />
+                        Langsung publikasikan nilai ke siswa setelah selesai
+                      </span>
+                      <span className="block text-[11px] text-gray-400 mt-0.5">
+                        {publishGradeImmediately
+                          ? 'Aktif: Siswa langsung melihat nilai mereka setelah selesai mengerjakan.'
+                          : 'Nonaktif (Disarankan): Nilai masuk ke Penilaian Pengajar dulu, dan Anda bisa mempublikasikannya nanti.'}
+                      </span>
+                    </div>
+                  </label>
+                </div>
+              )}
+            </div>
+          )}
+
           {type !== 'Pengumuman' && (
             <div>
               <label className="block text-xs font-bold text-gray-300 mb-1.5">
@@ -311,7 +458,6 @@ export default function CreateClassContentModal({
                 </div>
               </div>
 
-              {/* Pengaturan Izinkan Kumpul Setelah Deadline */}
               <label className="flex items-start gap-2.5 pt-1 cursor-pointer select-none">
                 <input
                   type="checkbox"
@@ -326,7 +472,7 @@ export default function CreateClassContentModal({
                   </span>
                   <span className="block text-[11px] text-gray-400 mt-0.5">
                     {allowLateSubmission
-                      ? 'Aktif: Siswa yang belum mengumpulkan tetap bisa mengirim (ditandai Terlambat). Tugas yang sudah dikirim tetap terkunci setelah deadline.'
+                      ? 'Aktif: Siswa yang belum mengumpulkan tetap bisa mengirim (ditandai Terlambat).'
                       : 'Nonaktif: Pengumpulan otomatis ditutup saat melewati tanggal & jam tenggat.'}
                   </span>
                 </div>
@@ -334,7 +480,6 @@ export default function CreateClassContentModal({
             </div>
           )}
 
-          {/* Input Link yang Bisa Diklik */}
           <div>
             <label className="flex items-center gap-1.5 text-xs font-bold text-gray-300 mb-1.5">
               <Link2 className="w-3.5 h-3.5 text-cyan-400" />
@@ -349,7 +494,6 @@ export default function CreateClassContentModal({
             />
           </div>
 
-          {/* Input Upload Multi-File (Maksimal 10 File) */}
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <label className="flex items-center gap-1.5 text-xs font-bold text-gray-300">
@@ -365,11 +509,7 @@ export default function CreateClassContentModal({
               <label className="flex flex-col items-center justify-center w-full py-4 px-3 rounded-xl border-2 border-dashed border-cyan-500/30 bg-[#0b1026]/80 cursor-pointer hover:border-cyan-400 transition-colors">
                 <UploadCloud className="w-6 h-6 text-cyan-400 mb-1" />
                 <span className="text-xs font-medium text-gray-200 text-center">
-                  Klik untuk pilih file (bisa pilih banyak sekaligus, maks. 10
-                  file)
-                </span>
-                <span className="text-[10px] text-gray-500 mt-0.5">
-                  Mendukung Foto, PDF, Word, Excel, PPT, ZIP, TXT
+                  Klik untuk pilih file (maks. 10 file)
                 </span>
                 <input
                   type="file"
@@ -413,7 +553,6 @@ export default function CreateClassContentModal({
                     <button
                       type="button"
                       onClick={() => handleRemoveFile(idx)}
-                      title="Hapus file"
                       className="p-1.5 rounded-lg text-red-400 hover:bg-red-500/15 hover:text-red-300 shrink-0"
                     >
                       <Trash2 className="w-4 h-4" />

@@ -1,0 +1,629 @@
+[
+  {
+    "id": "quiz-1796071728611",
+    "gameCode": "759710",
+    "title": "Ulangan TKJ dasar",
+    "subject": "TKJ",
+    "schoolLevel": "SMA",
+    "mode": "Ulangan",
+    "authorUsername": "manggo",
+    "authorName": "Mr. Manggo",
+    "authorRole": "Teacher",
+    "questions": [
+      {
+        "id": "q-1796071691006-0-rueho",
+        "type": "PG",
+        "prompt": "Apa kepanjangan dari CPU?",
+        "options": [
+          "Central Processing Unit",
+          "Computer Personal Unit",
+          "Central Program Utility",
+          "Computer Processing User"
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 0
+      },
+      {
+        "id": "q-1796071691006-1-yynri",
+        "type": "PG",
+        "prompt": "Perangkat keras komputer yang berfungsi untuk menghubungkan komputer ke jaringan adalah ...",
+        "options": [
+          "RAM",
+          "NIC (Network Interface Card)",
+          "Hard Disk",
+          "Power Supply"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 0
+      },
+      {
+        "id": "q-1796071691006-2-04ac8",
+        "type": "PG",
+        "prompt": "Apa fungsi utama dari router dalam jaringan komputer?",
+        "options": [
+          "Menyimpan data",
+          "Mencetak dokumen",
+          "Menghubungkan beberapa jaringan",
+          "Menjalankan aplikasi"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 0
+      },
+      {
+        "id": "q-1796071691006-3-m81l5",
+        "type": "PG",
+        "prompt": "Berikut ini yang termasuk sistem operasi berbasis Linux adalah ...",
+        "options": [
+          "Windows 11",
+          "macOS",
+          "Ubuntu",
+          "Microsoft Office"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 0
+      },
+      {
+        "id": "q-1796071691006-4-haqg9",
+        "type": "PG",
+        "prompt": "Apa kepanjangan dari LAN?",
+        "options": [
+          "Local Area Network",
+          "Large Access Network",
+          "Local Access Node",
+          "Long Area Network"
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 0
+      },
+      {
+        "id": "q-1796071691006-5-d1a3y",
+        "type": "PG",
+        "prompt": "Kabel yang umum digunakan untuk menghubungkan komputer ke jaringan LAN adalah ...",
+        "options": [
+          "HDMI",
+          "VGA",
+          "UTP",
+          "USB"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 0
+      },
+      {
+        "id": "q-1796071691006-6-ufidb",
+        "type": "PG",
+        "prompt": "Berapakah panjang alamat IPv4?",
+        "options": [
+          "16 bit",
+          "32 bit",
+          "64 bit",
+          "128 bit"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 0
+      },
+      {
+        "id": "q-1796071691006-7-hz8vw",
+        "type": "PG",
+        "prompt": "Perangkat jaringan yang berfungsi menghubungkan beberapa perangkat dalam satu jaringan lokal adalah ...",
+        "options": [
+          "Switch",
+          "Scanner",
+          "Monitor",
+          "Printer"
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 0
+      },
+      {
+        "id": "q-1796071691007-8-shtao",
+        "type": "PG",
+        "prompt": "Perintah ping pada Command Prompt Windows digunakan untuk ...",
+        "options": [
+          "Menghapus file",
+          "Memeriksa koneksi jaringan",
+          "Mematikan komputer",
+          "Menginstal aplikasi"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 0
+      },
+      {
+        "id": "q-1796071691007-9-8y44e",
+        "type": "PG",
+        "prompt": "Protokol yang digunakan untuk mengakses website secara aman adalah ...",
+        "options": [
+          "FTP",
+          "HTTP",
+          "HTTPS",
+          "SMTP"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 0
+      },
+      {
+        "id": "q-1796071691007-10-etm3l",
+        "type": "Esai",
+        "prompt": "Jelaskan pengertian jaringan komputer dan sebutkan minimal tiga manfaatnya!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "perangkat saling terhubung",
+          "berbagi file",
+          "berbagi data",
+          "printer bersama",
+          "berbagi koneksi internet",
+          "komunikasi antarperangkat"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "Jaringan komputer adalah sekumpulan komputer atau perangkat yang saling terhubung untuk berkomunikasi dan bertukar data. Manfaatnya antara lain berbagi file dan data, menggunakan printer bersama, memudahkan komunikasi, serta berbagi koneksi internet.",
+        "timeLimitSeconds": 30,
+        "basePoints": 0
+      },
+      {
+        "id": "q-1796071691007-11-i6aud",
+        "type": "Esai",
+        "prompt": "Jelaskan perbedaan antara LAN, MAN, dan WAN!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "LAN",
+          "wilayah kecil",
+          "MAN",
+          "satu kota",
+          "WAN",
+          "wilayah luas",
+          "antarnegara"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "LAN mencakup wilayah kecil seperti rumah, sekolah, atau kantor. MAN mencakup wilayah satu kota. WAN mencakup wilayah sangat luas, misalnya antarnegara atau benua.",
+        "timeLimitSeconds": 30,
+        "basePoints": 0
+      },
+      {
+        "id": "q-1796071691007-12-1wq2j",
+        "type": "Esai",
+        "prompt": "Apa fungsi dari IP Address dalam jaringan komputer? Berikan satu contoh alamat IPv4!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "mengidentifikasi perangkat",
+          "alamat perangkat",
+          "berkomunikasi",
+          "192.168.1.10"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "IP Address adalah alamat yang digunakan untuk mengidentifikasi perangkat dalam jaringan agar perangkat dapat saling berkomunikasi. Contoh alamat IPv4: 192.168.1.10.",
+        "timeLimitSeconds": 30,
+        "basePoints": 0
+      },
+      {
+        "id": "q-1796071691007-13-nf3iz",
+        "type": "Esai",
+        "prompt": "Jelaskan perbedaan fungsi perangkat jaringan Router, Switch, dan Hub!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "router menghubungkan jaringan",
+          "mengarahkan lalu lintas data",
+          "switch jaringan lokal",
+          "perangkat tujuan",
+          "hub semua port"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "Router menghubungkan jaringan yang berbeda dan mengarahkan lalu lintas data. Switch menghubungkan perangkat dalam jaringan lokal dan meneruskan data ke perangkat tujuan. Hub menghubungkan perangkat dan mengirimkan data ke semua port yang terhubung.",
+        "timeLimitSeconds": 30,
+        "basePoints": 0
+      },
+      {
+        "id": "q-1796071691007-14-y8a6q",
+        "type": "Esai",
+        "prompt": "Mengapa keamanan jaringan komputer penting? Sebutkan minimal tiga cara untuk menjaga keamanan jaringan!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "melindungi data",
+          "akses tidak sah",
+          "password kuat",
+          "antivirus",
+          "firewall",
+          "memperbarui sistem",
+          "membatasi akses"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "Keamanan jaringan penting untuk melindungi data dan perangkat dari akses tidak sah serta serangan siber. Cara menjaganya antara lain menggunakan password kuat, memasang dan memperbarui antivirus, mengaktifkan firewall, memperbarui sistem operasi, dan membatasi akses jaringan.",
+        "timeLimitSeconds": 30,
+        "basePoints": 0
+      }
+    ],
+    "ulanganSettings": {
+      "totalQuizMinutes": 90,
+      "powerUpsEnabled": false,
+      "allowSkipQuestion": true,
+      "allowDoubtfulMark": true,
+      "allowStudentViewGradeAfterFinish": true,
+      "hasPoints": false,
+      "hasGrade": true
+    },
+    "createdAt": "2026-11-30T20:48:48.611Z"
+  },
+  {
+    "id": "quiz-1796067485703",
+    "title": "Pemograman dasar",
+    "subject": "Coding & Program",
+    "schoolLevel": "SMA",
+    "mode": "Latihan",
+    "authorUsername": "manggo",
+    "authorName": "Mr. Manggo",
+    "authorRole": "Teacher",
+    "questions": [
+      {
+        "id": "q-1796067400167-0-0rfdy",
+        "type": "PG",
+        "prompt": "Apa kepanjangan dari CPU?",
+        "options": [
+          "Central Processing Unit",
+          "Computer Personal Unit",
+          "Central Program Utility",
+          "Computer Processing User"
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796067400167-1-94ja5",
+        "type": "PG",
+        "prompt": "Perangkat keras komputer yang berfungsi untuk menghubungkan komputer ke jaringan adalah ...",
+        "options": [
+          "RAM",
+          "NIC (Network Interface Card)",
+          "Hard Disk",
+          "Power Supply"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796067400167-2-gcvvf",
+        "type": "PG",
+        "prompt": "Apa fungsi utama dari router dalam jaringan komputer?",
+        "options": [
+          "Menyimpan data",
+          "Mencetak dokumen",
+          "Menghubungkan beberapa jaringan",
+          "Menjalankan aplikasi"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796067400167-3-pxjyy",
+        "type": "PG",
+        "prompt": "Berikut ini yang termasuk sistem operasi berbasis Linux adalah ...",
+        "options": [
+          "Windows 11",
+          "macOS",
+          "Ubuntu",
+          "Microsoft Office"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796067400167-4-mqika",
+        "type": "PG",
+        "prompt": "Apa kepanjangan dari LAN?",
+        "options": [
+          "Local Area Network",
+          "Large Access Network",
+          "Local Access Node",
+          "Long Area Network"
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796067400167-5-u6mm2",
+        "type": "PG",
+        "prompt": "Kabel yang umum digunakan untuk menghubungkan komputer ke jaringan LAN adalah ...",
+        "options": [
+          "HDMI",
+          "VGA",
+          "UTP",
+          "USB"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796067400167-6-d4epq",
+        "type": "PG",
+        "prompt": "Berapakah panjang alamat IPv4?",
+        "options": [
+          "16 bit",
+          "32 bit",
+          "64 bit",
+          "128 bit"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796067400167-7-9r2pt",
+        "type": "PG",
+        "prompt": "Perangkat jaringan yang berfungsi menghubungkan beberapa perangkat dalam satu jaringan lokal adalah ...",
+        "options": [
+          "Switch",
+          "Scanner",
+          "Monitor",
+          "Printer"
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796067400167-8-wf8y5",
+        "type": "PG",
+        "prompt": "Perintah ping pada Command Prompt Windows digunakan untuk ...",
+        "options": [
+          "Menghapus file",
+          "Memeriksa koneksi jaringan",
+          "Mematikan komputer",
+          "Menginstal aplikasi"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796067400167-9-pwiuy",
+        "type": "PG",
+        "prompt": "Protokol yang digunakan untuk mengakses website secara aman adalah ...",
+        "options": [
+          "FTP",
+          "HTTP",
+          "HTTPS",
+          "SMTP"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796067400167-10-nqy6a",
+        "type": "Esai",
+        "prompt": "Jelaskan pengertian jaringan komputer dan sebutkan minimal tiga manfaatnya!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "perangkat saling terhubung",
+          "berbagi file",
+          "berbagi data",
+          "printer bersama",
+          "berbagi koneksi internet",
+          "komunikasi antarperangkat"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "Jaringan komputer adalah sekumpulan komputer atau perangkat yang saling terhubung untuk berkomunikasi dan bertukar data. Manfaatnya antara lain berbagi file dan data, menggunakan printer bersama, memudahkan komunikasi, serta berbagi koneksi internet.",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796067400167-11-6ddve",
+        "type": "Esai",
+        "prompt": "Jelaskan perbedaan antara LAN, MAN, dan WAN!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "LAN",
+          "wilayah kecil",
+          "MAN",
+          "satu kota",
+          "WAN",
+          "wilayah luas",
+          "antarnegara"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "LAN mencakup wilayah kecil seperti rumah, sekolah, atau kantor. MAN mencakup wilayah satu kota. WAN mencakup wilayah sangat luas, misalnya antarnegara atau benua.",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796067400167-12-c2itf",
+        "type": "Esai",
+        "prompt": "Apa fungsi dari IP Address dalam jaringan komputer? Berikan satu contoh alamat IPv4!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "mengidentifikasi perangkat",
+          "alamat perangkat",
+          "berkomunikasi",
+          "192.168.1.10"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "IP Address adalah alamat yang digunakan untuk mengidentifikasi perangkat dalam jaringan agar perangkat dapat saling berkomunikasi. Contoh alamat IPv4: 192.168.1.10.",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796067400167-13-osd36",
+        "type": "Esai",
+        "prompt": "Jelaskan perbedaan fungsi perangkat jaringan Router, Switch, dan Hub!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "router menghubungkan jaringan",
+          "mengarahkan lalu lintas data",
+          "switch jaringan lokal",
+          "perangkat tujuan",
+          "hub semua port"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "Router menghubungkan jaringan yang berbeda dan mengarahkan lalu lintas data. Switch menghubungkan perangkat dalam jaringan lokal dan meneruskan data ke perangkat tujuan. Hub menghubungkan perangkat dan mengirimkan data ke semua port yang terhubung.",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796067400167-14-grug8",
+        "type": "Esai",
+        "prompt": "Mengapa keamanan jaringan komputer penting? Sebutkan minimal tiga cara untuk menjaga keamanan jaringan!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "melindungi data",
+          "akses tidak sah",
+          "password kuat",
+          "antivirus",
+          "firewall",
+          "memperbarui sistem",
+          "membatasi akses"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "Keamanan jaringan penting untuk melindungi data dan perangkat dari akses tidak sah serta serangan siber. Cara menjaganya antara lain menggunakan password kuat, memasang dan memperbarui antivirus, mengaktifkan firewall, memperbarui sistem operasi, dan membatasi akses jaringan.",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      }
+    ],
+    "latihanSettings": {
+      "timeMode": "per_question",
+      "defaultQuestionSeconds": 30,
+      "totalQuizMinutes": 15,
+      "powerUpsEnabled": true,
+      "bannedPowerUpIds": [],
+      "correctStreakInterval": 3,
+      "wrongPenaltyInterval": 5,
+      "allowInventorySave": true,
+      "hasPoints": true,
+      "hasGrade": true
+    },
+    "createdAt": "2026-11-30T19:38:05.703Z",
+    "gameCode": "679294"
+  }
+]

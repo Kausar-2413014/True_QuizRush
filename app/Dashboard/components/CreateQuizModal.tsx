@@ -11,14 +11,20 @@ interface CreateQuizModalProps {
   user: UserData;
 }
 
-export default function CreateQuizModal({ isOpen, onClose, user }: CreateQuizModalProps) {
+export default function CreateQuizModal({
+  isOpen,
+  onClose,
+  user,
+}: CreateQuizModalProps) {
   const router = useRouter();
   const isTeacher = user.role === 'Teacher';
 
   const [quizType, setQuizType] = useState<'Latihan' | 'Ulangan'>('Latihan');
   const [title, setTitle] = useState<string>('');
   const [subject, setSubject] = useState<string>('');
-  const [schoolLevel, setSchoolLevel] = useState<string>(user.schoolLevel || 'SMP');
+  const [schoolLevel, setSchoolLevel] = useState<string>(
+    user.schoolLevel || 'SMP'
+  );
 
   if (!isOpen) return null;
 
@@ -30,7 +36,6 @@ export default function CreateQuizModal({ isOpen, onClose, user }: CreateQuizMod
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    // Validasi keamanan tambahan agar Student tetap hanya bisa membuat Quiz Latihan
     const finalType = isTeacher ? quizType : 'Latihan';
 
     const params = new URLSearchParams({
@@ -41,7 +46,7 @@ export default function CreateQuizModal({ isOpen, onClose, user }: CreateQuizMod
     });
 
     onClose();
-    router.push(`/Dashboard/create?${params.toString()}`);
+    router.push(`/Createquiz?${params.toString()}`);
   };
 
   return (
@@ -76,7 +81,7 @@ export default function CreateQuizModal({ isOpen, onClose, user }: CreateQuizMod
               Pilih Jenis Quiz
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {/* Opsi 1: Quiz Latihan (Tersedia untuk Teacher & Student) */}
+              {/* Opsi 1: Quiz Latihan */}
               <button
                 type="button"
                 onClick={() => handleSelectType('Latihan')}
@@ -100,7 +105,7 @@ export default function CreateQuizModal({ isOpen, onClose, user }: CreateQuizMod
                 </p>
               </button>
 
-              {/* Opsi 2: Quiz Ulangan (Khusus Teacher) */}
+              {/* Opsi 2: Quiz Ulangan */}
               <button
                 type="button"
                 disabled={!isTeacher}
@@ -114,7 +119,13 @@ export default function CreateQuizModal({ isOpen, onClose, user }: CreateQuizMod
                 }`}
               >
                 <div className="flex items-center justify-between mb-2">
-                  <div className={`p-2 rounded-xl ${isTeacher ? 'bg-purple-500/20 text-purple-300' : 'bg-gray-800 text-gray-500'}`}>
+                  <div
+                    className={`p-2 rounded-xl ${
+                      isTeacher
+                        ? 'bg-purple-500/20 text-purple-300'
+                        : 'bg-gray-800 text-gray-500'
+                    }`}
+                  >
                     <ClipboardCheck className="w-5 h-5" />
                   </div>
                   {isTeacher ? (
@@ -159,7 +170,9 @@ export default function CreateQuizModal({ isOpen, onClose, user }: CreateQuizMod
           {/* Mata Pelajaran & Jenjang */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold text-gray-300 mb-1.5">Mata Pelajaran</label>
+              <label className="block text-xs font-bold text-gray-300 mb-1.5">
+                Mata Pelajaran
+              </label>
               <input
                 type="text"
                 required
@@ -171,7 +184,9 @@ export default function CreateQuizModal({ isOpen, onClose, user }: CreateQuizMod
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-gray-300 mb-1.5">Jenjang Sekolah</label>
+              <label className="block text-xs font-bold text-gray-300 mb-1.5">
+                Jenjang Sekolah
+              </label>
               <select
                 value={schoolLevel}
                 onChange={(e) => setSchoolLevel(e.target.value)}

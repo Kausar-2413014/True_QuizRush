@@ -1,1 +1,18 @@
-[]
+[
+  {
+    "username": "manggo",
+    "extraXp": 0,
+    "claimedChallengeIds": [],
+    "redeemedItems": [],
+    "activity": {
+      "quizzesCreated": 2,
+      "gamesJoined": 0,
+      "dailyClaims": 0,
+      "readMaterialIds": [],
+      "joinedGameCodes": [],
+      "activeDates": [
+        "2026-11-30"
+      ]
+    }
+  }
+]

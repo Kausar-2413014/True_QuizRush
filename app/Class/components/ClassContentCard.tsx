@@ -12,6 +12,10 @@ import {
   ChevronUp,
   ArrowUpRight,
   MessageSquare,
+  Play,
+  Lock,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 import {
   ClassContentItem,
@@ -96,6 +100,8 @@ export default function ClassContentCard({
 
   const style = TYPE_STYLES[item.type] || TYPE_STYLES.Materi;
   const isGradableTask = item.type === 'Tugas' || item.type === 'Ulangan';
+  const isQuizUlangan =
+    item.type === 'Ulangan' && Boolean(item.linkedQuizCode);
   const effectiveClassId = classId || item.classId;
   const isPastDeadline = checkDeadlinePassed(item.dueDate, item.dueTime);
 
@@ -125,6 +131,14 @@ export default function ClassContentCard({
     router.push(`/Class/${effectiveClassId}/item/${item.id}`);
   };
 
+  const openQuizArena = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!item.linkedQuizCode) return;
+    router.push(
+      `/Play/${item.linkedQuizCode}?classId=${effectiveClassId}&contentId=${item.id}`
+    );
+  };
+
   const handleCardHeaderClick = () => {
     if (item.type !== 'Pengumuman') {
       openDetailPage();
@@ -135,7 +149,6 @@ export default function ClassContentCard({
 
   return (
     <div className="group bg-[#151c36]/90 backdrop-blur-sm border border-cyan-500/25 rounded-2xl overflow-hidden hover:border-cyan-400/60 hover:shadow-[0_0_25px_rgba(0,195,255,0.16)] transition-all">
-      {/* Baris Utama Kartu */}
       <div
         onClick={handleCardHeaderClick}
         className="p-4 md:p-5 flex items-center justify-between gap-4 cursor-pointer"
@@ -154,6 +167,13 @@ export default function ClassContentCard({
               >
                 {style.label}
               </span>
+
+              {isQuizUlangan && (
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-purple-500/20 text-purple-200 border border-purple-400/40">
+                  Quiz Ulangan • #{item.linkedQuizCode}
+                </span>
+              )}
+
               <span className="text-[11px] text-gray-400">{formattedDate}</span>
               {item.type !== 'Pengumuman' && (
                 <span className="text-[11px] text-gray-400">
@@ -161,28 +181,66 @@ export default function ClassContentCard({
                 </span>
               )}
 
+              {/* STATUS UNTUK SISWA */}
               {!isTeacher && isGradableTask && mySubmission && (
-                <span
-                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
-                    mySubmission.status === 'accepted'
-                      ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40'
-                      : mySubmission.status === 'returned'
-                      ? 'bg-rose-500/20 text-rose-300 border-rose-400/40'
-                      : 'bg-cyan-500/15 text-cyan-300 border-cyan-400/30'
-                  }`}
-                >
-                  {mySubmission.status === 'accepted'
-                    ? `Accepted • Nilai: ${mySubmission.grade}/100`
-                    : mySubmission.status === 'returned'
-                    ? 'Returned (Dikembalikan)'
-                    : 'Sudah Dikumpulkan'}
-                </span>
+                <>
+                  {isQuizUlangan ? (
+                    item.isGradePublished ? (
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
+                        Selesai • Nilai: {mySubmission.grade}/100
+                      </span>
+                    ) : (
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-200 border border-amber-400/40">
+                        Sudah Dikerjakan (Menunggu Publikasi Nilai)
+                      </span>
+                    )
+                  ) : (
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                        mySubmission.status === 'accepted'
+                          ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40'
+                          : mySubmission.status === 'returned'
+                          ? 'bg-rose-500/20 text-rose-300 border-rose-400/40'
+                          : 'bg-cyan-500/15 text-cyan-300 border-cyan-400/30'
+                      }`}
+                    >
+                      {mySubmission.status === 'accepted'
+                        ? `Accepted • Nilai: ${mySubmission.grade}/100`
+                        : mySubmission.status === 'returned'
+                        ? 'Returned (Dikembalikan)'
+                        : 'Sudah Dikumpulkan'}
+                    </span>
+                  )}
+                </>
               )}
 
+              {/* STATUS UNTUK PENGAJAR */}
               {isTeacher && isGradableTask && (
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-500/15 text-purple-300 border border-purple-400/30">
-                  {activeSubmissionsCount} Dikumpulkan
-                </span>
+                <>
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-500/15 text-purple-300 border border-purple-400/30">
+                    {activeSubmissionsCount} Dikumpulkan
+                  </span>
+
+                  {isQuizUlangan && (
+                    <span
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                        item.isGradePublished
+                          ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/40'
+                          : 'bg-amber-500/15 text-amber-300 border-amber-400/40'
+                      }`}
+                    >
+                      {item.isGradePublished ? (
+                        <>
+                          <Eye className="w-3 h-3" /> Nilai Dipublikasikan
+                        </>
+                      ) : (
+                        <>
+                          <EyeOff className="w-3 h-3" /> Nilai Tersembunyi
+                        </>
+                      )}
+                    </span>
+                  )}
+                </>
               )}
 
               {commentCount > 0 && (
@@ -213,9 +271,37 @@ export default function ClassContentCard({
             </span>
           )}
 
+          {/* Tombol Aksi Cepat Quiz Ulangan untuk Siswa */}
+          {!isTeacher && isQuizUlangan && (
+            <>
+              {mySubmission ? (
+                <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white/5 border border-white/15 text-[11px] font-bold text-gray-300">
+                  <Lock className="w-3.5 h-3.5 text-amber-400" />
+                  <span>Sudah Dikerjakan</span>
+                </span>
+              ) : isPastDeadline && !item.allowLateSubmission ? (
+                <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-red-500/15 border border-red-400/40 text-[11px] font-bold text-red-300">
+                  <Lock className="w-3.5 h-3.5" />
+                  <span>Ditutup</span>
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={openQuizArena}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-linear-to-r from-purple-500 to-cyan-500 hover:from-purple-400 hover:to-cyan-400 text-white text-xs font-extrabold shadow-md cursor-pointer"
+                >
+                  <Play className="w-3.5 h-3.5" />
+                  <span>Kerjakan (1x)</span>
+                </button>
+              )}
+            </>
+          )}
+
           {item.type !== 'Pengumuman' ? (
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-cyan-500/10 group-hover:bg-cyan-500/25 border border-cyan-400/30 text-[11px] font-bold text-cyan-300 transition-colors">
-              <span className="hidden md:inline">Buka</span>
+              <span className="hidden md:inline">
+                {isTeacher ? 'Penilaian' : 'Detail'}
+              </span>
               <ArrowUpRight className="w-3.5 h-3.5" />
             </span>
           ) : (
@@ -233,7 +319,6 @@ export default function ClassContentCard({
         </div>
       </div>
 
-      {/* Isi Ringkas Khusus Pengumuman di Forum */}
       {item.type === 'Pengumuman' && expanded && (
         <div className="px-5 pb-5 pt-3 border-t border-white/10 text-sm text-gray-300 space-y-3">
           <p className="whitespace-pre-line leading-relaxed text-gray-200">

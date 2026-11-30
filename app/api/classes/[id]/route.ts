@@ -1,30 +1,14 @@
-import { NextResponse } from 'next/server';
-import { cookies } from 'next/headers';
+import { NextRequest, NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
-import { ClassItem } from '../route';
 
 export type ContentType = 'Materi' | 'Tugas' | 'Ulangan' | 'Pengumuman';
 
 export interface AttachmentFile {
-  url: string;
   name: string;
+  url: string;
   type: string;
   size?: number;
-}
-
-export interface StudentSubmission {
-  studentUsername: string;
-  studentName: string;
-  files: AttachmentFile[];
-  note?: string;
-  submittedAt: string;
-  isLate?: boolean;
-  status: 'unsubmitted' | 'submitted' | 'accepted' | 'returned';
-  grade?: number;
-  feedback?: string;
-  gradedAt?: string;
-  returnedAt?: string;
 }
 
 export interface ClassComment {
@@ -46,654 +30,414 @@ export interface PrivateComment {
   createdAt: string;
 }
 
+export interface QuizSubmissionResult {
+  quizCode: string;
+  quizTitle: string;
+  correctCount: number;
+  totalQuestions: number;
+  score: number;
+}
+
+export interface StudentSubmission {
+  studentUsername: string;
+  studentName: string;
+  files: AttachmentFile[];
+  note?: string;
+  submittedAt: string;
+  isLate?: boolean;
+  status: 'submitted' | 'accepted' | 'returned' | 'unsubmitted';
+  grade?: number;
+  feedback?: string;
+  gradedAt?: string;
+  quizResult?: QuizSubmissionResult;
+}
+
 export interface ClassContentItem {
   id: string;
   classId: string;
   type: ContentType;
   title: string;
   description: string;
-  authorName: string;
   authorUsername: string;
+  authorName: string;
   createdAt: string;
   dueDate?: string;
   dueTime?: string;
   allowLateSubmission?: boolean;
   linkUrl?: string;
-  attachmentNote?: string;
-  fileUrl?: string;
-  fileName?: string;
-  fileType?: string;
   attachments?: AttachmentFile[];
   submissions?: StudentSubmission[];
   classComments?: ClassComment[];
   privateComments?: PrivateComment[];
+  // Integrasi Quiz Ulangan & Publikasi Nilai
+  linkedQuizCode?: string;
+  linkedQuizTitle?: string;
+  isGradePublished?: boolean;
 }
 
-interface StoredUser {
-  username: string;
-  name: string;
-  role: string;
-  schoolLevel?: string;
+const DATA_DIR = path.join(process.cwd(), 'data');
+const CLASSES_FILE = path.join(DATA_DIR, 'classes.json');
+const CONTENTS_FILE = path.join(DATA_DIR, 'class_contents.json');
+const USERS_FILE = path.join(DATA_DIR, 'users.json');
+const UPLOAD_DIR = path.join(process.cwd(), 'public', 'uploads', 'class');
+
+function ensureStorage() {
+  if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+  if (!fs.existsSync(UPLOAD_DIR)) fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+  if (!fs.existsSync(CLASSES_FILE)) fs.writeFileSync(CLASSES_FILE, '[]', 'utf-8');
+  if (!fs.existsSync(CONTENTS_FILE)) fs.writeFileSync(CONTENTS_FILE, '[]', 'utf-8');
 }
 
-function getDataPaths() {
-  const dataDir = path.join(process.cwd(), 'data');
-  const usersPath = path.join(dataDir, 'users.json');
-  const classesPath = path.join(dataDir, 'classes.json');
-  const contentsPath = path.join(dataDir, 'class_contents.json');
-
-  if (!fs.existsSync(dataDir)) {
-    fs.mkdirSync(dataDir, { recursive: true });
-  }
-  if (!fs.existsSync(contentsPath)) {
-    fs.writeFileSync(contentsPath, '[]', 'utf8');
-  }
-
-  return { usersPath, classesPath, contentsPath };
-}
-
-function readJsonSafe<T>(filePath: string): T[] {
-  if (!fs.existsSync(filePath)) return [];
+function readJson<T>(filePath: string, fallback: T): T {
   try {
-    const raw = fs.readFileSync(filePath, 'utf8');
-    return raw.trim() !== '' ? (JSON.parse(raw) as T[]) : [];
+    if (!fs.existsSync(filePath)) return fallback;
+    return JSON.parse(fs.readFileSync(filePath, 'utf-8')) as T;
   } catch {
-    return [];
+    return fallback;
   }
 }
 
-async function getSessionUser(usersPath: string): Promise<StoredUser | null> {
-  const cookieStore = await cookies();
-  const sessionUsername = cookieStore.get('quizrush_session')?.value;
-  if (!sessionUsername) return null;
-
-  const users = readJsonSafe<StoredUser>(usersPath);
-  return users.find((u: StoredUser) => u.username === sessionUsername) || null;
-}
-
-async function saveUploadedFile(
-  file: File,
-  subFolder: 'classes' | 'submissions'
-): Promise<AttachmentFile> {
-  const uploadDir = path.join(process.cwd(), 'public', 'uploads', subFolder);
-  if (!fs.existsSync(uploadDir)) {
-    fs.mkdirSync(uploadDir, { recursive: true });
-  }
-
-  const bytes = await file.arrayBuffer();
-  const buffer = Buffer.from(bytes);
-
-  const safeOriginalName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-  const uniqueName = `${Date.now()}-${Math.random()
-    .toString(36)
-    .slice(2, 7)}-${safeOriginalName}`;
-  const fullPath = path.join(uploadDir, uniqueName);
-
-  fs.writeFileSync(fullPath, buffer);
-
-  return {
-    url: `/uploads/${subFolder}/${uniqueName}`,
-    name: file.name,
-    type: file.type || 'application/octet-stream',
-    size: file.size,
-  };
-}
-
-function checkIsLate(dueDate?: string, dueTime?: string): boolean {
-  if (!dueDate) return false;
-  const timePart = dueTime && dueTime.trim() !== '' ? dueTime.trim() : '23:59';
-  const deadline = new Date(`${dueDate}T${timePart}:00`);
-  if (Number.isNaN(deadline.getTime())) return false;
-  return new Date() > deadline;
+function writeJson<T>(filePath: string, data: T) {
+  ensureStorage();
+  fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf-8');
 }
 
 export async function GET(
-  _request: Request,
+  _req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
-  try {
-    const { id: classId } = await context.params;
-    const { usersPath, classesPath, contentsPath } = getDataPaths();
+  ensureStorage();
+  const { id } = await context.params;
 
-    const allClasses = readJsonSafe<ClassItem>(classesPath);
-    const classItem = allClasses.find((c: ClassItem) => c.id === classId);
+  const classes = readJson<any[]>(CLASSES_FILE, []);
+  const classItem = classes.find((c) => c.id === id);
 
-    if (!classItem) {
-      return NextResponse.json(
-        { error: 'Kelas tidak ditemukan' },
-        { status: 404 }
-      );
-    }
-
-    const allUsers = readJsonSafe<StoredUser>(usersPath);
-    const studentUsernames: string[] = Array.isArray(classItem.students)
-      ? classItem.students
-      : [];
-
-    const enrolledStudents = allUsers
-      .filter((u: StoredUser) => studentUsernames.includes(u.username))
-      .map((u: StoredUser) => ({
-        username: u.username,
-        name: u.name,
-        schoolLevel: u.schoolLevel || 'SMP',
-      }));
-
-    const allContents = readJsonSafe<ClassContentItem>(contentsPath);
-    const contents = allContents
-      .filter((item: ClassContentItem) => item.classId === classId)
-      .sort(
-        (a: ClassContentItem, b: ClassContentItem) =>
-          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-      );
-
-    return NextResponse.json(
-      {
-        classItem,
-        enrolledStudents,
-        contents,
-      },
-      { status: 200 }
-    );
-  } catch (error) {
-    console.error('Error GET class detail:', error);
-    return NextResponse.json(
-      { error: 'Gagal memuat detail kelas' },
-      { status: 500 }
-    );
+  if (!classItem) {
+    return NextResponse.json({ error: 'Kelas tidak ditemukan' }, { status: 404 });
   }
+
+  const allContents = readJson<ClassContentItem[]>(CONTENTS_FILE, []);
+  const contents = allContents
+    .filter((item) => item.classId === id)
+    .sort(
+      (a, b) =>
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    );
+
+  const users = readJson<any[]>(USERS_FILE, []);
+  const enrolledStudents = (classItem.students || []).map((uname: string) => {
+    const found = users.find((u) => u.username === uname);
+    return {
+      username: uname,
+      name: found?.name || uname,
+      schoolLevel: found?.schoolLevel || '-',
+    };
+  });
+
+  return NextResponse.json({ classItem, contents, enrolledStudents });
 }
 
 export async function POST(
-  request: Request,
+  req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
-  try {
-    const { id: classId } = await context.params;
-    const { usersPath, contentsPath } = getDataPaths();
-    const sessionUser = await getSessionUser(usersPath);
+  ensureStorage();
+  const { id } = await context.params;
+  const formData = await req.formData();
 
-    const formData = await request.formData();
-    const type = (formData.get('type') as ContentType) || 'Pengumuman';
-    const title = ((formData.get('title') as string) || '').trim();
-    const description = ((formData.get('description') as string) || '').trim();
-    const dueDate = ((formData.get('dueDate') as string) || '').trim();
-    const dueTime = ((formData.get('dueTime') as string) || '').trim();
-    const allowLateRaw = formData.get('allowLateSubmission') as string | null;
-    const allowLateSubmission = allowLateRaw === 'true';
-    const linkUrl = ((formData.get('linkUrl') as string) || '').trim();
+  const type = (formData.get('type') as ContentType) || 'Materi';
+  const title = String(formData.get('title') || '').trim();
+  const description = String(formData.get('description') || '').trim();
+  const authorName = String(formData.get('authorName') || 'Pengajar');
+  const authorUsername = String(formData.get('authorUsername') || '');
+  const dueDate = String(formData.get('dueDate') || '').trim() || undefined;
+  const dueTime = String(formData.get('dueTime') || '').trim() || undefined;
+  const allowLateSubmission =
+    String(formData.get('allowLateSubmission') || 'false') === 'true';
+  const linkUrl = String(formData.get('linkUrl') || '').trim() || undefined;
 
-    const authorName =
-      sessionUser?.name ||
-      ((formData.get('authorName') as string) || 'Pengguna').trim();
-    const authorUsername =
-      sessionUser?.username ||
-      ((formData.get('authorUsername') as string) || 'unknown').trim();
+  // Data Quiz Ulangan tertaut
+  const linkedQuizCode =
+    String(formData.get('linkedQuizCode') || '').trim() || undefined;
+  const linkedQuizTitle =
+    String(formData.get('linkedQuizTitle') || '').trim() || undefined;
+  const isGradePublished =
+    String(formData.get('isGradePublished') || 'false') === 'true';
 
-    if (!description) {
-      return NextResponse.json(
-        { error: 'Deskripsi atau isi postingan wajib diisi.' },
-        { status: 400 }
-      );
+  const uploadedFiles = formData.getAll('files') as File[];
+  const attachments: AttachmentFile[] = [];
+
+  for (const file of uploadedFiles) {
+    if (!file || typeof file.arrayBuffer !== 'function' || file.size === 0) {
+      continue;
     }
+    const bytes = await file.arrayBuffer();
+    const buffer = Buffer.from(bytes);
+    const safeName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+    const destPath = path.join(UPLOAD_DIR, safeName);
+    fs.writeFileSync(destPath, buffer);
 
-    if (type !== 'Pengumuman' && !title) {
-      return NextResponse.json(
-        { error: `Judul ${type} wajib diisi.` },
-        { status: 400 }
-      );
-    }
-
-    const rawFiles = [
-      ...formData.getAll('files'),
-      ...formData.getAll('file'),
-    ].filter((entry): entry is File => entry instanceof File && entry.size > 0);
-
-    if (rawFiles.length > 10) {
-      return NextResponse.json(
-        { error: 'Maksimal 10 file yang dapat dilampirkan.' },
-        { status: 400 }
-      );
-    }
-
-    const savedAttachments: AttachmentFile[] = [];
-    for (const file of rawFiles) {
-      const saved = await saveUploadedFile(file, 'classes');
-      savedAttachments.push(saved);
-    }
-
-    const isTaskOrExam = type === 'Tugas' || type === 'Ulangan';
-
-    const newItem: ClassContentItem = {
-      id: `cnt_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-      classId,
-      type,
-      title: type === 'Pengumuman' ? 'Pengumuman Kelas' : title,
-      description,
-      authorName,
-      authorUsername,
-      createdAt: new Date().toISOString(),
-      ...(dueDate ? { dueDate } : {}),
-      ...(dueDate && dueTime ? { dueTime } : {}),
-      ...(isTaskOrExam ? { allowLateSubmission } : {}),
-      ...(linkUrl ? { linkUrl } : {}),
-      ...(savedAttachments.length > 0
-        ? {
-            attachments: savedAttachments,
-            fileUrl: savedAttachments[0].url,
-            fileName: savedAttachments[0].name,
-            fileType: savedAttachments[0].type,
-          }
-        : {}),
-      ...(isTaskOrExam ? { submissions: [] } : {}),
-      classComments: [],
-      privateComments: [],
-    };
-
-    const allContents = readJsonSafe<ClassContentItem>(contentsPath);
-    allContents.unshift(newItem);
-    fs.writeFileSync(contentsPath, JSON.stringify(allContents, null, 2));
-
-    return NextResponse.json({ item: newItem }, { status: 201 });
-  } catch (error) {
-    console.error('Error POST class content:', error);
-    return NextResponse.json(
-      { error: 'Gagal menyimpan konten kelas' },
-      { status: 500 }
-    );
+    attachments.push({
+      name: file.name,
+      url: `/uploads/class/${safeName}`,
+      type: file.type || 'application/octet-stream',
+      size: file.size,
+    });
   }
+
+  const newItem: ClassContentItem = {
+    id: `cnt_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+    classId: id,
+    type,
+    title: type === 'Pengumuman' ? 'Pengumuman' : title,
+    description,
+    authorUsername,
+    authorName,
+    createdAt: new Date().toISOString(),
+    dueDate,
+    dueTime,
+    allowLateSubmission,
+    linkUrl,
+    attachments,
+    submissions: [],
+    classComments: [],
+    privateComments: [],
+    ...(type === 'Ulangan' && linkedQuizCode
+      ? {
+          linkedQuizCode,
+          linkedQuizTitle,
+          isGradePublished,
+        }
+      : {}),
+  };
+
+  const allContents = readJson<ClassContentItem[]>(CONTENTS_FILE, []);
+  allContents.push(newItem);
+  writeJson(CONTENTS_FILE, allContents);
+
+  return NextResponse.json({
+    message: `${type} berhasil diposting!`,
+    item: newItem,
+  });
 }
 
 export async function PATCH(
-  request: Request,
+  req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
-  try {
-    const { id: classId } = await context.params;
-    const { usersPath, contentsPath } = getDataPaths();
-    const sessionUser = await getSessionUser(usersPath);
+  ensureStorage();
+  const { id } = await context.params;
+  const body = await req.json();
+  const { action, contentId } = body;
 
-    const contentTypeHeader = request.headers.get('content-type') || '';
-    const allContents = readJsonSafe<ClassContentItem>(contentsPath);
+  const allContents = readJson<ClassContentItem[]>(CONTENTS_FILE, []);
+  const itemIdx = allContents.findIndex(
+    (c) => c.classId === id && c.id === contentId
+  );
 
-    // 1. Pengumpulan Tugas Siswa (Multipart FormData)
-    if (contentTypeHeader.includes('multipart/form-data')) {
-      const formData = await request.formData();
-      const action = formData.get('action') as string;
+  if (itemIdx === -1) {
+    return NextResponse.json({ error: 'Konten tidak ditemukan' }, { status: 404 });
+  }
 
-      if (action !== 'submit_assignment') {
-        return NextResponse.json(
-          { error: 'Aksi form tidak dikenal' },
-          { status: 400 }
-        );
-      }
+  const item = allContents[itemIdx];
+  item.submissions = item.submissions || [];
+  item.classComments = item.classComments || [];
+  item.privateComments = item.privateComments || [];
 
-      const contentId = (formData.get('contentId') as string) || '';
-      const note = ((formData.get('note') as string) || '').trim();
-      const formStudentUsername = (
-        (formData.get('studentUsername') as string) || ''
-      ).trim();
+  // 1. SUBMIT OTOMATIS HASIL QUIZ ULANGAN (MAKSIMAL 1x PER SISWA)
+  if (action === 'submit_quiz_ulangan') {
+    const {
+      studentUsername,
+      studentName,
+      grade,
+      correctCount,
+      totalQuestions,
+      quizCode,
+      quizTitle,
+    } = body;
 
-      if (
-        sessionUser &&
-        formStudentUsername &&
-        sessionUser.username !== formStudentUsername
-      ) {
-        return NextResponse.json(
-          {
-            error:
-              'Sesi akun telah berubah di tab lain. Muat ulang halaman sebelum mengirim tugas.',
-          },
-          { status: 409 }
-        );
-      }
+    const existingIdx = item.submissions.findIndex(
+      (s) => s.studentUsername === studentUsername
+    );
 
-      const studentUsername = sessionUser?.username || formStudentUsername;
-      const studentName =
-        sessionUser?.name ||
-        ((formData.get('studentName') as string) || 'Siswa').trim();
-
-      const itemIndex = allContents.findIndex(
-        (c: ClassContentItem) => c.id === contentId && c.classId === classId
+    if (
+      existingIdx !== -1 &&
+      item.submissions[existingIdx].status !== 'unsubmitted'
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            'Ulangan ini hanya dapat dikerjakan 1 kali dan jawabanmu sudah tercatat.',
+        },
+        { status: 400 }
       );
-      if (itemIndex === -1) {
-        return NextResponse.json(
-          { error: 'Tugas atau ulangan tidak ditemukan.' },
-          { status: 404 }
-        );
-      }
+    }
 
-      const targetItem = allContents[itemIndex];
-      const submissions: StudentSubmission[] = Array.isArray(
-        targetItem.submissions
-      )
-        ? [...targetItem.submissions]
-        : [];
-
-      const existingSubIndex = submissions.findIndex(
-        (s: StudentSubmission) => s.studentUsername === studentUsername
-      );
-      const existingSub =
-        existingSubIndex !== -1 ? submissions[existingSubIndex] : undefined;
-
-      const isPastDeadline = checkIsLate(
-        targetItem.dueDate,
-        targetItem.dueTime
-      );
-
-      if (existingSub?.status === 'accepted') {
-        return NextResponse.json(
-          { error: 'Tugas yang sudah diterima (Accepted) tidak dapat diubah.' },
-          { status: 403 }
-        );
-      }
-
-      if (existingSub?.status === 'submitted') {
-        return NextResponse.json(
-          {
-            error:
-              'Tugas sudah diserahkan. Tekan "Batalkan pengiriman" terlebih dahulu jika ingin mengubah file.',
-          },
-          { status: 403 }
-        );
-      }
-
-      if (isPastDeadline && existingSub?.status !== 'returned') {
-        if (!targetItem.allowLateSubmission) {
+    let isLate = false;
+    if (item.dueDate) {
+      const timePart = item.dueTime?.trim() || '23:59';
+      const deadline = new Date(`${item.dueDate}T${timePart}:00`);
+      if (!Number.isNaN(deadline.getTime()) && new Date() > deadline) {
+        if (!item.allowLateSubmission) {
           return NextResponse.json(
-            {
-              error:
-                'Batas waktu pengumpulan telah berakhir dan guru tidak mengizinkan pengumpulan setelah deadline.',
-            },
-            { status: 403 }
+            { error: 'Waktu tenggat ulangan sudah berakhir.' },
+            { status: 400 }
           );
         }
+        isLate = true;
       }
-
-      const uploadedFiles = formData
-        .getAll('files')
-        .filter((f): f is File => f instanceof File && f.size > 0);
-
-      const keepFilesRaw = (formData.get('keepFiles') as string) || '[]';
-      let keptFiles: AttachmentFile[] = [];
-      try {
-        keptFiles = JSON.parse(keepFilesRaw) as AttachmentFile[];
-      } catch {
-        keptFiles = [];
-      }
-
-      if (uploadedFiles.length === 0 && keptFiles.length === 0) {
-        return NextResponse.json(
-          { error: 'Pilih minimal 1 file untuk dikumpulkan.' },
-          { status: 400 }
-        );
-      }
-
-      const newlySavedFiles: AttachmentFile[] = [];
-      for (const file of uploadedFiles) {
-        const saved = await saveUploadedFile(file, 'submissions');
-        newlySavedFiles.push(saved);
-      }
-
-      const combinedFiles = [...keptFiles, ...newlySavedFiles];
-
-      const newSubmission: StudentSubmission = {
-        studentUsername,
-        studentName,
-        files: combinedFiles,
-        ...(note ? { note } : {}),
-        submittedAt: new Date().toISOString(),
-        isLate: isPastDeadline,
-        status: 'submitted',
-        ...(existingSub?.feedback ? { feedback: existingSub.feedback } : {}),
-      };
-
-      if (existingSubIndex !== -1) {
-        submissions[existingSubIndex] = newSubmission;
-      } else {
-        submissions.push(newSubmission);
-      }
-
-      allContents[itemIndex] = {
-        ...targetItem,
-        submissions,
-      };
-
-      fs.writeFileSync(contentsPath, JSON.stringify(allContents, null, 2));
-      return NextResponse.json(
-        {
-          message:
-            existingSub?.status === 'returned'
-              ? 'Revisi tugas berhasil dikirim ulang!'
-              : 'Tugas berhasil diserahkan!',
-          item: allContents[itemIndex],
-        },
-        { status: 200 }
-      );
     }
 
-    // 2. JSON Actions: unsubmit_assignment, grade_submission, return_submission, add_class_comment, add_private_comment
-    const body = await request.json();
-    const { action, contentId } = body;
+    const numericScore = Math.max(0, Math.min(100, Number(grade) || 0));
+    const nowIso = new Date().toISOString();
 
-    const itemIndex = allContents.findIndex(
-      (c: ClassContentItem) => c.id === contentId && c.classId === classId
-    );
-    if (itemIndex === -1) {
-      return NextResponse.json(
-        { error: 'Konten kelas tidak ditemukan.' },
-        { status: 404 }
-      );
+    const newSub: StudentSubmission = {
+      studentUsername,
+      studentName: studentName || studentUsername,
+      files: [],
+      note: `Menyelesaikan Quiz Ulangan (${correctCount}/${totalQuestions} soal benar)`,
+      submittedAt: nowIso,
+      isLate,
+      status: 'accepted',
+      grade: numericScore,
+      gradedAt: nowIso,
+      quizResult: {
+        quizCode: quizCode || item.linkedQuizCode || '',
+        quizTitle: quizTitle || item.linkedQuizTitle || item.title,
+        correctCount: Number(correctCount) || 0,
+        totalQuestions: Number(totalQuestions) || 0,
+        score: numericScore,
+      },
+    };
+
+    if (existingIdx !== -1) {
+      item.submissions[existingIdx] = newSub;
+    } else {
+      item.submissions.push(newSub);
     }
 
-    const targetItem = allContents[itemIndex];
+    allContents[itemIdx] = item;
+    writeJson(CONTENTS_FILE, allContents);
 
-    // Batalkan Pengiriman Tugas oleh Siswa
-    if (action === 'unsubmit_assignment') {
-      const reqStudentUsername = String(body.studentUsername || '').trim();
-      if (
-        sessionUser &&
-        reqStudentUsername &&
-        sessionUser.username !== reqStudentUsername
-      ) {
-        return NextResponse.json(
-          {
-            error:
-              'Sesi akun telah berubah di tab lain. Muat ulang halaman terlebih dahulu.',
-          },
-          { status: 409 }
-        );
-      }
-
-      const targetUsername = sessionUser?.username || reqStudentUsername;
-      const submissions: StudentSubmission[] = Array.isArray(
-        targetItem.submissions
-      )
-        ? [...targetItem.submissions]
-        : [];
-
-      const subIndex = submissions.findIndex(
-        (s: StudentSubmission) => s.studentUsername === targetUsername
-      );
-      if (subIndex === -1) {
-        return NextResponse.json(
-          { error: 'Data pengumpulan tidak ditemukan.' },
-          { status: 404 }
-        );
-      }
-
-      if (submissions[subIndex].status === 'accepted') {
-        return NextResponse.json(
-          {
-            error:
-              'Tugas yang sudah diterima dan dinilai guru tidak dapat dibatalkan.',
-          },
-          { status: 403 }
-        );
-      }
-
-      submissions[subIndex] = {
-        ...submissions[subIndex],
-        status: 'unsubmitted',
-      };
-
-      allContents[itemIndex] = { ...targetItem, submissions };
-      fs.writeFileSync(contentsPath, JSON.stringify(allContents, null, 2));
-      return NextResponse.json(
-        {
-          message:
-            'Pengiriman dibatalkan. Anda sekarang dapat menambah atau menghapus file.',
-          item: allContents[itemIndex],
-        },
-        { status: 200 }
-      );
-    }
-
-    // Tambah Komentar Kelas (Publik)
-    if (action === 'add_class_comment') {
-      const message = String(body.message || '').trim();
-      if (!message) {
-        return NextResponse.json(
-          { error: 'Komentar tidak boleh kosong.' },
-          { status: 400 }
-        );
-      }
-
-      const newComment: ClassComment = {
-        id: `cmt_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-        authorUsername:
-          sessionUser?.username || String(body.authorUsername || 'user'),
-        authorName: sessionUser?.name || String(body.authorName || 'Pengguna'),
-        authorRole: sessionUser?.role || String(body.authorRole || 'Student'),
-        message,
-        createdAt: new Date().toISOString(),
-      };
-
-      const classComments = Array.isArray(targetItem.classComments)
-        ? [...targetItem.classComments, newComment]
-        : [newComment];
-
-      allContents[itemIndex] = { ...targetItem, classComments };
-      fs.writeFileSync(contentsPath, JSON.stringify(allContents, null, 2));
-      return NextResponse.json({ item: allContents[itemIndex] }, { status: 200 });
-    }
-
-    // Tambah Komentar Pribadi (Privat antara Siswa & Guru)
-    if (action === 'add_private_comment') {
-      const message = String(body.message || '').trim();
-      const studentUsername = String(body.studentUsername || '').trim();
-      if (!message || !studentUsername) {
-        return NextResponse.json(
-          { error: 'Pesan komentar pribadi tidak valid.' },
-          { status: 400 }
-        );
-      }
-
-      const newPrivateComment: PrivateComment = {
-        id: `pcmt_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-        studentUsername,
-        senderUsername:
-          sessionUser?.username || String(body.senderUsername || 'user'),
-        senderName: sessionUser?.name || String(body.senderName || 'Pengguna'),
-        senderRole: sessionUser?.role || String(body.senderRole || 'Student'),
-        message,
-        createdAt: new Date().toISOString(),
-      };
-
-      const privateComments = Array.isArray(targetItem.privateComments)
-        ? [...targetItem.privateComments, newPrivateComment]
-        : [newPrivateComment];
-
-      allContents[itemIndex] = { ...targetItem, privateComments };
-      fs.writeFileSync(contentsPath, JSON.stringify(allContents, null, 2));
-      return NextResponse.json({ item: allContents[itemIndex] }, { status: 200 });
-    }
-
-    // Penilaian & Pengembalian Tugas Guru
-    const { studentUsername, grade, feedback } = body;
-    const submissions: StudentSubmission[] = Array.isArray(
-      targetItem.submissions
-    )
-      ? [...targetItem.submissions]
-      : [];
-
-    const subIndex = submissions.findIndex(
-      (s: StudentSubmission) => s.studentUsername === studentUsername
-    );
-    if (subIndex === -1 || submissions[subIndex].status === 'unsubmitted') {
-      return NextResponse.json(
-        { error: 'Data pengumpulan siswa tidak ditemukan atau telah dibatalkan.' },
-        { status: 404 }
-      );
-    }
-
-    if (action === 'grade_submission') {
-      const numericGrade = Number(grade);
-      if (Number.isNaN(numericGrade) || numericGrade < 0 || numericGrade > 100) {
-        return NextResponse.json(
-          { error: 'Nilai harus berupa angka antara 0 sampai 100.' },
-          { status: 400 }
-        );
-      }
-
-      submissions[subIndex] = {
-        ...submissions[subIndex],
-        status: 'accepted',
-        grade: numericGrade,
-        feedback: typeof feedback === 'string' ? feedback.trim() : '',
-        gradedAt: new Date().toISOString(),
-      };
-
-      allContents[itemIndex] = { ...targetItem, submissions };
-      fs.writeFileSync(contentsPath, JSON.stringify(allContents, null, 2));
-      return NextResponse.json(
-        {
-          message: 'Tugas diterima (Accepted) dan nilai berhasil disimpan!',
-          item: allContents[itemIndex],
-        },
-        { status: 200 }
-      );
-    }
-
-    if (action === 'return_submission') {
-      const reason = typeof feedback === 'string' ? feedback.trim() : '';
-      if (!reason) {
-        return NextResponse.json(
-          {
-            error:
-              'Tuliskan alasan atau catatan ketidaksesuaian sebelum mengembalikan tugas siswa.',
-          },
-          { status: 400 }
-        );
-      }
-
-      const updatedSub: StudentSubmission = {
-        ...submissions[subIndex],
-        status: 'returned',
-        feedback: reason,
-        returnedAt: new Date().toISOString(),
-      };
-      delete updatedSub.grade;
-      delete updatedSub.gradedAt;
-
-      submissions[subIndex] = updatedSub;
-      allContents[itemIndex] = { ...targetItem, submissions };
-      fs.writeFileSync(contentsPath, JSON.stringify(allContents, null, 2));
-      return NextResponse.json(
-        {
-          message:
-            'Tugas berhasil dikembalikan (Returned) ke siswa untuk diperbaiki.',
-          item: allContents[itemIndex],
-        },
-        { status: 200 }
-      );
-    }
-
-    return NextResponse.json({ error: 'Aksi tidak valid' }, { status: 400 });
-  } catch (error) {
-    console.error('Error PATCH class content:', error);
-    return NextResponse.json(
-      { error: 'Terjadi kesalahan saat memproses permintaan' },
-      { status: 500 }
-    );
+    return NextResponse.json({
+      message: 'Hasil Quiz Ulangan berhasil direkam ke sistem penilaian.',
+      item,
+    });
   }
+
+  // 2. TOGGLE PUBLIKASI NILAI KE SISWA OLEH PENGAJAR
+  if (action === 'toggle_publish_grades') {
+    const nextState =
+      typeof body.publish === 'boolean'
+        ? body.publish
+        : !Boolean(item.isGradePublished);
+
+    item.isGradePublished = nextState;
+    allContents[itemIdx] = item;
+    writeJson(CONTENTS_FILE, allContents);
+
+    return NextResponse.json({
+      message: nextState
+        ? 'Nilai ulangan berhasil dipublikasikan ke seluruh siswa!'
+        : 'Nilai ulangan disembunyikan dari siswa.',
+      item,
+    });
+  }
+
+  // 3. PENILAIAN MANUAL / UPDATE NILAI & CATATAN PENGAJAR
+  if (action === 'grade_submission') {
+    const { studentUsername, grade, feedback } = body;
+    const subIdx = item.submissions.findIndex(
+      (s) => s.studentUsername === studentUsername
+    );
+    if (subIdx === -1) {
+      return NextResponse.json(
+        { error: 'Pengumpulan siswa tidak ditemukan' },
+        { status: 404 }
+      );
+    }
+
+    item.submissions[subIdx] = {
+      ...item.submissions[subIdx],
+      status: 'accepted',
+      grade: Math.max(0, Math.min(100, Number(grade))),
+      feedback: String(feedback || '').trim(),
+      gradedAt: new Date().toISOString(),
+    };
+
+    allContents[itemIdx] = item;
+    writeJson(CONTENTS_FILE, allContents);
+    return NextResponse.json({ message: 'Nilai berhasil disimpan!', item });
+  }
+
+  // 4. KEMBALIKAN TUGAS (RETURNED)
+  if (action === 'return_submission') {
+    const { studentUsername, feedback } = body;
+    const subIdx = item.submissions.findIndex(
+      (s) => s.studentUsername === studentUsername
+    );
+    if (subIdx === -1) {
+      return NextResponse.json(
+        { error: 'Pengumpulan siswa tidak ditemukan' },
+        { status: 404 }
+      );
+    }
+
+    item.submissions[subIdx] = {
+      ...item.submissions[subIdx],
+      status: 'returned',
+      feedback: String(feedback || '').trim(),
+    };
+
+    allContents[itemIdx] = item;
+    writeJson(CONTENTS_FILE, allContents);
+    return NextResponse.json({
+      message: 'Tugas dikembalikan ke siswa.',
+      item,
+    });
+  }
+
+  // 5. KOMENTAR PRIBADI
+  if (action === 'add_private_comment') {
+    const {
+      studentUsername,
+      senderUsername,
+      senderName,
+      senderRole,
+      message,
+    } = body;
+
+    item.privateComments.push({
+      id: `pc_${Date.now()}`,
+      studentUsername,
+      senderUsername,
+      senderName,
+      senderRole,
+      message: String(message || '').trim(),
+      createdAt: new Date().toISOString(),
+    });
+
+    allContents[itemIdx] = item;
+    writeJson(CONTENTS_FILE, allContents);
+    return NextResponse.json({ message: 'Komentar pribadi terkirim.', item });
+  }
+
+  // 6. KOMENTAR FORUM KELAS
+  if (action === 'add_class_comment') {
+    const { authorUsername, authorName, authorRole, message } = body;
+    item.classComments.push({
+      id: `cc_${Date.now()}`,
+      authorUsername,
+      authorName,
+      authorRole,
+      message: String(message || '').trim(),
+      createdAt: new Date().toISOString(),
+    });
+
+    allContents[itemIdx] = item;
+    writeJson(CONTENTS_FILE, allContents);
+    return NextResponse.json({ message: 'Komentar kelas ditambahkan.', item });
+  }
+
+  return NextResponse.json({ error: 'Aksi tidak dikenali' }, { status: 400 });
 }

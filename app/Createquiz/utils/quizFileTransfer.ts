@@ -1,0 +1,448 @@
+import { QuestionType, QuizQuestion } from '../types';
+
+export interface QuizRushSpecialFile {
+  format: 'QUIZRUSH_QUESTION_BANK';
+  version: '1.0';
+  exportedAt: string;
+  title?: string;
+  subject?: string;
+  questionsCount: number;
+  questions: Array<{
+    type: QuestionType;
+    prompt: string;
+    options?: [string, string, string, string];
+    correctOptionIndex?: number;
+    referenceKeywords?: string[];
+    keywordMatchMode?: 'any' | 'all';
+    essaySampleAnswer?: string;
+    timeLimitSeconds?: number;
+  }>;
+}
+
+function generateQuestionId(idx: number): string {
+  return `q-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 7)}`;
+}
+
+function triggerFileDownload(blob: Blob, filename: string): void {
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = filename;
+  document.body.appendChild(anchor);
+  anchor.click();
+  document.body.removeChild(anchor);
+  URL.revokeObjectURL(url);
+}
+
+function sanitizeFilename(raw: string, fallback: string): string {
+  const cleaned = raw
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9-_]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return cleaned || fallback;
+}
+
+/**
+ * Ekspor daftar soal ke File Khusus QuizRush (.qrquiz)
+ */
+export function exportQuestionsToQrQuiz(
+  questions: QuizQuestion[],
+  meta?: { title?: string; subject?: string }
+): void {
+  const payload: QuizRushSpecialFile = {
+    format: 'QUIZRUSH_QUESTION_BANK',
+    version: '1.0',
+    exportedAt: new Date().toISOString(),
+    title: meta?.title || undefined,
+    subject: meta?.subject || undefined,
+    questionsCount: questions.length,
+    questions: questions.map((q) => ({
+      type: q.type,
+      prompt: q.prompt,
+      options: q.type === 'PG' ? q.options : ['', '', '', ''],
+      correctOptionIndex: q.type === 'PG' ? q.correctOptionIndex : 0,
+      referenceKeywords: q.type === 'Esai' ? q.referenceKeywords : [],
+      keywordMatchMode: q.type === 'Esai' ? q.keywordMatchMode : 'any',
+      essaySampleAnswer:
+        q.type === 'Esai' ? q.essaySampleAnswer || '' : undefined,
+      timeLimitSeconds: q.timeLimitSeconds,
+    })),
+  };
+
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {
+    type: 'application/json;charset=utf-8',
+  });
+  const baseName = sanitizeFilename(meta?.title || '', 'bank-soal-quizrush');
+  triggerFileDownload(blob, `${baseName}.qrquiz`);
+}
+
+/**
+ * Unduh Template Kosong / Contoh File Khusus (.qrquiz)
+ */
+export function downloadQrQuizTemplate(defaultSeconds = 30): void {
+  const sampleQuestions: QuizQuestion[] = [
+    {
+      id: 'tpl-1',
+      type: 'PG',
+      prompt: 'Apa kepanjangan dari CPU?',
+      options: [
+        'Central Processing Unit',
+        'Computer Personal Unit',
+        'Central Program Utility',
+        'Computer Processing User',
+      ],
+      correctOptionIndex: 0,
+      referenceKeywords: [],
+      keywordMatchMode: 'any',
+      timeLimitSeconds: defaultSeconds,
+      basePoints: 100,
+    },
+    {
+      id: 'tpl-2',
+      type: 'Esai',
+      prompt:
+        'Jelaskan fungsi utama RAM pada sistem komputer secara singkat!',
+      options: ['', '', '', ''],
+      correctOptionIndex: 0,
+      referenceKeywords: ['penyimpanan sementara', 'memori sementara', 'volatile'],
+      keywordMatchMode: 'any',
+      essaySampleAnswer:
+        'RAM berfungsi sebagai memori penyimpanan sementara untuk data dan program yang sedang aktif dijalankan prosesor.',
+      timeLimitSeconds: defaultSeconds,
+      basePoints: 100,
+    },
+  ];
+
+  exportQuestionsToQrQuiz(sampleQuestions, {
+    title: 'template-bank-soal-quizrush',
+    subject: 'Contoh Mata Pelajaran',
+  });
+}
+
+function escapeCsvCell(value: string): string {
+  const str = String(value ?? '');
+  if (/[",;\n\r]/.test(str)) {
+    return `"${str.replace(/"/g, '""')}"`;
+  }
+  return str;
+}
+
+/**
+ * Ekspor atau Unduh Template Spreadsheet (.csv) yang kompatibel dengan Excel
+ */
+export function exportQuestionsToCsv(
+  questions: QuizQuestion[],
+  filenameBase = 'bank-soal-quizrush'
+): void {
+  const headers = [
+    'Tipe (PG/Esai)',
+    'Pertanyaan',
+    'Opsi A',
+    'Opsi B',
+    'Opsi C',
+    'Opsi D',
+    'Kunci PG (A/B/C/D)',
+    'Kata Kunci Esai (pisahkan dengan |)',
+    'Mode Kata Kunci (any/all)',
+    'Contoh Jawaban Esai',
+    'Waktu Detik',
+  ];
+
+  const optionLetters = ['A', 'B', 'C', 'D'] as const;
+
+  const rows = questions.map((q) => [
+    q.type,
+    q.prompt,
+    q.type === 'PG' ? q.options[0] : '',
+    q.type === 'PG' ? q.options[1] : '',
+    q.type === 'PG' ? q.options[2] : '',
+    q.type === 'PG' ? q.options[3] : '',
+    q.type === 'PG' ? optionLetters[q.correctOptionIndex] || 'A' : '',
+    q.type === 'Esai' ? q.referenceKeywords.join(' | ') : '',
+    q.type === 'Esai' ? q.keywordMatchMode : 'any',
+    q.type === 'Esai' ? q.essaySampleAnswer || '' : '',
+    String(q.timeLimitSeconds || 30),
+  ]);
+
+  const csvLines = [headers, ...rows].map((row) =>
+    row.map(escapeCsvCell).join(',')
+  );
+
+  // Tambahkan UTF-8 BOM agar Excel langsung membaca karakter dengan rapi
+  const blob = new Blob(['\uFEFF' + csvLines.join('\r\n')], {
+    type: 'text/csv;charset=utf-8',
+  });
+  triggerFileDownload(blob, `${sanitizeFilename(filenameBase, 'bank-soal')}.csv`);
+}
+
+export function downloadCsvTemplate(defaultSeconds = 30): void {
+  const sampleQuestions: QuizQuestion[] = [
+    {
+      id: 'csv-1',
+      type: 'PG',
+      prompt: 'Apa kepanjangan dari CPU?',
+      options: [
+        'Central Processing Unit',
+        'Computer Personal Unit',
+        'Central Program Utility',
+        'Computer Processing User',
+      ],
+      correctOptionIndex: 0,
+      referenceKeywords: [],
+      keywordMatchMode: 'any',
+      timeLimitSeconds: defaultSeconds,
+      basePoints: 100,
+    },
+    {
+      id: 'csv-2',
+      type: 'Esai',
+      prompt: 'Sebutkan dua contoh perangkat input pada komputer!',
+      options: ['', '', '', ''],
+      correctOptionIndex: 0,
+      referenceKeywords: ['keyboard', 'mouse', 'scanner', 'mikrofon'],
+      keywordMatchMode: 'any',
+      essaySampleAnswer: 'Keyboard dan mouse.',
+      timeLimitSeconds: defaultSeconds,
+      basePoints: 100,
+    },
+  ];
+
+  exportQuestionsToCsv(sampleQuestions, 'template-soal-quizrush');
+}
+
+/**
+ * Parser CSV RFC-4180 dengan deteksi otomatis delimiter koma (,) atau titik koma (;)
+ */
+function parseCsvRows(text: string): string[][] {
+  const cleanText = text.replace(/^\uFEFF/, '').trim();
+  if (!cleanText) return [];
+
+  const firstLine = cleanText.split(/\r?\n/)[0] || '';
+  const commaCount = (firstLine.match(/,/g) || []).length;
+  const semicolonCount = (firstLine.match(/;/g) || []).length;
+  const delimiter = semicolonCount > commaCount ? ';' : ',';
+
+  const rows: string[][] = [];
+  let currentRow: string[] = [];
+  let currentCell = '';
+  let inQuotes = false;
+
+  for (let i = 0; i < cleanText.length; i++) {
+    const ch = cleanText[i];
+    const nextCh = cleanText[i + 1];
+
+    if (ch === '"') {
+      if (inQuotes && nextCh === '"') {
+        currentCell += '"';
+        i++;
+      } else {
+        inQuotes = !inQuotes;
+      }
+    } else if (ch === delimiter && !inQuotes) {
+      currentRow.push(currentCell.trim());
+      currentCell = '';
+    } else if ((ch === '\n' || ch === '\r') && !inQuotes) {
+      if (ch === '\r' && nextCh === '\n') i++;
+      currentRow.push(currentCell.trim());
+      if (currentRow.some((cell) => cell !== '')) {
+        rows.push(currentRow);
+      }
+      currentRow = [];
+      currentCell = '';
+    } else {
+      currentCell += ch;
+    }
+  }
+
+  if (currentCell !== '' || currentRow.length > 0) {
+    currentRow.push(currentCell.trim());
+    if (currentRow.some((cell) => cell !== '')) {
+      rows.push(currentRow);
+    }
+  }
+
+  return rows;
+}
+
+function normalizeQuestionItem(
+  raw: Record<string, unknown>,
+  idx: number,
+  defaultSeconds: number
+): QuizQuestion | null {
+  const prompt = String(raw.prompt ?? '').trim();
+  if (!prompt) return null;
+
+  const rawType = String(raw.type ?? 'PG').trim().toLowerCase();
+  const type: QuestionType =
+    rawType === 'esai' || rawType === 'essay' ? 'Esai' : 'PG';
+
+  const rawOptions = Array.isArray(raw.options) ? raw.options : [];
+  const options: [string, string, string, string] = [
+    String(rawOptions[0] ?? ''),
+    String(rawOptions[1] ?? ''),
+    String(rawOptions[2] ?? ''),
+    String(rawOptions[3] ?? ''),
+  ];
+
+  let correctOptionIndex = 0;
+  if (typeof raw.correctOptionIndex === 'number') {
+    correctOptionIndex = Math.min(3, Math.max(0, raw.correctOptionIndex));
+  } else if (typeof raw.correctOptionIndex === 'string') {
+    const mapLetter: Record<string, number> = { A: 0, B: 1, C: 2, D: 3 };
+    const upper = raw.correctOptionIndex.trim().toUpperCase();
+    correctOptionIndex =
+      upper in mapLetter ? mapLetter[upper] : Number(upper) || 0;
+  }
+
+  const referenceKeywords = Array.isArray(raw.referenceKeywords)
+    ? raw.referenceKeywords.map((k) => String(k).trim()).filter(Boolean)
+    : [];
+
+  const keywordMatchMode =
+    String(raw.keywordMatchMode ?? 'any').toLowerCase() === 'all'
+      ? 'all'
+      : 'any';
+
+  const timeLimitSeconds = Math.max(
+    5,
+    Number(raw.timeLimitSeconds) || defaultSeconds
+  );
+
+  return {
+    id: generateQuestionId(idx),
+    type,
+    prompt,
+    options,
+    correctOptionIndex,
+    referenceKeywords,
+    keywordMatchMode,
+    essaySampleAnswer: raw.essaySampleAnswer
+      ? String(raw.essaySampleAnswer).trim()
+      : '',
+    timeLimitSeconds,
+    basePoints: 100,
+  };
+}
+
+/**
+ * Membaca & memvalidasi File Khusus (.qrquiz, .json, atau .csv) menjadi array QuizQuestion
+ */
+export async function parseImportedQuizFile(
+  file: File,
+  defaultSeconds = 30
+): Promise<{
+  questions: QuizQuestion[];
+  sourceTitle?: string;
+  sourceSubject?: string;
+}> {
+  const fileName = file.name.toLowerCase();
+  const content = await file.text();
+
+  // 1. Format File Khusus .qrquiz atau .json
+  if (fileName.endsWith('.qrquiz') || fileName.endsWith('.json')) {
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(content);
+    } catch {
+      throw new Error(
+        'Format file .qrquiz / .json tidak valid atau rusak.'
+      );
+    }
+
+    const obj = parsed as Record<string, unknown>;
+    const rawList = Array.isArray(parsed)
+      ? parsed
+      : Array.isArray(obj?.questions)
+      ? obj.questions
+      : null;
+
+    if (!rawList) {
+      throw new Error(
+        'Struktur file khusus tidak dikenali. Pastikan menggunakan template .qrquiz yang sesuai.'
+      );
+    }
+
+    const normalized = rawList
+      .map((item, idx) =>
+        normalizeQuestionItem(
+          (item || {}) as Record<string, unknown>,
+          idx,
+          defaultSeconds
+        )
+      )
+      .filter((q): q is QuizQuestion => q !== null);
+
+    if (normalized.length === 0) {
+      throw new Error('Tidak ada soal valid yang ditemukan di dalam file.');
+    }
+
+    return {
+      questions: normalized,
+      sourceTitle: typeof obj?.title === 'string' ? obj.title : undefined,
+      sourceSubject: typeof obj?.subject === 'string' ? obj.subject : undefined,
+    };
+  }
+
+  // 2. Format Spreadsheet .csv
+  if (fileName.endsWith('.csv')) {
+    const rows = parseCsvRows(content);
+    if (rows.length < 2) {
+      throw new Error(
+        'File CSV kosong atau hanya berisi baris header tanpa data soal.'
+      );
+    }
+
+    const letterToIndex: Record<string, number> = { A: 0, B: 1, C: 2, D: 3 };
+    const normalized: QuizQuestion[] = [];
+
+    // Lewati baris pertama (Header)
+    for (let i = 1; i < rows.length; i++) {
+      const cols = rows[i];
+      const rawType = (cols[0] || 'PG').trim().toLowerCase();
+      const prompt = (cols[1] || '').trim();
+      if (!prompt) continue;
+
+      const isEssay = rawType === 'esai' || rawType === 'essay';
+      const keyLetter = (cols[6] || 'A').trim().toUpperCase();
+      const keywordsRaw = (cols[7] || '').trim();
+      const matchModeRaw = (cols[8] || 'any').trim().toLowerCase();
+      const sampleAns = (cols[9] || '').trim();
+      const timeSec = Math.max(5, Number(cols[10]) || defaultSeconds);
+
+      normalized.push({
+        id: generateQuestionId(i),
+        type: isEssay ? 'Esai' : 'PG',
+        prompt,
+        options: [
+          cols[2] || '',
+          cols[3] || '',
+          cols[4] || '',
+          cols[5] || '',
+        ],
+        correctOptionIndex:
+          keyLetter in letterToIndex ? letterToIndex[keyLetter] : 0,
+        referenceKeywords: isEssay
+          ? keywordsRaw
+              .split(/[|;]/)
+              .map((k) => k.trim())
+              .filter(Boolean)
+          : [],
+        keywordMatchMode: matchModeRaw === 'all' ? 'all' : 'any',
+        essaySampleAnswer: isEssay ? sampleAns : '',
+        timeLimitSeconds: timeSec,
+        basePoints: 100,
+      });
+    }
+
+    if (normalized.length === 0) {
+      throw new Error('Tidak ada baris soal valid yang ditemukan di file CSV.');
+    }
+
+    return { questions: normalized };
+  }
+
+  throw new Error(
+    'Ekstensi file tidak didukung. Gunakan file khusus .qrquiz atau .csv.'
+  );
+}
