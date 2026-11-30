@@ -297,7 +297,7 @@ function ClassDetailContent() {
                         {upcomingTasks.slice(0, 3).map((task) => (
                           <div
                             key={task.id}
-                            onClick={() => setActiveTab('tugas')}
+                            onClick={() => router.push(`/Class/${classId}/item/${task.id}`)}
                             className="p-2.5 rounded-xl bg-[#0b1026]/80 border border-white/10 hover:border-cyan-400/40 cursor-pointer transition-colors"
                           >
                             <span className="block text-[10px] font-bold text-amber-300">

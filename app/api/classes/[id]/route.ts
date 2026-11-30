@@ -20,11 +20,30 @@ export interface StudentSubmission {
   note?: string;
   submittedAt: string;
   isLate?: boolean;
-  status: 'submitted' | 'accepted' | 'returned';
+  status: 'unsubmitted' | 'submitted' | 'accepted' | 'returned';
   grade?: number;
   feedback?: string;
   gradedAt?: string;
   returnedAt?: string;
+}
+
+export interface ClassComment {
+  id: string;
+  authorUsername: string;
+  authorName: string;
+  authorRole: string;
+  message: string;
+  createdAt: string;
+}
+
+export interface PrivateComment {
+  id: string;
+  studentUsername: string;
+  senderUsername: string;
+  senderName: string;
+  senderRole: string;
+  message: string;
+  createdAt: string;
 }
 
 export interface ClassContentItem {
@@ -46,6 +65,8 @@ export interface ClassContentItem {
   fileType?: string;
   attachments?: AttachmentFile[];
   submissions?: StudentSubmission[];
+  classComments?: ClassComment[];
+  privateComments?: PrivateComment[];
 }
 
 interface StoredUser {
@@ -182,7 +203,6 @@ export async function GET(
   }
 }
 
-// POST: Membuat Materi, Tugas, Ulangan, atau Pengumuman (maksimal 10 file)
 export async function POST(
   request: Request,
   context: { params: Promise<{ id: string }> }
@@ -265,6 +285,8 @@ export async function POST(
           }
         : {}),
       ...(isTaskOrExam ? { submissions: [] } : {}),
+      classComments: [],
+      privateComments: [],
     };
 
     const allContents = readJsonSafe<ClassContentItem>(contentsPath);
@@ -281,7 +303,6 @@ export async function POST(
   }
 }
 
-// PATCH: Pengumpulan Siswa, Penilaian Guru (Accepted), & Pengembalian Tugas (Returned)
 export async function PATCH(
   request: Request,
   context: { params: Promise<{ id: string }> }
@@ -294,7 +315,7 @@ export async function PATCH(
     const contentTypeHeader = request.headers.get('content-type') || '';
     const allContents = readJsonSafe<ClassContentItem>(contentsPath);
 
-    // 1. Siswa Mengumpulkan atau Mengubah Pengumpulan Tugas
+    // 1. Pengumpulan Tugas Siswa (Multipart FormData)
     if (contentTypeHeader.includes('multipart/form-data')) {
       const formData = await request.formData();
       const action = formData.get('action') as string;
@@ -308,9 +329,25 @@ export async function PATCH(
 
       const contentId = (formData.get('contentId') as string) || '';
       const note = ((formData.get('note') as string) || '').trim();
-      const studentUsername =
-        sessionUser?.username ||
-        ((formData.get('studentUsername') as string) || '').trim();
+      const formStudentUsername = (
+        (formData.get('studentUsername') as string) || ''
+      ).trim();
+
+      if (
+        sessionUser &&
+        formStudentUsername &&
+        sessionUser.username !== formStudentUsername
+      ) {
+        return NextResponse.json(
+          {
+            error:
+              'Sesi akun telah berubah di tab lain. Muat ulang halaman sebelum mengirim tugas.',
+          },
+          { status: 409 }
+        );
+      }
+
+      const studentUsername = sessionUser?.username || formStudentUsername;
       const studentName =
         sessionUser?.name ||
         ((formData.get('studentName') as string) || 'Siswa').trim();
@@ -343,7 +380,6 @@ export async function PATCH(
         targetItem.dueTime
       );
 
-      // Validasi Status & Tenggat Waktu
       if (existingSub?.status === 'accepted') {
         return NextResponse.json(
           { error: 'Tugas yang sudah diterima (Accepted) tidak dapat diubah.' },
@@ -351,17 +387,17 @@ export async function PATCH(
         );
       }
 
-      // Jika sudah lewat deadline dan tugas bukan berstatus 'returned'
+      if (existingSub?.status === 'submitted') {
+        return NextResponse.json(
+          {
+            error:
+              'Tugas sudah diserahkan. Tekan "Batalkan pengiriman" terlebih dahulu jika ingin mengubah file.',
+          },
+          { status: 403 }
+        );
+      }
+
       if (isPastDeadline && existingSub?.status !== 'returned') {
-        if (existingSub) {
-          return NextResponse.json(
-            {
-              error:
-                'Tenggat waktu telah berakhir. Pengumpulan yang sudah dikirim tidak dapat diubah lagi.',
-            },
-            { status: 403 }
-          );
-        }
         if (!targetItem.allowLateSubmission) {
           return NextResponse.json(
             {
@@ -408,7 +444,6 @@ export async function PATCH(
         submittedAt: new Date().toISOString(),
         isLate: isPastDeadline,
         status: 'submitted',
-        // Pertahankan catatan feedback sebelumnya sebagai referensi jika ini adalah revisi
         ...(existingSub?.feedback ? { feedback: existingSub.feedback } : {}),
       };
 
@@ -429,30 +464,152 @@ export async function PATCH(
           message:
             existingSub?.status === 'returned'
               ? 'Revisi tugas berhasil dikirim ulang!'
-              : existingSub
-              ? 'Pengumpulan tugas berhasil diperbarui!'
-              : 'Tugas berhasil dikumpulkan!',
+              : 'Tugas berhasil diserahkan!',
           item: allContents[itemIndex],
         },
         { status: 200 }
       );
     }
 
-    // 2. Aksi Guru: Menilai ('grade_submission') atau Mengembalikan ('return_submission')
+    // 2. JSON Actions: unsubmit_assignment, grade_submission, return_submission, add_class_comment, add_private_comment
     const body = await request.json();
-    const { action, contentId, studentUsername, grade, feedback } = body;
+    const { action, contentId } = body;
 
     const itemIndex = allContents.findIndex(
       (c: ClassContentItem) => c.id === contentId && c.classId === classId
     );
     if (itemIndex === -1) {
       return NextResponse.json(
-        { error: 'Konten tugas tidak ditemukan.' },
+        { error: 'Konten kelas tidak ditemukan.' },
         { status: 404 }
       );
     }
 
     const targetItem = allContents[itemIndex];
+
+    // Batalkan Pengiriman Tugas oleh Siswa
+    if (action === 'unsubmit_assignment') {
+      const reqStudentUsername = String(body.studentUsername || '').trim();
+      if (
+        sessionUser &&
+        reqStudentUsername &&
+        sessionUser.username !== reqStudentUsername
+      ) {
+        return NextResponse.json(
+          {
+            error:
+              'Sesi akun telah berubah di tab lain. Muat ulang halaman terlebih dahulu.',
+          },
+          { status: 409 }
+        );
+      }
+
+      const targetUsername = sessionUser?.username || reqStudentUsername;
+      const submissions: StudentSubmission[] = Array.isArray(
+        targetItem.submissions
+      )
+        ? [...targetItem.submissions]
+        : [];
+
+      const subIndex = submissions.findIndex(
+        (s: StudentSubmission) => s.studentUsername === targetUsername
+      );
+      if (subIndex === -1) {
+        return NextResponse.json(
+          { error: 'Data pengumpulan tidak ditemukan.' },
+          { status: 404 }
+        );
+      }
+
+      if (submissions[subIndex].status === 'accepted') {
+        return NextResponse.json(
+          {
+            error:
+              'Tugas yang sudah diterima dan dinilai guru tidak dapat dibatalkan.',
+          },
+          { status: 403 }
+        );
+      }
+
+      submissions[subIndex] = {
+        ...submissions[subIndex],
+        status: 'unsubmitted',
+      };
+
+      allContents[itemIndex] = { ...targetItem, submissions };
+      fs.writeFileSync(contentsPath, JSON.stringify(allContents, null, 2));
+      return NextResponse.json(
+        {
+          message:
+            'Pengiriman dibatalkan. Anda sekarang dapat menambah atau menghapus file.',
+          item: allContents[itemIndex],
+        },
+        { status: 200 }
+      );
+    }
+
+    // Tambah Komentar Kelas (Publik)
+    if (action === 'add_class_comment') {
+      const message = String(body.message || '').trim();
+      if (!message) {
+        return NextResponse.json(
+          { error: 'Komentar tidak boleh kosong.' },
+          { status: 400 }
+        );
+      }
+
+      const newComment: ClassComment = {
+        id: `cmt_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        authorUsername:
+          sessionUser?.username || String(body.authorUsername || 'user'),
+        authorName: sessionUser?.name || String(body.authorName || 'Pengguna'),
+        authorRole: sessionUser?.role || String(body.authorRole || 'Student'),
+        message,
+        createdAt: new Date().toISOString(),
+      };
+
+      const classComments = Array.isArray(targetItem.classComments)
+        ? [...targetItem.classComments, newComment]
+        : [newComment];
+
+      allContents[itemIndex] = { ...targetItem, classComments };
+      fs.writeFileSync(contentsPath, JSON.stringify(allContents, null, 2));
+      return NextResponse.json({ item: allContents[itemIndex] }, { status: 200 });
+    }
+
+    // Tambah Komentar Pribadi (Privat antara Siswa & Guru)
+    if (action === 'add_private_comment') {
+      const message = String(body.message || '').trim();
+      const studentUsername = String(body.studentUsername || '').trim();
+      if (!message || !studentUsername) {
+        return NextResponse.json(
+          { error: 'Pesan komentar pribadi tidak valid.' },
+          { status: 400 }
+        );
+      }
+
+      const newPrivateComment: PrivateComment = {
+        id: `pcmt_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        studentUsername,
+        senderUsername:
+          sessionUser?.username || String(body.senderUsername || 'user'),
+        senderName: sessionUser?.name || String(body.senderName || 'Pengguna'),
+        senderRole: sessionUser?.role || String(body.senderRole || 'Student'),
+        message,
+        createdAt: new Date().toISOString(),
+      };
+
+      const privateComments = Array.isArray(targetItem.privateComments)
+        ? [...targetItem.privateComments, newPrivateComment]
+        : [newPrivateComment];
+
+      allContents[itemIndex] = { ...targetItem, privateComments };
+      fs.writeFileSync(contentsPath, JSON.stringify(allContents, null, 2));
+      return NextResponse.json({ item: allContents[itemIndex] }, { status: 200 });
+    }
+
+    // Penilaian & Pengembalian Tugas Guru
+    const { studentUsername, grade, feedback } = body;
     const submissions: StudentSubmission[] = Array.isArray(
       targetItem.submissions
     )
@@ -462,9 +619,9 @@ export async function PATCH(
     const subIndex = submissions.findIndex(
       (s: StudentSubmission) => s.studentUsername === studentUsername
     );
-    if (subIndex === -1) {
+    if (subIndex === -1 || submissions[subIndex].status === 'unsubmitted') {
       return NextResponse.json(
-        { error: 'Data pengumpulan siswa tidak ditemukan.' },
+        { error: 'Data pengumpulan siswa tidak ditemukan atau telah dibatalkan.' },
         { status: 404 }
       );
     }
@@ -486,11 +643,7 @@ export async function PATCH(
         gradedAt: new Date().toISOString(),
       };
 
-      allContents[itemIndex] = {
-        ...targetItem,
-        submissions,
-      };
-
+      allContents[itemIndex] = { ...targetItem, submissions };
       fs.writeFileSync(contentsPath, JSON.stringify(allContents, null, 2));
       return NextResponse.json(
         {
@@ -523,11 +676,7 @@ export async function PATCH(
       delete updatedSub.gradedAt;
 
       submissions[subIndex] = updatedSub;
-      allContents[itemIndex] = {
-        ...targetItem,
-        submissions,
-      };
-
+      allContents[itemIndex] = { ...targetItem, submissions };
       fs.writeFileSync(contentsPath, JSON.stringify(allContents, null, 2));
       return NextResponse.json(
         {
