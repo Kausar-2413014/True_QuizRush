@@ -8,8 +8,37 @@
     "teacherName": "Mr. Manggo",
     "teacherUsername": "manggo",
     "bannerTheme": "purple",
-    "students": [],
-    "createdAt": "2026-11-30T07:15:25.288Z"
+    "students": [
+      "Kausar303"
+    ],
+    "createdAt": "2026-11-30T07:15:25.288Z",
+    "contents": [
+      {
+        "id": "content-1796030447728",
+        "classId": "cls_1796022925288",
+        "type": "Tugas",
+        "authorName": "Mr. Manggo",
+        "authorUsername": "manggo",
+        "title": "Tugas I",
+        "description": "buatkan dalam bentuk pdf cerita awal mula brody ada di mlbb",
+        "dueDate": "2026-12-01",
+        "fileUrl": "/uploads/1796030447726-Evaluasi_Kontrol_Keamanan_Informasi_pada_Prototipe_Server_Organisasi_Non-Profit_Berdasarkan_ISOIEC_270012022_Remake.pdf",
+        "fileName": "Evaluasi Kontrol Keamanan Informasi pada Prototipe Server Organisasi Non-Profit Berdasarkan ISOIEC 270012022 Remake.pdf",
+        "fileType": "application/pdf",
+        "createdAt": "2026-11-30T09:20:47.728Z"
+      },
+      {
+        "id": "content-1796026106148",
+        "classId": "cls_1796022925288",
+        "type": "Materi",
+        "authorName": "Mr. Manggo",
+        "authorUsername": "manggo",
+        "title": "belajar mandiri",
+        "description": "item bagus brody",
+        "linkUrl": "https://www.instagram.com/p/CHbfiJdhtDP/?utm_source=ig_web_button_share_sheet",
+        "createdAt": "2026-11-30T08:08:26.148Z"
+      }
+    ]
   },
   {
     "id": "cls_1796020934576",
@@ -24,6 +53,21 @@
       "2413039",
       "Kausar303"
     ],
-    "createdAt": "2026-11-30T06:42:14.576Z"
+    "createdAt": "2026-11-30T06:42:14.576Z",
+    "contents": [
+      {
+        "id": "content-1796025673025",
+        "classId": "cls_1796020934576",
+        "type": "Materi",
+        "authorName": "Mr. Manggo",
+        "authorUsername": "manggo",
+        "title": "Scan ini gabung",
+        "description": "scan",
+        "fileUrl": "/uploads/1796025673022-qrcode_434040236_9053e0529bf5a1e7fef25aa433e23e4a.png",
+        "fileName": "qrcode_434040236_9053e0529bf5a1e7fef25aa433e23e4a.png",
+        "fileType": "image/png",
+        "createdAt": "2026-11-30T08:01:13.025Z"
+      }
+    ]
   }
 ]

@@ -1,14 +1,37 @@
 'use client';
 
-import React, { useState, useEffect, FormEvent } from 'react';
-import { X, BookOpen, ClipboardList, FileCheck2, Megaphone, Loader2 } from 'lucide-react';
+import React, { useState, useEffect, FormEvent, ChangeEvent } from 'react';
+import {
+  X,
+  BookOpen,
+  ClipboardList,
+  FileCheck2,
+  Megaphone,
+  Loader2,
+  Link2,
+  UploadCloud,
+  FileText,
+  Trash2,
+  Calendar,
+  Clock,
+  ShieldAlert,
+} from 'lucide-react';
 import { ContentType, ClassContentItem } from '@/app/api/classes/[id]/route';
+
+const MAX_TEACHER_FILES = 10;
+
+interface SelectedFileItem {
+  file: File;
+  previewUrl: string | null;
+}
 
 interface CreateClassContentModalProps {
   isOpen: boolean;
   initialType: ContentType;
   isTeacher: boolean;
   classId: string;
+  authorName?: string;
+  authorUsername?: string;
   onClose: () => void;
   onCreated: (newItem: ClassContentItem) => void;
 }
@@ -18,14 +41,22 @@ export default function CreateClassContentModal({
   initialType,
   isTeacher,
   classId,
+  authorName = '',
+  authorUsername = '',
   onClose,
   onCreated,
 }: CreateClassContentModalProps) {
-  const [type, setType] = useState<ContentType>(isTeacher ? initialType : 'Pengumuman');
+  const [type, setType] = useState<ContentType>(
+    isTeacher ? initialType : 'Pengumuman'
+  );
   const [title, setTitle] = useState<string>('');
   const [description, setDescription] = useState<string>('');
   const [dueDate, setDueDate] = useState<string>('');
-  const [attachmentNote, setAttachmentNote] = useState<string>('');
+  const [dueTime, setDueTime] = useState<string>('');
+  const [allowLateSubmission, setAllowLateSubmission] =
+    useState<boolean>(false);
+  const [linkUrl, setLinkUrl] = useState<string>('');
+  const [selectedFiles, setSelectedFiles] = useState<SelectedFileItem[]>([]);
   const [submitting, setSubmitting] = useState<boolean>(false);
 
   useEffect(() => {
@@ -38,6 +69,58 @@ export default function CreateClassContentModal({
     ? ['Materi', 'Tugas', 'Ulangan', 'Pengumuman']
     : ['Pengumuman'];
 
+  const handleFilesChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const filesArray = Array.from(e.target.files || []);
+    if (filesArray.length === 0) return;
+
+    const remainingSlots = MAX_TEACHER_FILES - selectedFiles.length;
+    if (remainingSlots <= 0) {
+      alert(`Maksimal ${MAX_TEACHER_FILES} file lampiran.`);
+      e.target.value = '';
+      return;
+    }
+
+    if (filesArray.length > remainingSlots) {
+      alert(
+        `Batas maksimal adalah ${MAX_TEACHER_FILES} file. Hanya ${remainingSlots} file tambahan yang dimasukkan.`
+      );
+    }
+
+    const acceptedFiles = filesArray.slice(0, remainingSlots).map((file) => ({
+      file,
+      previewUrl: file.type.startsWith('image/')
+        ? URL.createObjectURL(file)
+        : null,
+    }));
+
+    setSelectedFiles((prev) => [...prev, ...acceptedFiles]);
+    e.target.value = '';
+  };
+
+  const handleRemoveFile = (indexToRemove: number) => {
+    setSelectedFiles((prev) => {
+      const target = prev[indexToRemove];
+      if (target?.previewUrl) {
+        URL.revokeObjectURL(target.previewUrl);
+      }
+      return prev.filter((_, idx) => idx !== indexToRemove);
+    });
+  };
+
+  const clearAllFiles = () => {
+    selectedFiles.forEach((item) => {
+      if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
+    });
+    setSelectedFiles([]);
+  };
+
+  const handleDateChange = (newDate: string) => {
+    setDueDate(newDate);
+    if (newDate && !dueTime) {
+      setDueTime('23:59');
+    }
+  };
+
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setSubmitting(true);
@@ -45,16 +128,37 @@ export default function CreateClassContentModal({
     try {
       const finalType: ContentType = isTeacher ? type : 'Pengumuman';
 
+      const formData = new FormData();
+      formData.append('type', finalType);
+      formData.append('title', title);
+      formData.append('description', description);
+      if (authorName) formData.append('authorName', authorName);
+      if (authorUsername) formData.append('authorUsername', authorUsername);
+
+      if (finalType === 'Tugas' || finalType === 'Ulangan') {
+        if (dueDate) {
+          formData.append('dueDate', dueDate);
+          if (dueTime) {
+            formData.append('dueTime', dueTime);
+          }
+        }
+        formData.append(
+          'allowLateSubmission',
+          allowLateSubmission ? 'true' : 'false'
+        );
+      }
+
+      if (linkUrl.trim()) {
+        formData.append('linkUrl', linkUrl.trim());
+      }
+
+      selectedFiles.forEach(({ file }) => {
+        formData.append('files', file);
+      });
+
       const res = await fetch(`/api/classes/${classId}`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          type: finalType,
-          title,
-          description,
-          dueDate: finalType === 'Tugas' || finalType === 'Ulangan' ? dueDate : undefined,
-          attachmentNote,
-        }),
+        body: formData,
       });
 
       const data = await res.json();
@@ -63,7 +167,10 @@ export default function CreateClassContentModal({
         setTitle('');
         setDescription('');
         setDueDate('');
-        setAttachmentNote('');
+        setDueTime('');
+        setAllowLateSubmission(false);
+        setLinkUrl('');
+        clearAllFiles();
         onCreated(data.item);
         onClose();
       } else {
@@ -79,7 +186,7 @@ export default function CreateClassContentModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-      <div className="relative w-full max-w-lg bg-[#151c36] border-2 border-cyan-500/40 rounded-3xl p-6 md:p-7 shadow-[0_0_35px_rgba(0,195,255,0.35)] text-white">
+      <div className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto bg-[#151c36] border-2 border-cyan-500/40 rounded-3xl p-6 md:p-7 shadow-[0_0_35px_rgba(0,195,255,0.35)] text-white">
         <button
           type="button"
           onClick={onClose}
@@ -93,11 +200,13 @@ export default function CreateClassContentModal({
             {isTeacher ? 'Panel Pengajar (Teacher)' : 'Forum Kelas (Student)'}
           </span>
           <h2 className="text-xl font-bold">
-            {type === 'Pengumuman' ? 'Tulis Pengumuman Baru' : `Buat ${type} Baru`}
+            {type === 'Pengumuman'
+              ? 'Tulis Pengumuman Baru'
+              : `Buat ${type} Baru`}
           </h2>
         </div>
 
-        {/* Pilihan Kategori (Khusus Teacher bisa pilih Materi, Tugas, Ulangan, Pengumuman) */}
+        {/* Pilihan Kategori */}
         {isTeacher && (
           <div className="grid grid-cols-4 gap-2 mb-5">
             {availableTypes.map((itemType) => {
@@ -114,9 +223,13 @@ export default function CreateClassContentModal({
                   }`}
                 >
                   {itemType === 'Materi' && <BookOpen className="w-4 h-4" />}
-                  {itemType === 'Tugas' && <ClipboardList className="w-4 h-4" />}
+                  {itemType === 'Tugas' && (
+                    <ClipboardList className="w-4 h-4" />
+                  )}
                   {itemType === 'Ulangan' && <FileCheck2 className="w-4 h-4" />}
-                  {itemType === 'Pengumuman' && <Megaphone className="w-4 h-4" />}
+                  {itemType === 'Pengumuman' && (
+                    <Megaphone className="w-4 h-4" />
+                  )}
                   <span>{itemType}</span>
                 </button>
               );
@@ -149,10 +262,12 @@ export default function CreateClassContentModal({
 
           <div>
             <label className="block text-xs font-bold text-gray-300 mb-1.5">
-              {type === 'Pengumuman' ? 'Isi Pengumuman untuk Kelas' : 'Deskripsi / Petunjuk'}
+              {type === 'Pengumuman'
+                ? 'Isi Pengumuman untuk Kelas'
+                : 'Deskripsi / Petunjuk'}
             </label>
             <textarea
-              rows={4}
+              rows={3}
               required
               value={description}
               onChange={(e) => setDescription(e.target.value)}
@@ -165,31 +280,148 @@ export default function CreateClassContentModal({
             />
           </div>
 
+          {/* Tenggat Tanggal, Jam & Kebijakan Keterlambatan */}
           {(type === 'Tugas' || type === 'Ulangan') && (
-            <div>
-              <label className="block text-xs font-bold text-gray-300 mb-1.5">
-                Tenggat Waktu (Opsional)
+            <div className="space-y-3 rounded-2xl bg-[#0b1026]/70 border border-amber-500/25 p-3.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="flex items-center gap-1.5 text-xs font-bold text-gray-300 mb-1.5">
+                    <Calendar className="w-3.5 h-3.5 text-amber-400" />
+                    Tanggal Tenggat
+                  </label>
+                  <input
+                    type="date"
+                    value={dueDate}
+                    onChange={(e) => handleDateChange(e.target.value)}
+                    className="w-full px-3.5 py-2.5 bg-[#151c36] border border-cyan-500/30 rounded-xl text-sm text-white focus:outline-none focus:border-cyan-400"
+                  />
+                </div>
+
+                <div>
+                  <label className="flex items-center gap-1.5 text-xs font-bold text-gray-300 mb-1.5">
+                    <Clock className="w-3.5 h-3.5 text-amber-400" />
+                    Jam Tenggat
+                  </label>
+                  <input
+                    type="time"
+                    value={dueTime}
+                    onChange={(e) => setDueTime(e.target.value)}
+                    className="w-full px-3.5 py-2.5 bg-[#151c36] border border-cyan-500/30 rounded-xl text-sm text-white focus:outline-none focus:border-cyan-400"
+                  />
+                </div>
+              </div>
+
+              {/* Pengaturan Izinkan Kumpul Setelah Deadline */}
+              <label className="flex items-start gap-2.5 pt-1 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={allowLateSubmission}
+                  onChange={(e) => setAllowLateSubmission(e.target.checked)}
+                  className="mt-0.5 w-4 h-4 rounded accent-cyan-500 cursor-pointer"
+                />
+                <div className="text-xs leading-relaxed">
+                  <span className="font-bold text-gray-200 flex items-center gap-1.5">
+                    <ShieldAlert className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                    Izinkan siswa mengumpulkan setelah melewati deadline
+                  </span>
+                  <span className="block text-[11px] text-gray-400 mt-0.5">
+                    {allowLateSubmission
+                      ? 'Aktif: Siswa yang belum mengumpulkan tetap bisa mengirim (ditandai Terlambat). Tugas yang sudah dikirim tetap terkunci setelah deadline.'
+                      : 'Nonaktif: Pengumpulan otomatis ditutup saat melewati tanggal & jam tenggat.'}
+                  </span>
+                </div>
               </label>
-              <input
-                type="date"
-                value={dueDate}
-                onChange={(e) => setDueDate(e.target.value)}
-                className="w-full px-4 py-2.5 bg-[#0b1026] border border-cyan-500/30 rounded-xl text-sm text-white focus:outline-none focus:border-cyan-400"
-              />
             </div>
           )}
 
+          {/* Input Link yang Bisa Diklik */}
           <div>
-            <label className="block text-xs font-bold text-gray-300 mb-1.5">
-              Tautan Referensi / Kode Quiz (Opsional)
+            <label className="flex items-center gap-1.5 text-xs font-bold text-gray-300 mb-1.5">
+              <Link2 className="w-3.5 h-3.5 text-cyan-400" />
+              Lampiran Link (Opsional)
             </label>
             <input
               type="text"
-              value={attachmentNote}
-              onChange={(e) => setAttachmentNote(e.target.value)}
-              placeholder="Contoh: Link materi atau Kode Quiz Game"
+              value={linkUrl}
+              onChange={(e) => setLinkUrl(e.target.value)}
+              placeholder="Contoh: https://youtube.com/... atau link referensi"
               className="w-full px-4 py-2.5 bg-[#0b1026] border border-cyan-500/30 rounded-xl text-sm text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400"
             />
+          </div>
+
+          {/* Input Upload Multi-File (Maksimal 10 File) */}
+          <div>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="flex items-center gap-1.5 text-xs font-bold text-gray-300">
+                <UploadCloud className="w-3.5 h-3.5 text-cyan-400" />
+                Lampiran File / Foto / Dokumen (Opsional)
+              </label>
+              <span className="text-[11px] font-bold text-cyan-300">
+                {selectedFiles.length} / {MAX_TEACHER_FILES} file
+              </span>
+            </div>
+
+            {selectedFiles.length < MAX_TEACHER_FILES && (
+              <label className="flex flex-col items-center justify-center w-full py-4 px-3 rounded-xl border-2 border-dashed border-cyan-500/30 bg-[#0b1026]/80 cursor-pointer hover:border-cyan-400 transition-colors">
+                <UploadCloud className="w-6 h-6 text-cyan-400 mb-1" />
+                <span className="text-xs font-medium text-gray-200 text-center">
+                  Klik untuk pilih file (bisa pilih banyak sekaligus, maks. 10
+                  file)
+                </span>
+                <span className="text-[10px] text-gray-500 mt-0.5">
+                  Mendukung Foto, PDF, Word, Excel, PPT, ZIP, TXT
+                </span>
+                <input
+                  type="file"
+                  multiple
+                  onChange={handleFilesChange}
+                  className="hidden"
+                />
+              </label>
+            )}
+
+            {selectedFiles.length > 0 && (
+              <div className="mt-2.5 space-y-2 max-h-48 overflow-y-auto pr-1">
+                {selectedFiles.map((item, idx) => (
+                  <div
+                    key={`${item.file.name}-${idx}`}
+                    className="flex items-center justify-between gap-2.5 rounded-xl border border-cyan-500/25 bg-[#0b1026] p-2.5"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      {item.previewUrl ? (
+                        <img
+                          src={item.previewUrl}
+                          alt={item.file.name}
+                          className="w-10 h-10 rounded-lg object-cover border border-white/10 shrink-0"
+                        />
+                      ) : (
+                        <div className="w-10 h-10 rounded-lg bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center shrink-0">
+                          <FileText className="w-5 h-5 text-cyan-300" />
+                        </div>
+                      )}
+
+                      <div className="min-w-0">
+                        <p className="text-xs font-semibold text-white truncate">
+                          {item.file.name}
+                        </p>
+                        <p className="text-[10px] text-gray-400">
+                          {(item.file.size / 1024).toFixed(1)} KB
+                        </p>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveFile(idx)}
+                      title="Hapus file"
+                      className="p-1.5 rounded-lg text-red-400 hover:bg-red-500/15 hover:text-red-300 shrink-0"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="pt-2 flex items-center justify-end gap-2">

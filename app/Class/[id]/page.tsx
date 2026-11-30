@@ -64,14 +64,18 @@ function ClassDetailContent() {
   const [contents, setContents] = useState<ClassContentItem[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
 
-  const initialTab = (searchParams.get('tab') as 'forum' | 'tugas' | 'orang') || 'forum';
-  const [activeTab, setActiveTab] = useState<'forum' | 'tugas' | 'orang'>(initialTab);
+  const initialTab =
+    (searchParams.get('tab') as 'forum' | 'tugas' | 'orang') || 'forum';
+  const [activeTab, setActiveTab] = useState<'forum' | 'tugas' | 'orang'>(
+    initialTab
+  );
   const [showClassInfo, setShowClassInfo] = useState<boolean>(false);
   const [copiedCode, setCopiedCode] = useState<boolean>(false);
 
   const [isQuizModalOpen, setIsQuizModalOpen] = useState<boolean>(false);
   const [contentModalOpen, setContentModalOpen] = useState<boolean>(false);
-  const [contentModalType, setContentModalType] = useState<ContentType>('Pengumuman');
+  const [contentModalType, setContentModalType] =
+    useState<ContentType>('Pengumuman');
 
   const fetchClassDetail = useCallback(async () => {
     try {
@@ -122,6 +126,12 @@ function ClassDetailContent() {
     navigator.clipboard.writeText(classItem.code);
     setCopiedCode(true);
     setTimeout(() => setCopiedCode(false), 2000);
+  };
+
+  const handleItemUpdated = (updatedItem: ClassContentItem) => {
+    setContents((prev) =>
+      prev.map((c) => (c.id === updatedItem.id ? updatedItem : c))
+    );
   };
 
   if (loading || !user || !classItem) {
@@ -237,9 +247,16 @@ function ClassDetailContent() {
 
                 {showClassInfo && (
                   <div className="mt-4 pt-3 border-t border-white/20 text-xs text-white/90 flex flex-wrap gap-4">
-                    <span>Pengajar: <strong>{classItem.teacherName}</strong></span>
-                    <span>Kode Kelas: <strong className="font-mono">{classItem.code}</strong></span>
-                    <span>Jumlah Siswa: <strong>{students.length}</strong></span>
+                    <span>
+                      Pengajar: <strong>{classItem.teacherName}</strong>
+                    </span>
+                    <span>
+                      Kode Kelas:{' '}
+                      <strong className="font-mono">{classItem.code}</strong>
+                    </span>
+                    <span>
+                      Jumlah Siswa: <strong>{students.length}</strong>
+                    </span>
                   </div>
                 )}
               </div>
@@ -248,14 +265,20 @@ function ClassDetailContent() {
                 <div className="md:col-span-1 space-y-4">
                   <div className="bg-[#151c36]/90 backdrop-blur-sm border border-cyan-500/30 rounded-2xl p-4 shadow-md">
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-xs font-bold text-gray-300">Kode kelas</span>
+                      <span className="text-xs font-bold text-gray-300">
+                        Kode kelas
+                      </span>
                       <button
                         type="button"
                         onClick={handleCopyCode}
                         className="p-1.5 rounded-lg hover:bg-white/10 text-cyan-300 transition-colors"
                         title="Salin Kode"
                       >
-                        {copiedCode ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
+                        {copiedCode ? (
+                          <Check className="w-4 h-4 text-emerald-400" />
+                        ) : (
+                          <Copy className="w-4 h-4" />
+                        )}
                       </button>
                     </div>
                     <p className="font-mono text-xl font-extrabold tracking-widest text-cyan-400">
@@ -278,7 +301,12 @@ function ClassDetailContent() {
                             className="p-2.5 rounded-xl bg-[#0b1026]/80 border border-white/10 hover:border-cyan-400/40 cursor-pointer transition-colors"
                           >
                             <span className="block text-[10px] font-bold text-amber-300">
-                              {task.type} {task.dueDate ? `• ${task.dueDate}` : ''}
+                              {task.type}{' '}
+                              {task.dueDate
+                                ? `• ${task.dueDate}${
+                                    task.dueTime ? ` (${task.dueTime})` : ''
+                                  }`
+                                : ''}
                             </span>
                             <p className="text-xs font-semibold text-white truncate mt-0.5">
                               {task.title}
@@ -295,7 +323,8 @@ function ClassDetailContent() {
                       </div>
                     ) : (
                       <p className="text-xs text-gray-400 leading-relaxed">
-                        Hore, tidak ada tugas atau ulangan yang perlu segera diselesaikan!
+                        Hore, tidak ada tugas atau ulangan yang perlu segera
+                        diselesaikan!
                       </p>
                     )}
                   </div>
@@ -350,7 +379,14 @@ function ClassDetailContent() {
                   {contents.length > 0 ? (
                     <div className="space-y-4">
                       {contents.map((item) => (
-                        <ClassContentCard key={item.id} item={item} />
+                        <ClassContentCard
+                          key={item.id}
+                          item={item}
+                          classId={classItem.id}
+                          currentUser={user}
+                          isTeacher={isTeacher}
+                          onUpdated={handleItemUpdated}
+                        />
                       ))}
                     </div>
                   ) : (
@@ -374,7 +410,9 @@ function ClassDetailContent() {
             <div className="space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-cyan-500/20">
                 <div>
-                  <h2 className="text-xl font-bold text-white">Materi, Tugas & Ulangan</h2>
+                  <h2 className="text-xl font-bold text-white">
+                    Materi, Tugas & Ulangan
+                  </h2>
                   <p className="text-xs text-gray-400 mt-0.5">
                     {isTeacher
                       ? 'Kelola bahan ajar, penugasan, dan evaluasi ulangan untuk kelas ini.'
@@ -417,7 +455,15 @@ function ClassDetailContent() {
               {classworkItems.length > 0 ? (
                 <div className="space-y-4">
                   {classworkItems.map((item) => (
-                    <ClassContentCard key={item.id} item={item} defaultExpanded />
+                    <ClassContentCard
+                      key={item.id}
+                      item={item}
+                      classId={classItem.id}
+                      currentUser={user}
+                      isTeacher={isTeacher}
+                      defaultExpanded
+                      onUpdated={handleItemUpdated}
+                    />
                   ))}
                 </div>
               ) : (
@@ -447,8 +493,12 @@ function ClassDetailContent() {
                     {classItem.teacherName.charAt(0).toUpperCase()}
                   </div>
                   <div>
-                    <p className="text-sm font-bold text-white">{classItem.teacherName}</p>
-                    <p className="text-xs text-gray-400 font-mono">@{classItem.teacherUsername}</p>
+                    <p className="text-sm font-bold text-white">
+                      {classItem.teacherName}
+                    </p>
+                    <p className="text-xs text-gray-400 font-mono">
+                      @{classItem.teacherUsername}
+                    </p>
                   </div>
                 </div>
               </div>
@@ -475,8 +525,12 @@ function ClassDetailContent() {
                             {student.name.charAt(0).toUpperCase()}
                           </div>
                           <div>
-                            <p className="text-sm font-bold text-white">{student.name}</p>
-                            <p className="text-xs text-gray-400 font-mono">@{student.username}</p>
+                            <p className="text-sm font-bold text-white">
+                              {student.name}
+                            </p>
+                            <p className="text-xs text-gray-400 font-mono">
+                              @{student.username}
+                            </p>
                           </div>
                         </div>
 
@@ -502,6 +556,8 @@ function ClassDetailContent() {
         initialType={contentModalType}
         isTeacher={isTeacher}
         classId={classItem.id}
+        authorName={user.name}
+        authorUsername={user.username}
         onClose={() => setContentModalOpen(false)}
         onCreated={(newItem) => setContents((prev) => [newItem, ...prev])}
       />

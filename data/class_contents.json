@@ -1,5 +1,81 @@
 [
   {
+    "id": "cnt_1796032868283_jeyl",
+    "classId": "cls_1796020934576",
+    "type": "Tugas",
+    "title": "Tugas 2",
+    "description": "tolong dikerjakan soal di PDF\r\n\r\ndan kumpul lewat PDF",
+    "authorName": "Mr. Manggo",
+    "authorUsername": "manggo",
+    "createdAt": "2026-11-30T10:01:08.283Z",
+    "dueDate": "2026-11-30",
+    "dueTime": "18:15",
+    "allowLateSubmission": false,
+    "attachments": [
+      {
+        "url": "/uploads/classes/1796032868282-4j6bs-2413014_Muhammad_Kausar_SIB5A_Tugas_4.pdf",
+        "name": "2413014 Muhammad Kausar SIB5A Tugas 4.pdf",
+        "type": "application/pdf",
+        "size": 508453
+      }
+    ],
+    "fileUrl": "/uploads/classes/1796032868282-4j6bs-2413014_Muhammad_Kausar_SIB5A_Tugas_4.pdf",
+    "fileName": "2413014 Muhammad Kausar SIB5A Tugas 4.pdf",
+    "fileType": "application/pdf",
+    "submissions": [
+      {
+        "studentUsername": "2413039",
+        "studentName": "Samuel G",
+        "files": [
+          {
+            "url": "/uploads/submissions/1796032938755-nui07-Evaluasi_Kontrol_Keamanan_Informasi_pada_Prototipe_Server_Organisasi_Non-Profit_Berdasarkan_ISOIEC_270012022_Remake.pdf",
+            "name": "Evaluasi Kontrol Keamanan Informasi pada Prototipe Server Organisasi Non-Profit Berdasarkan ISOIEC 270012022 Remake.pdf",
+            "type": "application/pdf",
+            "size": 215997
+          }
+        ],
+        "note": "ini pak tolol",
+        "submittedAt": "2026-11-30T10:02:18.757Z",
+        "isLate": false,
+        "status": "returned",
+        "feedback": "ini mana penjelasanya dasar anak gongog",
+        "returnedAt": "2026-11-30T10:03:08.110Z"
+      }
+    ]
+  },
+  {
+    "id": "cnt_1796032116916_h2mr",
+    "classId": "cls_1796020934576",
+    "type": "Tugas",
+    "title": "Tugas 1",
+    "description": "Minimal win Streak 3 kali",
+    "authorName": "Mr. Manggo",
+    "authorUsername": "manggo",
+    "createdAt": "2026-11-30T09:48:36.916Z",
+    "dueDate": "2026-11-30",
+    "dueTime": "17:52",
+    "submissions": [
+      {
+        "studentUsername": "Kausar303",
+        "studentName": "Muhammad Kausar",
+        "files": [
+          {
+            "url": "/uploads/submissions/1796032184765-ayk1j-WhatsApp_Image_2026-11-30_at_16.08.45.jpeg",
+            "name": "WhatsApp Image 2026-11-30 at 16.08.45.jpeg",
+            "type": "image/jpeg",
+            "size": 149771
+          }
+        ],
+        "submittedAt": "2026-11-30T09:49:44.766Z",
+        "isLate": false,
+        "status": "accepted",
+        "grade": 50,
+        "feedback": "apaan ini lol nggak jelas",
+        "gradedAt": "2026-11-30T09:51:02.927Z"
+      }
+    ]
+  },
+  {
     "id": "cnt_1796023060602",
     "classId": "cls_1796022925288",
     "type": "Pengumuman",
