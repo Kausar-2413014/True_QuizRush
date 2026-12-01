@@ -24,19 +24,21 @@ import {
   Zap,
 } from 'lucide-react';
 import Background from '@/app/Login/components/Background';
-import QuizFileImportExportBar from './components/QuizFileImportExportBar'; // [BARU 1/3]
+import QuizFileImportExportBar from './components/QuizFileImportExportBar';
 import DashboardNavbar from '@/app/Dashboard/components/DashboardNavbar';
 import { UserData } from '@/app/Dashboard/components/UserProfileCard';
 import CreateQuizModal from '@/app/Dashboard/components/CreateQuizModal';
 import { trackAchievement } from '@/app/utils/trackAchievement';
 import {
   ALL_POWERUPS,
+  LatihanMiniGameMode,
   LatihanTimeMode,
   QuestionType,
   QuizMode,
   QuizQuestion,
 } from './types';
 import PowerUpManager from './components/PowerUpManager';
+import MiniGameManager from './components/MiniGameManager';
 import QuestionEditorCard from './components/QuestionEditorCard';
 
 function createEmptyQuestion(
@@ -52,8 +54,9 @@ function createEmptyQuestion(
     referenceKeywords: [],
     keywordMatchMode: 'any',
     essaySampleAnswer: '',
-    timeLimitSeconds: defaultSeconds,
+    timeLimitSeconds: Math.max(5, Number(defaultSeconds) || 30),
     basePoints: 100,
+    miniGameId: 'auto',
   };
 }
 
@@ -92,11 +95,6 @@ function CreateQuizBuilderContent() {
     searchParams.get('type') === 'Ulangan' ? 'Ulangan' : 'Latihan';
   const [quizMode, setQuizMode] = useState<QuizMode>(initialParamType);
 
-  // Daftar Soal (1 hingga tak terhingga)
-  const [questions, setQuestions] = useState<QuizQuestion[]>([
-    createEmptyQuestion('PG', 30),
-  ]);
-
   // Pengaturan Kustom: QUIZ LATIHAN
   const [latihanTimeMode, setLatihanTimeMode] =
     useState<LatihanTimeMode>('per_question');
@@ -105,6 +103,17 @@ function CreateQuizBuilderContent() {
   const [latihanTotalMinutes, setLatihanTotalMinutes] = useState<number>(15);
   const [powerUpsEnabled, setPowerUpsEnabled] = useState<boolean>(true);
   const [bannedPowerUpIds, setBannedPowerUpIds] = useState<string[]>([]);
+
+  // Daftar Soal (1 hingga tak terhingga)
+  const [questions, setQuestions] = useState<QuizQuestion[]>([
+    createEmptyQuestion('PG', 30),
+  ]);
+
+  // Pengaturan Mini-Game Interaktif (Khusus Quiz Latihan)
+  const [miniGamesEnabled, setMiniGamesEnabled] = useState<boolean>(true);
+  const [miniGameMode, setMiniGameMode] =
+    useState<LatihanMiniGameMode>('random_pool');
+  const [disabledMiniGameIds, setDisabledMiniGameIds] = useState<string[]>([]);
 
   // Pengaturan Kustom: QUIZ ULANGAN
   const [ulanganTotalMinutes, setUlanganTotalMinutes] = useState<number>(45);
@@ -165,18 +174,35 @@ function CreateQuizBuilderContent() {
   const isTeacher = user.role === 'Teacher';
   const isLatihan = quizMode === 'Latihan';
 
+  const getSafeDefaultSeconds = () =>
+    Math.min(600, Math.max(5, Number(defaultQuestionSeconds) || 30));
+
   const handleAddQuestion = (type: QuestionType) => {
     setQuestions((prev) => [
       ...prev,
-      createEmptyQuestion(type, defaultQuestionSeconds),
+      createEmptyQuestion(type, getSafeDefaultSeconds()),
     ]);
   };
 
   const handleUpdateQuestion = (index: number, updated: QuizQuestion) => {
-    setQuestions((prev) => prev.map((q, i) => (i === index ? updated : q)));
+    const safeDefault = getSafeDefaultSeconds();
+    setQuestions((prev) =>
+      prev.map((q, i) =>
+        i === index
+          ? {
+              ...updated,
+              timeLimitSeconds: Math.max(
+                5,
+                Number(updated.timeLimitSeconds) || safeDefault
+              ),
+            }
+          : q
+      )
+    );
   };
 
   const handleDuplicateQuestion = (index: number) => {
+    const safeDefault = getSafeDefaultSeconds();
     setQuestions((prev) => {
       const target = prev[index];
       const copy: QuizQuestion = {
@@ -184,6 +210,10 @@ function CreateQuizBuilderContent() {
         id: `q-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
         options: [...target.options] as [string, string, string, string],
         referenceKeywords: [...target.referenceKeywords],
+        timeLimitSeconds: Math.max(
+          5,
+          Number(target.timeLimitSeconds) || safeDefault
+        ),
       };
       const next = [...prev];
       next.splice(index + 1, 0, copy);
@@ -196,11 +226,19 @@ function CreateQuizBuilderContent() {
     setQuestions((prev) => prev.filter((_, i) => i !== index));
   };
 
-  // [BARU 2/3] Handler impor file soal
   const handleImportAppend = (
     imported: QuizQuestion[],
     meta?: { title?: string; subject?: string }
   ) => {
+    const safeDefault = getSafeDefaultSeconds();
+    const normalizedImported = imported.map((q) => ({
+      ...q,
+      timeLimitSeconds:
+        defaultQuestionSeconds !== 30
+          ? safeDefault
+          : Math.max(5, Number(q.timeLimitSeconds) || safeDefault),
+    }));
+
     setQuestions((prev) => {
       const isSingleEmptyPlaceholder =
         prev.length === 1 &&
@@ -208,7 +246,9 @@ function CreateQuizBuilderContent() {
         prev[0].options.every((o) => !o.trim()) &&
         prev[0].referenceKeywords.length === 0;
 
-      return isSingleEmptyPlaceholder ? imported : [...prev, ...imported];
+      return isSingleEmptyPlaceholder
+        ? normalizedImported
+        : [...prev, ...normalizedImported];
     });
 
     if (!title.trim() && meta?.title) setTitle(meta.title);
@@ -219,13 +259,37 @@ function CreateQuizBuilderContent() {
     imported: QuizQuestion[],
     meta?: { title?: string; subject?: string }
   ) => {
-    setQuestions(imported);
+    const safeDefault = getSafeDefaultSeconds();
+    const normalizedImported = imported.map((q) => ({
+      ...q,
+      timeLimitSeconds:
+        defaultQuestionSeconds !== 30
+          ? safeDefault
+          : Math.max(5, Number(q.timeLimitSeconds) || safeDefault),
+    }));
+
+    setQuestions(normalizedImported);
     if (!title.trim() && meta?.title) setTitle(meta.title);
     if (!subject.trim() && meta?.subject) setSubject(meta.subject);
   };
 
-  const handleApplyDefaultQuestionSeconds = (seconds: number) => {
-    const safeSec = Math.max(5, seconds || 30);
+  const handleApplyDefaultQuestionSeconds = (rawVal: string) => {
+    const parsed = parseInt(rawVal, 10);
+    if (Number.isNaN(parsed)) {
+      setDefaultQuestionSeconds(0);
+      return;
+    }
+    const clamped = Math.min(600, Math.max(1, parsed));
+    setDefaultQuestionSeconds(clamped);
+
+    const effectiveSec = Math.max(5, clamped);
+    setQuestions((prev) =>
+      prev.map((q) => ({ ...q, timeLimitSeconds: effectiveSec }))
+    );
+  };
+
+  const handleBlurDefaultQuestionSeconds = () => {
+    const safeSec = getSafeDefaultSeconds();
     setDefaultQuestionSeconds(safeSec);
     setQuestions((prev) =>
       prev.map((q) => ({ ...q, timeLimitSeconds: safeSec }))
@@ -241,6 +305,15 @@ function CreateQuizBuilderContent() {
         return prev;
       }
       return [...prev, powerUpId];
+    });
+  };
+
+  const handleToggleMiniGame = (miniGameId: string) => {
+    setDisabledMiniGameIds((prev) => {
+      if (prev.includes(miniGameId)) {
+        return prev.filter((id) => id !== miniGameId);
+      }
+      return [...prev, miniGameId];
     });
   };
 
@@ -276,6 +349,16 @@ function CreateQuizBuilderContent() {
       }
     }
 
+    const safeDefaultSec = getSafeDefaultSeconds();
+
+    const normalizedQuestions: QuizQuestion[] = questions.map((q) => ({
+      ...q,
+      timeLimitSeconds:
+        Number(q.timeLimitSeconds) >= 5
+          ? Number(q.timeLimitSeconds)
+          : safeDefaultSec,
+    }));
+
     setSaving(true);
     try {
       const payload = {
@@ -286,11 +369,11 @@ function CreateQuizBuilderContent() {
         authorUsername: user.username,
         authorName: user.name,
         authorRole: user.role,
-        questions,
+        questions: normalizedQuestions,
         latihanSettings: isLatihan
           ? {
               timeMode: latihanTimeMode,
-              defaultQuestionSeconds,
+              defaultQuestionSeconds: safeDefaultSec,
               totalQuizMinutes: latihanTotalMinutes,
               powerUpsEnabled,
               bannedPowerUpIds,
@@ -299,6 +382,9 @@ function CreateQuizBuilderContent() {
               allowInventorySave: true as const,
               hasPoints: true as const,
               hasGrade: true as const,
+              miniGamesEnabled,
+              miniGameMode,
+              disabledMiniGameIds,
             }
           : undefined,
         ulanganSettings: !isLatihan
@@ -324,7 +410,7 @@ function CreateQuizBuilderContent() {
       if (res.ok && data.quiz) {
         await trackAchievement('quiz_created', data.quiz.id);
         alert(
-          `Quiz ${data.quiz.mode} "${data.quiz.title}" (${questions.length} soal) berhasil disimpan!`
+          `Quiz ${data.quiz.mode} "${data.quiz.title}" (${normalizedQuestions.length} soal, Kode: ${data.quiz.gameCode}) berhasil disimpan!`
         );
         router.push('/Dashboard');
       } else {
@@ -487,12 +573,12 @@ function CreateQuizBuilderContent() {
                 </div>
               </div>
 
-              {/* [BARU 3/3] Panel Impor & Ekspor File Khusus (.qrquiz & .csv) */}
+              {/* Panel Impor & Ekspor File Khusus (.qrquiz & .csv) */}
               <QuizFileImportExportBar
                 questions={questions}
                 quizTitle={title}
                 quizSubject={subject}
-                defaultQuestionSeconds={defaultQuestionSeconds}
+                defaultQuestionSeconds={getSafeDefaultSeconds()}
                 onImportAppend={handleImportAppend}
                 onImportReplace={handleImportReplace}
               />
@@ -508,6 +594,8 @@ function CreateQuizBuilderContent() {
                     showPerQuestionTimer={
                       isLatihan && latihanTimeMode === 'per_question'
                     }
+                    miniGamesEnabled={isLatihan && miniGamesEnabled}
+                    disabledMiniGameIds={disabledMiniGameIds}
                     canDelete={questions.length > 1}
                     onChange={(updated) => handleUpdateQuestion(idx, updated)}
                     onDuplicate={() => handleDuplicateQuestion(idx)}
@@ -619,15 +707,21 @@ function CreateQuizBuilderContent() {
                               type="number"
                               min={5}
                               max={600}
-                              value={defaultQuestionSeconds}
+                              value={defaultQuestionSeconds || ''}
                               onChange={(e) =>
-                                handleApplyDefaultQuestionSeconds(
-                                  Number(e.target.value)
-                                )
+                                handleApplyDefaultQuestionSeconds(e.target.value)
                               }
+                              onBlur={handleBlurDefaultQuestionSeconds}
                               className="w-16 px-2.5 py-1.5 rounded-xl bg-[#151c36] border border-cyan-400/40 text-xs font-extrabold text-cyan-200 text-center focus:outline-none"
                             />
                             <span className="text-xs text-gray-400">detik</span>
+                            <button
+                              type="button"
+                              onClick={handleBlurDefaultQuestionSeconds}
+                              className="px-2.5 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/50 text-[11px] font-extrabold text-cyan-200 cursor-pointer"
+                            >
+                              Terapkan
+                            </button>
                           </div>
                         </div>
                       ) : (
@@ -686,7 +780,18 @@ function CreateQuizBuilderContent() {
                     </div>
                   </div>
 
-                  {/* 2. MANAJEMEN 12 POWER-UPS */}
+                  {/* 2. MINI-GAME INTERAKTIF (KHUSUS LATIHAN) */}
+                  <MiniGameManager
+                    enabled={miniGamesEnabled}
+                    mode={miniGameMode}
+                    disabledIds={disabledMiniGameIds}
+                    onToggleEnabled={setMiniGamesEnabled}
+                    onChangeMode={setMiniGameMode}
+                    onToggleGame={handleToggleMiniGame}
+                    onEnableAll={() => setDisabledMiniGameIds([])}
+                  />
+
+                  {/* 3. MANAJEMEN 12 POWER-UPS */}
                   <PowerUpManager
                     enabled={powerUpsEnabled}
                     bannedIds={bannedPowerUpIds}
@@ -790,7 +895,7 @@ function CreateQuizBuilderContent() {
                       <Zap className="w-4 h-4 text-rose-400 shrink-0" />
                       <div>
                         <span className="text-xs font-extrabold text-rose-200 block">
-                          Tanpa Power-Ups
+                          Tanpa Power-Ups & Game
                         </span>
                         <span className="text-[10px] text-gray-400">
                           Dikunci nonaktif

@@ -12,14 +12,22 @@ import {
   X,
   Clock,
   Tag,
+  Gamepad2,
 } from 'lucide-react';
-import { QuestionType, QuizMode, QuizQuestion } from '../types';
+import {
+  ALL_MINIGAMES,
+  QuestionType,
+  QuizMode,
+  QuizQuestion,
+} from '../types';
 
 interface QuestionEditorCardProps {
   index: number;
   question: QuizQuestion;
   quizMode: QuizMode;
   showPerQuestionTimer: boolean;
+  miniGamesEnabled?: boolean;
+  disabledMiniGameIds?: string[];
   canDelete: boolean;
   onChange: (updated: QuizQuestion) => void;
   onDuplicate: () => void;
@@ -33,6 +41,8 @@ export default function QuestionEditorCard({
   question,
   quizMode,
   showPerQuestionTimer,
+  miniGamesEnabled = false,
+  disabledMiniGameIds = [],
   canDelete,
   onChange,
   onDuplicate,
@@ -40,11 +50,17 @@ export default function QuestionEditorCard({
 }: QuestionEditorCardProps) {
   const [keywordDraft, setKeywordDraft] = useState<string>('');
 
+  const compatibleMiniGames = ALL_MINIGAMES.filter(
+    (mg) =>
+      mg.targetType === question.type && !disabledMiniGameIds.includes(mg.id)
+  );
+
   const handleTypeSwitch = (nextType: QuestionType) => {
     if (nextType === question.type) return;
     onChange({
       ...question,
       type: nextType,
+      miniGameId: 'auto',
     });
   };
 
@@ -128,6 +144,37 @@ export default function QuestionEditorCard({
               <span>Esai</span>
             </button>
           </div>
+
+          {/* Pemilih Mini-Game Khusus Mode Latihan */}
+          {quizMode === 'Latihan' && miniGamesEnabled && (
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-purple-500/15 border border-purple-400/40 text-xs">
+              <Gamepad2 className="w-3.5 h-3.5 text-purple-300 shrink-0" />
+              <select
+                value={question.miniGameId || 'auto'}
+                onChange={(e) =>
+                  onChange({ ...question, miniGameId: e.target.value })
+                }
+                title="Pilih gaya mini-game untuk soal ini"
+                className="bg-transparent text-purple-200 font-bold text-[11px] focus:outline-none cursor-pointer"
+              >
+                <option value="auto" className="bg-[#0b1026] text-white">
+                  Mini-Game: Acak
+                </option>
+                <option value="none" className="bg-[#0b1026] text-gray-300">
+                  Normal (Tanpa Game)
+                </option>
+                {compatibleMiniGames.map((mg) => (
+                  <option
+                    key={mg.id}
+                    value={mg.id}
+                    className="bg-[#0b1026] text-white"
+                  >
+                    {mg.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
         </div>
 
         {/* Kontrol Waktu Per Soal (Khusus Latihan) & Aksi Kartu */}

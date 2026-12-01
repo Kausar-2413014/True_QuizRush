@@ -2,9 +2,11 @@ import { NextRequest, NextResponse } from 'next/server';
 import fs from 'fs/promises';
 import path from 'path';
 import {
+  ALL_MINIGAMES,
   ALL_POWERUPS,
   CreatedQuizRecord,
   QuizQuestion,
+  SchoolLevel,
 } from '@/app/Createquiz/types';
 
 const DATA_DIR = path.join(process.cwd(), 'data');
@@ -25,7 +27,6 @@ async function readQuizzes(): Promise<CreatedQuizRecord[]> {
     const raw = await fs.readFile(QUIZZES_FILE, 'utf-8');
     const parsed = JSON.parse(raw) as CreatedQuizRecord[];
 
-    // Pastikan kuis lama yang belum punya gameCode otomatis diberi kode 6 digit angka
     let updated = false;
     for (const q of parsed) {
       if (!q.gameCode || !/^\d{6}$/.test(q.gameCode)) {
@@ -110,38 +111,65 @@ export async function POST(req: NextRequest) {
     const safeMode =
       mode === 'Ulangan' && authorRole === 'Teacher' ? 'Ulangan' : 'Latihan';
 
+    const validSchoolLevels: SchoolLevel[] = ['SD', 'SMP', 'SMA'];
+    const safeSchoolLevel: SchoolLevel = validSchoolLevels.includes(
+      schoolLevel as SchoolLevel
+    )
+      ? (schoolLevel as SchoolLevel)
+      : 'SMP';
+
     const validPowerUpIds = new Set(ALL_POWERUPS.map((p) => p.id));
+    const validMiniGameIds = new Set(ALL_MINIGAMES.map((mg) => mg.id));
+
+    const fallbackDefaultQuestionSeconds = Math.max(
+      5,
+      Number(latihanSettings?.defaultQuestionSeconds) || 30
+    );
 
     const sanitizedQuestions: QuizQuestion[] = questions.map(
-      (q: QuizQuestion, idx: number) => ({
-        id: q.id || `q-${Date.now()}-${idx}`,
-        type: q.type === 'Esai' ? 'Esai' : 'PG',
-        prompt: String(q.prompt || '').trim(),
-        options:
-          Array.isArray(q.options) && q.options.length === 4
-            ? [
-                String(q.options[0] || ''),
-                String(q.options[1] || ''),
-                String(q.options[2] || ''),
-                String(q.options[3] || ''),
-              ]
-            : ['', '', '', ''],
-        correctOptionIndex:
-          typeof q.correctOptionIndex === 'number' &&
-          q.correctOptionIndex >= 0 &&
-          q.correctOptionIndex <= 3
-            ? q.correctOptionIndex
-            : 0,
-        referenceKeywords: Array.isArray(q.referenceKeywords)
-          ? q.referenceKeywords.map((k) => String(k).trim()).filter(Boolean)
-          : [],
-        keywordMatchMode: q.keywordMatchMode === 'all' ? 'all' : 'any',
-        essaySampleAnswer: q.essaySampleAnswer
-          ? String(q.essaySampleAnswer).trim()
-          : '',
-        timeLimitSeconds: Math.max(5, Number(q.timeLimitSeconds) || 30),
-        basePoints: safeMode === 'Latihan' ? 100 : 0,
-      })
+      (q: QuizQuestion, idx: number) => {
+        const parsedSec = Number(q.timeLimitSeconds);
+        const safeQuestionSeconds =
+          Number.isFinite(parsedSec) && parsedSec >= 5
+            ? parsedSec
+            : fallbackDefaultQuestionSeconds;
+
+        return {
+          id: q.id || `q-${Date.now()}-${idx}`,
+          type: q.type === 'Esai' ? 'Esai' : 'PG',
+          prompt: String(q.prompt || '').trim(),
+          options:
+            Array.isArray(q.options) && q.options.length === 4
+              ? [
+                  String(q.options[0] || ''),
+                  String(q.options[1] || ''),
+                  String(q.options[2] || ''),
+                  String(q.options[3] || ''),
+                ]
+              : ['', '', '', ''],
+          correctOptionIndex:
+            typeof q.correctOptionIndex === 'number' &&
+            q.correctOptionIndex >= 0 &&
+            q.correctOptionIndex <= 3
+              ? q.correctOptionIndex
+              : 0,
+          referenceKeywords: Array.isArray(q.referenceKeywords)
+            ? q.referenceKeywords.map((k) => String(k).trim()).filter(Boolean)
+            : [],
+          keywordMatchMode: q.keywordMatchMode === 'all' ? 'all' : 'any',
+          essaySampleAnswer: q.essaySampleAnswer
+            ? String(q.essaySampleAnswer).trim()
+            : '',
+          timeLimitSeconds: safeQuestionSeconds,
+          basePoints: safeMode === 'Latihan' ? 100 : 0,
+          miniGameId:
+            q.miniGameId === 'none' ||
+            q.miniGameId === 'auto' ||
+            (q.miniGameId && validMiniGameIds.has(q.miniGameId))
+              ? q.miniGameId
+              : 'auto',
+        };
+      }
     );
 
     const existing = await readQuizzes();
@@ -152,7 +180,7 @@ export async function POST(req: NextRequest) {
       gameCode,
       title: String(title).trim(),
       subject: String(subject).trim(),
-      schoolLevel: String(schoolLevel || 'SMP'),
+      schoolLevel: safeSchoolLevel,
       mode: safeMode,
       authorUsername: String(authorUsername),
       authorName: String(authorName || authorUsername),
@@ -165,10 +193,7 @@ export async function POST(req: NextRequest) {
                 latihanSettings?.timeMode === 'total_quiz'
                   ? 'total_quiz'
                   : 'per_question',
-              defaultQuestionSeconds: Math.max(
-                5,
-                Number(latihanSettings?.defaultQuestionSeconds) || 30
-              ),
+              defaultQuestionSeconds: fallbackDefaultQuestionSeconds,
               totalQuizMinutes: Math.max(
                 1,
                 Number(latihanSettings?.totalQuizMinutes) || 15
@@ -184,6 +209,20 @@ export async function POST(req: NextRequest) {
               allowInventorySave: true,
               hasPoints: true,
               hasGrade: true,
+              miniGamesEnabled: Boolean(
+                latihanSettings?.miniGamesEnabled ?? true
+              ),
+              miniGameMode:
+                latihanSettings?.miniGameMode === 'manual_per_question'
+                  ? 'manual_per_question'
+                  : 'random_pool',
+              disabledMiniGameIds: Array.isArray(
+                latihanSettings?.disabledMiniGameIds
+              )
+                ? latihanSettings.disabledMiniGameIds.filter((id: string) =>
+                    validMiniGameIds.has(id)
+                  )
+                : [],
             }
           : undefined,
       ulanganSettings:

@@ -5,13 +5,16 @@
     "claimedChallengeIds": [],
     "redeemedItems": [],
     "activity": {
-      "quizzesCreated": 2,
+      "quizzesCreated": 9,
       "gamesJoined": 0,
       "dailyClaims": 0,
-      "readMaterialIds": [],
+      "readMaterialIds": [
+        "cnt_1796022689652"
+      ],
       "joinedGameCodes": [],
       "activeDates": [
-        "2026-11-30"
+        "2026-11-30",
+        "2026-12-01"
       ]
     }
   }

@@ -1,157 +1,64 @@
 export type QuizMode = 'Latihan' | 'Ulangan';
+export type SchoolLevel = 'SD' | 'SMP' | 'SMA';
 export type QuestionType = 'PG' | 'Esai';
 export type LatihanTimeMode = 'per_question' | 'total_quiz';
+export type TimeMode = LatihanTimeMode;
+export type LatihanMiniGameMode = 'random_pool' | 'per_question' | (string & {});
+export type KeywordMatchMode = 'any' | 'all';
 
-export interface PowerUpDefinition {
+export interface MiniGameDefinition {
   id: string;
   name: string;
-  category: 'instant' | 'buff';
-  durationSeconds?: number;
+  targetType: QuestionType;
   badgeText: string;
   description: string;
 }
 
-export const ALL_POWERUPS: PowerUpDefinition[] = [
-  {
-    id: 'fifty_fifty',
-    name: '50:50 Eliminator',
-    category: 'instant',
-    badgeText: 'Instan • Bantuan',
-    description: 'Menghapus 2 opsi jawaban yang salah pada soal Pilihan Ganda.',
-  },
-  {
-    id: 'double_points',
-    name: 'Double Points (2x)',
-    category: 'buff',
-    durationSeconds: 30,
-    badgeText: 'Buff • 30 Detik',
-    description:
-      'Menggandakan 2x lipat perolehan point dari setiap jawaban benar selama 30 detik.',
-  },
-  {
-    id: 'freeze_time',
-    name: 'Freeze Time',
-    category: 'buff',
-    durationSeconds: 15,
-    badgeText: 'Buff • 15 Detik',
-    description:
-      'Membekukan timer hitung mundur selama 15 detik agar bisa berpikir tenang.',
-  },
-  {
-    id: 'extra_time',
-    name: 'Extra Time (+15s)',
-    category: 'instant',
-    badgeText: 'Instan • Waktu',
-    description:
-      'Menambahkan bonus waktu +15 detik ke timer soal atau timer kuis yang berjalan.',
-  },
-  {
-    id: 'streak_shield',
-    name: 'Streak Shield',
-    category: 'buff',
-    durationSeconds: 60,
-    badgeText: 'Buff • 1x Proteksi',
-    description:
-      'Melindungi streak jawaban benar agar tidak ter-reset saat salah menjawab 1 kali.',
-  },
-  {
-    id: 'keyword_hint',
-    name: 'Clue & Keyword Hint',
-    category: 'instant',
-    badgeText: 'Instan • Petunjuk',
-    description:
-      'Membuka petunjuk jawaban untuk PG atau 1 kata kunci acuan untuk soal Esai.',
-  },
-  {
-    id: 'triple_combo',
-    name: 'Triple Combo (3x)',
-    category: 'buff',
-    durationSeconds: 20,
-    badgeText: 'Buff • 20 Detik',
-    description:
-      'Mengalikan perolehan point menjadi 3x lipat selama durasi buff 20 detik.',
-  },
-  {
-    id: 'second_chance',
-    name: 'Second Chance',
-    category: 'buff',
-    durationSeconds: 45,
-    badgeText: 'Buff • 1 Soal',
-    description:
-      'Memberikan 1 kali kesempatan memilih ulang jika jawaban pertama salah.',
-  },
-  {
-    id: 'streak_booster',
-    name: 'Streak Surge (+2)',
-    category: 'instant',
-    badgeText: 'Instan • Streak',
-    description:
-      'Menambah +2 hitungan streak benar untuk mempercepat kemunculan Power-Up berikutnya.',
-  },
-  {
-    id: 'speed_overdrive',
-    name: 'Speed Overdrive',
-    category: 'buff',
-    durationSeconds: 25,
-    badgeText: 'Buff • 25 Detik',
-    description:
-      'Memberikan bonus +50% point kecepatan ekstra selama 25 detik.',
-  },
-  {
-    id: 'sniper_eliminate',
-    name: 'Sniper Hint (-1 Opsi)',
-    category: 'instant',
-    badgeText: 'Instan • Fokus',
-    description:
-      'Menghapus 1 opsi pengecoh terkuat dan menyoroti kata kunci inti pertanyaan.',
-  },
-  {
-    id: 'tactical_skip',
-    name: 'Tactical Skip',
-    category: 'instant',
-    badgeText: 'Instan • Lewati',
-    description:
-      'Melewati soal sulit tanpa memutus streak dan tetap mendapat point dasar.',
-  },
-];
+export interface PowerUpDefinition {
+  id: string;
+  name: string;
+  description: string;
+  durationSeconds?: number;
+}
 
 export interface QuizQuestion {
   id: string;
   type: QuestionType;
   prompt: string;
-  // Khusus PG
   options: [string, string, string, string];
   correctOptionIndex: number;
-  // Khusus Esai (beberapa kata/frasa acuan jawaban)
   referenceKeywords: string[];
-  keywordMatchMode: 'any' | 'all';
+  keywordMatchMode: KeywordMatchMode;
   essaySampleAnswer?: string;
-  // Waktu khusus soal (dipakai jika Latihan + per_question)
   timeLimitSeconds: number;
-  basePoints: number;
+  basePoints?: number;
+  miniGameId?: string;
 }
 
 export interface LatihanSettings {
   timeMode: LatihanTimeMode;
-  defaultQuestionSeconds: number;
+  defaultQuestionSeconds?: number;
   totalQuizMinutes: number;
   powerUpsEnabled: boolean;
   bannedPowerUpIds: string[];
-  correctStreakInterval: 3;
-  wrongPenaltyInterval: 5;
-  allowInventorySave: true;
-  hasPoints: true;
-  hasGrade: true;
+  correctStreakInterval?: number;
+  wrongPenaltyInterval?: number;
+  allowInventorySave?: boolean;
+  hasPoints?: boolean;
+  hasGrade?: boolean;
+  miniGamesEnabled?: boolean;
+  miniGameMode?: LatihanMiniGameMode;
+  disabledMiniGameIds?: string[];
 }
 
 export interface UlanganSettings {
   totalQuizMinutes: number;
-  powerUpsEnabled: false;
+  powerUpsEnabled?: boolean;
   allowSkipQuestion: boolean;
   allowDoubtfulMark: boolean;
   allowStudentViewGradeAfterFinish: boolean;
-  hasPoints: false;
-  hasGrade: true;
+  hasPoints?: boolean;
+  hasGrade?: boolean;
 }
 
 export interface CreatedQuizRecord {
@@ -159,13 +66,194 @@ export interface CreatedQuizRecord {
   gameCode: string;
   title: string;
   subject: string;
-  schoolLevel: string;
+  schoolLevel: SchoolLevel;
   mode: QuizMode;
   authorUsername: string;
   authorName: string;
-  authorRole: 'Teacher' | 'Student';
+  authorRole?: 'Teacher' | 'Student';
+  createdAt: string;
   questions: QuizQuestion[];
   latihanSettings?: LatihanSettings;
   ulanganSettings?: UlanganSettings;
-  createdAt: string;
 }
+
+export const ALL_MINIGAMES: MiniGameDefinition[] = [
+  // 9 MINI-GAMES PILIHAN GANDA (PG)
+  {
+    id: 'maze_pg',
+    name: 'Maze Runner Labirin',
+    targetType: 'PG',
+    badgeText: 'PG • Labirin 7x7',
+    description:
+      'Gerakkan karakter menembus labirin 7x7 menuju gerbang jawaban A, B, C, atau D.',
+  },
+  {
+    id: 'cut_wire_pg',
+    name: 'Defuse Cut-Wire Bom',
+    targetType: 'PG',
+    badgeText: 'PG • Jinakkan Bom',
+    description:
+      'Jinakkan bom waktu dengan memotong kabel berwarna yang terhubung ke jawaban benar.',
+  },
+  {
+    id: 'puzzle_pg',
+    name: 'Crystal Seal Breaker',
+    targetType: 'PG',
+    badgeText: 'PG • Segel Kristal',
+    description:
+      'Ketuk kartu jawaban 3 kali untuk memecahkan 3 segel kristal pelindung.',
+  },
+  {
+    id: 'meteor_shoot_pg',
+    name: 'Space Laser Turret',
+    targetType: 'PG',
+    badgeText: 'PG • Space Shooter',
+    description:
+      'Bidik dan tembak asteroid melayang bertuliskan jawaban benar dengan meriam laser.',
+  },
+  {
+    id: 'card_flip_pg',
+    name: 'Memory Flip Arena',
+    targetType: 'PG',
+    badgeText: 'PG • Kartu Memori',
+    description:
+      'Hafalkan posisi 4 kartu opsi sebelum tertutup lalu balik kartu jawaban yang tepat.',
+  },
+  {
+    id: 'safe_dial_pg',
+    name: 'Cyber Safe Dial',
+    targetType: 'PG',
+    badgeText: 'PG • Brankas Dial',
+    description:
+      'Putar kunci brankas digital ke sektor A, B, C, atau D lalu tekan Unlock.',
+  },
+  {
+    id: 'potion_mix_pg',
+    name: 'Alchemist Potion Lab',
+    targetType: 'PG',
+    badgeText: 'PG • Lab Alkimia',
+    description:
+      'Pilih ramuan elemen yang tepat untuk dituangkan ke dalam kuali alkimia.',
+  },
+  {
+    id: 'rhythm_catch_pg',
+    name: 'Cyber Gate Catcher',
+    targetType: 'PG',
+    badgeText: 'PG • Tangkap Energi',
+    description:
+      'Tangkap kapsul energi pada jalur A, B, C, atau D yang berisi jawaban benar.',
+  },
+  {
+    id: 'archery_target_pg',
+    name: 'Neon Archery Range',
+    targetType: 'PG',
+    badgeText: 'PG • Panahan Neon',
+    description:
+      'Bidik papan target panahan dan lepaskan panah cahaya ke jawaban benar.',
+  },
+
+  // 4 MINI-GAMES ESAI
+  {
+    id: 'cipher_lock_esai',
+    name: 'Vault Cracker Brankas',
+    targetType: 'Esai',
+    badgeText: 'Esai • Kode Brankas',
+    description:
+      'Susun kepingan huruf acak atau ketik kode kata kunci untuk membuka brankas.',
+  },
+  {
+    id: 'bridge_builder_esai',
+    name: 'Hologram Bridge Builder',
+    targetType: 'Esai',
+    badgeText: 'Esai • Jembatan Energi',
+    description:
+      'Ketik kata kunci jawaban untuk menyalakan segmen jembatan energi menuju portal.',
+  },
+  {
+    id: 'word_forge_esai',
+    name: 'Cyber Word Forge',
+    targetType: 'Esai',
+    badgeText: 'Esai • Tempa Kata',
+    description:
+      'Tempa jawaban dari potongan suku kata kunci di atas paron digital.',
+  },
+  {
+    id: 'rocket_launch_esai',
+    name: 'Rocket Fuel Ignition',
+    targetType: 'Esai',
+    badgeText: 'Esai • Roket Bahan Bakar',
+    description:
+      'Isi bahan bakar roket dengan mengetikkan kata kunci tepat lalu luncurkan roket.',
+  },
+];
+
+export const ALL_POWERUPS: PowerUpDefinition[] = [
+  {
+    id: 'fifty_fifty',
+    name: '50:50 Pangkas',
+    description:
+      'Menghilangkan 2 pilihan jawaban salah pada soal Pilihan Ganda.',
+  },
+  {
+    id: 'second_chance',
+    name: 'Second Chance',
+    description:
+      'Memberikan 1 kesempatan memilih ulang jika jawaban pertamamu salah.',
+  },
+  {
+    id: 'freeze_time',
+    name: 'Freeze Time',
+    description: 'Membekukan waktu hitung mundur selama 15 detik.',
+    durationSeconds: 15,
+  },
+  {
+    id: 'extra_time',
+    name: 'Extra Time +15s',
+    description: 'Menambahkan 15 detik ekstra pada timer soal saat ini.',
+  },
+  {
+    id: 'double_points',
+    name: 'Double Points 2x',
+    description: 'Menggandakan perolehan poin menjadi 2x selama 30 detik.',
+    durationSeconds: 30,
+  },
+  {
+    id: 'triple_points',
+    name: 'Triple Points 3x',
+    description: 'Melipatgandakan perolehan poin menjadi 3x selama 20 detik.',
+    durationSeconds: 20,
+  },
+  {
+    id: 'streak_shield',
+    name: 'Streak Shield',
+    description:
+      'Melindungi Streak beruntun agar tidak ter-reset saat menjawab salah.',
+  },
+  {
+    id: 'smart_hint',
+    name: 'Smart Hint',
+    description:
+      'Menampilkan petunjuk huruf awal jawaban benar pada soal aktif.',
+  },
+  {
+    id: 'auto_solve',
+    name: 'Auto Solve',
+    description:
+      'Langsung menjawab soal aktif secara otomatis dengan hasil benar.',
+  },
+  {
+    id: 'skip_question',
+    name: 'Tactical Skip',
+    description: 'Melewati soal sulit ke soal berikutnya tanpa memutus Streak.',
+  },
+  {
+    id: 'bonus_points',
+    name: 'Bonus +250 Poin',
+    description: 'Langsung menambahkan +250 Poin instan ke total skormu.',
+  },
+  {
+    id: 'streak_boost',
+    name: 'Streak & Time +',
+    description: 'Langsung menambah +1 Streak beruntun dan +10 detik waktu.',
+  },
+];

@@ -439,5 +439,100 @@ export async function PATCH(
     return NextResponse.json({ message: 'Komentar kelas ditambahkan.', item });
   }
 
+  // 7. EDIT KONTEN (MATERI, TUGAS, ULANGAN)
+  if (action === 'edit_content') {
+    const {
+      title,
+      description,
+      dueDate,
+      dueTime,
+      allowLateSubmission,
+      linkUrl,
+      linkedQuizCode,
+      linkedQuizTitle,
+      attachments,
+    } = body;
+
+    const cleanTitle = String(title || '').trim();
+    if (item.type !== 'Pengumuman' && !cleanTitle) {
+      return NextResponse.json(
+        { error: 'Judul konten tidak boleh kosong.' },
+        { status: 400 }
+      );
+    }
+
+    const updatedItem: ClassContentItem = {
+      ...item,
+      title: item.type === 'Pengumuman' ? 'Pengumuman' : cleanTitle,
+      description:
+        description !== undefined
+          ? String(description).trim()
+          : item.description,
+      dueDate:
+        item.type === 'Tugas' || item.type === 'Ulangan'
+          ? String(dueDate || '').trim() || undefined
+          : undefined,
+      dueTime:
+        item.type === 'Tugas' || item.type === 'Ulangan'
+          ? String(dueTime || '').trim() || undefined
+          : undefined,
+      allowLateSubmission:
+        item.type === 'Tugas' || item.type === 'Ulangan'
+          ? Boolean(allowLateSubmission)
+          : undefined,
+      linkUrl:
+        linkUrl !== undefined
+          ? String(linkUrl).trim() || undefined
+          : item.linkUrl,
+      ...(Array.isArray(attachments) ? { attachments } : {}),
+      ...(item.type === 'Ulangan'
+        ? {
+            linkedQuizCode:
+              linkedQuizCode !== undefined
+                ? String(linkedQuizCode).replace(/^#/, '').trim() || undefined
+                : item.linkedQuizCode,
+            linkedQuizTitle:
+              linkedQuizTitle !== undefined
+                ? String(linkedQuizTitle).trim() || undefined
+                : item.linkedQuizTitle,
+          }
+        : {}),
+    };
+
+    allContents[itemIdx] = updatedItem;
+    writeJson(CONTENTS_FILE, allContents);
+
+    return NextResponse.json({
+      message: `${item.type} berhasil diperbarui!`,
+      item: updatedItem,
+    });
+  }
+
+  // 8. HAPUS KONTEN (MATERI, TUGAS, ULANGAN)
+  if (action === 'delete_content') {
+    if (Array.isArray(item.attachments)) {
+      for (const att of item.attachments) {
+        if (att.url && att.url.startsWith('/uploads/class/')) {
+          const fullPath = path.join(UPLOAD_DIR, path.basename(att.url));
+          if (fs.existsSync(fullPath)) {
+            try {
+              fs.unlinkSync(fullPath);
+            } catch {
+              // Abaikan jika file tidak ditemukan
+            }
+          }
+        }
+      }
+    }
+
+    allContents.splice(itemIdx, 1);
+    writeJson(CONTENTS_FILE, allContents);
+
+    return NextResponse.json({
+      message: `${item.type} berhasil dihapus.`,
+      deletedId: contentId,
+    });
+  }
+
   return NextResponse.json({ error: 'Aksi tidak dikenali' }, { status: 400 });
 }

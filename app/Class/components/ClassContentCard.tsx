@@ -16,6 +16,8 @@ import {
   Lock,
   Eye,
   EyeOff,
+  Pencil,
+  Trash2,
 } from 'lucide-react';
 import {
   ClassContentItem,
@@ -36,6 +38,8 @@ interface ClassContentCardProps {
   isTeacher?: boolean;
   defaultExpanded?: boolean;
   onUpdated?: (updatedItem: ClassContentItem) => void;
+  onEdit?: (item: ClassContentItem) => void;
+  onDelete?: (item: ClassContentItem) => void;
 }
 
 const TYPE_STYLES: Record<
@@ -92,6 +96,8 @@ export default function ClassContentCard({
   currentUser,
   isTeacher = false,
   defaultExpanded = false,
+  onEdit,
+  onDelete,
 }: ClassContentCardProps) {
   const router = useRouter();
   const [expanded, setExpanded] = useState<boolean>(
@@ -257,7 +263,7 @@ export default function ClassContentCard({
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
           {dueDisplay && (
             <span
               className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0b1026] border text-[11px] font-semibold ${
@@ -297,6 +303,41 @@ export default function ClassContentCard({
             </>
           )}
 
+          {/* Tombol Edit & Hapus Khusus Pengajar pada Materi, Tugas, dan Ulangan */}
+          {isTeacher && item.type !== 'Pengumuman' && (
+            <>
+              {onEdit && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onEdit(item);
+                  }}
+                  title={`Edit ${item.type}`}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-[11px] font-bold text-amber-300 transition-colors cursor-pointer"
+                >
+                  <Pencil className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Edit</span>
+                </button>
+              )}
+
+              {onDelete && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onDelete(item);
+                  }}
+                  title={`Hapus ${item.type}`}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/40 text-[11px] font-bold text-rose-300 transition-colors cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Hapus</span>
+                </button>
+              )}
+            </>
+          )}
+
           {item.type !== 'Pengumuman' ? (
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-cyan-500/10 group-hover:bg-cyan-500/25 border border-cyan-400/30 text-[11px] font-bold text-cyan-300 transition-colors">
               <span className="hidden md:inline">
@@ -307,7 +348,7 @@ export default function ClassContentCard({
           ) : (
             <button
               type="button"
-              className="p-1.5 rounded-full text-gray-400 hover:text-white hover:bg-white/5"
+              className="p-1.5 rounded-full text-gray-400 hover:text-white hover:bg-white/5 cursor-pointer"
             >
               {expanded ? (
                 <ChevronUp className="w-4 h-4" />
@@ -329,7 +370,7 @@ export default function ClassContentCard({
             <button
               type="button"
               onClick={openDetailPage}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-xs font-bold text-cyan-300 transition-all"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-xs font-bold text-cyan-300 transition-all cursor-pointer"
             >
               <span>Komentar Kelas ({commentCount})</span>
               <ArrowUpRight className="w-3.5 h-3.5" />

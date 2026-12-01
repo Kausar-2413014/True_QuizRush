@@ -16,6 +16,7 @@ export interface QuizRushSpecialFile {
     keywordMatchMode?: 'any' | 'all';
     essaySampleAnswer?: string;
     timeLimitSeconds?: number;
+    miniGameId?: string;
   }>;
 }
 
@@ -43,9 +44,6 @@ function sanitizeFilename(raw: string, fallback: string): string {
   return cleaned || fallback;
 }
 
-/**
- * Ekspor daftar soal ke File Khusus QuizRush (.qrquiz)
- */
 export function exportQuestionsToQrQuiz(
   questions: QuizQuestion[],
   meta?: { title?: string; subject?: string }
@@ -67,6 +65,7 @@ export function exportQuestionsToQrQuiz(
       essaySampleAnswer:
         q.type === 'Esai' ? q.essaySampleAnswer || '' : undefined,
       timeLimitSeconds: q.timeLimitSeconds,
+      miniGameId: q.miniGameId || 'auto',
     })),
   };
 
@@ -77,9 +76,6 @@ export function exportQuestionsToQrQuiz(
   triggerFileDownload(blob, `${baseName}.qrquiz`);
 }
 
-/**
- * Unduh Template Kosong / Contoh File Khusus (.qrquiz)
- */
 export function downloadQrQuizTemplate(defaultSeconds = 30): void {
   const sampleQuestions: QuizQuestion[] = [
     {
@@ -97,6 +93,7 @@ export function downloadQrQuizTemplate(defaultSeconds = 30): void {
       keywordMatchMode: 'any',
       timeLimitSeconds: defaultSeconds,
       basePoints: 100,
+      miniGameId: 'cut_wire_pg',
     },
     {
       id: 'tpl-2',
@@ -111,6 +108,7 @@ export function downloadQrQuizTemplate(defaultSeconds = 30): void {
         'RAM berfungsi sebagai memori penyimpanan sementara untuk data dan program yang sedang aktif dijalankan prosesor.',
       timeLimitSeconds: defaultSeconds,
       basePoints: 100,
+      miniGameId: 'cipher_lock_esai',
     },
   ];
 
@@ -128,9 +126,6 @@ function escapeCsvCell(value: string): string {
   return str;
 }
 
-/**
- * Ekspor atau Unduh Template Spreadsheet (.csv) yang kompatibel dengan Excel
- */
 export function exportQuestionsToCsv(
   questions: QuizQuestion[],
   filenameBase = 'bank-soal-quizrush'
@@ -147,6 +142,7 @@ export function exportQuestionsToCsv(
     'Mode Kata Kunci (any/all)',
     'Contoh Jawaban Esai',
     'Waktu Detik',
+    'Mini-Game ID (auto/none/id)',
   ];
 
   const optionLetters = ['A', 'B', 'C', 'D'] as const;
@@ -163,13 +159,13 @@ export function exportQuestionsToCsv(
     q.type === 'Esai' ? q.keywordMatchMode : 'any',
     q.type === 'Esai' ? q.essaySampleAnswer || '' : '',
     String(q.timeLimitSeconds || 30),
+    q.miniGameId || 'auto',
   ]);
 
   const csvLines = [headers, ...rows].map((row) =>
     row.map(escapeCsvCell).join(',')
   );
 
-  // Tambahkan UTF-8 BOM agar Excel langsung membaca karakter dengan rapi
   const blob = new Blob(['\uFEFF' + csvLines.join('\r\n')], {
     type: 'text/csv;charset=utf-8',
   });
@@ -193,6 +189,7 @@ export function downloadCsvTemplate(defaultSeconds = 30): void {
       keywordMatchMode: 'any',
       timeLimitSeconds: defaultSeconds,
       basePoints: 100,
+      miniGameId: 'maze_pg',
     },
     {
       id: 'csv-2',
@@ -205,15 +202,13 @@ export function downloadCsvTemplate(defaultSeconds = 30): void {
       essaySampleAnswer: 'Keyboard dan mouse.',
       timeLimitSeconds: defaultSeconds,
       basePoints: 100,
+      miniGameId: 'bridge_builder_esai',
     },
   ];
 
   exportQuestionsToCsv(sampleQuestions, 'template-soal-quizrush');
 }
 
-/**
- * Parser CSV RFC-4180 dengan deteksi otomatis delimiter koma (,) atau titik koma (;)
- */
 function parseCsvRows(text: string): string[][] {
   const cleanText = text.replace(/^\uFEFF/, '').trim();
   if (!cleanText) return [];
@@ -309,6 +304,11 @@ function normalizeQuestionItem(
     Number(raw.timeLimitSeconds) || defaultSeconds
   );
 
+  const miniGameId =
+    typeof raw.miniGameId === 'string' && raw.miniGameId.trim()
+      ? raw.miniGameId.trim()
+      : 'auto';
+
   return {
     id: generateQuestionId(idx),
     type,
@@ -322,12 +322,10 @@ function normalizeQuestionItem(
       : '',
     timeLimitSeconds,
     basePoints: 100,
+    miniGameId,
   };
 }
 
-/**
- * Membaca & memvalidasi File Khusus (.qrquiz, .json, atau .csv) menjadi array QuizQuestion
- */
 export async function parseImportedQuizFile(
   file: File,
   defaultSeconds = 30
@@ -339,7 +337,6 @@ export async function parseImportedQuizFile(
   const fileName = file.name.toLowerCase();
   const content = await file.text();
 
-  // 1. Format File Khusus .qrquiz atau .json
   if (fileName.endsWith('.qrquiz') || fileName.endsWith('.json')) {
     let parsed: unknown;
     try {
@@ -384,7 +381,6 @@ export async function parseImportedQuizFile(
     };
   }
 
-  // 2. Format Spreadsheet .csv
   if (fileName.endsWith('.csv')) {
     const rows = parseCsvRows(content);
     if (rows.length < 2) {
@@ -396,7 +392,6 @@ export async function parseImportedQuizFile(
     const letterToIndex: Record<string, number> = { A: 0, B: 1, C: 2, D: 3 };
     const normalized: QuizQuestion[] = [];
 
-    // Lewati baris pertama (Header)
     for (let i = 1; i < rows.length; i++) {
       const cols = rows[i];
       const rawType = (cols[0] || 'PG').trim().toLowerCase();
@@ -409,6 +404,7 @@ export async function parseImportedQuizFile(
       const matchModeRaw = (cols[8] || 'any').trim().toLowerCase();
       const sampleAns = (cols[9] || '').trim();
       const timeSec = Math.max(5, Number(cols[10]) || defaultSeconds);
+      const miniGameId = (cols[11] || 'auto').trim() || 'auto';
 
       normalized.push({
         id: generateQuestionId(i),
@@ -432,6 +428,7 @@ export async function parseImportedQuizFile(
         essaySampleAnswer: isEssay ? sampleAns : '',
         timeLimitSeconds: timeSec,
         basePoints: 100,
+        miniGameId,
       });
     }
 

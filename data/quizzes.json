@@ -1,5 +1,3842 @@
 [
   {
+    "id": "quiz-1796116410426",
+    "gameCode": "728809",
+    "title": "Ulangan TKJ",
+    "subject": "TKJ",
+    "schoolLevel": "SMA",
+    "mode": "Ulangan",
+    "authorUsername": "manggo",
+    "authorName": "Mr. Manggo",
+    "authorRole": "Teacher",
+    "questions": [
+      {
+        "id": "q-1796116347981-0-iuhxb",
+        "type": "PG",
+        "prompt": "Hasil dari 5 + 3 adalah ....",
+        "options": [
+          "6",
+          "7",
+          "8",
+          "9"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 0,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796116347981-1-t7091",
+        "type": "PG",
+        "prompt": "Hasil dari 10 + 7 adalah ....",
+        "options": [
+          "15",
+          "16",
+          "17",
+          "18"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 0,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796116347981-2-14yit",
+        "type": "PG",
+        "prompt": "Hasil dari 12 + 8 adalah ....",
+        "options": [
+          "18",
+          "19",
+          "20",
+          "21"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 0,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796116347981-3-fhbmu",
+        "type": "PG",
+        "prompt": "Hasil dari 15 + 5 adalah ....",
+        "options": [
+          "15",
+          "20",
+          "25",
+          "30"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 0,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796116347981-4-54bu2",
+        "type": "PG",
+        "prompt": "Hasil dari 9 + 6 adalah ....",
+        "options": [
+          "13",
+          "14",
+          "15",
+          "16"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 0,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796116347981-5-2b1ul",
+        "type": "PG",
+        "prompt": "Hasil dari 20 + 15 adalah ....",
+        "options": [
+          "30",
+          "35",
+          "40",
+          "45"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 0,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796116347981-6-627bi",
+        "type": "PG",
+        "prompt": "Hasil dari 25 + 10 adalah ....",
+        "options": [
+          "30",
+          "35",
+          "40",
+          "45"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 0,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796116347981-7-282pi",
+        "type": "PG",
+        "prompt": "Hasil dari 30 + 25 adalah ....",
+        "options": [
+          "45",
+          "50",
+          "55",
+          "60"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 0,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796116347981-8-3cvfc",
+        "type": "PG",
+        "prompt": "Hasil dari 40 + 35 adalah ....",
+        "options": [
+          "65",
+          "70",
+          "75",
+          "80"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 0,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796116347981-9-edyqz",
+        "type": "PG",
+        "prompt": "Hasil dari 50 + 50 adalah ....",
+        "options": [
+          "90",
+          "95",
+          "100",
+          "110"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 0,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796116347981-10-qkc9g",
+        "type": "PG",
+        "prompt": "Hasil dari 8 - 3 adalah ....",
+        "options": [
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 0,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796116347981-11-kzgkz",
+        "type": "PG",
+        "prompt": "Hasil dari 15 - 7 adalah ....",
+        "options": [
+          "6",
+          "7",
+          "8",
+          "9"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 0,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796116347981-12-aekob",
+        "type": "PG",
+        "prompt": "Hasil dari 20 - 10 adalah ....",
+        "options": [
+          "5",
+          "10",
+          "15",
+          "20"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 0,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796116347981-13-975t2",
+        "type": "PG",
+        "prompt": "Hasil dari 25 - 5 adalah ....",
+        "options": [
+          "15",
+          "20",
+          "25",
+          "30"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 0,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796116347981-14-xr4ec",
+        "type": "PG",
+        "prompt": "Hasil dari 30 - 12 adalah ....",
+        "options": [
+          "16",
+          "17",
+          "18",
+          "19"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 0,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796116347981-15-ublpt",
+        "type": "PG",
+        "prompt": "Hasil dari 40 - 15 adalah ....",
+        "options": [
+          "20",
+          "25",
+          "30",
+          "35"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 0,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796116347981-16-380pb",
+        "type": "PG",
+        "prompt": "Hasil dari 50 - 25 adalah ....",
+        "options": [
+          "20",
+          "25",
+          "30",
+          "35"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 0,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796116347981-17-0mveb",
+        "type": "PG",
+        "prompt": "Hasil dari 75 - 30 adalah ....",
+        "options": [
+          "35",
+          "40",
+          "45",
+          "50"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 0,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796116347981-18-imyb3",
+        "type": "PG",
+        "prompt": "Hasil dari 100 - 45 adalah ....",
+        "options": [
+          "45",
+          "50",
+          "55",
+          "60"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 0,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796116347981-19-zef2f",
+        "type": "PG",
+        "prompt": "Hasil dari 90 - 35 adalah ....",
+        "options": [
+          "45",
+          "50",
+          "55",
+          "65"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 0,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796116347981-20-rkf5r",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 14 + 9!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "23",
+          "dua puluh tiga"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "23",
+        "timeLimitSeconds": 30,
+        "basePoints": 0,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796116347981-21-ah4h2",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 25 + 17!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "42",
+          "empat puluh dua"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "42",
+        "timeLimitSeconds": 30,
+        "basePoints": 0,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796116347981-22-31hh4",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 36 + 24!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "60",
+          "enam puluh"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "60",
+        "timeLimitSeconds": 30,
+        "basePoints": 0,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796116347981-23-ph4as",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 48 + 32!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "80",
+          "delapan puluh"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "80",
+        "timeLimitSeconds": 30,
+        "basePoints": 0,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796116347981-24-r1koh",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 75 + 25!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "100",
+          "seratus"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "100",
+        "timeLimitSeconds": 30,
+        "basePoints": 0,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796116347981-25-0eeii",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 18 - 9!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "9",
+          "sembilan"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "9",
+        "timeLimitSeconds": 30,
+        "basePoints": 0,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796116347981-26-cyfam",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 35 - 16!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "19",
+          "sembilan belas"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "19",
+        "timeLimitSeconds": 30,
+        "basePoints": 0,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796116347981-27-lm9o3",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 60 - 27!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "33",
+          "tiga puluh tiga"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "33",
+        "timeLimitSeconds": 30,
+        "basePoints": 0,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796116347981-28-bzz11",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 85 - 45!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "40",
+          "empat puluh"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "40",
+        "timeLimitSeconds": 30,
+        "basePoints": 0,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796116347981-29-6tqg2",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 100 - 65!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "35",
+          "tiga puluh lima"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "35",
+        "timeLimitSeconds": 30,
+        "basePoints": 0,
+        "miniGameId": "auto"
+      }
+    ],
+    "ulanganSettings": {
+      "totalQuizMinutes": 120,
+      "powerUpsEnabled": false,
+      "allowSkipQuestion": true,
+      "allowDoubtfulMark": true,
+      "allowStudentViewGradeAfterFinish": false,
+      "hasPoints": false,
+      "hasGrade": true
+    },
+    "createdAt": "2026-12-01T09:13:30.427Z"
+  },
+  {
+    "id": "quiz-1796115579874",
+    "gameCode": "604260",
+    "title": "Timer 1",
+    "subject": "contoh",
+    "schoolLevel": "SD",
+    "mode": "Latihan",
+    "authorUsername": "manggo",
+    "authorName": "Mr. Manggo",
+    "authorRole": "Teacher",
+    "questions": [
+      {
+        "id": "q-1796115551735-0-hg7c5",
+        "type": "PG",
+        "prompt": "Hasil dari 5 + 3 adalah ....",
+        "options": [
+          "6",
+          "7",
+          "8",
+          "9"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115551735-1-hyy6p",
+        "type": "PG",
+        "prompt": "Hasil dari 10 + 7 adalah ....",
+        "options": [
+          "15",
+          "16",
+          "17",
+          "18"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115551735-2-j8nrc",
+        "type": "PG",
+        "prompt": "Hasil dari 12 + 8 adalah ....",
+        "options": [
+          "18",
+          "19",
+          "20",
+          "21"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115551735-3-xbg2y",
+        "type": "PG",
+        "prompt": "Hasil dari 15 + 5 adalah ....",
+        "options": [
+          "15",
+          "20",
+          "25",
+          "30"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115551735-4-lw5hp",
+        "type": "PG",
+        "prompt": "Hasil dari 9 + 6 adalah ....",
+        "options": [
+          "13",
+          "14",
+          "15",
+          "16"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115551735-5-5kus5",
+        "type": "PG",
+        "prompt": "Hasil dari 20 + 15 adalah ....",
+        "options": [
+          "30",
+          "35",
+          "40",
+          "45"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115551735-6-ynekm",
+        "type": "PG",
+        "prompt": "Hasil dari 25 + 10 adalah ....",
+        "options": [
+          "30",
+          "35",
+          "40",
+          "45"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115551735-7-tr3l4",
+        "type": "PG",
+        "prompt": "Hasil dari 30 + 25 adalah ....",
+        "options": [
+          "45",
+          "50",
+          "55",
+          "60"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115551735-8-3fw49",
+        "type": "PG",
+        "prompt": "Hasil dari 40 + 35 adalah ....",
+        "options": [
+          "65",
+          "70",
+          "75",
+          "80"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115551735-9-zr0hd",
+        "type": "PG",
+        "prompt": "Hasil dari 50 + 50 adalah ....",
+        "options": [
+          "90",
+          "95",
+          "100",
+          "110"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115551735-10-4c2sw",
+        "type": "PG",
+        "prompt": "Hasil dari 8 - 3 adalah ....",
+        "options": [
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115551735-11-s0wxs",
+        "type": "PG",
+        "prompt": "Hasil dari 15 - 7 adalah ....",
+        "options": [
+          "6",
+          "7",
+          "8",
+          "9"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115551735-12-fzj85",
+        "type": "PG",
+        "prompt": "Hasil dari 20 - 10 adalah ....",
+        "options": [
+          "5",
+          "10",
+          "15",
+          "20"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115551735-13-ustkl",
+        "type": "PG",
+        "prompt": "Hasil dari 25 - 5 adalah ....",
+        "options": [
+          "15",
+          "20",
+          "25",
+          "30"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115551735-14-0qeq0",
+        "type": "PG",
+        "prompt": "Hasil dari 30 - 12 adalah ....",
+        "options": [
+          "16",
+          "17",
+          "18",
+          "19"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115551735-15-5smlv",
+        "type": "PG",
+        "prompt": "Hasil dari 40 - 15 adalah ....",
+        "options": [
+          "20",
+          "25",
+          "30",
+          "35"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115551735-16-244xy",
+        "type": "PG",
+        "prompt": "Hasil dari 50 - 25 adalah ....",
+        "options": [
+          "20",
+          "25",
+          "30",
+          "35"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115551735-17-hp9dp",
+        "type": "PG",
+        "prompt": "Hasil dari 75 - 30 adalah ....",
+        "options": [
+          "35",
+          "40",
+          "45",
+          "50"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115551735-18-zke54",
+        "type": "PG",
+        "prompt": "Hasil dari 100 - 45 adalah ....",
+        "options": [
+          "45",
+          "50",
+          "55",
+          "60"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115551735-19-bd8f6",
+        "type": "PG",
+        "prompt": "Hasil dari 90 - 35 adalah ....",
+        "options": [
+          "45",
+          "50",
+          "55",
+          "65"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115551735-20-mf038",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 14 + 9!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "23",
+          "dua puluh tiga"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "23",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115551735-21-4lqbp",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 25 + 17!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "42",
+          "empat puluh dua"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "42",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115551735-22-l9twd",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 36 + 24!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "60",
+          "enam puluh"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "60",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115551735-23-tiyxv",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 48 + 32!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "80",
+          "delapan puluh"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "80",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115551735-24-z5ogl",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 75 + 25!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "100",
+          "seratus"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "100",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115551735-25-m9zox",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 18 - 9!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "9",
+          "sembilan"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "9",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115551735-26-bz11h",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 35 - 16!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "19",
+          "sembilan belas"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "19",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115551735-27-14ht2",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 60 - 27!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "33",
+          "tiga puluh tiga"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "33",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115551735-28-csozd",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 85 - 45!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "40",
+          "empat puluh"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "40",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115551735-29-5wt70",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 100 - 65!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "35",
+          "tiga puluh lima"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "35",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      }
+    ],
+    "latihanSettings": {
+      "timeMode": "per_question",
+      "defaultQuestionSeconds": 60,
+      "totalQuizMinutes": 15,
+      "powerUpsEnabled": true,
+      "bannedPowerUpIds": [],
+      "correctStreakInterval": 3,
+      "wrongPenaltyInterval": 5,
+      "allowInventorySave": true,
+      "hasPoints": true,
+      "hasGrade": true,
+      "miniGamesEnabled": true,
+      "miniGameMode": "random_pool",
+      "disabledMiniGameIds": []
+    },
+    "createdAt": "2026-12-01T08:59:39.874Z"
+  },
+  {
+    "id": "quiz-1796115261919",
+    "gameCode": "375369",
+    "title": "contoh Sempurna 2",
+    "subject": "IPA",
+    "schoolLevel": "SD",
+    "mode": "Latihan",
+    "authorUsername": "manggo",
+    "authorName": "Mr. Manggo",
+    "authorRole": "Teacher",
+    "questions": [
+      {
+        "id": "q-1796115133945-0-u9ltr",
+        "type": "PG",
+        "prompt": "Hasil dari 5 + 3 adalah ....",
+        "options": [
+          "6",
+          "7",
+          "8",
+          "9"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115133945-1-8ivp6",
+        "type": "PG",
+        "prompt": "Hasil dari 10 + 7 adalah ....",
+        "options": [
+          "15",
+          "16",
+          "17",
+          "18"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115133945-2-kiefn",
+        "type": "PG",
+        "prompt": "Hasil dari 12 + 8 adalah ....",
+        "options": [
+          "18",
+          "19",
+          "20",
+          "21"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115133945-3-bsnv8",
+        "type": "PG",
+        "prompt": "Hasil dari 15 + 5 adalah ....",
+        "options": [
+          "15",
+          "20",
+          "25",
+          "30"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115133945-4-czqov",
+        "type": "PG",
+        "prompt": "Hasil dari 9 + 6 adalah ....",
+        "options": [
+          "13",
+          "14",
+          "15",
+          "16"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115133945-5-bmcet",
+        "type": "PG",
+        "prompt": "Hasil dari 20 + 15 adalah ....",
+        "options": [
+          "30",
+          "35",
+          "40",
+          "45"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115133945-6-qnx3f",
+        "type": "PG",
+        "prompt": "Hasil dari 25 + 10 adalah ....",
+        "options": [
+          "30",
+          "35",
+          "40",
+          "45"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115133945-7-btliw",
+        "type": "PG",
+        "prompt": "Hasil dari 30 + 25 adalah ....",
+        "options": [
+          "45",
+          "50",
+          "55",
+          "60"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115133945-8-0npov",
+        "type": "PG",
+        "prompt": "Hasil dari 40 + 35 adalah ....",
+        "options": [
+          "65",
+          "70",
+          "75",
+          "80"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115133945-9-p8j2g",
+        "type": "PG",
+        "prompt": "Hasil dari 50 + 50 adalah ....",
+        "options": [
+          "90",
+          "95",
+          "100",
+          "110"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115133945-10-shtbu",
+        "type": "PG",
+        "prompt": "Hasil dari 8 - 3 adalah ....",
+        "options": [
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115133945-11-w214t",
+        "type": "PG",
+        "prompt": "Hasil dari 15 - 7 adalah ....",
+        "options": [
+          "6",
+          "7",
+          "8",
+          "9"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115133945-12-iw4ko",
+        "type": "PG",
+        "prompt": "Hasil dari 20 - 10 adalah ....",
+        "options": [
+          "5",
+          "10",
+          "15",
+          "20"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115133945-13-0jyhr",
+        "type": "PG",
+        "prompt": "Hasil dari 25 - 5 adalah ....",
+        "options": [
+          "15",
+          "20",
+          "25",
+          "30"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115133945-14-yis4v",
+        "type": "PG",
+        "prompt": "Hasil dari 30 - 12 adalah ....",
+        "options": [
+          "16",
+          "17",
+          "18",
+          "19"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115133945-15-02u6t",
+        "type": "PG",
+        "prompt": "Hasil dari 40 - 15 adalah ....",
+        "options": [
+          "20",
+          "25",
+          "30",
+          "35"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115133945-16-t3cbm",
+        "type": "PG",
+        "prompt": "Hasil dari 50 - 25 adalah ....",
+        "options": [
+          "20",
+          "25",
+          "30",
+          "35"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115133945-17-2n4d8",
+        "type": "PG",
+        "prompt": "Hasil dari 75 - 30 adalah ....",
+        "options": [
+          "35",
+          "40",
+          "45",
+          "50"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115133945-18-xejmu",
+        "type": "PG",
+        "prompt": "Hasil dari 100 - 45 adalah ....",
+        "options": [
+          "45",
+          "50",
+          "55",
+          "60"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115133945-19-an3vv",
+        "type": "PG",
+        "prompt": "Hasil dari 90 - 35 adalah ....",
+        "options": [
+          "45",
+          "50",
+          "55",
+          "65"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115133945-20-b7t5e",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 14 + 9!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "23",
+          "dua puluh tiga"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "23",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115133945-21-7yot6",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 25 + 17!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "42",
+          "empat puluh dua"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "42",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115133945-22-mu88e",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 36 + 24!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "60",
+          "enam puluh"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "60",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115133945-23-41yhl",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 48 + 32!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "80",
+          "delapan puluh"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "80",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115133945-24-atcbw",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 75 + 25!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "100",
+          "seratus"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "100",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115133945-25-fq4e9",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 18 - 9!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "9",
+          "sembilan"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "9",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115133945-26-1jowa",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 35 - 16!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "19",
+          "sembilan belas"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "19",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115133945-27-us7o3",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 60 - 27!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "33",
+          "tiga puluh tiga"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "33",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115133945-28-e2bnr",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 85 - 45!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "40",
+          "empat puluh"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "40",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115133945-29-iq6m0",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 100 - 65!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "35",
+          "tiga puluh lima"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "35",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      }
+    ],
+    "latihanSettings": {
+      "timeMode": "per_question",
+      "defaultQuestionSeconds": 60,
+      "totalQuizMinutes": 15,
+      "powerUpsEnabled": true,
+      "bannedPowerUpIds": [],
+      "correctStreakInterval": 3,
+      "wrongPenaltyInterval": 5,
+      "allowInventorySave": true,
+      "hasPoints": true,
+      "hasGrade": true,
+      "miniGamesEnabled": true,
+      "miniGameMode": "random_pool",
+      "disabledMiniGameIds": []
+    },
+    "createdAt": "2026-12-01T08:54:21.919Z"
+  },
+  {
+    "id": "quiz-1796115082624",
+    "gameCode": "752685",
+    "title": "contoh Sempurna",
+    "subject": "IPA",
+    "schoolLevel": "SD",
+    "mode": "Latihan",
+    "authorUsername": "manggo",
+    "authorName": "Mr. Manggo",
+    "authorRole": "Teacher",
+    "questions": [
+      {
+        "id": "q-1796115063693-0-ric3h",
+        "type": "PG",
+        "prompt": "Hasil dari 5 + 3 adalah ....",
+        "options": [
+          "6",
+          "7",
+          "8",
+          "9"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115063693-1-n2vce",
+        "type": "PG",
+        "prompt": "Hasil dari 10 + 7 adalah ....",
+        "options": [
+          "15",
+          "16",
+          "17",
+          "18"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115063693-2-7czsd",
+        "type": "PG",
+        "prompt": "Hasil dari 12 + 8 adalah ....",
+        "options": [
+          "18",
+          "19",
+          "20",
+          "21"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115063693-3-9trjq",
+        "type": "PG",
+        "prompt": "Hasil dari 15 + 5 adalah ....",
+        "options": [
+          "15",
+          "20",
+          "25",
+          "30"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115063693-4-g4k2k",
+        "type": "PG",
+        "prompt": "Hasil dari 9 + 6 adalah ....",
+        "options": [
+          "13",
+          "14",
+          "15",
+          "16"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115063693-5-bfvm2",
+        "type": "PG",
+        "prompt": "Hasil dari 20 + 15 adalah ....",
+        "options": [
+          "30",
+          "35",
+          "40",
+          "45"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115063693-6-mifwr",
+        "type": "PG",
+        "prompt": "Hasil dari 25 + 10 adalah ....",
+        "options": [
+          "30",
+          "35",
+          "40",
+          "45"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115063693-7-g259r",
+        "type": "PG",
+        "prompt": "Hasil dari 30 + 25 adalah ....",
+        "options": [
+          "45",
+          "50",
+          "55",
+          "60"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115063693-8-669ug",
+        "type": "PG",
+        "prompt": "Hasil dari 40 + 35 adalah ....",
+        "options": [
+          "65",
+          "70",
+          "75",
+          "80"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115063693-9-w2efd",
+        "type": "PG",
+        "prompt": "Hasil dari 50 + 50 adalah ....",
+        "options": [
+          "90",
+          "95",
+          "100",
+          "110"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115063693-10-vr5ou",
+        "type": "PG",
+        "prompt": "Hasil dari 8 - 3 adalah ....",
+        "options": [
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115063693-11-8rjuo",
+        "type": "PG",
+        "prompt": "Hasil dari 15 - 7 adalah ....",
+        "options": [
+          "6",
+          "7",
+          "8",
+          "9"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115063693-12-jbnfy",
+        "type": "PG",
+        "prompt": "Hasil dari 20 - 10 adalah ....",
+        "options": [
+          "5",
+          "10",
+          "15",
+          "20"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115063693-13-3rxw5",
+        "type": "PG",
+        "prompt": "Hasil dari 25 - 5 adalah ....",
+        "options": [
+          "15",
+          "20",
+          "25",
+          "30"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115063693-14-17kf5",
+        "type": "PG",
+        "prompt": "Hasil dari 30 - 12 adalah ....",
+        "options": [
+          "16",
+          "17",
+          "18",
+          "19"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115063693-15-q24d4",
+        "type": "PG",
+        "prompt": "Hasil dari 40 - 15 adalah ....",
+        "options": [
+          "20",
+          "25",
+          "30",
+          "35"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115063693-16-zzo43",
+        "type": "PG",
+        "prompt": "Hasil dari 50 - 25 adalah ....",
+        "options": [
+          "20",
+          "25",
+          "30",
+          "35"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115063693-17-13kh1",
+        "type": "PG",
+        "prompt": "Hasil dari 75 - 30 adalah ....",
+        "options": [
+          "35",
+          "40",
+          "45",
+          "50"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115063693-18-v8dda",
+        "type": "PG",
+        "prompt": "Hasil dari 100 - 45 adalah ....",
+        "options": [
+          "45",
+          "50",
+          "55",
+          "60"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115063693-19-mgoz6",
+        "type": "PG",
+        "prompt": "Hasil dari 90 - 35 adalah ....",
+        "options": [
+          "45",
+          "50",
+          "55",
+          "65"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115063693-20-fmpzn",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 14 + 9!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "23",
+          "dua puluh tiga"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "23",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115063693-21-h2wxs",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 25 + 17!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "42",
+          "empat puluh dua"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "42",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115063693-22-elsy8",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 36 + 24!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "60",
+          "enam puluh"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "60",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115063693-23-5hdc0",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 48 + 32!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "80",
+          "delapan puluh"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "80",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115063693-24-0xq14",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 75 + 25!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "100",
+          "seratus"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "100",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115063693-25-ekd5t",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 18 - 9!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "9",
+          "sembilan"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "9",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115063693-26-im50r",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 35 - 16!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "19",
+          "sembilan belas"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "19",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115063693-27-jfsou",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 60 - 27!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "33",
+          "tiga puluh tiga"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "33",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115063693-28-0f5fr",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 85 - 45!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "40",
+          "empat puluh"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "40",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796115063693-29-tuzaa",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 100 - 65!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "35",
+          "tiga puluh lima"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "35",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      }
+    ],
+    "latihanSettings": {
+      "timeMode": "per_question",
+      "defaultQuestionSeconds": 60,
+      "totalQuizMinutes": 15,
+      "powerUpsEnabled": true,
+      "bannedPowerUpIds": [],
+      "correctStreakInterval": 3,
+      "wrongPenaltyInterval": 5,
+      "allowInventorySave": true,
+      "hasPoints": true,
+      "hasGrade": true,
+      "miniGamesEnabled": true,
+      "miniGameMode": "random_pool",
+      "disabledMiniGameIds": []
+    },
+    "createdAt": "2026-12-01T08:51:22.624Z"
+  },
+  {
+    "id": "quiz-1796111518124",
+    "gameCode": "602401",
+    "title": "contoh lebih",
+    "subject": "Penjumlahan dan Pengurangan dasar",
+    "schoolLevel": "SMP",
+    "mode": "Latihan",
+    "authorUsername": "manggo",
+    "authorName": "Mr. Manggo",
+    "authorRole": "Teacher",
+    "questions": [
+      {
+        "id": "q-1796111503911-0-1uak2",
+        "type": "PG",
+        "prompt": "Hasil dari 5 + 3 adalah ....",
+        "options": [
+          "6",
+          "7",
+          "8",
+          "9"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796111503911-1-ypqwv",
+        "type": "PG",
+        "prompt": "Hasil dari 10 + 7 adalah ....",
+        "options": [
+          "15",
+          "16",
+          "17",
+          "18"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796111503911-2-8ermi",
+        "type": "PG",
+        "prompt": "Hasil dari 12 + 8 adalah ....",
+        "options": [
+          "18",
+          "19",
+          "20",
+          "21"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796111503911-3-finb5",
+        "type": "PG",
+        "prompt": "Hasil dari 15 + 5 adalah ....",
+        "options": [
+          "15",
+          "20",
+          "25",
+          "30"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796111503911-4-fds6g",
+        "type": "PG",
+        "prompt": "Hasil dari 9 + 6 adalah ....",
+        "options": [
+          "13",
+          "14",
+          "15",
+          "16"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796111503911-5-76j2o",
+        "type": "PG",
+        "prompt": "Hasil dari 20 + 15 adalah ....",
+        "options": [
+          "30",
+          "35",
+          "40",
+          "45"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796111503911-6-h79hh",
+        "type": "PG",
+        "prompt": "Hasil dari 25 + 10 adalah ....",
+        "options": [
+          "30",
+          "35",
+          "40",
+          "45"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796111503911-7-en2hq",
+        "type": "PG",
+        "prompt": "Hasil dari 30 + 25 adalah ....",
+        "options": [
+          "45",
+          "50",
+          "55",
+          "60"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796111503911-8-de801",
+        "type": "PG",
+        "prompt": "Hasil dari 40 + 35 adalah ....",
+        "options": [
+          "65",
+          "70",
+          "75",
+          "80"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796111503911-9-ffo5y",
+        "type": "PG",
+        "prompt": "Hasil dari 50 + 50 adalah ....",
+        "options": [
+          "90",
+          "95",
+          "100",
+          "110"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796111503911-10-76xsn",
+        "type": "PG",
+        "prompt": "Hasil dari 8 - 3 adalah ....",
+        "options": [
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796111503911-11-n64h7",
+        "type": "PG",
+        "prompt": "Hasil dari 15 - 7 adalah ....",
+        "options": [
+          "6",
+          "7",
+          "8",
+          "9"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796111503911-12-q3uoz",
+        "type": "PG",
+        "prompt": "Hasil dari 20 - 10 adalah ....",
+        "options": [
+          "5",
+          "10",
+          "15",
+          "20"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796111503911-13-em67d",
+        "type": "PG",
+        "prompt": "Hasil dari 25 - 5 adalah ....",
+        "options": [
+          "15",
+          "20",
+          "25",
+          "30"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796111503911-14-lw5v6",
+        "type": "PG",
+        "prompt": "Hasil dari 30 - 12 adalah ....",
+        "options": [
+          "16",
+          "17",
+          "18",
+          "19"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796111503911-15-zmwvg",
+        "type": "PG",
+        "prompt": "Hasil dari 40 - 15 adalah ....",
+        "options": [
+          "20",
+          "25",
+          "30",
+          "35"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796111503911-16-wg8op",
+        "type": "PG",
+        "prompt": "Hasil dari 50 - 25 adalah ....",
+        "options": [
+          "20",
+          "25",
+          "30",
+          "35"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796111503911-17-99o8m",
+        "type": "PG",
+        "prompt": "Hasil dari 75 - 30 adalah ....",
+        "options": [
+          "35",
+          "40",
+          "45",
+          "50"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796111503911-18-muyny",
+        "type": "PG",
+        "prompt": "Hasil dari 100 - 45 adalah ....",
+        "options": [
+          "45",
+          "50",
+          "55",
+          "60"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796111503911-19-uor78",
+        "type": "PG",
+        "prompt": "Hasil dari 90 - 35 adalah ....",
+        "options": [
+          "45",
+          "50",
+          "55",
+          "65"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796111503912-20-57shn",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 14 + 9!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "23",
+          "dua puluh tiga"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "23",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796111503912-21-fsbdp",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 25 + 17!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "42",
+          "empat puluh dua"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "42",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796111503912-22-ixv0s",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 36 + 24!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "60",
+          "enam puluh"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "60",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796111503912-23-4ttha",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 48 + 32!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "80",
+          "delapan puluh"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "80",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796111503912-24-xb8t2",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 75 + 25!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "100",
+          "seratus"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "100",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796111503912-25-p0fxz",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 18 - 9!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "9",
+          "sembilan"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "9",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796111503912-26-73uqf",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 35 - 16!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "19",
+          "sembilan belas"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "19",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796111503912-27-g1qfu",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 60 - 27!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "33",
+          "tiga puluh tiga"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "33",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796111503912-28-10ri2",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 85 - 45!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "40",
+          "empat puluh"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "40",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796111503912-29-sxfr3",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 100 - 65!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "35",
+          "tiga puluh lima"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "35",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      }
+    ],
+    "latihanSettings": {
+      "timeMode": "per_question",
+      "defaultQuestionSeconds": 60,
+      "totalQuizMinutes": 15,
+      "powerUpsEnabled": true,
+      "bannedPowerUpIds": [],
+      "correctStreakInterval": 3,
+      "wrongPenaltyInterval": 5,
+      "allowInventorySave": true,
+      "hasPoints": true,
+      "hasGrade": true
+    },
+    "createdAt": "2026-12-01T07:51:58.124Z"
+  },
+  {
+    "id": "quiz-1796108825358",
+    "gameCode": "536483",
+    "title": "Contoh Quiz Interaktif",
+    "subject": "Contoh",
+    "schoolLevel": "SMA",
+    "mode": "Latihan",
+    "authorUsername": "manggo",
+    "authorName": "Mr. Manggo",
+    "authorRole": "Teacher",
+    "questions": [
+      {
+        "id": "q-1796108778392-0-19j2a",
+        "type": "PG",
+        "prompt": "Hasil dari 5 + 3 adalah ....",
+        "options": [
+          "6",
+          "7",
+          "8",
+          "9"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796108778392-1-s5sxn",
+        "type": "PG",
+        "prompt": "Hasil dari 10 + 7 adalah ....",
+        "options": [
+          "15",
+          "16",
+          "17",
+          "18"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796108778392-2-iahu2",
+        "type": "PG",
+        "prompt": "Hasil dari 12 + 8 adalah ....",
+        "options": [
+          "18",
+          "19",
+          "20",
+          "21"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796108778392-3-0gx1i",
+        "type": "PG",
+        "prompt": "Hasil dari 15 + 5 adalah ....",
+        "options": [
+          "15",
+          "20",
+          "25",
+          "30"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796108778392-4-usavs",
+        "type": "PG",
+        "prompt": "Hasil dari 9 + 6 adalah ....",
+        "options": [
+          "13",
+          "14",
+          "15",
+          "16"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796108778392-5-v28hy",
+        "type": "PG",
+        "prompt": "Hasil dari 20 + 15 adalah ....",
+        "options": [
+          "30",
+          "35",
+          "40",
+          "45"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796108778392-6-v25f8",
+        "type": "PG",
+        "prompt": "Hasil dari 25 + 10 adalah ....",
+        "options": [
+          "30",
+          "35",
+          "40",
+          "45"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796108778392-7-5z52e",
+        "type": "PG",
+        "prompt": "Hasil dari 30 + 25 adalah ....",
+        "options": [
+          "45",
+          "50",
+          "55",
+          "60"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796108778392-8-bh7xn",
+        "type": "PG",
+        "prompt": "Hasil dari 40 + 35 adalah ....",
+        "options": [
+          "65",
+          "70",
+          "75",
+          "80"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796108778392-9-1ddaw",
+        "type": "PG",
+        "prompt": "Hasil dari 50 + 50 adalah ....",
+        "options": [
+          "90",
+          "95",
+          "100",
+          "110"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796108778392-10-fyd5c",
+        "type": "PG",
+        "prompt": "Hasil dari 8 - 3 adalah ....",
+        "options": [
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796108778392-11-o2ryq",
+        "type": "PG",
+        "prompt": "Hasil dari 15 - 7 adalah ....",
+        "options": [
+          "6",
+          "7",
+          "8",
+          "9"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796108778392-12-6hy23",
+        "type": "PG",
+        "prompt": "Hasil dari 20 - 10 adalah ....",
+        "options": [
+          "5",
+          "10",
+          "15",
+          "20"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796108778392-13-6nl10",
+        "type": "PG",
+        "prompt": "Hasil dari 25 - 5 adalah ....",
+        "options": [
+          "15",
+          "20",
+          "25",
+          "30"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796108778392-14-vdbus",
+        "type": "PG",
+        "prompt": "Hasil dari 30 - 12 adalah ....",
+        "options": [
+          "16",
+          "17",
+          "18",
+          "19"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796108778392-15-mhbx6",
+        "type": "PG",
+        "prompt": "Hasil dari 40 - 15 adalah ....",
+        "options": [
+          "20",
+          "25",
+          "30",
+          "35"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796108778392-16-vcb2q",
+        "type": "PG",
+        "prompt": "Hasil dari 50 - 25 adalah ....",
+        "options": [
+          "20",
+          "25",
+          "30",
+          "35"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796108778392-17-043y7",
+        "type": "PG",
+        "prompt": "Hasil dari 75 - 30 adalah ....",
+        "options": [
+          "35",
+          "40",
+          "45",
+          "50"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796108778392-18-uhc9f",
+        "type": "PG",
+        "prompt": "Hasil dari 100 - 45 adalah ....",
+        "options": [
+          "45",
+          "50",
+          "55",
+          "60"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796108778392-19-xotjy",
+        "type": "PG",
+        "prompt": "Hasil dari 90 - 35 adalah ....",
+        "options": [
+          "45",
+          "50",
+          "55",
+          "65"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796108778392-20-0bwj7",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 14 + 9!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "23",
+          "dua puluh tiga"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "23",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796108778392-21-diyw9",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 25 + 17!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "42",
+          "empat puluh dua"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "42",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796108778392-22-jnaab",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 36 + 24!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "60",
+          "enam puluh"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "60",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796108778392-23-u71jz",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 48 + 32!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "80",
+          "delapan puluh"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "80",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796108778392-24-6s9yh",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 75 + 25!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "100",
+          "seratus"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "100",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796108778392-25-kj5ce",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 18 - 9!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "9",
+          "sembilan"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "9",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796108778392-26-ylng9",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 35 - 16!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "19",
+          "sembilan belas"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "19",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796108778392-27-hcz5s",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 60 - 27!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "33",
+          "tiga puluh tiga"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "33",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796108778392-28-9jqcc",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 85 - 45!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "40",
+          "empat puluh"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "40",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796108778392-29-yuv3e",
+        "type": "Esai",
+        "prompt": "Hitunglah hasil dari 100 - 65!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "35",
+          "tiga puluh lima"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "35",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      }
+    ],
+    "latihanSettings": {
+      "timeMode": "per_question",
+      "defaultQuestionSeconds": 30,
+      "totalQuizMinutes": 15,
+      "powerUpsEnabled": true,
+      "bannedPowerUpIds": [],
+      "correctStreakInterval": 3,
+      "wrongPenaltyInterval": 5,
+      "allowInventorySave": true,
+      "hasPoints": true,
+      "hasGrade": true
+    },
+    "createdAt": "2026-12-01T07:07:05.358Z"
+  },
+  {
+    "id": "quiz-1796105326444",
+    "gameCode": "564434",
+    "title": "Belajar Jaringan",
+    "subject": "TKJ",
+    "schoolLevel": "SMA",
+    "mode": "Latihan",
+    "authorUsername": "manggo",
+    "authorName": "Mr. Manggo",
+    "authorRole": "Teacher",
+    "questions": [
+      {
+        "id": "q-1796105310664-0-xgef3",
+        "type": "PG",
+        "prompt": "Apa kepanjangan dari CPU?",
+        "options": [
+          "Central Processing Unit",
+          "Computer Personal Unit",
+          "Central Program Utility",
+          "Computer Processing User"
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796105310664-1-n8euw",
+        "type": "PG",
+        "prompt": "Perangkat keras komputer yang berfungsi untuk menghubungkan komputer ke jaringan adalah ...",
+        "options": [
+          "RAM",
+          "NIC (Network Interface Card)",
+          "Hard Disk",
+          "Power Supply"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796105310664-2-ixm3l",
+        "type": "PG",
+        "prompt": "Apa fungsi utama dari router dalam jaringan komputer?",
+        "options": [
+          "Menyimpan data",
+          "Mencetak dokumen",
+          "Menghubungkan beberapa jaringan",
+          "Menjalankan aplikasi"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796105310664-3-iu9as",
+        "type": "PG",
+        "prompt": "Berikut ini yang termasuk sistem operasi berbasis Linux adalah ...",
+        "options": [
+          "Windows 11",
+          "macOS",
+          "Ubuntu",
+          "Microsoft Office"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796105310664-4-rz4z9",
+        "type": "PG",
+        "prompt": "Apa kepanjangan dari LAN?",
+        "options": [
+          "Local Area Network",
+          "Large Access Network",
+          "Local Access Node",
+          "Long Area Network"
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796105310664-5-y3bd7",
+        "type": "PG",
+        "prompt": "Kabel yang umum digunakan untuk menghubungkan komputer ke jaringan LAN adalah ...",
+        "options": [
+          "HDMI",
+          "VGA",
+          "UTP",
+          "USB"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796105310664-6-nei1i",
+        "type": "PG",
+        "prompt": "Berapakah panjang alamat IPv4?",
+        "options": [
+          "16 bit",
+          "32 bit",
+          "64 bit",
+          "128 bit"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796105310664-7-igq5z",
+        "type": "PG",
+        "prompt": "Perangkat jaringan yang berfungsi menghubungkan beberapa perangkat dalam satu jaringan lokal adalah ...",
+        "options": [
+          "Switch",
+          "Scanner",
+          "Monitor",
+          "Printer"
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796105310664-8-tyz8s",
+        "type": "PG",
+        "prompt": "Perintah ping pada Command Prompt Windows digunakan untuk ...",
+        "options": [
+          "Menghapus file",
+          "Memeriksa koneksi jaringan",
+          "Mematikan komputer",
+          "Menginstal aplikasi"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796105310664-9-cax9t",
+        "type": "PG",
+        "prompt": "Protokol yang digunakan untuk mengakses website secara aman adalah ...",
+        "options": [
+          "FTP",
+          "HTTP",
+          "HTTPS",
+          "SMTP"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796105310664-10-ejlp3",
+        "type": "Esai",
+        "prompt": "Jelaskan pengertian jaringan komputer dan sebutkan minimal tiga manfaatnya!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "perangkat saling terhubung",
+          "berbagi file",
+          "berbagi data",
+          "printer bersama",
+          "berbagi koneksi internet",
+          "komunikasi antarperangkat"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "Jaringan komputer adalah sekumpulan komputer atau perangkat yang saling terhubung untuk berkomunikasi dan bertukar data. Manfaatnya antara lain berbagi file dan data, menggunakan printer bersama, memudahkan komunikasi, serta berbagi koneksi internet.",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796105310664-11-15vks",
+        "type": "Esai",
+        "prompt": "Jelaskan perbedaan antara LAN, MAN, dan WAN!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "LAN",
+          "wilayah kecil",
+          "MAN",
+          "satu kota",
+          "WAN",
+          "wilayah luas",
+          "antarnegara"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "LAN mencakup wilayah kecil seperti rumah, sekolah, atau kantor. MAN mencakup wilayah satu kota. WAN mencakup wilayah sangat luas, misalnya antarnegara atau benua.",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796105310664-12-tj3z9",
+        "type": "Esai",
+        "prompt": "Apa fungsi dari IP Address dalam jaringan komputer? Berikan satu contoh alamat IPv4!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "mengidentifikasi perangkat",
+          "alamat perangkat",
+          "berkomunikasi",
+          "192.168.1.10"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "IP Address adalah alamat yang digunakan untuk mengidentifikasi perangkat dalam jaringan agar perangkat dapat saling berkomunikasi. Contoh alamat IPv4: 192.168.1.10.",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796105310664-13-o2eyq",
+        "type": "Esai",
+        "prompt": "Jelaskan perbedaan fungsi perangkat jaringan Router, Switch, dan Hub!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "router menghubungkan jaringan",
+          "mengarahkan lalu lintas data",
+          "switch jaringan lokal",
+          "perangkat tujuan",
+          "hub semua port"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "Router menghubungkan jaringan yang berbeda dan mengarahkan lalu lintas data. Switch menghubungkan perangkat dalam jaringan lokal dan meneruskan data ke perangkat tujuan. Hub menghubungkan perangkat dan mengirimkan data ke semua port yang terhubung.",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      },
+      {
+        "id": "q-1796105310664-14-q6r3w",
+        "type": "Esai",
+        "prompt": "Mengapa keamanan jaringan komputer penting? Sebutkan minimal tiga cara untuk menjaga keamanan jaringan!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "melindungi data",
+          "akses tidak sah",
+          "password kuat",
+          "antivirus",
+          "firewall",
+          "memperbarui sistem",
+          "membatasi akses"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "Keamanan jaringan penting untuk melindungi data dan perangkat dari akses tidak sah serta serangan siber. Cara menjaganya antara lain menggunakan password kuat, memasang dan memperbarui antivirus, mengaktifkan firewall, memperbarui sistem operasi, dan membatasi akses jaringan.",
+        "timeLimitSeconds": 30,
+        "basePoints": 100
+      }
+    ],
+    "latihanSettings": {
+      "timeMode": "per_question",
+      "defaultQuestionSeconds": 30,
+      "totalQuizMinutes": 15,
+      "powerUpsEnabled": true,
+      "bannedPowerUpIds": [],
+      "correctStreakInterval": 3,
+      "wrongPenaltyInterval": 5,
+      "allowInventorySave": true,
+      "hasPoints": true,
+      "hasGrade": true
+    },
+    "createdAt": "2026-12-01T06:08:46.444Z"
+  },
+  {
     "id": "quiz-1796071728611",
     "gameCode": "759710",
     "title": "Ulangan TKJ dasar",

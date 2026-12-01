@@ -17,13 +17,23 @@ import {
   Loader2,
   CalendarClock,
   Lock,
+  X,
+  Save,
+  AlertTriangle,
+  Link2,
+  FileText,
+  Trash2,
 } from 'lucide-react';
 import Background from '@/app/Login/components/Background';
 import DashboardNavbar from '@/app/Dashboard/components/DashboardNavbar';
 import { UserData } from '@/app/Dashboard/components/UserProfileCard';
 import CreateQuizModal from '@/app/Dashboard/components/CreateQuizModal';
 import { ClassItem } from '@/app/api/classes/route';
-import { ClassContentItem, ContentType } from '@/app/api/classes/[id]/route';
+import {
+  AttachmentFile,
+  ClassContentItem,
+  ContentType,
+} from '@/app/api/classes/[id]/route';
 import ClassContentCard from '@/app/Class/components/ClassContentCard';
 import CreateClassContentModal from '@/app/Class/components/CreateClassContentModal';
 
@@ -31,6 +41,13 @@ interface EnrolledStudent {
   username: string;
   name: string;
   schoolLevel: string;
+}
+
+interface UlanganQuizOption {
+  gameCode: string;
+  title: string;
+  subject: string;
+  mode: string;
 }
 
 const BANNER_STYLES: Record<ClassItem['bannerTheme'], string> = {
@@ -76,6 +93,28 @@ function ClassDetailContent() {
   const [contentModalOpen, setContentModalOpen] = useState<boolean>(false);
   const [contentModalType, setContentModalType] =
     useState<ContentType>('Pengumuman');
+
+  // State Modal Edit Konten (Materi, Tugas, Ulangan)
+  const [editingItem, setEditingItem] = useState<ClassContentItem | null>(null);
+  const [editTitle, setEditTitle] = useState<string>('');
+  const [editDescription, setEditDescription] = useState<string>('');
+  const [editDueDate, setEditDueDate] = useState<string>('');
+  const [editDueTime, setEditDueTime] = useState<string>('');
+  const [editAllowLate, setEditAllowLate] = useState<boolean>(false);
+  const [editLinkUrl, setEditLinkUrl] = useState<string>('');
+  const [editAttachments, setEditAttachments] = useState<AttachmentFile[]>([]);
+  const [editQuizCode, setEditQuizCode] = useState<string>('');
+  const [editQuizTitle, setEditQuizTitle] = useState<string>('');
+  const [availableQuizzes, setAvailableQuizzes] = useState<UlanganQuizOption[]>(
+    []
+  );
+  const [isSavingEdit, setIsSavingEdit] = useState<boolean>(false);
+
+  // State Modal Hapus Konten
+  const [deletingItem, setDeletingItem] = useState<ClassContentItem | null>(
+    null
+  );
+  const [isDeletingContent, setIsDeletingContent] = useState<boolean>(false);
 
   const fetchClassDetail = useCallback(async () => {
     try {
@@ -134,6 +173,113 @@ function ClassDetailContent() {
     );
   };
 
+  const handleItemDeleted = (deletedId: string) => {
+    setContents((prev) => prev.filter((c) => c.id !== deletedId));
+  };
+
+  const openEditModal = async (item: ClassContentItem) => {
+    setEditingItem(item);
+    setEditTitle(item.title || '');
+    setEditDescription(item.description || '');
+    setEditDueDate(item.dueDate || '');
+    setEditDueTime(item.dueTime || '');
+    setEditAllowLate(Boolean(item.allowLateSubmission));
+    setEditLinkUrl(item.linkUrl || '');
+    setEditAttachments(Array.isArray(item.attachments) ? [...item.attachments] : []);
+    setEditQuizCode(item.linkedQuizCode || '');
+    setEditQuizTitle(item.linkedQuizTitle || '');
+
+    if (item.type === 'Ulangan') {
+      try {
+        const res = await fetch('/api/quizzes', { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          const list: any[] = Array.isArray(data?.quizzes)
+            ? data.quizzes
+            : Array.isArray(data)
+            ? data
+            : [];
+          setAvailableQuizzes(
+            list.filter((q) => String(q?.mode || '') === 'Ulangan')
+          );
+        }
+      } catch (err) {
+        console.error('Gagal memuat daftar quiz ulangan:', err);
+      }
+    }
+  };
+
+  const handleSaveEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingItem || !classItem) return;
+    if (editingItem.type !== 'Pengumuman' && !editTitle.trim()) return;
+
+    setIsSavingEdit(true);
+    try {
+      const res = await fetch(`/api/classes/${classItem.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'edit_content',
+          contentId: editingItem.id,
+          title: editTitle.trim(),
+          description: editDescription.trim(),
+          dueDate: editDueDate,
+          dueTime: editDueTime,
+          allowLateSubmission: editAllowLate,
+          linkUrl: editLinkUrl.trim(),
+          attachments: editAttachments,
+          linkedQuizCode: editQuizCode,
+          linkedQuizTitle: editQuizTitle,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || 'Gagal menyimpan perubahan konten.');
+        return;
+      }
+
+      handleItemUpdated(data.item);
+      setEditingItem(null);
+    } catch (err) {
+      console.error('Gagal memperbarui konten:', err);
+      alert('Terjadi kesalahan saat memperbarui konten.');
+    } finally {
+      setIsSavingEdit(false);
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deletingItem || !classItem) return;
+
+    setIsDeletingContent(true);
+    try {
+      const res = await fetch(`/api/classes/${classItem.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'delete_content',
+          contentId: deletingItem.id,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || 'Gagal menghapus konten.');
+        return;
+      }
+
+      handleItemDeleted(deletingItem.id);
+      setDeletingItem(null);
+    } catch (err) {
+      console.error('Gagal menghapus konten:', err);
+      alert('Terjadi kesalahan saat menghapus konten.');
+    } finally {
+      setIsDeletingContent(false);
+    }
+  };
+
   if (loading || !user || !classItem) {
     return <ClassLoadingFallback />;
   }
@@ -164,7 +310,7 @@ function ClassDetailContent() {
                 type="button"
                 onClick={() => router.push('/Class')}
                 title="Kembali ke Daftar Kelas"
-                className="p-2 mr-1 rounded-full text-gray-400 hover:text-cyan-300 hover:bg-white/5 transition-colors"
+                className="p-2 mr-1 rounded-full text-gray-400 hover:text-cyan-300 hover:bg-white/5 transition-colors cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4" />
               </button>
@@ -172,7 +318,7 @@ function ClassDetailContent() {
               <button
                 type="button"
                 onClick={() => setActiveTab('forum')}
-                className={`py-3.5 px-3 text-xs sm:text-sm font-bold border-b-2 transition-colors ${
+                className={`py-3.5 px-3 text-xs sm:text-sm font-bold border-b-2 transition-colors cursor-pointer ${
                   activeTab === 'forum'
                     ? 'border-cyan-400 text-cyan-400'
                     : 'border-transparent text-gray-400 hover:text-white'
@@ -184,7 +330,7 @@ function ClassDetailContent() {
               <button
                 type="button"
                 onClick={() => setActiveTab('tugas')}
-                className={`py-3.5 px-3 text-xs sm:text-sm font-bold border-b-2 transition-colors ${
+                className={`py-3.5 px-3 text-xs sm:text-sm font-bold border-b-2 transition-colors cursor-pointer ${
                   activeTab === 'tugas'
                     ? 'border-cyan-400 text-cyan-400'
                     : 'border-transparent text-gray-400 hover:text-white'
@@ -196,7 +342,7 @@ function ClassDetailContent() {
               <button
                 type="button"
                 onClick={() => setActiveTab('orang')}
-                className={`py-3.5 px-3 text-xs sm:text-sm font-bold border-b-2 transition-colors ${
+                className={`py-3.5 px-3 text-xs sm:text-sm font-bold border-b-2 transition-colors cursor-pointer ${
                   activeTab === 'orang'
                     ? 'border-cyan-400 text-cyan-400'
                     : 'border-transparent text-gray-400 hover:text-white'
@@ -230,7 +376,7 @@ function ClassDetailContent() {
                     type="button"
                     onClick={() => setShowClassInfo((prev) => !prev)}
                     title="Detail Kelas"
-                    className="p-2 rounded-full bg-black/25 hover:bg-black/40 text-white transition-colors"
+                    className="p-2 rounded-full bg-black/25 hover:bg-black/40 text-white transition-colors cursor-pointer"
                   >
                     <Info className="w-5 h-5" />
                   </button>
@@ -271,7 +417,7 @@ function ClassDetailContent() {
                       <button
                         type="button"
                         onClick={handleCopyCode}
-                        className="p-1.5 rounded-lg hover:bg-white/10 text-cyan-300 transition-colors"
+                        className="p-1.5 rounded-lg hover:bg-white/10 text-cyan-300 transition-colors cursor-pointer"
                         title="Salin Kode"
                       >
                         {copiedCode ? (
@@ -297,7 +443,9 @@ function ClassDetailContent() {
                         {upcomingTasks.slice(0, 3).map((task) => (
                           <div
                             key={task.id}
-                            onClick={() => router.push(`/Class/${classId}/item/${task.id}`)}
+                            onClick={() =>
+                              router.push(`/Class/${classId}/item/${task.id}`)
+                            }
                             className="p-2.5 rounded-xl bg-[#0b1026]/80 border border-white/10 hover:border-cyan-400/40 cursor-pointer transition-colors"
                           >
                             <span className="block text-[10px] font-bold text-amber-300">
@@ -316,7 +464,7 @@ function ClassDetailContent() {
                         <button
                           type="button"
                           onClick={() => setActiveTab('tugas')}
-                          className="w-full text-right text-[11px] font-bold text-cyan-400 hover:underline pt-1"
+                          className="w-full text-right text-[11px] font-bold text-cyan-400 hover:underline pt-1 cursor-pointer"
                         >
                           Lihat semua
                         </button>
@@ -335,7 +483,7 @@ function ClassDetailContent() {
                     <button
                       type="button"
                       onClick={() => openCreateContent('Pengumuman')}
-                      className="w-full flex items-center gap-3 text-left group"
+                      className="w-full flex items-center gap-3 text-left group cursor-pointer"
                     >
                       <div className="w-10 h-10 rounded-full bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-300 font-bold shrink-0">
                         {user.name.charAt(0).toUpperCase()}
@@ -354,21 +502,21 @@ function ClassDetailContent() {
                         <button
                           type="button"
                           onClick={() => openCreateContent('Materi')}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-300 text-xs font-bold transition-all"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-300 text-xs font-bold transition-all cursor-pointer"
                         >
                           <BookOpen className="w-3.5 h-3.5" /> + Materi
                         </button>
                         <button
                           type="button"
                           onClick={() => openCreateContent('Tugas')}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-purple-500/15 hover:bg-purple-500/25 border border-purple-400/40 text-purple-300 text-xs font-bold transition-all"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-purple-500/15 hover:bg-purple-500/25 border border-purple-400/40 text-purple-300 text-xs font-bold transition-all cursor-pointer"
                         >
                           <ClipboardList className="w-3.5 h-3.5" /> + Tugas
                         </button>
                         <button
                           type="button"
                           onClick={() => openCreateContent('Ulangan')}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 text-xs font-bold transition-all"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 text-xs font-bold transition-all cursor-pointer"
                         >
                           <FileCheck2 className="w-3.5 h-3.5" /> + Ulangan
                         </button>
@@ -386,6 +534,8 @@ function ClassDetailContent() {
                           currentUser={user}
                           isTeacher={isTeacher}
                           onUpdated={handleItemUpdated}
+                          onEdit={openEditModal}
+                          onDelete={setDeletingItem}
                         />
                       ))}
                     </div>
@@ -425,21 +575,21 @@ function ClassDetailContent() {
                     <button
                       type="button"
                       onClick={() => openCreateContent('Materi')}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/50 text-cyan-300 text-xs font-bold transition-all"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/50 text-cyan-300 text-xs font-bold transition-all cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" /> Materi
                     </button>
                     <button
                       type="button"
                       onClick={() => openCreateContent('Tugas')}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/50 text-purple-300 text-xs font-bold transition-all"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/50 text-purple-300 text-xs font-bold transition-all cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" /> Tugas
                     </button>
                     <button
                       type="button"
                       onClick={() => openCreateContent('Ulangan')}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-300 text-xs font-bold transition-all"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-300 text-xs font-bold transition-all cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" /> Ulangan
                     </button>
@@ -463,6 +613,8 @@ function ClassDetailContent() {
                       isTeacher={isTeacher}
                       defaultExpanded
                       onUpdated={handleItemUpdated}
+                      onEdit={openEditModal}
+                      onDelete={setDeletingItem}
                     />
                   ))}
                 </div>
@@ -550,6 +702,240 @@ function ClassDetailContent() {
           )}
         </main>
       </div>
+
+      {/* MODAL EDIT MATERI / TUGAS / ULANGAN */}
+      {editingItem && (
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+          <div className="max-w-lg w-full rounded-3xl bg-[#151c36] border border-cyan-500/40 p-6 space-y-4 shadow-2xl my-auto">
+            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+              <h3 className="text-base font-black text-white">
+                Edit {editingItem.type}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setEditingItem(null)}
+                className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-gray-300 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveEdit} className="space-y-3.5 text-xs">
+              {editingItem.type !== 'Pengumuman' && (
+                <div>
+                  <label className="block font-bold text-cyan-300 mb-1">
+                    Judul {editingItem.type}
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={editTitle}
+                    onChange={(e) => setEditTitle(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1026] border border-white/15 text-white focus:outline-none focus:border-cyan-400"
+                  />
+                </div>
+              )}
+
+              <div>
+                <label className="block font-bold text-cyan-300 mb-1">
+                  Deskripsi / Instruksi
+                </label>
+                <textarea
+                  rows={3}
+                  value={editDescription}
+                  onChange={(e) => setEditDescription(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1026] border border-white/15 text-white focus:outline-none focus:border-cyan-400 resize-none"
+                />
+              </div>
+
+              {editingItem.type === 'Ulangan' && (
+                <div>
+                  <label className="block font-bold text-purple-300 mb-1">
+                    Tautkan Quiz Ulangan
+                  </label>
+                  {availableQuizzes.length > 0 ? (
+                    <select
+                      value={editQuizCode}
+                      onChange={(e) => {
+                        const selectedCode = e.target.value;
+                        setEditQuizCode(selectedCode);
+                        const found = availableQuizzes.find(
+                          (q) => q.gameCode === selectedCode
+                        );
+                        if (found) setEditQuizTitle(found.title);
+                      }}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1026] border border-purple-400/35 text-white focus:outline-none focus:border-purple-400"
+                    >
+                      <option value="">-- Pilih Quiz Ulangan --</option>
+                      {availableQuizzes.map((q) => (
+                        <option key={q.gameCode} value={q.gameCode}>
+                          #{q.gameCode} — {q.title} ({q.subject})
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <input
+                      type="text"
+                      value={editQuizCode}
+                      onChange={(e) => setEditQuizCode(e.target.value)}
+                      placeholder="Kode Quiz Ulangan (misal: 759710)"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1026] border border-purple-400/35 text-white font-mono focus:outline-none focus:border-purple-400"
+                    />
+                  )}
+                </div>
+              )}
+
+              {(editingItem.type === 'Tugas' ||
+                editingItem.type === 'Ulangan') && (
+                <div className="space-y-3 p-3.5 rounded-2xl bg-[#0b1026]/80 border border-white/10">
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block font-bold text-amber-300 mb-1">
+                        Tanggal Tenggat
+                      </label>
+                      <input
+                        type="date"
+                        value={editDueDate}
+                        onChange={(e) => setEditDueDate(e.target.value)}
+                        className="w-full px-3 py-2 rounded-xl bg-[#151c36] border border-white/15 text-white focus:outline-none focus:border-amber-400"
+                      />
+                    </div>
+                    <div>
+                      <label className="block font-bold text-amber-300 mb-1">
+                        Jam Tenggat
+                      </label>
+                      <input
+                        type="time"
+                        value={editDueTime}
+                        onChange={(e) => setEditDueTime(e.target.value)}
+                        className="w-full px-3 py-2 rounded-xl bg-[#151c36] border border-white/15 text-white focus:outline-none focus:border-amber-400"
+                      />
+                    </div>
+                  </div>
+
+                  <label className="flex items-center gap-2 text-gray-300 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={editAllowLate}
+                      onChange={(e) => setEditAllowLate(e.target.checked)}
+                      className="rounded border-white/20 bg-[#151c36] text-cyan-500"
+                    />
+                    <span>Izinkan pengumpulan terlambat melewati tenggat</span>
+                  </label>
+                </div>
+              )}
+
+              <div>
+                <label className="block font-bold text-cyan-300 mb-1">
+                  Tautan Referensi (Opsional)
+                </label>
+                <div className="relative">
+                  <Link2 className="w-3.5 h-3.5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="url"
+                    value={editLinkUrl}
+                    onChange={(e) => setEditLinkUrl(e.target.value)}
+                    placeholder="https://..."
+                    className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-[#0b1026] border border-white/15 text-white focus:outline-none focus:border-cyan-400"
+                  />
+                </div>
+              </div>
+
+              {editAttachments.length > 0 && (
+                <div>
+                  <label className="block font-bold text-cyan-300 mb-1">
+                    Lampiran File Terpasang
+                  </label>
+                  <div className="space-y-1.5">
+                    {editAttachments.map((att, idx) => (
+                      <div
+                        key={`${att.url}-${idx}`}
+                        className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#0b1026] border border-white/10"
+                      >
+                        <span className="inline-flex items-center gap-1.5 text-gray-200 truncate">
+                          <FileText className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                          <span className="truncate">{att.name}</span>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setEditAttachments((prev) =>
+                              prev.filter((_, i) => i !== idx)
+                            )
+                          }
+                          className="text-rose-400 hover:text-rose-300 font-bold inline-flex items-center gap-1 shrink-0 cursor-pointer"
+                        >
+                          <Trash2 className="w-3 h-3" /> Hapus
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="flex justify-end gap-2 pt-3 border-t border-white/10">
+                <button
+                  type="button"
+                  onClick={() => setEditingItem(null)}
+                  className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-gray-200 font-bold cursor-pointer"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSavingEdit}
+                  className="px-5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-[#071324] font-extrabold inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                >
+                  <Save className="w-3.5 h-3.5" />
+                  <span>{isSavingEdit ? 'Menyimpan...' : 'Simpan Perubahan'}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL KONFIRMASI HAPUS MATERI / TUGAS / ULANGAN */}
+      {deletingItem && (
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="max-w-md w-full rounded-3xl bg-[#151c36] border border-rose-500/45 p-6 text-center space-y-4 shadow-2xl">
+            <div className="w-12 h-12 rounded-2xl bg-rose-500/20 border border-rose-400/40 flex items-center justify-center mx-auto">
+              <AlertTriangle className="w-6 h-6 text-rose-400" />
+            </div>
+
+            <h3 className="text-lg font-black text-white">
+              Hapus {deletingItem.type} Ini?
+            </h3>
+            <p className="text-xs text-gray-300 leading-relaxed">
+              Kamu yakin ingin menghapus{' '}
+              <strong className="text-white">
+                &ldquo;{deletingItem.title}&rdquo;
+              </strong>
+              ? Seluruh lampiran, komentar, dan data nilai siswa pada{' '}
+              {deletingItem.type.toLowerCase()} ini akan terhapus permanen.
+            </p>
+
+            <div className="flex gap-2.5 pt-2">
+              <button
+                type="button"
+                disabled={isDeletingContent}
+                onClick={() => setDeletingItem(null)}
+                className="flex-1 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-gray-200 cursor-pointer"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                disabled={isDeletingContent}
+                onClick={handleConfirmDelete}
+                className="flex-1 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-xs font-extrabold disabled:opacity-50 cursor-pointer"
+              >
+                {isDeletingContent ? 'Menghapus...' : 'Ya, Hapus Permanen'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <CreateClassContentModal
         isOpen={contentModalOpen}
