@@ -17,5 +17,21 @@
         "2026-12-01"
       ]
     }
+  },
+  {
+    "username": "Kausar303",
+    "extraXp": 0,
+    "claimedChallengeIds": [],
+    "redeemedItems": [],
+    "activity": {
+      "quizzesCreated": 1,
+      "gamesJoined": 0,
+      "dailyClaims": 0,
+      "readMaterialIds": [],
+      "joinedGameCodes": [],
+      "activeDates": [
+        "2026-12-02"
+      ]
+    }
   }
 ]

@@ -1,5 +1,327 @@
 [
   {
+    "id": "quiz-1796196940992",
+    "gameCode": "146127",
+    "title": "contoh Quiz",
+    "subject": "Mamang cilok",
+    "schoolLevel": "SMP",
+    "mode": "Latihan",
+    "authorUsername": "Kausar303",
+    "authorName": "Muhammad Kausar",
+    "authorRole": "Student",
+    "questions": [
+      {
+        "id": "q-1796196825317-0-iznr6",
+        "type": "PG",
+        "prompt": "Siapakah pencipta langit dan bumi menurut Alkitab?",
+        "options": [
+          "Musa",
+          "Abraham",
+          "Allah",
+          "Daud"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "cut_wire_pg"
+      },
+      {
+        "id": "q-1796196825317-1-5238i",
+        "type": "PG",
+        "prompt": "Siapakah nama ibu Yesus?",
+        "options": [
+          "Marta",
+          "Maria",
+          "Elisabet",
+          "Rut"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "cut_wire_pg"
+      },
+      {
+        "id": "q-1796196825317-2-vs10z",
+        "type": "PG",
+        "prompt": "Di kota manakah Yesus dilahirkan?",
+        "options": [
+          "Yerusalem",
+          "Nazaret",
+          "Betlehem",
+          "Kapernaum"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "cut_wire_pg"
+      },
+      {
+        "id": "q-1796196825317-3-07x7r",
+        "type": "PG",
+        "prompt": "Siapakah yang membangun bahtera untuk menyelamatkan keluarganya dari air bah?",
+        "options": [
+          "Nuh",
+          "Musa",
+          "Yakub",
+          "Yusuf"
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "cut_wire_pg"
+      },
+      {
+        "id": "q-1796196825317-4-hz480",
+        "type": "PG",
+        "prompt": "Berapa jumlah murid Yesus?",
+        "options": [
+          "7 orang",
+          "10 orang",
+          "12 orang",
+          "15 orang"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "cut_wire_pg"
+      },
+      {
+        "id": "q-1796196825317-5-ik63m",
+        "type": "PG",
+        "prompt": "Kitab suci umat Kristen disebut ....",
+        "options": [
+          "Al-Qur'an",
+          "Weda",
+          "Tripitaka",
+          "Alkitab"
+        ],
+        "correctOptionIndex": 3,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "cut_wire_pg"
+      },
+      {
+        "id": "q-1796196825317-6-h3s2d",
+        "type": "PG",
+        "prompt": "Siapakah murid Yesus yang menyangkal-Nya sebanyak tiga kali?",
+        "options": [
+          "Yohanes",
+          "Petrus",
+          "Andreas",
+          "Tomas"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "cut_wire_pg"
+      },
+      {
+        "id": "q-1796196825317-7-7838h",
+        "type": "PG",
+        "prompt": "Apa nama hari untuk memperingati kebangkitan Yesus Kristus?",
+        "options": [
+          "Natal",
+          "Paskah",
+          "Pentakosta",
+          "Jumat Agung"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "cut_wire_pg"
+      },
+      {
+        "id": "q-1796196825317-8-ca993",
+        "type": "PG",
+        "prompt": "Apa hukum terutama yang diajarkan Yesus?",
+        "options": [
+          "Mengasihi Allah dan sesama manusia",
+          "Mengumpulkan kekayaan",
+          "Mencari kekuasaan",
+          "Mengutamakan diri sendiri"
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "cut_wire_pg"
+      },
+      {
+        "id": "q-1796196825317-9-qpuuw",
+        "type": "PG",
+        "prompt": "Siapakah yang memimpin bangsa Israel keluar dari Mesir?",
+        "options": [
+          "Daud",
+          "Salomo",
+          "Musa",
+          "Elia"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "cut_wire_pg"
+      },
+      {
+        "id": "q-1796196825317-10-loeck",
+        "type": "Esai",
+        "prompt": "Siapakah Yesus Kristus menurut iman Kristen?",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "Anak Allah",
+          "Juru Selamat",
+          "Yesus Kristus"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "Menurut iman Kristen, Yesus Kristus adalah Anak Allah dan Juru Selamat umat manusia.",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "cipher_lock_esai"
+      },
+      {
+        "id": "q-1796196825317-11-lpg37",
+        "type": "Esai",
+        "prompt": "Jelaskan mengapa umat Kristen merayakan Natal!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "kelahiran Yesus",
+          "Yesus Kristus",
+          "Natal"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "Umat Kristen merayakan Natal untuk memperingati kelahiran Yesus Kristus ke dunia.",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "cipher_lock_esai"
+      },
+      {
+        "id": "q-1796196825317-12-6i3id",
+        "type": "Esai",
+        "prompt": "Sebutkan lima contoh sikap kasih dalam kehidupan sehari-hari!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "menolong",
+          "menghormati",
+          "menyayangi",
+          "memaafkan",
+          "berbagi"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "Contohnya menolong orang lain, menghormati orang tua, menyayangi teman, memaafkan kesalahan, dan berbagi dengan sesama.",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "cipher_lock_esai"
+      },
+      {
+        "id": "q-1796196825317-13-66xlt",
+        "type": "Esai",
+        "prompt": "Apa makna kebangkitan Yesus Kristus bagi umat Kristen?",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "kemenangan atas dosa",
+          "kematian",
+          "pengharapan hidup kekal"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "Kebangkitan Yesus Kristus melambangkan kemenangan atas dosa dan kematian serta memberikan pengharapan hidup kekal.",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "cipher_lock_esai"
+      },
+      {
+        "id": "q-1796196825317-14-zyrrl",
+        "type": "Esai",
+        "prompt": "Mengapa kita harus saling mengasihi dan mengampuni sesama manusia?",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "ajaran Yesus",
+          "kasih",
+          "pengampunan",
+          "sesama manusia"
+        ],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "Karena kasih dan pengampunan merupakan ajaran Yesus yang perlu diterapkan dalam kehidupan sehari-hari.",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "cipher_lock_esai"
+      }
+    ],
+    "latihanSettings": {
+      "timeMode": "per_question",
+      "defaultQuestionSeconds": 60,
+      "totalQuizMinutes": 15,
+      "powerUpsEnabled": true,
+      "bannedPowerUpIds": [],
+      "correctStreakInterval": 3,
+      "wrongPenaltyInterval": 5,
+      "allowInventorySave": true,
+      "hasPoints": true,
+      "hasGrade": true,
+      "miniGamesEnabled": true,
+      "miniGameMode": "random_pool",
+      "disabledMiniGameIds": []
+    },
+    "createdAt": "2026-12-02T07:35:40.992Z"
+  },
+  {
     "id": "quiz-1796116410426",
     "gameCode": "728809",
     "title": "Ulangan TKJ",

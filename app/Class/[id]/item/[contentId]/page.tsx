@@ -118,6 +118,16 @@ function checkDeadlinePassed(dueDate?: string, dueTime?: string): boolean {
   return new Date() > deadline;
 }
 
+async function parseSafeJson(res: Response): Promise<Record<string, any>> {
+  const rawText = await res.text();
+  if (!rawText) return {};
+  try {
+    return JSON.parse(rawText);
+  } catch {
+    return { error: 'Respons server tidak valid.' };
+  }
+}
+
 function DetailLoadingFallback({ label = 'konten' }: { label?: string }) {
   return (
     <div className="relative min-h-screen w-full bg-[#0b1026] text-white flex flex-col items-center justify-center">
@@ -283,20 +293,21 @@ function ClassContentDetailContent() {
   const teacherAttachments: AttachmentFile[] =
     item.attachments && item.attachments.length > 0
       ? item.attachments
-      : item.fileUrl
+      : (item as any).fileUrl
       ? [
           {
-            url: item.fileUrl,
-            name: item.fileName || 'Lampiran File',
-            type: item.fileType || 'application/octet-stream',
+            url: (item as any).fileUrl,
+            name: (item as any).fileName || 'Lampiran File',
+            type: (item as any).fileType || 'application/octet-stream',
           },
         ]
       : [];
 
   const clickableLink =
     item.linkUrl ||
-    (item.attachmentNote && /^https?:\/\//i.test(item.attachmentNote)
-      ? item.attachmentNote
+    ((item as any).attachmentNote &&
+    /^https?:\/\//i.test((item as any).attachmentNote)
+      ? (item as any).attachmentNote
       : undefined);
 
   const classComments: ClassComment[] = item.classComments || [];
@@ -337,7 +348,7 @@ function ClassContentDetailContent() {
         body: formData,
       });
 
-      const data = await res.json();
+      const data = await parseSafeJson(res);
       if (res.ok && data.item) {
         setItem(data.item);
         setPendingFiles([]);
@@ -379,7 +390,7 @@ function ClassContentDetailContent() {
         }),
       });
 
-      const data = await res.json();
+      const data = await parseSafeJson(res);
       if (res.ok && data.item) {
         setItem(data.item);
       } else {
@@ -413,7 +424,7 @@ function ClassContentDetailContent() {
         }),
       });
 
-      const data = await res.json();
+      const data = await parseSafeJson(res);
       if (res.ok && data.item) {
         setItem(data.item);
         setClassCommentInput('');
@@ -451,7 +462,7 @@ function ClassContentDetailContent() {
         }),
       });
 
-      const data = await res.json();
+      const data = await parseSafeJson(res);
       if (res.ok && data.item) {
         setItem(data.item);
         clearFn();

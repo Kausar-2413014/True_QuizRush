@@ -58,5 +58,95 @@
     "linkedQuizCode": "728809",
     "linkedQuizTitle": "Ulangan TKJ",
     "isGradePublished": true
+  },
+  {
+    "id": "cnt_1796195583624_hfi5y",
+    "classId": "cls_1796020934576",
+    "type": "Tugas",
+    "title": "Latihan 1",
+    "description": "dear all, kerjakan latihan ini",
+    "authorUsername": "manggo",
+    "authorName": "Mr. Manggo",
+    "createdAt": "2026-12-02T07:13:03.624Z",
+    "dueDate": "2026-12-02",
+    "dueTime": "15:25",
+    "allowLateSubmission": false,
+    "attachments": [
+      {
+        "name": "Evaluasi Kontrol Keamanan Informasi pada Prototipe Server Organisasi Non-Profit Berdasarkan ISOIEC 270012022 Remake.pdf",
+        "url": "/uploads/class/1796195583622-Evaluasi_Kontrol_Keamanan_Informasi_pada_Prototipe_Server_Organisasi_Non-Profit_Berdasarkan_ISOIEC_270012022_Remake.pdf",
+        "type": "application/pdf",
+        "size": 215997
+      }
+    ],
+    "submissions": [
+      {
+        "studentUsername": "Kausar303",
+        "studentName": "Muhammad Kausar",
+        "files": [
+          {
+            "name": "Gopush-Kal Sitemap (1).pdf",
+            "url": "/uploads/class/1796196183584-9h72-Gopush-Kal_Sitemap__1_.pdf",
+            "type": "application/pdf",
+            "size": 49334
+          }
+        ],
+        "submittedAt": "2026-12-02T07:23:03.586Z",
+        "isLate": false,
+        "status": "accepted",
+        "grade": 50,
+        "feedback": "ini apa tolol",
+        "gradedAt": "2026-12-02T07:24:02.014Z"
+      }
+    ],
+    "classComments": [],
+    "privateComments": [
+      {
+        "id": "pc_1796196275797",
+        "studentUsername": "Kausar303",
+        "senderUsername": "Kausar303",
+        "senderName": "Muhammad Kausar",
+        "senderRole": "Student",
+        "message": "bego",
+        "createdAt": "2026-12-02T07:24:35.797Z"
+      }
+    ]
+  },
+  {
+    "id": "cnt_1796196351081_u047m",
+    "classId": "cls_1796020934576",
+    "type": "Ulangan",
+    "title": "Ulangan TKJ",
+    "description": "Kerjakan tanpa nyontek, nyontek mandul",
+    "authorUsername": "manggo",
+    "authorName": "Mr. Manggo",
+    "createdAt": "2026-12-02T07:25:51.081Z",
+    "allowLateSubmission": false,
+    "attachments": [],
+    "submissions": [
+      {
+        "studentUsername": "2413039",
+        "studentName": "Samuel G",
+        "files": [],
+        "note": "Menyelesaikan Quiz Ulangan (1/30 soal benar)",
+        "submittedAt": "2026-12-02T07:27:08.545Z",
+        "isLate": false,
+        "status": "accepted",
+        "grade": 3,
+        "gradedAt": "2026-12-02T07:27:08.545Z",
+        "quizResult": {
+          "quizCode": "728809",
+          "quizTitle": "Ulangan TKJ",
+          "correctCount": 1,
+          "totalQuestions": 30,
+          "score": 3
+        }
+      }
+    ],
+    "classComments": [],
+    "privateComments": [],
+    "linkedQuizCode": "728809",
+    "linkedQuizTitle": "Ulangan TKJ",
+    "isGradePublished": true
   }
 ]
