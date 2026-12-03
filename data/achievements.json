@@ -24,13 +24,14 @@
     "claimedChallengeIds": [],
     "redeemedItems": [],
     "activity": {
-      "quizzesCreated": 1,
+      "quizzesCreated": 3,
       "gamesJoined": 0,
       "dailyClaims": 0,
       "readMaterialIds": [],
       "joinedGameCodes": [],
       "activeDates": [
-        "2026-12-02"
+        "2026-12-02",
+        "2026-12-03"
       ]
     }
   }

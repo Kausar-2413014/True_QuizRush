@@ -194,7 +194,7 @@ function ClassDetailContent() {
         const res = await fetch('/api/quizzes', { cache: 'no-store' });
         if (res.ok) {
           const data = await res.json();
-          const list: any[] = Array.isArray(data?.quizzes)
+          const list: UlanganQuizOption[] = Array.isArray(data?.quizzes)
             ? data.quizzes
             : Array.isArray(data)
             ? data

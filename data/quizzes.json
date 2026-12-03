@@ -1,5 +1,722 @@
 [
   {
+    "id": "quiz-1796308979774",
+    "gameCode": "312790",
+    "title": "contoh esai",
+    "subject": "essai",
+    "schoolLevel": "SMP",
+    "mode": "Latihan",
+    "authorUsername": "Kausar303",
+    "authorName": "Muhammad Kausar",
+    "authorRole": "Student",
+    "questions": [
+      {
+        "id": "q-1796308846219-0-8dr5r",
+        "type": "Esai",
+        "prompt": "Apa makanan favoritmu? Jelaskan nama makanan tersebut dan kapan biasanya kamu memakannya!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "makanan favorit",
+          "nama makanan",
+          "biasanya"
+        ],
+        "keywordMatchMode": "proportional",
+        "essaySampleAnswer": "Makanan favorit saya adalah nasi goreng. Saya biasanya memakannya saat makan malam atau ketika ingin menikmati makanan yang praktis.",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796308846219-1-27dci",
+        "type": "Esai",
+        "prompt": "Mengapa makanan tersebut menjadi makanan favoritmu? Jelaskan alasanmu!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "rasa",
+          "enak",
+          "suka",
+          "alasan"
+        ],
+        "keywordMatchMode": "proportional",
+        "essaySampleAnswer": "Saya menyukai nasi goreng karena rasanya enak, bumbunya gurih, dan dapat ditambahkan telur atau sayuran.",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796308846219-2-fi7ur",
+        "type": "Esai",
+        "prompt": "Sebutkan bahan-bahan yang digunakan dan jelaskan secara singkat bagaimana cara membuat atau menyajikan makanan favoritmu!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "bahan",
+          "cara membuat",
+          "memasak",
+          "menyajikan"
+        ],
+        "keywordMatchMode": "proportional",
+        "essaySampleAnswer": "Contoh nasi goreng: bahan-bahannya antara lain nasi, telur, bawang, kecap, dan bumbu. Tumis bumbu, masukkan telur dan nasi, lalu aduk hingga matang dan sajikan.",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      }
+    ],
+    "latihanSettings": {
+      "timeMode": "total_quiz",
+      "defaultQuestionSeconds": 30,
+      "totalQuizMinutes": 15,
+      "powerUpsEnabled": true,
+      "bannedPowerUpIds": [],
+      "correctStreakInterval": 3,
+      "wrongPenaltyInterval": 5,
+      "allowInventorySave": true,
+      "hasPoints": true,
+      "hasGrade": true,
+      "miniGamesEnabled": true,
+      "miniGameMode": "random_pool",
+      "disabledMiniGameIds": []
+    },
+    "createdAt": "2026-12-03T14:42:59.774Z"
+  },
+  {
+    "id": "quiz-1796306571803",
+    "gameCode": "710104",
+    "title": "contoh",
+    "subject": "contoh 5",
+    "schoolLevel": "SMP",
+    "mode": "Latihan",
+    "authorUsername": "Kausar303",
+    "authorName": "Muhammad Kausar",
+    "authorRole": "Student",
+    "questions": [
+      {
+        "id": "q-1796306397343-0-nf7k6",
+        "type": "PG",
+        "prompt": "Apa yang dimaksud dengan Cisco?",
+        "options": [
+          "Perusahaan teknologi jaringan komputer",
+          "Sistem operasi komputer",
+          "Aplikasi pengolah kata",
+          "Bahasa pemrograman"
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "cut_wire_pg"
+      },
+      {
+        "id": "q-1796306397343-1-molzi",
+        "type": "PG",
+        "prompt": "Perangkat Cisco yang berfungsi menghubungkan beberapa jaringan berbeda adalah ...",
+        "options": [
+          "Switch",
+          "Hub",
+          "Router",
+          "Repeater"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796306397343-2-robfs",
+        "type": "PG",
+        "prompt": "Apa fungsi utama switch dalam jaringan komputer?",
+        "options": [
+          "Menghubungkan perangkat dalam satu jaringan LAN",
+          "Mengubah tegangan listrik",
+          "Menyimpan data pengguna",
+          "Menghapus virus komputer"
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796306397343-3-f5y6y",
+        "type": "PG",
+        "prompt": "Kepanjangan dari LAN adalah ...",
+        "options": [
+          "Local Area Network",
+          "Large Access Network",
+          "Local Access Node",
+          "Long Area Network"
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796306397343-4-epqax",
+        "type": "PG",
+        "prompt": "Perintah Cisco IOS untuk melihat konfigurasi yang sedang berjalan adalah ...",
+        "options": [
+          "show startup-config",
+          "show running-config",
+          "ipconfig",
+          "ping"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796306397343-5-5chto",
+        "type": "PG",
+        "prompt": "Perintah untuk masuk ke mode privileged EXEC adalah ...",
+        "options": [
+          "enable",
+          "configure",
+          "exit",
+          "disable"
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796306397343-6-ru8qh",
+        "type": "PG",
+        "prompt": "Perintah untuk masuk ke mode konfigurasi global adalah ...",
+        "options": [
+          "show",
+          "enable",
+          "configure terminal",
+          "reload"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796306397343-7-54fbf",
+        "type": "PG",
+        "prompt": "Apa fungsi perintah hostname pada perangkat Cisco?",
+        "options": [
+          "Mengubah alamat IP",
+          "Mengubah nama perangkat",
+          "Menghapus konfigurasi",
+          "Mematikan perangkat"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796306397343-8-sya79",
+        "type": "PG",
+        "prompt": "Perangkat yang digunakan untuk menghubungkan jaringan lokal dengan internet adalah ...",
+        "options": [
+          "Router",
+          "Keyboard",
+          "Monitor",
+          "Printer"
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796306397343-9-wixsw",
+        "type": "PG",
+        "prompt": "Berapa jumlah bit dalam alamat IPv4?",
+        "options": [
+          "16 bit",
+          "32 bit",
+          "64 bit",
+          "128 bit"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796306397343-10-q51g6",
+        "type": "PG",
+        "prompt": "Alamat IP berikut yang termasuk IP Private adalah ...",
+        "options": [
+          "8.8.8.8",
+          "192.168.1.1",
+          "1.1.1.1",
+          "200.200.200.1"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796306397343-11-dr0j4",
+        "type": "PG",
+        "prompt": "Apa fungsi subnet mask?",
+        "options": [
+          "Menentukan bagian network dan host pada IP Address",
+          "Menghapus alamat IP",
+          "Mempercepat prosesor",
+          "Menghubungkan kabel jaringan"
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796306397343-12-qg9jp",
+        "type": "PG",
+        "prompt": "Perintah Cisco untuk menguji koneksi ke perangkat lain adalah ...",
+        "options": [
+          "mkdir",
+          "ping",
+          "format",
+          "copy"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796306397343-13-4lemv",
+        "type": "PG",
+        "prompt": "Apa kepanjangan dari VLAN?",
+        "options": [
+          "Virtual Local Area Network",
+          "Variable Local Access Network",
+          "Virtual Link Access Node",
+          "Visual Local Area Network"
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796306397343-14-3hbwx",
+        "type": "PG",
+        "prompt": "Protokol yang digunakan untuk memberikan IP Address secara otomatis adalah ...",
+        "options": [
+          "HTTP",
+          "FTP",
+          "DHCP",
+          "SMTP"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796306397343-15-ajscl",
+        "type": "PG",
+        "prompt": "Perintah untuk melihat tabel routing pada router Cisco adalah ...",
+        "options": [
+          "show interfaces",
+          "show ip route",
+          "show vlan",
+          "show version"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796306397343-16-bgpa5",
+        "type": "PG",
+        "prompt": "Apa fungsi kabel UTP dalam jaringan komputer?",
+        "options": [
+          "Menghubungkan perangkat jaringan untuk komunikasi data",
+          "Menyimpan sistem operasi",
+          "Mengatur suhu komputer",
+          "Menambah kapasitas RAM"
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796306397343-17-b32bg",
+        "type": "PG",
+        "prompt": "Cisco Packet Tracer digunakan untuk ...",
+        "options": [
+          "Mengedit video",
+          "Membuat desain grafis",
+          "Simulasi dan pembelajaran jaringan komputer",
+          "Mengolah dokumen"
+        ],
+        "correctOptionIndex": 2,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796306397343-18-343ie",
+        "type": "PG",
+        "prompt": "Apa kepanjangan dari CLI?",
+        "options": [
+          "Command Line Interface",
+          "Computer Link Internet",
+          "Control Local Interface",
+          "Command Local Internet"
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796306397343-19-i54xi",
+        "type": "PG",
+        "prompt": "Perintah copy running-config startup-config digunakan untuk ...",
+        "options": [
+          "Menghapus konfigurasi perangkat",
+          "Menyimpan konfigurasi agar tetap tersedia setelah restart",
+          "Mengganti alamat IP",
+          "Mematikan router"
+        ],
+        "correctOptionIndex": 1,
+        "referenceKeywords": [],
+        "keywordMatchMode": "any",
+        "essaySampleAnswer": "",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      },
+      {
+        "id": "q-1796306397343-20-p74iu",
+        "type": "Esai",
+        "prompt": "Jelaskan apa yang dimaksud dengan Cisco dan apa fungsinya dalam dunia jaringan komputer!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "perusahaan teknologi",
+          "perangkat jaringan",
+          "router",
+          "switch"
+        ],
+        "keywordMatchMode": "all",
+        "essaySampleAnswer": "Cisco adalah perusahaan teknologi yang menyediakan perangkat dan solusi jaringan komputer, seperti router, switch, dan sistem keamanan jaringan.",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "cipher_lock_esai"
+      },
+      {
+        "id": "q-1796306397343-21-6z55q",
+        "type": "Esai",
+        "prompt": "Jelaskan perbedaan antara router dan switch!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "router",
+          "jaringan berbeda",
+          "switch",
+          "jaringan lokal"
+        ],
+        "keywordMatchMode": "all",
+        "essaySampleAnswer": "Router menghubungkan jaringan yang berbeda, sedangkan switch menghubungkan beberapa perangkat dalam satu jaringan lokal (LAN).",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "cipher_lock_esai"
+      },
+      {
+        "id": "q-1796306397343-22-4f48z",
+        "type": "Esai",
+        "prompt": "Apa yang dimaksud dengan Cisco IOS?",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "sistem operasi",
+          "perangkat cisco",
+          "konfigurasi jaringan"
+        ],
+        "keywordMatchMode": "all",
+        "essaySampleAnswer": "Cisco IOS adalah sistem operasi yang digunakan pada berbagai perangkat jaringan Cisco untuk mengatur dan mengelola konfigurasi jaringan.",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "cipher_lock_esai"
+      },
+      {
+        "id": "q-1796306397343-23-jtmv9",
+        "type": "Esai",
+        "prompt": "Jelaskan fungsi Cisco Packet Tracer dalam pembelajaran jaringan komputer!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "simulasi",
+          "jaringan komputer",
+          "virtual"
+        ],
+        "keywordMatchMode": "all",
+        "essaySampleAnswer": "Cisco Packet Tracer digunakan untuk membuat, menguji, dan menyimulasikan jaringan komputer secara virtual.",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "cipher_lock_esai"
+      },
+      {
+        "id": "q-1796306397343-24-cflcw",
+        "type": "Esai",
+        "prompt": "Apa yang dimaksud dengan IP Address dan mengapa setiap perangkat jaringan membutuhkannya?",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "alamat",
+          "identitas perangkat",
+          "berkomunikasi",
+          "bertukar data"
+        ],
+        "keywordMatchMode": "all",
+        "essaySampleAnswer": "IP Address adalah alamat identitas perangkat dalam jaringan yang digunakan agar perangkat dapat saling berkomunikasi dan bertukar data.",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "cipher_lock_esai"
+      },
+      {
+        "id": "q-1796306397343-25-p26jv",
+        "type": "Esai",
+        "prompt": "Jelaskan perbedaan antara IP Address IPv4 dan IPv6!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "ipv4",
+          "32 bit",
+          "ipv6",
+          "128 bit"
+        ],
+        "keywordMatchMode": "all",
+        "essaySampleAnswer": "IPv4 menggunakan alamat sepanjang 32 bit, sedangkan IPv6 menggunakan alamat sepanjang 128 bit.",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "cipher_lock_esai"
+      },
+      {
+        "id": "q-1796306397343-26-7lu3x",
+        "type": "Esai",
+        "prompt": "Sebutkan dan jelaskan tiga mode utama pada CLI perangkat Cisco!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "user exec",
+          "privileged exec",
+          "global configuration"
+        ],
+        "keywordMatchMode": "all",
+        "essaySampleAnswer": "User EXEC merupakan mode akses dasar; Privileged EXEC digunakan untuk menjalankan perintah administrasi; Global Configuration digunakan untuk mengubah konfigurasi perangkat.",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "cipher_lock_esai"
+      },
+      {
+        "id": "q-1796306397343-27-snpjg",
+        "type": "Esai",
+        "prompt": "Apa fungsi perintah show running-config, show ip interface brief, dan show ip route?",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "konfigurasi aktif",
+          "status",
+          "interface",
+          "tabel routing"
+        ],
+        "keywordMatchMode": "all",
+        "essaySampleAnswer": "show running-config menampilkan konfigurasi aktif; show ip interface brief menampilkan ringkasan status dan alamat IP interface; show ip route menampilkan tabel routing.",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "cipher_lock_esai"
+      },
+      {
+        "id": "q-1796306397343-28-6f053",
+        "type": "Esai",
+        "prompt": "Jelaskan apa yang dimaksud dengan VLAN dan berikan contoh penerapannya!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "virtual",
+          "jaringan lan",
+          "administrasi",
+          "keuangan"
+        ],
+        "keywordMatchMode": "all",
+        "essaySampleAnswer": "VLAN adalah pembagian jaringan LAN menjadi beberapa jaringan virtual. Contohnya, memisahkan jaringan komputer bagian administrasi dan bagian keuangan.",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "cipher_lock_esai"
+      },
+      {
+        "id": "q-1796306397343-29-jpafh",
+        "type": "Esai",
+        "prompt": "Jelaskan langkah-langkah dasar mengonfigurasi alamat IP pada interface router Cisco!",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "privileged exec",
+          "global configuration",
+          "interface",
+          "ip address",
+          "no shutdown"
+        ],
+        "keywordMatchMode": "all",
+        "essaySampleAnswer": "Masuk ke privileged EXEC, masuk ke global configuration, pilih interface, masukkan alamat IP dan subnet mask, aktifkan interface dengan no shutdown, lalu periksa menggunakan show ip interface brief.",
+        "timeLimitSeconds": 60,
+        "basePoints": 100,
+        "miniGameId": "cipher_lock_esai"
+      }
+    ],
+    "latihanSettings": {
+      "timeMode": "per_question",
+      "defaultQuestionSeconds": 60,
+      "totalQuizMinutes": 15,
+      "powerUpsEnabled": true,
+      "bannedPowerUpIds": [
+        "auto_solve",
+        "skip_question"
+      ],
+      "correctStreakInterval": 3,
+      "wrongPenaltyInterval": 5,
+      "allowInventorySave": true,
+      "hasPoints": true,
+      "hasGrade": true,
+      "miniGamesEnabled": true,
+      "miniGameMode": "random_pool",
+      "disabledMiniGameIds": []
+    },
+    "createdAt": "2026-12-03T14:02:51.803Z"
+  },
+  {
     "id": "quiz-1796196940992",
     "gameCode": "146127",
     "title": "contoh Quiz",

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { Suspense, useEffect, useState, useCallback } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import {
   ArrowLeft,
@@ -118,73 +118,79 @@ function TaskSubmissionsContent() {
   const [sendingPrivateComment, setSendingPrivateComment] =
     useState<boolean>(false);
 
-  const loadData = useCallback(async () => {
-    try {
-      const [userRes, classRes] = await Promise.all([
-        fetch('/api/auth/me', { cache: 'no-store' }),
-        fetch(`/api/classes/${classId}`, { cache: 'no-store' }),
-      ]);
-
-      if (!userRes.ok) {
-        router.push('/Login');
-        return;
-      }
-
-      const userData: UserData = await userRes.json();
-      setUser(userData);
-
-      if (!classRes.ok) {
-        router.push('/Class');
-        return;
-      }
-
-      const classData = await classRes.json();
-      const loadedClass: ClassItem = classData.classItem;
-      const loadedStudents: EnrolledStudent[] =
-        classData.enrolledStudents || [];
-      const foundItem: ClassContentItem | undefined = (
-        classData.contents || []
-      ).find((c: ClassContentItem) => c.id === contentId);
-
-      if (!foundItem) {
-        router.push(`/Class/${classId}`);
-        return;
-      }
-
-      if (
-        userData.role !== 'Teacher' ||
-        loadedClass.teacherUsername !== userData.username
-      ) {
-        router.push(`/Class/${classId}/item/${contentId}`);
-        return;
-      }
-
-      setClassItem(loadedClass);
-      setStudents(loadedStudents);
-      setItem(foundItem);
-
-      const activeSubs = (foundItem.submissions || []).filter(
-        (s: StudentSubmission) => s.status !== 'unsubmitted'
-      );
-      setSelectedUsername((prev) => {
-        if (prev) return prev;
-        if (activeSubs.length > 0) return activeSubs[0].studentUsername;
-        if (loadedStudents.length > 0) return loadedStudents[0].username;
-        return '';
-      });
-    } catch (error) {
-      console.error('Error loading submissions page:', error);
-      router.push(`/Class/${classId}/item/${contentId}`);
-    } finally {
-      setLoading(false);
-    }
-  }, [classId, contentId, router]);
-
   useEffect(() => {
-    if (classId && contentId) {
-      loadData();
-    }
-  }, [classId, contentId, loadData]);
+    if (!classId || !contentId) return;
+    let active = true;
+
+    const init = async () => {
+      try {
+        const [userRes, classRes] = await Promise.all([
+          fetch('/api/auth/me', { cache: 'no-store' }),
+          fetch(`/api/classes/${classId}`, { cache: 'no-store' }),
+        ]);
+
+        if (!userRes.ok) {
+          router.push('/Login');
+          return;
+        }
+
+        const userData: UserData = await userRes.json();
+        if (!active) return;
+        setUser(userData);
+
+        if (!classRes.ok) {
+          router.push('/Class');
+          return;
+        }
+
+        const classData = await classRes.json();
+        if (!active) return;
+        const loadedClass: ClassItem = classData.classItem;
+        const loadedStudents: EnrolledStudent[] =
+          classData.enrolledStudents || [];
+        const foundItem: ClassContentItem | undefined = (
+          classData.contents || []
+        ).find((c: ClassContentItem) => c.id === contentId);
+
+        if (!foundItem) {
+          router.push(`/Class/${classId}`);
+          return;
+        }
+
+        if (
+          userData.role !== 'Teacher' ||
+          loadedClass.teacherUsername !== userData.username
+        ) {
+          router.push(`/Class/${classId}/item/${contentId}`);
+          return;
+        }
+
+        setClassItem(loadedClass);
+        setStudents(loadedStudents);
+        setItem(foundItem);
+
+        const activeSubs = (foundItem.submissions || []).filter(
+          (s: StudentSubmission) => s.status !== 'unsubmitted'
+        );
+        setSelectedUsername((prev) => {
+          if (prev) return prev;
+          if (activeSubs.length > 0) return activeSubs[0].studentUsername;
+          if (loadedStudents.length > 0) return loadedStudents[0].username;
+          return '';
+        });
+      } catch (error) {
+        console.error('Error loading submissions page:', error);
+        router.push(`/Class/${classId}/item/${contentId}`);
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+
+    void init();
+    return () => {
+      active = false;
+    };
+  }, [classId, contentId, router]);
 
   if (loading || !user || !classItem || !item) {
     return <SubmissionsLoadingFallback />;

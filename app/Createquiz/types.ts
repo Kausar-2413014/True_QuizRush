@@ -4,7 +4,7 @@ export type QuestionType = 'PG' | 'Esai';
 export type LatihanTimeMode = 'per_question' | 'total_quiz';
 export type TimeMode = LatihanTimeMode;
 export type LatihanMiniGameMode = 'random_pool' | 'per_question' | (string & {});
-export type KeywordMatchMode = 'any' | 'all';
+export type KeywordMatchMode = 'any' | 'all' | 'proportional';
 
 export interface MiniGameDefinition {
   id: string;
@@ -17,6 +17,8 @@ export interface MiniGameDefinition {
 export interface PowerUpDefinition {
   id: string;
   name: string;
+  category: 'instant' | 'buff';
+  badgeText: string;
   description: string;
   durationSeconds?: number;
 }
@@ -191,69 +193,93 @@ export const ALL_POWERUPS: PowerUpDefinition[] = [
   {
     id: 'fifty_fifty',
     name: '50:50 Pangkas',
+    category: 'instant',
+    badgeText: 'Instan • Bantuan',
     description:
       'Menghilangkan 2 pilihan jawaban salah pada soal Pilihan Ganda.',
   },
   {
     id: 'second_chance',
     name: 'Second Chance',
+    category: 'buff',
+    badgeText: 'Buff • 1 Soal',
     description:
       'Memberikan 1 kesempatan memilih ulang jika jawaban pertamamu salah.',
   },
   {
     id: 'freeze_time',
     name: 'Freeze Time',
+    category: 'buff',
+    badgeText: 'Buff • 15 Detik',
     description: 'Membekukan waktu hitung mundur selama 15 detik.',
     durationSeconds: 15,
   },
   {
     id: 'extra_time',
     name: 'Extra Time +15s',
+    category: 'instant',
+    badgeText: 'Instan • Waktu',
     description: 'Menambahkan 15 detik ekstra pada timer soal saat ini.',
   },
   {
     id: 'double_points',
     name: 'Double Points 2x',
+    category: 'buff',
+    badgeText: 'Buff • 30 Detik',
     description: 'Menggandakan perolehan poin menjadi 2x selama 30 detik.',
     durationSeconds: 30,
   },
   {
     id: 'triple_points',
     name: 'Triple Points 3x',
+    category: 'buff',
+    badgeText: 'Buff • 20 Detik',
     description: 'Melipatgandakan perolehan poin menjadi 3x selama 20 detik.',
     durationSeconds: 20,
   },
   {
     id: 'streak_shield',
     name: 'Streak Shield',
+    category: 'buff',
+    badgeText: 'Buff • 1x Proteksi',
     description:
       'Melindungi Streak beruntun agar tidak ter-reset saat menjawab salah.',
   },
   {
     id: 'smart_hint',
     name: 'Smart Hint',
+    category: 'instant',
+    badgeText: 'Instan • Petunjuk',
     description:
       'Menampilkan petunjuk huruf awal jawaban benar pada soal aktif.',
   },
   {
     id: 'auto_solve',
     name: 'Auto Solve',
+    category: 'instant',
+    badgeText: 'Instan • Otomatis',
     description:
       'Langsung menjawab soal aktif secara otomatis dengan hasil benar.',
   },
   {
     id: 'skip_question',
     name: 'Tactical Skip',
+    category: 'instant',
+    badgeText: 'Instan • Lewati',
     description: 'Melewati soal sulit ke soal berikutnya tanpa memutus Streak.',
   },
   {
     id: 'bonus_points',
     name: 'Bonus +250 Poin',
+    category: 'instant',
+    badgeText: 'Instan • Poin',
     description: 'Langsung menambahkan +250 Poin instan ke total skormu.',
   },
   {
     id: 'streak_boost',
     name: 'Streak & Time +',
+    category: 'instant',
+    badgeText: 'Instan • Boost',
     description: 'Langsung menambah +1 Streak beruntun dan +10 detik waktu.',
   },
 ];

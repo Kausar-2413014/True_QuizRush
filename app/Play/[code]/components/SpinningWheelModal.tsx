@@ -74,8 +74,26 @@ export default function SpinningWheelModal({
   triggerReason,
   onClaimPowerUp,
 }: SpinningWheelModalProps) {
+  if (!isOpen) return null;
+
+  return (
+    <SpinningWheelModalContent
+      availablePowerUps={availablePowerUps}
+      currentInventory={currentInventory}
+      triggerReason={triggerReason}
+      onClaimPowerUp={onClaimPowerUp}
+    />
+  );
+}
+
+function SpinningWheelModalContent({
+  availablePowerUps,
+  currentInventory,
+  triggerReason,
+  onClaimPowerUp,
+}: Omit<SpinningWheelModalProps, 'isOpen'>) {
   const [highlightedIndex, setHighlightedIndex] = useState<number | null>(null);
-  const [isSelecting, setIsSelecting] = useState<boolean>(false);
+  const [isSelecting, setIsSelecting] = useState<boolean>(true);
   const [wonPowerUp, setWonPowerUp] = useState<PowerUpDefinition | null>(null);
   const [isClosingSlide, setIsClosingSlide] = useState<boolean>(false);
 
@@ -97,11 +115,7 @@ export default function SpinningWheelModal({
   );
 
   useEffect(() => {
-    if (!isOpen || twelveCards.length === 0) return;
-
-    setWonPowerUp(null);
-    setIsClosingSlide(false);
-    setIsSelecting(true);
+    if (twelveCards.length === 0) return;
 
     // Cari indeks kartu yang diizinkan (tidak di-ban pengajar)
     const eligibleIndices = twelveCards
@@ -143,9 +157,9 @@ export default function SpinningWheelModal({
       cancelled = true;
       clearTimeout(timerId);
     };
-  }, [isOpen, twelveCards, allowedIdSet]);
+  }, [twelveCards, allowedIdSet]);
 
-  if (!isOpen || twelveCards.length === 0) return null;
+  if (twelveCards.length === 0) return null;
 
   const isInventoryFull = currentInventory.length >= 3;
   const oldestItem = isInventoryFull ? currentInventory[0] : null;

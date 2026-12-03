@@ -2,6 +2,11 @@ import { NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
 
+interface StoredUser {
+  username: string;
+  [key: string]: unknown;
+}
+
 export async function POST(request: Request) {
   try {
     // Ambil data yang dikirim dari form Sign Up
@@ -12,10 +17,10 @@ export async function POST(request: Request) {
     
     // Baca isi file users.json saat ini
     const fileData = fs.readFileSync(filePath, 'utf8');
-    const users = JSON.parse(fileData);
+    const users: StoredUser[] = JSON.parse(fileData);
     
     // Cek apakah username sudah ada
-    const userExists = users.some((user: any) => user.username === body.username);
+    const userExists = users.some((user) => user.username === body.username);
     if (userExists) {
       return NextResponse.json({ error: 'Username sudah digunakan!' }, { status: 400 });
     }

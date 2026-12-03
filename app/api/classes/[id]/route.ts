@@ -129,15 +129,34 @@ async function saveUploadedFiles(files: File[]): Promise<AttachmentFile[]> {
   return saved;
 }
 
+interface StoredClassItem {
+  id: string;
+  name: string;
+  subject: string;
+  schoolLevel: string;
+  code: string;
+  teacherName: string;
+  teacherUsername: string;
+  bannerTheme: string;
+  students?: string[];
+  createdAt: string;
+}
+
+interface StoredUser {
+  username: string;
+  name?: string;
+  schoolLevel?: string;
+}
+
 async function parsePatchPayload(req: NextRequest): Promise<{
-  body: Record<string, any>;
+  body: Record<string, unknown>;
   uploadedFiles: File[];
 }> {
   const contentType = req.headers.get('content-type') || '';
 
   if (contentType.includes('multipart/form-data')) {
     const formData = await req.formData();
-    const body: Record<string, any> = {};
+    const body: Record<string, unknown> = {};
     const uploadedFiles: File[] = [];
 
     for (const [key, value] of formData.entries()) {
@@ -164,7 +183,7 @@ export async function GET(
   ensureStorage();
   const { id } = await context.params;
 
-  const classes = readJson<any[]>(CLASSES_FILE, []);
+  const classes = readJson<StoredClassItem[]>(CLASSES_FILE, []);
   const classItem = classes.find((c) => c.id === id);
 
   if (!classItem) {
@@ -179,7 +198,7 @@ export async function GET(
         new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
     );
 
-  const users = readJson<any[]>(USERS_FILE, []);
+  const users = readJson<StoredUser[]>(USERS_FILE, []);
   const enrolledStudents = (classItem.students || []).map((uname: string) => {
     const found = users.find((u) => u.username === uname);
     return {
@@ -343,7 +362,7 @@ export async function PATCH(
           keptFiles = [];
         }
       } else if (Array.isArray(body.keepFiles)) {
-        keptFiles = body.keepFiles;
+        keptFiles = body.keepFiles as AttachmentFile[];
       }
 
       // Hapus file lama milik siswa yang telah dihapus dari daftar keepFiles
@@ -448,15 +467,11 @@ export async function PATCH(
 
     // 3. SUBMIT OTOMATIS HASIL QUIZ ULANGAN (MAKSIMAL 1x PER SISWA)
     if (action === 'submit_quiz_ulangan') {
-      const {
-        studentUsername,
-        studentName,
-        grade,
-        correctCount,
-        totalQuestions,
-        quizCode,
-        quizTitle,
-      } = body;
+      const studentUsername = String(body.studentUsername || '').trim();
+      const studentName = String(body.studentName || '').trim();
+      const quizCode = String(body.quizCode || '').trim();
+      const quizTitle = String(body.quizTitle || '').trim();
+      const { grade, correctCount, totalQuestions } = body;
 
       const existingIdx = item.submissions.findIndex(
         (s) => s.studentUsername === studentUsername
@@ -601,13 +616,11 @@ export async function PATCH(
 
     // 7. KOMENTAR PRIBADI
     if (action === 'add_private_comment') {
-      const {
-        studentUsername,
-        senderUsername,
-        senderName,
-        senderRole,
-        message,
-      } = body;
+      const studentUsername = String(body.studentUsername || '').trim();
+      const senderUsername = String(body.senderUsername || '').trim();
+      const senderName = String(body.senderName || '').trim();
+      const senderRole = String(body.senderRole || '').trim();
+      const message = String(body.message || '').trim();
 
       item.privateComments.push({
         id: `pc_${Date.now()}`,
@@ -615,7 +628,7 @@ export async function PATCH(
         senderUsername,
         senderName,
         senderRole,
-        message: String(message || '').trim(),
+        message,
         createdAt: new Date().toISOString(),
       });
 
@@ -626,13 +639,16 @@ export async function PATCH(
 
     // 8. KOMENTAR FORUM KELAS
     if (action === 'add_class_comment') {
-      const { authorUsername, authorName, authorRole, message } = body;
+      const authorUsername = String(body.authorUsername || '').trim();
+      const authorName = String(body.authorName || '').trim();
+      const authorRole = String(body.authorRole || '').trim();
+      const message = String(body.message || '').trim();
       item.classComments.push({
         id: `cc_${Date.now()}`,
         authorUsername,
         authorName,
         authorRole,
-        message: String(message || '').trim(),
+        message,
         createdAt: new Date().toISOString(),
       });
 
@@ -737,11 +753,10 @@ export async function PATCH(
     }
 
     return NextResponse.json({ error: 'Aksi tidak dikenali' }, { status: 400 });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('PATCH /api/classes/[id] error:', error);
-    return NextResponse.json(
-      { error: error?.message || 'Terjadi kesalahan pada server.' },
-      { status: 500 }
-    );
+    const message =
+      error instanceof Error ? error.message : 'Terjadi kesalahan pada server.';
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }

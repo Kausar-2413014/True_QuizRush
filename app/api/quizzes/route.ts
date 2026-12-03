@@ -156,7 +156,11 @@ export async function POST(req: NextRequest) {
           referenceKeywords: Array.isArray(q.referenceKeywords)
             ? q.referenceKeywords.map((k) => String(k).trim()).filter(Boolean)
             : [],
-          keywordMatchMode: q.keywordMatchMode === 'all' ? 'all' : 'any',
+          keywordMatchMode:
+            q.keywordMatchMode === 'all' ||
+            q.keywordMatchMode === 'proportional'
+              ? q.keywordMatchMode
+              : 'any',
           essaySampleAnswer: q.essaySampleAnswer
             ? String(q.essaySampleAnswer).trim()
             : '',

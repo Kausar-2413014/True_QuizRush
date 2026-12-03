@@ -1,0 +1,542 @@
+'use client';
+
+import React from 'react';
+import {
+  ArrowRight,
+  Award,
+  CheckCircle2,
+  Clock,
+  Flame,
+  Gamepad2,
+  RotateCcw,
+  Shield,
+  Trophy,
+  XCircle,
+  Zap,
+} from 'lucide-react';
+import {
+  CreatedQuizRecord,
+  MiniGameDefinition,
+  PowerUpDefinition,
+  QuizQuestion,
+} from '@/app/Createquiz/types';
+import RollingCounter from './RollingCounter';
+import LatihanMiniGameArena from './LatihanMiniGameArena';
+
+export interface AnswerFeedbackState {
+  isCorrect: boolean;
+  isPartial?: boolean;
+  matchedKeywords?: number;
+  totalKeywords?: number;
+  scoreRatio?: number;
+  prevPoints: number;
+  newPoints: number;
+  pointsAdded: number;
+  prevGrade: number;
+  newGrade: number;
+  gradeDelta: number;
+  selectedOptionIndex?: number;
+}
+
+const OPTION_2D_THEMES = [
+  {
+    letter: 'A',
+    card: 'bg-[#1a1642] border-cyan-400/55 hover:border-cyan-300 hover:bg-[#1f1c52]',
+    badge: 'bg-cyan-500/20 border-cyan-400 text-cyan-200',
+  },
+  {
+    letter: 'B',
+    card: 'bg-[#1a1642] border-purple-400/55 hover:border-purple-300 hover:bg-[#1f1c52]',
+    badge: 'bg-purple-500/20 border-purple-400 text-purple-200',
+  },
+  {
+    letter: 'C',
+    card: 'bg-[#1a1642] border-amber-400/55 hover:border-amber-300 hover:bg-[#1f1c52]',
+    badge: 'bg-amber-500/20 border-amber-400 text-amber-200',
+  },
+  {
+    letter: 'D',
+    card: 'bg-[#1a1642] border-emerald-400/55 hover:border-emerald-300 hover:bg-[#1f1c52]',
+    badge: 'bg-emerald-500/20 border-emerald-400 text-emerald-200',
+  },
+];
+
+interface LatihanArenaViewProps {
+  quiz: CreatedQuizRecord;
+  currentQ: QuizQuestion;
+  currentIdx: number;
+  slideState: 'in' | 'out';
+  secondsLeft: number;
+  timePercentage: number;
+  freezeSecondsLeft: number;
+  correctStreak: number;
+  shieldActive: boolean;
+  secondChanceActive: boolean;
+  earnedPoints: number;
+  dynamicGrade: number;
+  pointMultiplier: number;
+  hintShown: Record<string, string>;
+  answerFeedback: AnswerFeedbackState | null;
+  activeMiniGameId: string | null;
+  activeMiniGameMeta: MiniGameDefinition | null;
+  currentHiddenOptions: number[];
+  currentWrongAttempts: number[];
+  essayValue: string;
+  inventory: PowerUpDefinition[];
+  inventoryToast: { msg: string; tone: 'info' | 'danger' } | null;
+  onExit: () => void;
+  onChangeEssay: (val: string) => void;
+  onSubmitAnswer: (optIdx?: number, overrideEssayText?: string) => void;
+  onContinueAfterFeedback: () => void;
+  onPenaltyPoints: (penalty: number, reason: string) => void;
+  onActivateInventorySlot: (slotIdx: number) => void;
+}
+
+export default function LatihanArenaView({
+  quiz,
+  currentQ,
+  currentIdx,
+  slideState,
+  secondsLeft,
+  timePercentage,
+  freezeSecondsLeft,
+  correctStreak,
+  shieldActive,
+  secondChanceActive,
+  earnedPoints,
+  dynamicGrade,
+  pointMultiplier,
+  hintShown,
+  answerFeedback,
+  activeMiniGameId,
+  activeMiniGameMeta,
+  currentHiddenOptions,
+  currentWrongAttempts,
+  essayValue,
+  inventory,
+  inventoryToast,
+  onExit,
+  onChangeEssay,
+  onSubmitAnswer,
+  onContinueAfterFeedback,
+  onPenaltyPoints,
+  onActivateInventorySlot,
+}: LatihanArenaViewProps) {
+  const feedbackContainerClass = answerFeedback
+    ? answerFeedback.isPartial
+      ? 'bg-amber-950/92 border-amber-400 text-amber-100 shadow-[0_0_25px_rgba(251,191,36,0.22)]'
+      : answerFeedback.isCorrect
+      ? 'bg-emerald-950/90 border-emerald-400 text-emerald-100'
+      : 'bg-rose-950/90 border-rose-400 text-rose-100 animate-shake'
+    : '';
+
+  return (
+    <>
+      <div className="relative z-10 flex-1 flex flex-col w-full px-3 sm:px-6 md:px-8 pt-3 pb-24">
+        {/* TOP HUD & TIME PROGRESS BAR */}
+        <div className="w-full space-y-2.5 shrink-0">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={onExit}
+                className="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-gray-200 cursor-pointer"
+              >
+                Keluar
+              </button>
+
+              <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-orange-500/15 border border-orange-400/40 text-orange-300 text-xs font-black">
+                <Flame className="w-3.5 h-3.5" />
+                Streak: {correctStreak}
+              </span>
+
+              {shieldActive && (
+                <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-cyan-500/15 border border-cyan-400/45 text-cyan-200 text-xs font-bold">
+                  <Shield className="w-3.5 h-3.5" /> Perisai
+                </span>
+              )}
+
+              {secondChanceActive && (
+                <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400 text-amber-200 text-xs font-black animate-pulse">
+                  <RotateCcw className="w-3.5 h-3.5" /> Second Chance Siap
+                </span>
+              )}
+            </div>
+
+            <div className="flex items-center gap-2.5">
+              <div className="px-3.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/45 text-amber-300 text-xs font-black flex items-center gap-1.5">
+                <Trophy className="w-3.5 h-3.5" />
+                <span>
+                  Poin: <RollingCounter to={earnedPoints} />
+                </span>
+                {pointMultiplier > 1 && (
+                  <span className="px-1.5 py-0.5 rounded bg-amber-400 text-black text-[10px] font-black">
+                    {pointMultiplier}x
+                  </span>
+                )}
+              </div>
+
+              <div className="px-3.5 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/45 text-emerald-300 text-xs font-black flex items-center gap-1.5">
+                <Award className="w-3.5 h-3.5" />
+                <span>
+                  Nilai: <RollingCounter to={dynamicGrade} />
+                </span>
+              </div>
+
+              <div className="px-3.5 py-1.5 rounded-xl bg-[#0b0920] border border-indigo-400/40 text-white text-xs font-black flex items-center gap-1.5">
+                <Clock className="w-3.5 h-3.5 text-cyan-400" />
+                <span>
+                  {Math.floor(secondsLeft / 60)}:
+                  {String(secondsLeft % 60).padStart(2, '0')}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="w-full h-3 rounded-full bg-[#09071c] border border-white/15 overflow-hidden p-0.5">
+            <div
+              className={`h-full rounded-full transition-all duration-700 ease-linear ${
+                freezeSecondsLeft > 0
+                  ? 'bg-sky-400'
+                  : timePercentage > 50
+                  ? 'bg-cyan-400'
+                  : timePercentage > 25
+                  ? 'bg-amber-400'
+                  : 'bg-rose-500 animate-pulse'
+              }`}
+              style={{ width: `${timePercentage}%` }}
+            />
+          </div>
+        </div>
+
+        {/* KONTAINER SOAL & JAWABAN */}
+        <div
+          key={currentIdx}
+          className={`flex-1 flex flex-col justify-between gap-4 md:gap-5 pt-6 ${
+            slideState === 'out' ? 'animate-slideOutLeft' : 'animate-slideInRight'
+          }`}
+        >
+          <div className="relative flex-[0.44] min-h-40 md:min-h-48 w-full rounded-3xl bg-[#131033]/92 backdrop-blur-md border-2 border-indigo-400/35 px-6 sm:px-10 py-7 flex flex-col items-center justify-center text-center">
+            <div className="absolute -top-4 left-1/2 -translate-x-1/2 flex items-center gap-2">
+              <span className="px-5 py-1 rounded-full bg-[#0b0920] border-2 border-indigo-400/50 text-sm md:text-base font-black tracking-wider text-cyan-200">
+                {currentIdx + 1}/{quiz.questions.length}
+              </span>
+
+              {activeMiniGameMeta && (
+                <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-purple-950 border-2 border-purple-400/60 text-xs font-black text-purple-200">
+                  <Gamepad2 className="w-3.5 h-3.5 text-purple-300" />
+                  {activeMiniGameMeta.name}
+                </span>
+              )}
+            </div>
+
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-white leading-snug max-w-5xl mx-auto">
+              {currentQ.prompt}
+            </h2>
+
+            {hintShown[currentQ.id] && (
+              <div className="mt-4 inline-block px-4 py-1.5 rounded-xl bg-cyan-500/15 border border-cyan-400/45 text-xs sm:text-sm text-cyan-200 font-semibold">
+                {hintShown[currentQ.id]}
+              </div>
+            )}
+          </div>
+
+          {answerFeedback && (
+            <div
+              className={`w-full rounded-3xl p-4 sm:p-5 border-2 flex flex-col lg:flex-row items-center justify-between gap-4 animate-popIn ${feedbackContainerClass}`}
+            >
+              <div className="flex items-center gap-3.5 text-left">
+                {answerFeedback.isPartial ? (
+                  <div className="w-12 h-12 rounded-2xl bg-amber-400/20 border-2 border-amber-400 flex items-center justify-center text-base font-black text-amber-300 shrink-0 tabular-nums">
+                    {answerFeedback.matchedKeywords}/
+                    {answerFeedback.totalKeywords}
+                  </div>
+                ) : answerFeedback.isCorrect ? (
+                  <CheckCircle2 className="w-10 h-10 text-emerald-400 shrink-0" />
+                ) : (
+                  <XCircle className="w-10 h-10 text-rose-400 shrink-0" />
+                )}
+
+                <div>
+                  <p
+                    className={`text-lg sm:text-xl font-black tracking-wide ${
+                      answerFeedback.isPartial ? 'text-amber-300' : ''
+                    }`}
+                  >
+                    {answerFeedback.isPartial
+                      ? `${answerFeedback.matchedKeywords}/${answerFeedback.totalKeywords}`
+                      : answerFeedback.isCorrect
+                      ? 'JAWABAN BENAR!'
+                      : 'JAWABAN SALAH!'}
+                  </p>
+                  <p className="text-xs sm:text-sm opacity-90">
+                    {answerFeedback.isPartial
+                      ? `Terjawab ${answerFeedback.matchedKeywords} dari ${answerFeedback.totalKeywords} kata kunci acuan (${currentQ.referenceKeywords.join(', ')}).`
+                      : answerFeedback.isCorrect
+                      ? 'Luar biasa! Skor dan nilaimu meningkat.'
+                      : currentQ.type === 'PG'
+                      ? `Jawaban benar: ${
+                          ['A', 'B', 'C', 'D'][currentQ.correctOptionIndex]
+                        }. ${currentQ.options[currentQ.correctOptionIndex]}`
+                      : `Kata kunci acuan: ${currentQ.referenceKeywords.join(', ')}`}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6">
+                <div className="px-5 py-2.5 rounded-2xl bg-[#09071c] border-2 border-amber-400/60 flex items-center gap-3">
+                  <div>
+                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-200/80 block">
+                      Total Point
+                    </span>
+                    <div className="text-3xl sm:text-4xl md:text-5xl font-black text-amber-300 leading-none tracking-tight">
+                      <RollingCounter
+                        from={answerFeedback.prevPoints}
+                        to={answerFeedback.newPoints}
+                        duration={750}
+                      />
+                    </div>
+                  </div>
+
+                  <span
+                    className={`px-2.5 py-1 rounded-xl text-sm sm:text-base font-black ${
+                      answerFeedback.pointsAdded > 0
+                        ? 'bg-amber-400 text-black'
+                        : 'bg-white/10 text-gray-400'
+                    }`}
+                  >
+                    +{answerFeedback.pointsAdded}
+                  </span>
+                </div>
+
+                <div className="px-5 py-2.5 rounded-2xl bg-[#09071c] border-2 border-emerald-400/60 flex items-center gap-3">
+                  <div>
+                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-200/80 block">
+                      Nilai Akhir
+                    </span>
+                    <div className="text-3xl sm:text-4xl md:text-5xl font-black text-emerald-300 leading-none tracking-tight">
+                      <RollingCounter
+                        from={answerFeedback.prevGrade}
+                        to={answerFeedback.newGrade}
+                        duration={750}
+                      />
+                    </div>
+                  </div>
+
+                  <span
+                    className={`px-2.5 py-1 rounded-xl text-sm sm:text-base font-black ${
+                      answerFeedback.gradeDelta > 0
+                        ? 'bg-emerald-400 text-black'
+                        : 'bg-white/10 text-gray-400'
+                    }`}
+                  >
+                    +{answerFeedback.gradeDelta}
+                  </span>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={onContinueAfterFeedback}
+                className="px-6 py-4 rounded-2xl bg-cyan-400 hover:bg-cyan-300 text-[#071324] text-sm font-black inline-flex items-center gap-2 transition-colors cursor-pointer shrink-0"
+              >
+                <span>
+                  {currentIdx + 1 < quiz.questions.length
+                    ? 'Soal Berikutnya'
+                    : 'Lihat Hasil'}
+                </span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+          )}
+
+          {activeMiniGameId ? (
+            <LatihanMiniGameArena
+              miniGameId={activeMiniGameId}
+              question={currentQ}
+              hiddenOptions={currentHiddenOptions}
+              wrongAttemptOptions={currentWrongAttempts}
+              disabled={Boolean(answerFeedback)}
+              selectedOptionIndex={answerFeedback?.selectedOptionIndex}
+              essayValue={essayValue}
+              onChangeEssay={onChangeEssay}
+              onSelectPgOption={(optIdx) => onSubmitAnswer(optIdx)}
+              onSubmitEssay={(finalText) =>
+                onSubmitAnswer(undefined, finalText)
+              }
+              onPenaltyPoints={onPenaltyPoints}
+            />
+          ) : currentQ.type === 'PG' ? (
+            <div className="flex-[0.56] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5 w-full">
+              {currentQ.options.map((opt, optIdx) => {
+                const isHidden = currentHiddenOptions.includes(optIdx);
+                const isSecondChanceWrong =
+                  currentWrongAttempts.includes(optIdx);
+
+                if (isHidden) {
+                  return (
+                    <div
+                      key={optIdx}
+                      className="h-full min-h-32 md:min-h-56 rounded-2xl border-2 border-dashed border-white/10 bg-white/5 flex items-center justify-center text-xs text-gray-500 font-bold"
+                    >
+                      Dihilangkan (50:50)
+                    </div>
+                  );
+                }
+
+                const theme = OPTION_2D_THEMES[optIdx % 4];
+                let cardClass = `${theme.card}`;
+                let badgeClass = `${theme.badge}`;
+                let stateMod = '';
+
+                if (isSecondChanceWrong && !answerFeedback) {
+                  cardClass =
+                    'bg-rose-950/85 border-rose-400 text-rose-100 opacity-70';
+                  badgeClass = 'bg-rose-500/25 border-rose-400 text-rose-200';
+                } else if (answerFeedback) {
+                  if (optIdx === currentQ.correctOptionIndex) {
+                    cardClass =
+                      'bg-emerald-950/90 border-emerald-400 text-emerald-100';
+                    badgeClass =
+                      'bg-emerald-500/25 border-emerald-400 text-emerald-200';
+                  } else if (optIdx === answerFeedback.selectedOptionIndex) {
+                    cardClass =
+                      'bg-rose-950/90 border-rose-400 text-rose-100 animate-shake';
+                    badgeClass = 'bg-rose-500/25 border-rose-400 text-rose-200';
+                  } else {
+                    stateMod = 'opacity-35';
+                  }
+                }
+
+                return (
+                  <button
+                    key={optIdx}
+                    type="button"
+                    disabled={Boolean(answerFeedback) || isSecondChanceWrong}
+                    onClick={() => onSubmitAnswer(optIdx)}
+                    className={`relative h-full min-h-32 md:min-h-56 p-6 rounded-2xl border-2 flex flex-col items-center justify-center text-center transition-colors duration-200 cursor-pointer ${cardClass} ${stateMod}`}
+                  >
+                    <span
+                      className={`absolute top-3.5 left-3.5 w-8 h-8 rounded-lg border text-xs font-black flex items-center justify-center ${badgeClass}`}
+                    >
+                      {theme.letter}
+                    </span>
+
+                    <span className="text-lg sm:text-xl md:text-2xl font-bold text-white leading-snug px-2">
+                      {opt}
+                    </span>
+
+                    {isSecondChanceWrong && !answerFeedback && (
+                      <span className="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-rose-500/20 border border-rose-400/50 text-xs font-black text-rose-200">
+                        <RotateCcw className="w-3.5 h-3.5" /> SALAH (Pilih Lagi)
+                      </span>
+                    )}
+
+                    {answerFeedback &&
+                      optIdx === currentQ.correctOptionIndex && (
+                        <span className="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/50 text-xs font-black text-emerald-200">
+                          <CheckCircle2 className="w-4 h-4" /> BENAR
+                        </span>
+                      )}
+
+                    {answerFeedback &&
+                      optIdx === answerFeedback.selectedOptionIndex &&
+                      optIdx !== currentQ.correctOptionIndex && (
+                        <span className="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-rose-500/20 border border-rose-400/50 text-xs font-black text-rose-200">
+                          <XCircle className="w-4 h-4" /> SALAH
+                        </span>
+                      )}
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="flex-[0.56] w-full flex flex-col justify-center gap-3">
+              <textarea
+                rows={5}
+                disabled={Boolean(answerFeedback)}
+                value={essayValue}
+                onChange={(e) => onChangeEssay(e.target.value)}
+                placeholder="Ketik jawaban esai kamu di sini..."
+                className={`w-full flex-1 p-6 rounded-2xl border-2 text-lg text-white focus:outline-none transition-colors ${
+                  answerFeedback
+                    ? answerFeedback.isPartial
+                      ? 'bg-amber-950/50 border-amber-400 text-amber-100'
+                      : answerFeedback.isCorrect
+                      ? 'bg-emerald-950/60 border-emerald-400'
+                      : 'bg-rose-950/60 border-rose-400'
+                    : 'bg-[#131033] border-indigo-400/40 focus:border-cyan-400'
+                }`}
+              />
+              {!answerFeedback && (
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    disabled={!essayValue.trim()}
+                    onClick={() => onSubmitAnswer()}
+                    className="px-7 py-3.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-[#071324] text-sm font-black disabled:opacity-45 cursor-pointer"
+                  >
+                    Periksa Jawaban Esai
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* 3-SLOT POWER-UP INVENTORY DI POJOK LAYAR */}
+      {quiz.latihanSettings?.powerUpsEnabled && (
+        <div className="fixed bottom-3 right-3 z-40 flex flex-col items-end gap-1.5">
+          {inventoryToast && (
+            <div
+              className={`px-3.5 py-2 rounded-xl border text-xs font-bold animate-popIn ${
+                inventoryToast.tone === 'danger'
+                  ? 'bg-rose-950/95 border-rose-400 text-rose-200 shadow-[0_0_20px_rgba(244,63,94,0.4)]'
+                  : 'bg-[#0b1026]/95 border-cyan-400/60 text-cyan-200'
+              }`}
+            >
+              {inventoryToast.msg}
+            </div>
+          )}
+
+          <div className="rounded-2xl bg-[#100d29]/95 backdrop-blur-md border border-indigo-400/35 px-2.5 py-2">
+            <div className="flex items-center justify-between px-1 mb-1">
+              <span className="text-[10px] font-black uppercase tracking-wider text-cyan-300 flex items-center gap-1">
+                <Zap className="w-3 h-3" /> Inventory ({inventory.length}/3)
+              </span>
+            </div>
+
+            <div className="grid grid-cols-3 gap-1.5">
+              {[0, 1, 2].map((slotIndex) => {
+                const item = inventory[slotIndex];
+                return item ? (
+                  <button
+                    key={`${item.id}-${slotIndex}`}
+                    type="button"
+                    disabled={Boolean(answerFeedback)}
+                    onClick={() => onActivateInventorySlot(slotIndex)}
+                    title={`${item.name}: ${item.description} (Klik untuk pakai)`}
+                    className="w-20 h-14 p-1 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/55 flex flex-col items-center justify-center text-center transition-colors disabled:opacity-50 cursor-pointer"
+                  >
+                    <Zap className="w-3.5 h-3.5 text-cyan-300 mb-0.5 shrink-0" />
+                    <span className="text-[10px] font-extrabold text-white leading-tight line-clamp-2">
+                      {item.name}
+                    </span>
+                  </button>
+                ) : (
+                  <div
+                    key={`empty-${slotIndex}`}
+                    className="w-20 h-14 rounded-xl border border-dashed border-white/15 bg-white/5 flex items-center justify-center text-[10px] text-gray-500 font-semibold"
+                  >
+                    Slot {slotIndex + 1}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

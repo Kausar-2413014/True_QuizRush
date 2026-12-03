@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, FormEvent } from 'react';
+import React, { useState, FormEvent } from 'react';
 import { X, PlusCircle, LogIn, Loader2 } from 'lucide-react';
 import { UserData } from '@/app/Dashboard/components/UserProfileCard';
 import { ClassItem } from '@/app/api/classes/route';
@@ -21,7 +21,8 @@ export default function ClassActionModal({
   onSuccess,
 }: ClassActionModalProps) {
   const isTeacher = user.role === 'Teacher';
-  const [mode, setMode] = useState<'join' | 'create'>(isTeacher ? initialMode : 'join');
+  const [selectedMode, setSelectedMode] = useState<'join' | 'create' | null>(null);
+  const mode: 'join' | 'create' = isTeacher ? (selectedMode ?? initialMode) : 'join';
   const [submitting, setSubmitting] = useState<boolean>(false);
 
   const [classCode, setClassCode] = useState<string>('');
@@ -30,11 +31,12 @@ export default function ClassActionModal({
   const [schoolLevel, setSchoolLevel] = useState<string>(user.schoolLevel || 'SMP');
   const [bannerTheme, setBannerTheme] = useState<ClassItem['bannerTheme']>('cyan');
 
-  useEffect(() => {
-    setMode(isTeacher ? initialMode : 'join');
-  }, [initialMode, isTeacher, isOpen]);
-
   if (!isOpen) return null;
+
+  const handleClose = () => {
+    setSelectedMode(null);
+    onClose();
+  };
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -60,7 +62,7 @@ export default function ClassActionModal({
         setName('');
         setSubject('');
         onSuccess(data.classItem);
-        onClose();
+        handleClose();
       } else {
         alert(data.error || 'Terjadi kesalahan');
       }
@@ -77,7 +79,7 @@ export default function ClassActionModal({
       <div className="relative w-full max-w-md bg-[#151c36] border-2 border-cyan-500/40 rounded-3xl p-6 md:p-7 shadow-[0_0_35px_rgba(0,195,255,0.35)] text-white">
         <button
           type="button"
-          onClick={onClose}
+          onClick={handleClose}
           className="absolute top-5 right-5 p-2 rounded-full bg-white/5 hover:bg-white/15 text-gray-400 hover:text-white transition-colors"
         >
           <X className="w-5 h-5" />
@@ -87,7 +89,7 @@ export default function ClassActionModal({
           <div className="flex gap-2 p-1 bg-[#0b1026] rounded-xl border border-cyan-500/20 mb-5 mr-8">
             <button
               type="button"
-              onClick={() => setMode('create')}
+              onClick={() => setSelectedMode('create')}
               className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-bold transition-all ${
                 mode === 'create'
                   ? 'bg-linear-to-r from-cyan-500 to-blue-600 text-white shadow'
@@ -98,7 +100,7 @@ export default function ClassActionModal({
             </button>
             <button
               type="button"
-              onClick={() => setMode('join')}
+              onClick={() => setSelectedMode('join')}
               className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-bold transition-all ${
                 mode === 'join'
                   ? 'bg-linear-to-r from-cyan-500 to-blue-600 text-white shadow'
@@ -206,7 +208,7 @@ export default function ClassActionModal({
           <div className="pt-2 flex items-center justify-end gap-2">
             <button
               type="button"
-              onClick={onClose}
+              onClick={handleClose}
               className="px-4 py-2.5 rounded-xl text-xs font-bold text-gray-400 hover:text-white hover:bg-white/5"
             >
               Batal

@@ -2,6 +2,14 @@ import { NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
 
+interface StoredUser {
+  name?: string;
+  username: string;
+  password?: string;
+  role?: string;
+  schoolLevel?: string;
+}
+
 export async function POST(request: Request) {
   try {
     const body = await request.json();
@@ -17,9 +25,9 @@ export async function POST(request: Request) {
     }
 
     const fileData = fs.readFileSync(filePath, 'utf8');
-    const users = fileData.trim() !== '' ? JSON.parse(fileData) : [];
+    const users: StoredUser[] = fileData.trim() !== '' ? JSON.parse(fileData) : [];
     
-    const foundUser = users.find((user: any) => user.username === identifier);
+    const foundUser = users.find((user) => user.username === identifier);
 
     if (!foundUser || foundUser.password !== password) {
       return NextResponse.json(

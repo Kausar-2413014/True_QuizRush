@@ -131,8 +131,10 @@ function MazeRunnerPg({
   onPenaltyPoints,
 }: PgMiniGameProps) {
   const [pos, setPos] = useState<{ r: number; c: number }>({ r: 3, c: 3 });
+  const posRef = useRef<{ r: number; c: number }>({ r: 3, c: 3 });
   const [hasKey, setHasKey] = useState<boolean>(false);
   const [laserTick, setLaserTick] = useState<number>(0);
+  const laserTickRef = useRef<number>(0);
 
   const keySpot = useMemo(() => {
     const hash = question.id
@@ -141,37 +143,39 @@ function MazeRunnerPg({
     return KEY_LOCATIONS[hash % KEY_LOCATIONS.length];
   }, [question.id]);
 
-  useEffect(() => {
-    setPos({ r: 3, c: 3 });
-    setHasKey(false);
-  }, [question.id]);
-
-  const hazards = useMemo(() => {
+  const computeHazards = (t: number) => {
     const cols = [2, 3, 4];
-    const c1 = cols[laserTick % cols.length];
-    const c2 = cols[(laserTick + 1) % cols.length];
+    const c1 = cols[t % cols.length];
+    const c2 = cols[(t + 1) % cols.length];
     return [
       { r: 1, c: c1 },
       { r: 5, c: c2 },
     ];
-  }, [laserTick]);
+  };
+
+  const hazards = useMemo(() => computeHazards(laserTick), [laserTick]);
 
   useEffect(() => {
     if (disabled) return;
     const timer = setInterval(() => {
-      setLaserTick((t) => t + 1);
+      const nextTick = laserTickRef.current + 1;
+      laserTickRef.current = nextTick;
+      setLaserTick(nextTick);
+
+      const nextHazards = computeHazards(nextTick);
+      if (
+        nextHazards.some(
+          (h) => h.r === posRef.current.r && h.c === posRef.current.c
+        )
+      ) {
+        const resetPos = { r: 3, c: 3 };
+        posRef.current = resetPos;
+        setPos(resetPos);
+        onPenaltyPoints?.(40, '⚡ Tersengat Laser Labirin! -40 Poin');
+      }
     }, 1100);
     return () => clearInterval(timer);
-  }, [disabled]);
-
-  useEffect(() => {
-    if (disabled) return;
-    const hitHazard = hazards.some((h) => h.r === pos.r && h.c === pos.c);
-    if (hitHazard) {
-      setPos({ r: 3, c: 3 });
-      onPenaltyPoints?.(40, '⚡ Tersengat Laser Labirin! -40 Poin');
-    }
-  }, [hazards, pos, disabled, onPenaltyPoints]);
+  }, [disabled, onPenaltyPoints]);
 
   const movePlayer = useCallback(
     (dr: number, dc: number) => {
@@ -180,6 +184,14 @@ function MazeRunnerPg({
       const nc = pos.c + dc;
       if (nr < 0 || nr >= 7 || nc < 0 || nc >= 7) return;
       if (MAZE_GRID[nr][nc] === 1) return;
+
+      if (hazards.some((h) => h.r === nr && h.c === nc)) {
+        const resetPos = { r: 3, c: 3 };
+        posRef.current = resetPos;
+        setPos(resetPos);
+        onPenaltyPoints?.(40, '⚡ Tersengat Laser Labirin! -40 Poin');
+        return;
+      }
 
       let nextHasKey = hasKey;
       if (nr === keySpot.r && nc === keySpot.c && !hasKey) {
@@ -202,16 +214,21 @@ function MazeRunnerPg({
         ) {
           return;
         }
-        setPos({ r: nr, c: nc });
+        const gatePos = { r: nr, c: nc };
+        posRef.current = gatePos;
+        setPos(gatePos);
         setTimeout(() => onSelectPgOption(gate.optIdx), 60);
         return;
       }
 
-      setPos({ r: nr, c: nc });
+      const nextPos = { r: nr, c: nc };
+      posRef.current = nextPos;
+      setPos(nextPos);
     },
     [
       disabled,
       pos,
+      hazards,
       hasKey,
       keySpot,
       hiddenOptions,
@@ -444,19 +461,12 @@ function CutWireBomPg({
     false,
   ]);
   const [fuseTenths, setFuseTenths] = useState<number>(140);
+  const fuseRef = useRef<number>(140);
   const [exploded, setExploded] = useState<boolean>(false);
   const [cutIndex, setCutIndex] = useState<number | null>(null);
 
-  useEffect(() => {
-    setSwitches([false, false, false]);
-    setFuseTenths(140);
-    setExploded(false);
-    setCutIndex(null);
-  }, [question.id]);
-
-  useEffect(() => {
-    setCutIndex(null);
-  }, [wrongAttemptOptions.length]);
+  const effectiveCutIndex =
+    cutIndex !== null && wrongAttemptOptions.includes(cutIndex) ? null : cutIndex;
 
   const isLatchUnlocked =
     switches[0] === targetPattern[0] &&
@@ -465,20 +475,20 @@ function CutWireBomPg({
 
   // Hitung mundur sumbu bom secara murni
   useEffect(() => {
-    if (disabled || cutIndex !== null) return;
+    if (disabled || effectiveCutIndex !== null) return;
     const timer = setInterval(() => {
-      setFuseTenths((prev) => (prev <= 0 ? 0 : prev - 1));
+      if (fuseRef.current <= 1) {
+        fuseRef.current = 120;
+        setFuseTenths(120);
+        setExploded(true);
+        onPenaltyPoints?.(75, '💥 BOM MELEDAK! Sumbu habis (-75 Poin)');
+      } else {
+        fuseRef.current -= 1;
+        setFuseTenths(fuseRef.current);
+      }
     }, 100);
     return () => clearInterval(timer);
-  }, [disabled, cutIndex]);
-
-  // Eksekusi ledakan & pengurangan poin di luar updater state
-  useEffect(() => {
-    if (disabled || cutIndex !== null || fuseTenths > 0) return;
-    setExploded(true);
-    onPenaltyPoints?.(75, '💥 BOM MELEDAK! Sumbu habis (-75 Poin)');
-    setFuseTenths(120);
-  }, [fuseTenths, disabled, cutIndex, onPenaltyPoints]);
+  }, [disabled, effectiveCutIndex, onPenaltyPoints]);
 
   const toggleSwitch = (idx: 0 | 1 | 2) => {
     if (disabled || isLatchUnlocked) return;
@@ -493,7 +503,7 @@ function CutWireBomPg({
     if (
       disabled ||
       !isLatchUnlocked ||
-      cutIndex !== null ||
+      effectiveCutIndex !== null ||
       hiddenOptions.includes(idx) ||
       wrongAttemptOptions.includes(idx)
     ) {
@@ -506,6 +516,7 @@ function CutWireBomPg({
     }
     setTimeout(() => {
       onSelectPgOption(idx);
+      setCutIndex(null);
     }, 240);
   };
 
@@ -574,7 +585,7 @@ function CutWireBomPg({
           const isEliminated = hiddenOptions.includes(idx);
           const isWrongLocked = wrongAttemptOptions.includes(idx);
           const isCut =
-            cutIndex === idx || selectedOptionIndex === idx || isWrongLocked;
+            effectiveCutIndex === idx || selectedOptionIndex === idx || isWrongLocked;
           const theme = WIRE_COLORS[idx % 4];
 
           let containerStyle = `${theme.bg} ${theme.border}`;
@@ -615,7 +626,7 @@ function CutWireBomPg({
               disabled={
                 disabled ||
                 !isLatchUnlocked ||
-                cutIndex !== null ||
+                effectiveCutIndex !== null ||
                 isWrongLocked
               }
               onClick={() => handleCutWire(idx)}
@@ -691,11 +702,6 @@ function PuzzleTilePg({
     0, 0, 0, 0,
   ]);
   const [cursedIdx, setCursedIdx] = useState<number>(0);
-
-  useEffect(() => {
-    setSealsBroken([0, 0, 0, 0]);
-    setCursedIdx(0);
-  }, [question.id]);
 
   useEffect(() => {
     if (disabled) return;
@@ -875,15 +881,8 @@ function SpaceShootPg({
   const [lockedIdx, setLockedIdx] = useState<number | null>(null);
   const [tick, setTick] = useState<number>(0);
 
-  useEffect(() => {
-    setShieldHp([1, 1, 1, 1]);
-    setLaserTarget(null);
-    setLockedIdx(null);
-  }, [question.id]);
-
-  useEffect(() => {
-    setLockedIdx(null);
-  }, [wrongAttemptOptions.length]);
+  const effectiveLockedIdx =
+    lockedIdx !== null && wrongAttemptOptions.includes(lockedIdx) ? null : lockedIdx;
 
   useEffect(() => {
     if (disabled) return;
@@ -903,7 +902,7 @@ function SpaceShootPg({
   const handleFireAtAsteroid = (idx: number, x: number, y: number) => {
     if (
       disabled ||
-      lockedIdx !== null ||
+      effectiveLockedIdx !== null ||
       hiddenOptions.includes(idx) ||
       wrongAttemptOptions.includes(idx)
     ) {
@@ -924,6 +923,7 @@ function SpaceShootPg({
     setLockedIdx(idx);
     setTimeout(() => {
       onSelectPgOption(idx);
+      setLockedIdx(null);
     }, 220);
   };
 
@@ -1039,7 +1039,7 @@ function SpaceShootPg({
           <button
             key={idx}
             type="button"
-            disabled={disabled || lockedIdx !== null || isWrongLocked}
+            disabled={disabled || effectiveLockedIdx !== null || isWrongLocked}
             onClick={() => handleFireAtAsteroid(idx, curX, curY)}
             style={{ left: `${curX}%`, top: `${curY}%` }}
             className={`absolute -translate-x-1/2 -translate-y-1/2 z-20 max-w-44 sm:max-w-60 px-3.5 py-2.5 rounded-2xl border-2 flex items-center gap-2.5 text-left transition-all cursor-crosshair ${asteroidStyle}`}
@@ -1086,13 +1086,11 @@ function MemoryFlipPg({
   const [peekUsed, setPeekUsed] = useState<boolean>(false);
 
   useEffect(() => {
-    setIsFlippedHidden(false);
-    setPeekUsed(false);
     const timer = setTimeout(() => {
       setIsFlippedHidden(true);
     }, 2400);
     return () => clearTimeout(timer);
-  }, [question.id]);
+  }, []);
 
   const handlePeek = () => {
     if (peekUsed || disabled) return;
@@ -1206,37 +1204,30 @@ function CyberSafeDialPg({
   onSelectPgOption,
 }: PgMiniGameProps) {
   const [dialIdx, setDialIdx] = useState<number>(0);
-  const hiddenSignature = hiddenOptions.join(',');
 
-  useEffect(() => {
-    setDialIdx(0);
-  }, [question.id]);
-
-  useEffect(() => {
-    if (hiddenOptions.includes(dialIdx)) {
-      const nextValid = [0, 1, 2, 3].find((i) => !hiddenOptions.includes(i));
-      if (nextValid !== undefined) {
-        setDialIdx(nextValid);
-      }
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hiddenSignature]);
+  const activeDialIdx = hiddenOptions.includes(dialIdx)
+    ? ([0, 1, 2, 3].find((i) => !hiddenOptions.includes(i)) ?? dialIdx)
+    : dialIdx;
 
   const rotateDial = (step: number) => {
     if (disabled) return;
     setDialIdx((prev) => {
+      const start = hiddenOptions.includes(prev)
+        ? ([0, 1, 2, 3].find((i) => !hiddenOptions.includes(i)) ?? prev)
+        : prev;
       for (let offset = 1; offset <= 4; offset++) {
-        const candidate = (prev + step * offset + 16) % 4;
+        const candidate = (start + step * offset + 16) % 4;
         if (!hiddenOptions.includes(candidate)) {
           return candidate;
         }
       }
-      return prev;
+      return start;
     });
   };
 
   const isCurrentBlocked =
-    hiddenOptions.includes(dialIdx) || wrongAttemptOptions.includes(dialIdx);
+    hiddenOptions.includes(activeDialIdx) ||
+    wrongAttemptOptions.includes(activeDialIdx);
 
   return (
     <div className="flex-[0.56] w-full rounded-3xl bg-[#131033]/92 border-2 border-amber-400/40 p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
@@ -1248,7 +1239,7 @@ function CyberSafeDialPg({
             { idx: 2, pos: 'bottom-2 left-1/2 -translate-x-1/2' },
             { idx: 3, pos: 'left-2 top-1/2 -translate-y-1/2' },
           ].map(({ idx, pos }) => {
-            const active = dialIdx === idx;
+            const active = activeDialIdx === idx;
             const eliminated = hiddenOptions.includes(idx);
             const wrong = wrongAttemptOptions.includes(idx);
             return (
@@ -1278,7 +1269,7 @@ function CyberSafeDialPg({
               Sektor Terpilih
             </span>
             <span className="text-2xl font-black text-amber-300">
-              {OPTION_LETTERS[dialIdx]}
+              {OPTION_LETTERS[activeDialIdx]}
             </span>
           </div>
         </div>
@@ -1295,10 +1286,10 @@ function CyberSafeDialPg({
           <button
             type="button"
             disabled={disabled || isCurrentBlocked}
-            onClick={() => onSelectPgOption(dialIdx)}
+            onClick={() => onSelectPgOption(activeDialIdx)}
             className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#071324] text-xs font-black disabled:opacity-40 cursor-pointer"
           >
-            UNLOCK [{OPTION_LETTERS[dialIdx]}]
+            UNLOCK [{OPTION_LETTERS[activeDialIdx]}]
           </button>
           <button
             type="button"
@@ -1315,7 +1306,7 @@ function CyberSafeDialPg({
         {question.options.map((opt, idx) => {
           const isEliminated = hiddenOptions.includes(idx);
           const isWrongLocked = wrongAttemptOptions.includes(idx);
-          const isDialed = dialIdx === idx && !disabled;
+          const isDialed = activeDialIdx === idx && !disabled;
 
           let boxStyle =
             'bg-[#0b0920] border-indigo-400/30 hover:border-amber-300/60';
@@ -1409,10 +1400,6 @@ function AlchemistPotionPg({
   onPenaltyPoints,
 }: PgMiniGameProps) {
   const [selectedVials, setSelectedVials] = useState<number[]>([]);
-
-  useEffect(() => {
-    setSelectedVials([]);
-  }, [question.id, wrongAttemptOptions.length]);
 
   const handlePickVial = (elIdx: number) => {
     if (disabled || selectedVials.includes(elIdx)) return;
@@ -1548,33 +1535,36 @@ function CyberGateCatcherPg({
   onPenaltyPoints,
 }: PgMiniGameProps) {
   const [catcherLane, setCatcherLane] = useState<number>(0);
+  const catcherLaneRef = useRef<number>(0);
   const [dropProgress, setDropProgress] = useState<number>(0);
+  const dropProgressRef = useRef<number>(0);
   const [virusLane, setVirusLane] = useState<number>(2);
+  const virusLaneRef = useRef<number>(2);
 
   useEffect(() => {
-    setCatcherLane(0);
-    setDropProgress(0);
-    setVirusLane(2);
-  }, [question.id]);
+    catcherLaneRef.current = catcherLane;
+  }, [catcherLane]);
 
   // Gerakkan kapsul & virus secara murni
   useEffect(() => {
     if (disabled) return;
     const timer = setInterval(() => {
-      setDropProgress((prev) => (prev >= 100 ? 100 : prev + 6));
+      if (dropProgressRef.current + 6 >= 100) {
+        if (catcherLaneRef.current === virusLaneRef.current) {
+          onPenaltyPoints?.(45, '☠️ Terkena Virus Malware! -45 Poin');
+        }
+        const nextVirus = (virusLaneRef.current + 1) % 4;
+        virusLaneRef.current = nextVirus;
+        dropProgressRef.current = 0;
+        setVirusLane(nextVirus);
+        setDropProgress(0);
+      } else {
+        dropProgressRef.current += 6;
+        setDropProgress(dropProgressRef.current);
+      }
     }, 110);
     return () => clearInterval(timer);
-  }, [disabled]);
-
-  // Cek tabrakan virus saat mencapai dasar jalur di luar updater state
-  useEffect(() => {
-    if (disabled || dropProgress < 100) return;
-    if (catcherLane === virusLane) {
-      onPenaltyPoints?.(45, '☠️ Terkena Virus Malware! -45 Poin');
-    }
-    setVirusLane((v) => (v + 1) % 4);
-    setDropProgress(0);
-  }, [dropProgress, disabled, catcherLane, virusLane, onPenaltyPoints]);
+  }, [disabled, onPenaltyPoints]);
 
   useEffect(() => {
     if (disabled) return;
@@ -1693,12 +1683,6 @@ function NeonArcheryPg({
   const [selectedTarget, setSelectedTarget] = useState<number | null>(null);
   const [needlePos, setNeedlePos] = useState<number>(50);
   const dirRef = useRef<1 | -1>(1);
-
-  useEffect(() => {
-    setSelectedTarget(null);
-    setNeedlePos(50);
-    dirRef.current = 1;
-  }, [question.id, wrongAttemptOptions.length]);
 
   useEffect(() => {
     if (disabled || selectedTarget === null) return;
@@ -2183,11 +2167,6 @@ function RocketLaunchEsai({
   const dirRef = useRef<1 | -1>(1);
 
   useEffect(() => {
-    setThrustPos(45);
-    dirRef.current = 1;
-  }, [question.id]);
-
-  useEffect(() => {
     if (disabled) return;
     const timer = setInterval(() => {
       setThrustPos((prev) => {
@@ -2310,33 +2289,34 @@ function RocketLaunchEsai({
 // ROUTER UTAMA 13 MINI-GAME (9 PG + 4 ESAI)
 // ============================================================================
 export default function LatihanMiniGameArena(props: LatihanMiniGameArenaProps) {
+  const qKey = props.question.id;
   switch (props.miniGameId) {
     case 'maze_pg':
-      return <MazeRunnerPg {...props} />;
+      return <MazeRunnerPg key={qKey} {...props} />;
     case 'cut_wire_pg':
-      return <CutWireBomPg {...props} />;
+      return <CutWireBomPg key={qKey} {...props} />;
     case 'puzzle_pg':
-      return <PuzzleTilePg {...props} />;
+      return <PuzzleTilePg key={qKey} {...props} />;
     case 'meteor_shoot_pg':
-      return <SpaceShootPg {...props} />;
+      return <SpaceShootPg key={qKey} {...props} />;
     case 'card_flip_pg':
-      return <MemoryFlipPg {...props} />;
+      return <MemoryFlipPg key={qKey} {...props} />;
     case 'safe_dial_pg':
-      return <CyberSafeDialPg {...props} />;
+      return <CyberSafeDialPg key={qKey} {...props} />;
     case 'potion_mix_pg':
-      return <AlchemistPotionPg {...props} />;
+      return <AlchemistPotionPg key={qKey} {...props} />;
     case 'rhythm_catch_pg':
-      return <CyberGateCatcherPg {...props} />;
+      return <CyberGateCatcherPg key={qKey} {...props} />;
     case 'archery_target_pg':
-      return <NeonArcheryPg {...props} />;
+      return <NeonArcheryPg key={qKey} {...props} />;
     case 'cipher_lock_esai':
-      return <VaultCrackerEsai {...props} />;
+      return <VaultCrackerEsai key={qKey} {...props} />;
     case 'bridge_builder_esai':
-      return <BridgeBuilderEsai {...props} />;
+      return <BridgeBuilderEsai key={qKey} {...props} />;
     case 'word_forge_esai':
-      return <CyberWordForgeEsai {...props} />;
+      return <CyberWordForgeEsai key={qKey} {...props} />;
     case 'rocket_launch_esai':
-      return <RocketLaunchEsai {...props} />;
+      return <RocketLaunchEsai key={qKey} {...props} />;
     default:
       return null;
   }

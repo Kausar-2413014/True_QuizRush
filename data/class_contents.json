@@ -141,6 +141,24 @@
           "totalQuestions": 30,
           "score": 3
         }
+      },
+      {
+        "studentUsername": "Kausar303",
+        "studentName": "Muhammad Kausar",
+        "files": [],
+        "note": "Menyelesaikan Quiz Ulangan (5/30 soal benar)",
+        "submittedAt": "2026-12-03T13:28:09.561Z",
+        "isLate": false,
+        "status": "accepted",
+        "grade": 17,
+        "gradedAt": "2026-12-03T13:28:09.561Z",
+        "quizResult": {
+          "quizCode": "728809",
+          "quizTitle": "Ulangan TKJ",
+          "correctCount": 5,
+          "totalQuestions": 30,
+          "score": 17
+        }
       }
     ],
     "classComments": [],
@@ -148,5 +166,52 @@
     "linkedQuizCode": "728809",
     "linkedQuizTitle": "Ulangan TKJ",
     "isGradePublished": true
+  },
+  {
+    "id": "cnt_1796309736019_e13ef",
+    "classId": "cls_1796020934576",
+    "type": "Tugas",
+    "title": "Tutor terbaru",
+    "description": "Kerjakan PDF ini dengan Benar",
+    "authorUsername": "manggo",
+    "authorName": "Mr. Manggo",
+    "createdAt": "2026-12-03T14:55:36.019Z",
+    "allowLateSubmission": false,
+    "attachments": [
+      {
+        "name": "template-soal-quizrush.csv",
+        "url": "/uploads/class/1796309736017-11qi-template-soal-quizrush.csv",
+        "type": "text/csv",
+        "size": 489
+      }
+    ],
+    "submissions": [
+      {
+        "studentUsername": "Kausar303",
+        "studentName": "Muhammad Kausar",
+        "files": [
+          {
+            "name": "soal-cisco-quizrush.qrquiz",
+            "url": "/uploads/class/1796309781119-ruz2-soal-cisco-quizrush.qrquiz",
+            "type": "application/octet-stream",
+            "size": 14638
+          }
+        ],
+        "submittedAt": "2026-12-03T14:56:21.120Z",
+        "isLate": false,
+        "status": "unsubmitted"
+      }
+    ],
+    "classComments": [
+      {
+        "id": "cc_1796309802773",
+        "authorUsername": "Kausar303",
+        "authorName": "Muhammad Kausar",
+        "authorRole": "Student",
+        "message": "sok atuh",
+        "createdAt": "2026-12-03T14:56:42.773Z"
+      }
+    ],
+    "privateComments": []
   }
 ]

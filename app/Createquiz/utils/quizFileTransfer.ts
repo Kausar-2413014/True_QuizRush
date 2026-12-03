@@ -1,4 +1,4 @@
-import { QuestionType, QuizQuestion } from '../types';
+import { KeywordMatchMode, QuestionType, QuizQuestion } from '../types';
 
 export interface QuizRushSpecialFile {
   format: 'QUIZRUSH_QUESTION_BANK';
@@ -13,7 +13,7 @@ export interface QuizRushSpecialFile {
     options?: [string, string, string, string];
     correctOptionIndex?: number;
     referenceKeywords?: string[];
-    keywordMatchMode?: 'any' | 'all';
+    keywordMatchMode?: KeywordMatchMode;
     essaySampleAnswer?: string;
     timeLimitSeconds?: number;
     miniGameId?: string;
@@ -294,9 +294,10 @@ function normalizeQuestionItem(
     ? raw.referenceKeywords.map((k) => String(k).trim()).filter(Boolean)
     : [];
 
-  const keywordMatchMode =
-    String(raw.keywordMatchMode ?? 'any').toLowerCase() === 'all'
-      ? 'all'
+  const rawMatchMode = String(raw.keywordMatchMode ?? 'any').toLowerCase();
+  const keywordMatchMode: KeywordMatchMode =
+    rawMatchMode === 'all' || rawMatchMode === 'proportional'
+      ? rawMatchMode
       : 'any';
 
   const timeLimitSeconds = Math.max(
@@ -424,7 +425,10 @@ export async function parseImportedQuizFile(
               .map((k) => k.trim())
               .filter(Boolean)
           : [],
-        keywordMatchMode: matchModeRaw === 'all' ? 'all' : 'any',
+        keywordMatchMode:
+          matchModeRaw === 'all' || matchModeRaw === 'proportional'
+            ? matchModeRaw
+            : 'any',
         essaySampleAnswer: isEssay ? sampleAns : '',
         timeLimitSeconds: timeSec,
         basePoints: 100,

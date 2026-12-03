@@ -3,6 +3,13 @@ import { cookies } from 'next/headers';
 import fs from 'fs';
 import path from 'path';
 
+interface StoredUser {
+  name?: string;
+  username: string;
+  role?: string;
+  schoolLevel?: string;
+}
+
 export async function GET() {
   try {
     const cookieStore = await cookies();
@@ -18,9 +25,9 @@ export async function GET() {
     }
 
     const fileData = fs.readFileSync(filePath, 'utf8');
-    const users = fileData.trim() !== '' ? JSON.parse(fileData) : [];
+    const users: StoredUser[] = fileData.trim() !== '' ? JSON.parse(fileData) : [];
 
-    const currentUser = users.find((u: any) => u.username === sessionUsername);
+    const currentUser = users.find((u) => u.username === sessionUsername);
 
     if (!currentUser) {
       return NextResponse.json({ error: 'User tidak valid' }, { status: 404 });

@@ -4,7 +4,6 @@ import React, {
   Suspense,
   useEffect,
   useState,
-  useCallback,
   ChangeEvent,
   FormEvent,
 } from 'react';
@@ -37,6 +36,9 @@ import {
   XCircle,
   ArrowUpRight,
   FolderCheck,
+  Play,
+  EyeOff,
+  Gamepad2,
 } from 'lucide-react';
 import Background from '@/app/Login/components/Background';
 import DashboardNavbar from '@/app/Dashboard/components/DashboardNavbar';
@@ -118,11 +120,24 @@ function checkDeadlinePassed(dueDate?: string, dueTime?: string): boolean {
   return new Date() > deadline;
 }
 
-async function parseSafeJson(res: Response): Promise<Record<string, any>> {
+interface SafeApiResponse {
+  item?: ClassContentItem;
+  error?: string;
+  message?: string;
+}
+
+interface LegacyClassContentItem extends ClassContentItem {
+  fileUrl?: string;
+  fileName?: string;
+  fileType?: string;
+  attachmentNote?: string;
+}
+
+async function parseSafeJson(res: Response): Promise<SafeApiResponse> {
   const rawText = await res.text();
   if (!rawText) return {};
   try {
-    return JSON.parse(rawText);
+    return JSON.parse(rawText) as SafeApiResponse;
   } catch {
     return { error: 'Respons server tidak valid.' };
   }
@@ -171,79 +186,71 @@ function ClassContentDetailContent() {
   const [sendingPrivateComment, setSendingPrivateComment] =
     useState<boolean>(false);
 
-  const loadDetailData = useCallback(async () => {
-    try {
-      const [userRes, classRes] = await Promise.all([
-        fetch('/api/auth/me', { cache: 'no-store' }),
-        fetch(`/api/classes/${classId}`, { cache: 'no-store' }),
-      ]);
+  useEffect(() => {
+    if (!classId || !contentId) return;
+    let active = true;
 
-      if (!userRes.ok) {
-        router.push('/Login');
-        return;
-      }
+    const init = async () => {
+      try {
+        const [userRes, classRes] = await Promise.all([
+          fetch('/api/auth/me', { cache: 'no-store' }),
+          fetch(`/api/classes/${classId}`, { cache: 'no-store' }),
+        ]);
 
-      const userData: UserData = await userRes.json();
-      setUser(userData);
+        if (!userRes.ok) {
+          router.push('/Login');
+          return;
+        }
 
-      if (!classRes.ok) {
-        router.push('/Class');
-        return;
-      }
+        const userData: UserData = await userRes.json();
+        if (!active) return;
+        setUser(userData);
 
-      const classData = await classRes.json();
-      setClassItem(classData.classItem);
-      setStudents(classData.enrolledStudents || []);
+        if (!classRes.ok) {
+          router.push('/Class');
+          return;
+        }
 
-      const foundItem: ClassContentItem | undefined = (
-        classData.contents || []
-      ).find((c: ClassContentItem) => c.id === contentId);
+        const classData = await classRes.json();
+        if (!active) return;
+        setClassItem(classData.classItem);
+        setStudents(classData.enrolledStudents || []);
 
-      if (!foundItem) {
+        const foundItem: ClassContentItem | undefined = (
+          classData.contents || []
+        ).find((c: ClassContentItem) => c.id === contentId);
+
+        if (!foundItem) {
+          router.push(`/Class/${classId}`);
+          return;
+        }
+
+        setItem(foundItem);
+
+        const existingSub = foundItem.submissions?.find(
+          (s: StudentSubmission) => s.studentUsername === userData.username
+        );
+        if (existingSub) {
+          setKeptFiles(existingSub.files || []);
+          setStudentNote(existingSub.note || '');
+        } else {
+          setKeptFiles([]);
+          setStudentNote('');
+        }
+        setPendingFiles([]);
+      } catch (error) {
+        console.error('Error loading content detail:', error);
         router.push(`/Class/${classId}`);
-        return;
+      } finally {
+        if (active) setLoading(false);
       }
+    };
 
-      setItem(foundItem);
-
-      const existingSub = foundItem.submissions?.find(
-        (s: StudentSubmission) => s.studentUsername === userData.username
-      );
-      if (existingSub) {
-        setKeptFiles(existingSub.files || []);
-        setStudentNote(existingSub.note || '');
-      } else {
-        setKeptFiles([]);
-        setStudentNote('');
-      }
-      setPendingFiles([]);
-    } catch (error) {
-      console.error('Error loading content detail:', error);
-      router.push(`/Class/${classId}`);
-    } finally {
-      setLoading(false);
-    }
+    void init();
+    return () => {
+      active = false;
+    };
   }, [classId, contentId, router]);
-
-  useEffect(() => {
-    if (classId && contentId) {
-      loadDetailData();
-    }
-  }, [classId, contentId, loadDetailData]);
-
-  useEffect(() => {
-    if (!user || !item) return;
-    const sub = item.submissions?.find(
-      (s: StudentSubmission) => s.studentUsername === user.username
-    );
-    if (sub) {
-      setKeptFiles(sub.files || []);
-      setStudentNote(sub.note || '');
-    } else {
-      setKeptFiles([]);
-      setStudentNote('');
-    }
-  }, [user?.username, item]);
 
   useEffect(() => {
     if (item && item.type === 'Materi') {
@@ -262,6 +269,8 @@ function ClassContentDetailContent() {
   const isTeacher =
     user.role === 'Teacher' && classItem.teacherUsername === user.username;
   const isGradableTask = item.type === 'Tugas' || item.type === 'Ulangan';
+  const isQuizUlangan =
+    item.type === 'Ulangan' && Boolean(item.linkedQuizCode);
   const isPastDeadline = checkDeadlinePassed(item.dueDate, item.dueTime);
   const meta = TYPE_META[item.type] || TYPE_META.Tugas;
 
@@ -270,6 +279,10 @@ function ClassContentDetailContent() {
         (s: StudentSubmission) => s.studentUsername === user.username
       )
     : undefined;
+
+  const hasCompletedQuiz =
+    isQuizUlangan &&
+    Boolean(mySubmission && mySubmission.status !== 'unsubmitted');
 
   const isSubmittedStatus = mySubmission?.status === 'submitted';
   const isAcceptedStatus = mySubmission?.status === 'accepted';
@@ -290,24 +303,25 @@ function ClassContentDetailContent() {
     year: 'numeric',
   });
 
+  const legacyItem = item as LegacyClassContentItem;
   const teacherAttachments: AttachmentFile[] =
     item.attachments && item.attachments.length > 0
       ? item.attachments
-      : (item as any).fileUrl
+      : legacyItem.fileUrl
       ? [
           {
-            url: (item as any).fileUrl,
-            name: (item as any).fileName || 'Lampiran File',
-            type: (item as any).fileType || 'application/octet-stream',
+            url: legacyItem.fileUrl,
+            name: legacyItem.fileName || 'Lampiran File',
+            type: legacyItem.fileType || 'application/octet-stream',
           },
         ]
       : [];
 
   const clickableLink =
     item.linkUrl ||
-    ((item as any).attachmentNote &&
-    /^https?:\/\//i.test((item as any).attachmentNote)
-      ? (item as any).attachmentNote
+    (legacyItem.attachmentNote &&
+    /^https?:\/\//i.test(legacyItem.attachmentNote)
+      ? legacyItem.attachmentNote
       : undefined);
 
   const classComments: ClassComment[] = item.classComments || [];
@@ -393,6 +407,11 @@ function ClassContentDetailContent() {
       const data = await parseSafeJson(res);
       if (res.ok && data.item) {
         setItem(data.item);
+        const updatedSub = data.item.submissions?.find(
+          (s: StudentSubmission) => s.studentUsername === user.username
+        );
+        setKeptFiles(updatedSub?.files || []);
+        setStudentNote(updatedSub?.note || '');
       } else {
         alert(data.error || 'Gagal membatalkan pengiriman');
       }
@@ -570,7 +589,14 @@ function ClassContentDetailContent() {
 
                     {isGradableTask && (
                       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
-                        <span className="text-cyan-300">100 poin</span>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-cyan-300">100 poin</span>
+                          {isQuizUlangan && (
+                            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-purple-500/20 text-purple-200 border border-purple-400/40">
+                              Quiz Ulangan • #{item.linkedQuizCode}
+                            </span>
+                          )}
+                        </div>
 
                         <div className="flex flex-wrap items-center gap-2">
                           <span
@@ -741,7 +767,127 @@ function ClassContentDetailContent() {
               {/* 1. SIDEBAR UNTUK SISWA */}
               {!isTeacher && isGradableTask && (
                 <>
-                  <div className="relative rounded-3xl bg-[#151c36]/95 backdrop-blur-md border-2 border-cyan-500/35 p-6 shadow-[0_0_30px_rgba(0,195,255,0.18)] space-y-4">
+                  {isQuizUlangan ? (
+                    <div className="relative rounded-3xl bg-[#151c36]/95 backdrop-blur-md border-2 border-purple-500/40 p-6 shadow-[0_0_30px_rgba(168,85,247,0.2)] space-y-4">
+                      <div className="flex items-center justify-between gap-2">
+                        <h2 className="text-lg font-extrabold text-white tracking-tight flex items-center gap-2">
+                          <Gamepad2 className="w-5 h-5 text-purple-300" />
+                          <span>Quiz Ulangan</span>
+                        </h2>
+
+                        {hasCompletedQuiz ? (
+                          <span className="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[11px] font-extrabold">
+                            Selesai
+                          </span>
+                        ) : isPastDeadline && !item.allowLateSubmission ? (
+                          <span className="px-2.5 py-1 rounded-full bg-red-500/20 border border-red-400/50 text-red-300 text-[11px] font-extrabold">
+                            Ditutup
+                          </span>
+                        ) : (
+                          <span
+                            className={`text-xs font-extrabold ${
+                              isPastDeadline ? 'text-amber-300' : 'text-emerald-400'
+                            }`}
+                          >
+                            {isPastDeadline ? 'Terlambat' : 'Siap Dikerjakan'}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="p-3.5 rounded-2xl bg-[#0b1026]/90 border border-purple-400/30 space-y-1.5 text-xs">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-gray-400">Kode Quiz</span>
+                          <span className="font-mono font-extrabold text-purple-200">
+                            #{item.linkedQuizCode}
+                          </span>
+                        </div>
+                        {item.linkedQuizTitle && (
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-gray-400">Judul Quiz</span>
+                            <span className="font-bold text-white truncate max-w-44">
+                              {item.linkedQuizTitle}
+                            </span>
+                          </div>
+                        )}
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-gray-400">Kesempatan</span>
+                          <span className="font-bold text-cyan-300">
+                            1x Pengerjaan
+                          </span>
+                        </div>
+                      </div>
+
+                      {hasCompletedQuiz && mySubmission ? (
+                        <div className="space-y-3">
+                          {item.isGradePublished ? (
+                            <div className="p-4 rounded-2xl bg-linear-to-r from-emerald-500/20 via-teal-500/15 to-cyan-500/20 border border-emerald-400/45 space-y-1.5">
+                              <div className="flex items-center justify-between">
+                                <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-300">
+                                  <CheckCircle2 className="w-4 h-4" />
+                                  Nilai Ulangan
+                                </span>
+                                <span className="inline-flex items-center gap-1 text-base font-black text-amber-300">
+                                  <Award className="w-4 h-4" />
+                                  {mySubmission.grade} / 100
+                                </span>
+                              </div>
+                              {mySubmission.quizResult && (
+                                <p className="text-[11px] text-emerald-100/90">
+                                  Jawaban benar:{' '}
+                                  {mySubmission.quizResult.correctCount} /{' '}
+                                  {mySubmission.quizResult.totalQuestions} soal
+                                </p>
+                              )}
+                              {mySubmission.feedback && (
+                                <p className="text-xs text-emerald-100/90 pt-1 border-t border-emerald-400/20">
+                                  {mySubmission.feedback}
+                                </p>
+                              )}
+                            </div>
+                          ) : (
+                            <div className="flex items-start gap-2.5 p-3.5 rounded-2xl bg-amber-500/15 border border-amber-400/40 text-xs text-amber-200">
+                              <EyeOff className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
+                              <span>
+                                Quiz sudah dikerjakan. Menunggu pengajar
+                                memublikasikan nilai.
+                              </span>
+                            </div>
+                          )}
+
+                          <button
+                            type="button"
+                            disabled
+                            className="flex items-center justify-center gap-2 w-full py-3 px-4 rounded-full bg-white/5 border border-white/15 text-gray-400 text-xs font-extrabold cursor-not-allowed"
+                          >
+                            <Lock className="w-4 h-4 text-amber-400" />
+                            <span>Sudah Dikerjakan</span>
+                          </button>
+                        </div>
+                      ) : isPastDeadline && !item.allowLateSubmission ? (
+                        <div className="flex items-start gap-2 p-3.5 rounded-2xl bg-red-500/10 border border-red-500/35 text-xs text-red-200">
+                          <Lock className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+                          <span>
+                            Tenggat waktu sudah lewat dan pengumpulan terlambat
+                            ditutup oleh pengajar.
+                          </span>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            router.push(
+                              `/Play/${item.linkedQuizCode}?classId=${classId}&contentId=${item.id}`
+                            )
+                          }
+                          className="flex items-center justify-center gap-2 w-full py-3.5 px-4 rounded-full bg-linear-to-r from-purple-500 via-indigo-600 to-cyan-500 hover:from-purple-400 hover:to-cyan-400 text-white text-xs font-extrabold shadow-[0_0_22px_rgba(168,85,247,0.45)] transition-all active:scale-95 cursor-pointer"
+                        >
+                          <Play className="w-4 h-4" />
+                          <span>Masuk & Kerjakan Quiz</span>
+                        </button>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="relative rounded-3xl bg-[#151c36]/95 backdrop-blur-md border-2 border-cyan-500/35 p-6 shadow-[0_0_30px_rgba(0,195,255,0.18)] space-y-4">
                     <div className="flex items-center justify-between gap-2">
                       <h2 className="text-lg font-extrabold text-white tracking-tight">
                         Tugas Anda
@@ -949,7 +1095,8 @@ function ClassContentDetailContent() {
                         )}
                       </div>
                     )}
-                  </div>
+                    </div>
+                  )}
 
                   {/* Kartu Komentar Pribadi */}
                   <div className="rounded-3xl bg-[#151c36]/90 backdrop-blur-md border border-cyan-500/25 p-5 shadow-lg space-y-3.5">

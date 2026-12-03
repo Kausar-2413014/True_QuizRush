@@ -1,6 +1,6 @@
 'use client';
 
-import React, { Suspense, useEffect, useState, useCallback } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
   ArrowLeft,
@@ -74,7 +74,7 @@ function CreateQuizLoadingFallback() {
   );
 }
 
-function CreateQuizBuilderContent() {
+function CreateQuizBuilderInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -124,48 +124,35 @@ function CreateQuizBuilderContent() {
     setAllowStudentViewGradeAfterFinish,
   ] = useState<boolean>(false);
 
-  const loadCurrentUser = useCallback(async () => {
-    try {
-      const res = await fetch('/api/auth/me', { cache: 'no-store' });
-      if (!res.ok) {
+  useEffect(() => {
+    let active = true;
+    const init = async () => {
+      try {
+        const res = await fetch('/api/auth/me', { cache: 'no-store' });
+        if (!res.ok) {
+          router.push('/Login');
+          return;
+        }
+        const userData: UserData = await res.json();
+        if (!active) return;
+        setUser(userData);
+
+        if (userData.role !== 'Teacher') {
+          setQuizMode('Latihan');
+        }
+      } catch (error) {
+        console.error('Error loading user:', error);
         router.push('/Login');
-        return;
+      } finally {
+        if (active) setLoadingUser(false);
       }
-      const userData: UserData = await res.json();
-      setUser(userData);
+    };
 
-      if (userData.role !== 'Teacher') {
-        setQuizMode('Latihan');
-      }
-    } catch (error) {
-      console.error('Error loading user:', error);
-      router.push('/Login');
-    } finally {
-      setLoadingUser(false);
-    }
+    void init();
+    return () => {
+      active = false;
+    };
   }, [router]);
-
-  useEffect(() => {
-    loadCurrentUser();
-  }, [loadCurrentUser]);
-
-  useEffect(() => {
-    const paramTitle = searchParams.get('title');
-    const paramSubject = searchParams.get('subject');
-    const paramLevel = searchParams.get('level');
-    const paramType = searchParams.get('type');
-
-    if (paramTitle !== null) setTitle(paramTitle);
-    if (paramSubject !== null) setSubject(paramSubject);
-    if (paramLevel !== null) setSchoolLevel(paramLevel);
-    if (paramType === 'Latihan' || paramType === 'Ulangan') {
-      if (user && user.role !== 'Teacher' && paramType === 'Ulangan') {
-        setQuizMode('Latihan');
-      } else {
-        setQuizMode(paramType);
-      }
-    }
-  }, [searchParams, user]);
 
   if (loadingUser || !user) {
     return <CreateQuizLoadingFallback />;
@@ -983,6 +970,11 @@ function CreateQuizBuilderContent() {
       />
     </div>
   );
+}
+
+function CreateQuizBuilderContent() {
+  const searchParams = useSearchParams();
+  return <CreateQuizBuilderInner key={searchParams.toString()} />;
 }
 
 export default function CreateQuizPage() {

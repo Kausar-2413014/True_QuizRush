@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import {
   ALL_MINIGAMES,
+  KeywordMatchMode,
   QuestionType,
   QuizMode,
   QuizQuestion,
@@ -315,15 +316,29 @@ export default function QuestionEditorCard({
               onChange={(e) =>
                 onChange({
                   ...question,
-                  keywordMatchMode: e.target.value as 'any' | 'all',
+                  keywordMatchMode: e.target.value as KeywordMatchMode,
                 })
               }
               className="px-2.5 py-1 rounded-lg bg-[#151c36] border border-purple-400/40 text-[11px] font-bold text-purple-200 focus:outline-none"
             >
               <option value="any">Benar jika memuat salah satu kata</option>
               <option value="all">Benar jika memuat semua kata kunci</option>
+              <option value="proportional">
+                Nilai &amp; Poin sesuai jumlah kata kunci terjawab
+              </option>
             </select>
           </div>
+
+          {question.keywordMatchMode === 'proportional' && (
+            <p className="text-[11px] text-cyan-200/90 bg-cyan-500/10 border border-cyan-400/30 rounded-xl px-3 py-2">
+              Mode Proporsional: Nilai &amp; Poin soal ini dihitung sesuai
+              persentase kata kunci yang disebutkan (misal{' '}
+              {question.referenceKeywords.length > 0
+                ? `1 dari ${question.referenceKeywords.length} kata kunci = ${Math.round((1 / question.referenceKeywords.length) * 10000) / 100}% nilai soal`
+                : '1 dari 4 kata kunci = 25% nilai soal'}
+              ).
+            </p>
+          )}
 
           {/* Input Tambah Kata Kunci Acuan */}
           <div className="flex items-center gap-2">

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState, useCallback, FormEvent } from 'react';
+import React, { useEffect, useState, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   ArrowLeft,
@@ -47,38 +47,45 @@ export default function AccountPage() {
   const [loadingQuizzes, setLoadingQuizzes] = useState<boolean>(true);
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
 
-  const loadAccountAndQuizzes = useCallback(async () => {
-    try {
-      const userRes = await fetch('/api/auth/me', { cache: 'no-store' });
-      if (!userRes.ok) {
-        router.push('/Login');
-        return;
-      }
-
-      const userData: UserData = await userRes.json();
-      setUser(userData);
-      setNameInput(userData.name);
-      setSchoolLevelInput(userData.schoolLevel || 'SMP');
-
-      const quizRes = await fetch(
-        `/api/quizzes?author=${encodeURIComponent(userData.username)}`,
-        { cache: 'no-store' }
-      );
-      if (quizRes.ok) {
-        const quizData = await quizRes.json();
-        setMyQuizzes(quizData.quizzes || []);
-      }
-    } catch (error) {
-      console.error('Error loading account data:', error);
-    } finally {
-      setLoading(false);
-      setLoadingQuizzes(false);
-    }
-  }, [router]);
-
   useEffect(() => {
-    loadAccountAndQuizzes();
-  }, [loadAccountAndQuizzes]);
+    let active = true;
+    const init = async () => {
+      try {
+        const userRes = await fetch('/api/auth/me', { cache: 'no-store' });
+        if (!userRes.ok) {
+          router.push('/Login');
+          return;
+        }
+
+        const userData: UserData = await userRes.json();
+        if (!active) return;
+        setUser(userData);
+        setNameInput(userData.name);
+        setSchoolLevelInput(userData.schoolLevel || 'SMP');
+
+        const quizRes = await fetch(
+          `/api/quizzes?author=${encodeURIComponent(userData.username)}`,
+          { cache: 'no-store' }
+        );
+        if (quizRes.ok && active) {
+          const quizData = await quizRes.json();
+          setMyQuizzes(quizData.quizzes || []);
+        }
+      } catch (error) {
+        console.error('Error loading account data:', error);
+      } finally {
+        if (active) {
+          setLoading(false);
+          setLoadingQuizzes(false);
+        }
+      }
+    };
+
+    void init();
+    return () => {
+      active = false;
+    };
+  }, [router]);
 
   const handleSaveProfile = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();

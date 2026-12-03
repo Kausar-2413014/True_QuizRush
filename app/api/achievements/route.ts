@@ -95,23 +95,46 @@ function getPaths() {
   return { usersPath, classesPath, contentsPath, quizzesPath, achievementsPath };
 }
 
-function readJsonSafe(filePath: string) {
+interface StoredUser {
+  username: string;
+  name?: string;
+  role?: string;
+  schoolLevel?: string;
+  coins?: number;
+}
+
+interface StoredClass {
+  teacherUsername?: string;
+  students?: string[];
+}
+
+interface StoredClassContent {
+  authorUsername?: string;
+  type?: string;
+}
+
+interface StoredQuiz {
+  authorUsername?: string;
+  createdBy?: string;
+}
+
+function readJsonSafe<T>(filePath: string): T[] {
   if (!fs.existsSync(filePath)) return [];
   try {
     const raw = fs.readFileSync(filePath, 'utf8');
-    return raw.trim() !== '' ? JSON.parse(raw) : [];
+    return raw.trim() !== '' ? (JSON.parse(raw) as T[]) : [];
   } catch {
     return [];
   }
 }
 
-async function getAuthenticatedUser(usersPath: string) {
+async function getAuthenticatedUser(usersPath: string): Promise<StoredUser | null> {
   const cookieStore = await cookies();
   const sessionUsername = cookieStore.get('quizrush_session')?.value;
   if (!sessionUsername) return null;
 
-  const users = readJsonSafe(usersPath);
-  return users.find((u: any) => u.username === sessionUsername) || null;
+  const users = readJsonSafe<StoredUser>(usersPath);
+  return users.find((u) => u.username === sessionUsername) || null;
 }
 
 function createEmptyRecord(username: string): UserAchievementRecord {
@@ -133,9 +156,9 @@ function createEmptyRecord(username: string): UserAchievementRecord {
 
 function computeUserMetrics(
   username: string,
-  allClasses: any[],
-  allContents: any[],
-  allQuizzes: any[],
+  allClasses: StoredClass[],
+  allContents: StoredClassContent[],
+  allQuizzes: StoredQuiz[],
   record: UserAchievementRecord
 ): ComputedMetrics {
   const act: UserActivityStats = {
@@ -648,10 +671,10 @@ function buildStudentData(
 }
 
 function calculateUserTotalXp(
-  user: any,
-  allClasses: any[],
-  allContents: any[],
-  allQuizzes: any[],
+  user: StoredUser,
+  allClasses: StoredClass[],
+  allContents: StoredClassContent[],
+  allQuizzes: StoredQuiz[],
   record: UserAchievementRecord
 ): number {
   const metrics = computeUserMetrics(
@@ -692,11 +715,11 @@ export async function GET() {
       return NextResponse.json({ error: 'Silakan login terlebih dahulu' }, { status: 401 });
     }
 
-    const allUsers = readJsonSafe(usersPath);
-    const allClasses = readJsonSafe(classesPath);
-    const allContents = readJsonSafe(contentsPath);
-    const allQuizzes = readJsonSafe(quizzesPath);
-    const allRecords: UserAchievementRecord[] = readJsonSafe(achievementsPath);
+    const allUsers = readJsonSafe<StoredUser>(usersPath);
+    const allClasses = readJsonSafe<StoredClass>(classesPath);
+    const allContents = readJsonSafe<StoredClassContent>(contentsPath);
+    const allQuizzes = readJsonSafe<StoredQuiz>(quizzesPath);
+    const allRecords = readJsonSafe<UserAchievementRecord>(achievementsPath);
 
     const userRecord =
       allRecords.find((r) => r.username === currentUser.username) ||
@@ -735,9 +758,9 @@ export async function GET() {
     // Hitung Peringkat Dinamis antar pengguna dengan role yang sama (jika totalXp > 0)
     let rankDisplay = '-';
     if (totalXp > 0) {
-      const sameRoleUsers = allUsers.filter((u: any) => u.role === currentUser.role);
+      const sameRoleUsers = allUsers.filter((u) => u.role === currentUser.role);
       const leaderboard = sameRoleUsers
-        .map((u: any) => {
+        .map((u) => {
           const rec =
             allRecords.find((r) => r.username === u.username) ||
             createEmptyRecord(u.username);
@@ -746,7 +769,7 @@ export async function GET() {
             xp: calculateUserTotalXp(u, allClasses, allContents, allQuizzes, rec),
           };
         })
-        .sort((a: { xp: number }, b: { xp: number }) => b.xp - a.xp);
+        .sort((a, b) => b.xp - a.xp);
 
       const position = leaderboard.findIndex(
         (entry: { username: string }) => entry.username === currentUser.username
@@ -799,8 +822,8 @@ export async function POST(request: Request) {
     const body = await request.json();
     const { action } = body;
 
-    const users = readJsonSafe(usersPath);
-    const userIndex = users.findIndex((u: any) => u.username === currentUser.username);
+    const users = readJsonSafe<StoredUser>(usersPath);
+    const userIndex = users.findIndex((u) => u.username === currentUser.username);
 
     const allRecords: UserAchievementRecord[] = readJsonSafe(achievementsPath);
     let recIndex = allRecords.findIndex((r) => r.username === currentUser.username);
