@@ -4,7 +4,7 @@ export type QuestionType = 'PG' | 'Esai';
 export type LatihanTimeMode = 'per_question' | 'total_quiz';
 export type TimeMode = LatihanTimeMode;
 export type LatihanMiniGameMode = 'random_pool' | 'per_question' | (string & {});
-export type KeywordMatchMode = 'any' | 'all';
+export type KeywordMatchMode = 'any' | 'all' | 'proportional';
 
 export interface MiniGameDefinition {
   id: string;

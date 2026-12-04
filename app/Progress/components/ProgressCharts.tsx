@@ -61,7 +61,7 @@ export function ScoreComparisonBarChart({
       </div>
 
       {sessions.length === 0 ? (
-        <div className="flex-1 min-h-[210px] bg-[#0b1026]/65 border border-dashed border-cyan-500/25 rounded-2xl p-6 flex flex-col items-center justify-center text-center">
+        <div className="flex-1 min-h-52.5 bg-[#0b1026]/65 border border-dashed border-cyan-500/25 rounded-2xl p-6 flex flex-col items-center justify-center text-center">
           <FileQuestion className="w-9 h-9 text-cyan-400/70 mb-2.5" />
           <p className="text-sm font-bold text-white">
             Belum Ada Riwayat Kuis pada Filter Ini
@@ -79,7 +79,7 @@ export function ScoreComparisonBarChart({
         </div>
       ) : (
         <div className="flex-1 flex flex-col justify-end">
-          <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-9 gap-3 items-end min-h-[210px] pt-6">
+          <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-9 gap-3 items-end min-h-52.5 pt-6">
             {sessions.map((pt) => {
               const currH = Math.max(8, Math.min(100, pt.score));
               const prevH = Math.max(8, Math.min(100, pt.previousAvg));
@@ -374,7 +374,7 @@ export function SpeedAccuracyTrendCard({
           </p>
         </div>
       ) : (
-        <div className="space-y-2.5 max-h-[260px] overflow-y-auto pr-1">
+        <div className="space-y-2.5 max-h-65 overflow-y-auto pr-1">
           {attempts.slice(0, 10).map((att) => (
             <div
               key={att.id}
