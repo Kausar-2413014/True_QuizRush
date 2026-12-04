@@ -1,0 +1,885 @@
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { Prisma, SchoolLevel } from '@prisma/client';
+import * as fs from 'fs';
+import * as path from 'path';
+import { PrismaService } from '../prisma/prisma.service';
+import {
+  CreateClassDto,
+  GradeSubmissionDto,
+  PrivateCommentDto,
+  SubmitQuizUlanganDto,
+  UpdateClassContentDto,
+} from './dto/class.dto';
+
+export interface ClassAuthUser {
+  username: string;
+  role: string;
+  name: string;
+}
+
+export interface AttachmentFile {
+  name: string;
+  url: string;
+  type: string;
+  size?: number;
+}
+
+const MAX_FILES = 10;
+const UPLOAD_DIR = path.join(process.cwd(), 'uploads', 'class');
+
+@Injectable()
+export class ClassesService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  private ensureUploadDir() {
+    if (!fs.existsSync(UPLOAD_DIR)) {
+      fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+    }
+  }
+
+  private async generateUniqueClassCode(): Promise<string> {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let code = '';
+    let exists = true;
+
+    while (exists) {
+      code = Array.from({ length: 6 }, () =>
+        chars.charAt(Math.floor(Math.random() * chars.length)),
+      ).join('');
+
+      const found = await this.prisma.class.findUnique({
+        where: { code },
+        select: { id: true },
+      });
+      exists = Boolean(found);
+    }
+
+    return code;
+  }
+
+  private serializeAttachment(att: AttachmentFile): string {
+    return JSON.stringify(att);
+  }
+
+  private deserializeAttachment(raw: string): AttachmentFile {
+    if (raw.startsWith('{')) {
+      try {
+        const parsed = JSON.parse(raw) as AttachmentFile;
+        return {
+          name: parsed.name || 'file',
+          url: parsed.url || '',
+          type: parsed.type || 'application/octet-stream',
+          size: parsed.size,
+        };
+      } catch {
+        // Fallback to URL string
+      }
+    }
+
+    return {
+      name: path.basename(raw) || 'file',
+      url: raw,
+      type: 'application/octet-stream',
+    };
+  }
+
+  private mapFilesToAttachments(files: Express.Multer.File[]): AttachmentFile[] {
+    return (files || []).map((file) => ({
+      name: file.originalname,
+      url: `/uploads/class/${file.filename}`,
+      type: file.mimetype || 'application/octet-stream',
+      size: file.size,
+    }));
+  }
+
+  private parseDueDate(dueDate?: string, dueTime?: string): Date | null {
+    const cleanDate = dueDate?.trim();
+    if (!cleanDate) return null;
+    const cleanTime = dueTime?.trim() || '23:59';
+    const parsed = new Date(`${cleanDate}T${cleanTime}:00`);
+    return Number.isNaN(parsed.getTime()) ? null : parsed;
+  }
+
+  private formatDueDateParts(dueDate: Date | null): {
+    dueDate?: string;
+    dueTime?: string;
+  } {
+    if (!dueDate) return {};
+    const year = dueDate.getFullYear();
+    const month = String(dueDate.getMonth() + 1).padStart(2, '0');
+    const day = String(dueDate.getDate()).padStart(2, '0');
+    const hours = String(dueDate.getHours()).padStart(2, '0');
+    const minutes = String(dueDate.getMinutes()).padStart(2, '0');
+    return {
+      dueDate: `${year}-${month}-${day}`,
+      dueTime: `${hours}:${minutes}`,
+    };
+  }
+
+  private formatContent(
+    content: Prisma.ClassContentGetPayload<{
+      include: {
+        submissions: true;
+        linkedQuiz: { select: { title: true } };
+        class: { select: { teacherUsername: true; teacherName: true } };
+      };
+    }>,
+  ) {
+    const { dueDate, dueTime } = this.formatDueDateParts(content.dueDate);
+    const attachments = (content.teacherFiles || []).map((f) =>
+      this.deserializeAttachment(f),
+    );
+
+    const submissions = (content.submissions || []).map((sub) => ({
+      studentUsername: sub.studentUsername,
+      studentName: sub.studentName,
+      files: (sub.files || []).map((f) => this.deserializeAttachment(f)),
+      submittedAt: sub.submittedAt.toISOString(),
+      status: sub.status as 'submitted' | 'accepted' | 'returned' | 'unsubmitted',
+      essayAnswers:
+        (sub.essayAnswers as Record<string, string> | null) ?? undefined,
+      grade: sub.grade ?? undefined,
+      feedback: sub.gradeComment ?? undefined,
+      privateComment: sub.privateComment ?? undefined,
+      quizResult: sub.quizCode
+        ? {
+            quizCode: sub.quizCode,
+            quizTitle: sub.quizTitle || content.title,
+            correctCount: sub.correctCount ?? 0,
+            totalQuestions: sub.totalQuestions ?? 0,
+            score: sub.grade ?? 0,
+          }
+        : undefined,
+    }));
+
+    const privateComments = (content.submissions || [])
+      .filter((sub) => Boolean(sub.privateComment))
+      .map((sub) => ({
+        id: `pc_${sub.id}`,
+        studentUsername: sub.studentUsername,
+        senderUsername: sub.studentUsername,
+        senderName: sub.studentName,
+        senderRole: 'Student',
+        message: sub.privateComment || '',
+        createdAt: sub.submittedAt.toISOString(),
+      }));
+
+    return {
+      id: content.id,
+      classId: content.classId,
+      type: content.type,
+      title: content.title,
+      description: content.description,
+      authorUsername: content.class?.teacherUsername || '',
+      authorName: content.class?.teacherName || 'Pengajar',
+      createdAt: content.createdAt.toISOString(),
+      dueDate,
+      dueTime,
+      allowLateSubmission: content.allowLateSubmission,
+      linkUrl: content.linkUrl ?? undefined,
+      attachments,
+      submissions,
+      classComments: [],
+      privateComments,
+      linkedQuizCode: content.linkedQuizCode ?? undefined,
+      linkedQuizTitle: content.linkedQuiz?.title ?? undefined,
+      isGradePublished: content.publishGradeImmediately,
+    };
+  }
+
+  private async getFormattedContentById(classId: string, contentId: string) {
+    const content = await this.prisma.classContent.findFirst({
+      where: { id: contentId, classId },
+      include: {
+        submissions: true,
+        linkedQuiz: { select: { title: true } },
+        class: { select: { teacherUsername: true, teacherName: true } },
+      },
+    });
+
+    if (!content) {
+      throw new NotFoundException('Konten tidak ditemukan');
+    }
+
+    return { raw: content, formatted: this.formatContent(content) };
+  }
+
+  async findAllForUser(username: string) {
+    const classes = await this.prisma.class.findMany({
+      where: {
+        OR: [
+          { teacherUsername: username },
+          { students: { some: { studentUsername: username } } },
+        ],
+      },
+      include: {
+        students: { select: { studentUsername: true } },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    return {
+      classes: classes.map((cls) => ({
+        id: cls.id,
+        name: cls.name,
+        subject: cls.subject,
+        schoolLevel: cls.schoolLevel,
+        code: cls.code,
+        teacherName: cls.teacherName,
+        teacherUsername: cls.teacherUsername,
+        bannerTheme: cls.bannerTheme,
+        students: cls.students.map((s) => s.studentUsername),
+        createdAt: cls.createdAt.toISOString(),
+      })),
+    };
+  }
+
+  async createClass(dto: CreateClassDto, user: ClassAuthUser) {
+    if (user.role !== 'Teacher') {
+      throw new ForbiddenException('Hanya Teacher yang dapat membuat kelas baru.');
+    }
+
+    const dbUser = await this.prisma.user.findUnique({
+      where: { username: user.username },
+      select: { schoolLevel: true, name: true },
+    });
+
+    const code = await this.generateUniqueClassCode();
+    const schoolLevel = dto.schoolLevel || dbUser?.schoolLevel || SchoolLevel.SMP;
+    const bannerTheme = dto.bannerTheme || 'cyan';
+
+    const created = await this.prisma.class.create({
+      data: {
+        code,
+        name: dto.name.trim(),
+        subject: dto.subject.trim(),
+        schoolLevel,
+        teacherUsername: user.username,
+        teacherName: dbUser?.name || user.name,
+        bannerTheme,
+      },
+      include: {
+        students: { select: { studentUsername: true } },
+      },
+    });
+
+    return {
+      message: 'Kelas berhasil dibuat!',
+      classItem: {
+        id: created.id,
+        name: created.name,
+        subject: created.subject,
+        schoolLevel: created.schoolLevel,
+        code: created.code,
+        teacherName: created.teacherName,
+        teacherUsername: created.teacherUsername,
+        bannerTheme: created.bannerTheme,
+        students: [],
+        createdAt: created.createdAt.toISOString(),
+      },
+    };
+  }
+
+  async joinClass(code: string, user: ClassAuthUser) {
+    const cleanCode = code.trim().toUpperCase();
+    const targetClass = await this.prisma.class.findUnique({
+      where: { code: cleanCode },
+      include: {
+        students: { select: { studentUsername: true } },
+      },
+    });
+
+    if (!targetClass) {
+      throw new NotFoundException('Kode kelas tidak ditemukan.');
+    }
+
+    if (targetClass.teacherUsername === user.username) {
+      throw new BadRequestException('Anda adalah pengajar di kelas ini.');
+    }
+
+    const alreadyJoined = targetClass.students.some(
+      (s) => s.studentUsername === user.username,
+    );
+    if (alreadyJoined) {
+      throw new BadRequestException('Anda sudah tergabung di kelas ini.');
+    }
+
+    await this.prisma.classStudent.create({
+      data: {
+        classId: targetClass.id,
+        studentUsername: user.username,
+      },
+    });
+
+    return {
+      message: `Berhasil bergabung ke kelas ${targetClass.name}!`,
+      classItem: {
+        id: targetClass.id,
+        name: targetClass.name,
+        subject: targetClass.subject,
+        schoolLevel: targetClass.schoolLevel,
+        code: targetClass.code,
+        teacherName: targetClass.teacherName,
+        teacherUsername: targetClass.teacherUsername,
+        bannerTheme: targetClass.bannerTheme,
+        students: [
+          ...targetClass.students.map((s) => s.studentUsername),
+          user.username,
+        ],
+        createdAt: targetClass.createdAt.toISOString(),
+      },
+    };
+  }
+
+  async getClassDetail(classId: string) {
+    const cls = await this.prisma.class.findUnique({
+      where: { id: classId },
+      include: {
+        students: {
+          include: {
+            student: {
+              select: { username: true, name: true, schoolLevel: true },
+            },
+          },
+          orderBy: { joinedAt: 'asc' },
+        },
+        contents: {
+          include: {
+            submissions: true,
+            linkedQuiz: { select: { title: true } },
+            class: { select: { teacherUsername: true, teacherName: true } },
+          },
+          orderBy: { createdAt: 'desc' },
+        },
+      },
+    });
+
+    if (!cls) {
+      throw new NotFoundException('Kelas tidak ditemukan');
+    }
+
+    return {
+      classItem: {
+        id: cls.id,
+        name: cls.name,
+        subject: cls.subject,
+        schoolLevel: cls.schoolLevel,
+        code: cls.code,
+        teacherName: cls.teacherName,
+        teacherUsername: cls.teacherUsername,
+        bannerTheme: cls.bannerTheme,
+        students: cls.students.map((s) => s.studentUsername),
+        createdAt: cls.createdAt.toISOString(),
+      },
+      contents: cls.contents.map((c) => this.formatContent(c)),
+      enrolledStudents: cls.students.map((s) => ({
+        username: s.student.username,
+        name: s.student.name,
+        schoolLevel: s.student.schoolLevel,
+      })),
+    };
+  }
+
+  async createContent(
+    classId: string,
+    body: Record<string, any>,
+    files: Express.Multer.File[],
+  ) {
+    this.ensureUploadDir();
+    const cls = await this.prisma.class.findUnique({
+      where: { id: classId },
+      select: { id: true },
+    });
+    if (!cls) {
+      throw new NotFoundException('Kelas tidak ditemukan');
+    }
+
+    if ((files?.length || 0) > MAX_FILES) {
+      throw new BadRequestException(`Maksimal ${MAX_FILES} file lampiran.`);
+    }
+
+    const type = String(body.type || 'Materi');
+    const rawTitle = String(body.title || '').trim();
+    const title = type === 'Pengumuman' ? 'Pengumuman' : rawTitle;
+    if (!title) {
+      throw new BadRequestException('Judul konten tidak boleh kosong.');
+    }
+
+    const description = String(body.description || '').trim();
+    const linkUrl = String(body.linkUrl || '').trim() || null;
+    const dueDate =
+      type === 'Tugas' || type === 'Ulangan'
+        ? this.parseDueDate(body.dueDate, body.dueTime)
+        : null;
+    const allowLateSubmission =
+      type === 'Tugas' || type === 'Ulangan'
+        ? String(body.allowLateSubmission || 'false') === 'true'
+        : false;
+
+    let linkedQuizCode: string | null = null;
+    if (type === 'Ulangan' && body.linkedQuizCode) {
+      const candidate = String(body.linkedQuizCode).replace(/^#/, '').trim();
+      const quiz = await this.prisma.quiz.findUnique({
+        where: { gameCode: candidate },
+        select: { gameCode: true },
+      });
+      if (quiz) {
+        linkedQuizCode = quiz.gameCode;
+      }
+    }
+
+    const publishGradeImmediately =
+      type === 'Ulangan' && linkedQuizCode
+        ? String(body.isGradePublished || body.publishGradeImmediately || 'false') ===
+          'true'
+        : false;
+
+    const teacherFiles = this.mapFilesToAttachments(files).map((att) =>
+      this.serializeAttachment(att),
+    );
+
+    const created = await this.prisma.classContent.create({
+      data: {
+        classId,
+        type,
+        title,
+        description,
+        linkUrl,
+        teacherFiles,
+        dueDate,
+        allowLateSubmission,
+        linkedQuizCode,
+        publishGradeImmediately,
+      },
+      include: {
+        submissions: true,
+        linkedQuiz: { select: { title: true } },
+        class: { select: { teacherUsername: true, teacherName: true } },
+      },
+    });
+
+    return {
+      message: `${type} berhasil diposting!`,
+      item: this.formatContent(created),
+    };
+  }
+
+  async updateContent(
+    classId: string,
+    contentId: string,
+    dto: UpdateClassContentDto,
+    user: ClassAuthUser,
+  ) {
+    const { raw } = await this.getFormattedContentById(classId, contentId);
+
+    if (raw.class.teacherUsername !== user.username) {
+      throw new ForbiddenException('Hanya pengajar kelas yang dapat mengubah konten.');
+    }
+
+    const updateData: Prisma.ClassContentUpdateInput = {};
+
+    if (dto.title !== undefined) {
+      const cleanTitle = dto.title.trim();
+      if (raw.type !== 'Pengumuman' && !cleanTitle) {
+        throw new BadRequestException('Judul konten tidak boleh kosong.');
+      }
+      updateData.title = raw.type === 'Pengumuman' ? 'Pengumuman' : cleanTitle;
+    }
+
+    if (dto.description !== undefined) {
+      updateData.description = dto.description.trim();
+    }
+
+    if (dto.linkUrl !== undefined) {
+      updateData.linkUrl = dto.linkUrl.trim() || null;
+    }
+
+    if (dto.dueDate !== undefined) {
+      updateData.dueDate =
+        raw.type === 'Tugas' || raw.type === 'Ulangan'
+          ? this.parseDueDate(dto.dueDate, dto.dueTime)
+          : null;
+    }
+
+    if (dto.allowLateSubmission !== undefined) {
+      updateData.allowLateSubmission =
+        raw.type === 'Tugas' || raw.type === 'Ulangan'
+          ? dto.allowLateSubmission
+          : false;
+    }
+
+    if (dto.attachments !== undefined) {
+      if (dto.attachments.length > MAX_FILES) {
+        throw new BadRequestException(`Maksimal ${MAX_FILES} file lampiran.`);
+      }
+      updateData.teacherFiles = dto.attachments.map((att) =>
+        this.serializeAttachment(att),
+      );
+    }
+
+    if (dto.linkedQuizCode !== undefined && raw.type === 'Ulangan') {
+      const code = dto.linkedQuizCode.replace(/^#/, '').trim();
+      if (!code) {
+        updateData.linkedQuiz = { disconnect: true };
+      } else {
+        const quiz = await this.prisma.quiz.findUnique({
+          where: { gameCode: code },
+          select: { gameCode: true },
+        });
+        if (!quiz) {
+          throw new NotFoundException(`Quiz dengan kode ${code} tidak ditemukan.`);
+        }
+        updateData.linkedQuiz = { connect: { gameCode: code } };
+      }
+    }
+
+    const publishState = dto.isGradePublished ?? dto.publishGradeImmediately;
+    if (publishState !== undefined) {
+      updateData.publishGradeImmediately = publishState;
+    }
+
+    const updated = await this.prisma.classContent.update({
+      where: { id: contentId },
+      data: updateData,
+      include: {
+        submissions: true,
+        linkedQuiz: { select: { title: true } },
+        class: { select: { teacherUsername: true, teacherName: true } },
+      },
+    });
+
+    return {
+      message: `${raw.type} berhasil diperbarui!`,
+      item: this.formatContent(updated),
+    };
+  }
+
+  async deleteContent(classId: string, contentId: string, user: ClassAuthUser) {
+    const { raw } = await this.getFormattedContentById(classId, contentId);
+
+    if (raw.class.teacherUsername !== user.username) {
+      throw new ForbiddenException('Hanya pengajar kelas yang dapat menghapus konten.');
+    }
+
+    for (const rawFile of raw.teacherFiles || []) {
+      const att = this.deserializeAttachment(rawFile);
+      if (att.url.startsWith('/uploads/class/')) {
+        const fullPath = path.join(UPLOAD_DIR, path.basename(att.url));
+        if (fs.existsSync(fullPath)) {
+          try {
+            fs.unlinkSync(fullPath);
+          } catch {
+            // Ignore unlink failure
+          }
+        }
+      }
+    }
+
+    await this.prisma.classContent.delete({ where: { id: contentId } });
+
+    return {
+      message: `${raw.type} berhasil dihapus.`,
+      deletedId: contentId,
+    };
+  }
+
+  async submitAssignment(
+    classId: string,
+    contentId: string,
+    body: Record<string, any>,
+    files: Express.Multer.File[],
+    user: ClassAuthUser,
+  ) {
+    this.ensureUploadDir();
+    const { raw } = await this.getFormattedContentById(classId, contentId);
+
+    const existingSub = raw.submissions.find(
+      (s) => s.studentUsername === user.username,
+    );
+
+    if (existingSub && existingSub.status === 'accepted') {
+      throw new BadRequestException(
+        'Tugas ini sudah diterima dan dinilai oleh pengajar.',
+      );
+    }
+
+    let isLate = false;
+    if (raw.dueDate && new Date() > raw.dueDate) {
+      if (!raw.allowLateSubmission) {
+        throw new BadRequestException(
+          'Tenggat waktu sudah lewat dan pengumpulan terlambat ditutup oleh pengajar.',
+        );
+      }
+      isLate = true;
+    }
+
+    let keptFiles: AttachmentFile[] = [];
+    if (typeof body.keepFiles === 'string' && body.keepFiles.trim() !== '') {
+      try {
+        const parsed = JSON.parse(body.keepFiles);
+        if (Array.isArray(parsed)) keptFiles = parsed;
+      } catch {
+        keptFiles = [];
+      }
+    } else if (Array.isArray(body.keepFiles)) {
+      keptFiles = body.keepFiles;
+    }
+
+    const newlyUploaded = this.mapFilesToAttachments(files);
+    const finalFiles = [...keptFiles, ...newlyUploaded];
+
+    if (finalFiles.length === 0) {
+      throw new BadRequestException(
+        'Tambahkan minimal 1 file sebelum mengumpulkan.',
+      );
+    }
+
+    if (finalFiles.length > MAX_FILES) {
+      throw new BadRequestException(`Maksimal ${MAX_FILES} file pengumpulan.`);
+    }
+
+    let essayAnswers: Prisma.InputJsonValue | undefined;
+    if (typeof body.essayAnswers === 'string' && body.essayAnswers.trim()) {
+      try {
+        essayAnswers = JSON.parse(body.essayAnswers);
+      } catch {
+        essayAnswers = undefined;
+      }
+    } else if (body.essayAnswers && typeof body.essayAnswers === 'object') {
+      essayAnswers = body.essayAnswers;
+    }
+
+    const serializedFiles = finalFiles.map((f) => this.serializeAttachment(f));
+
+    await this.prisma.classSubmission.upsert({
+      where: {
+        contentId_studentUsername: {
+          contentId,
+          studentUsername: user.username,
+        },
+      },
+      update: {
+        studentName: user.name,
+        files: serializedFiles,
+        submittedAt: new Date(),
+        status: 'submitted',
+        ...(essayAnswers !== undefined ? { essayAnswers } : {}),
+      },
+      create: {
+        contentId,
+        studentUsername: user.username,
+        studentName: user.name,
+        files: serializedFiles,
+        submittedAt: new Date(),
+        status: 'submitted',
+        ...(essayAnswers !== undefined ? { essayAnswers } : {}),
+      },
+    });
+
+    const { formatted } = await this.getFormattedContentById(classId, contentId);
+    return {
+      message: isLate
+        ? 'Tugas berhasil diserahkan (Terlambat).'
+        : 'Tugas berhasil diserahkan!',
+      item: formatted,
+    };
+  }
+
+  async unsubmitAssignment(
+    classId: string,
+    contentId: string,
+    user: ClassAuthUser,
+  ) {
+    const { raw } = await this.getFormattedContentById(classId, contentId);
+
+    const existingSub = raw.submissions.find(
+      (s) => s.studentUsername === user.username,
+    );
+
+    if (!existingSub) {
+      throw new NotFoundException('Data pengumpulan tidak ditemukan.');
+    }
+
+    if (existingSub.status === 'accepted') {
+      throw new BadRequestException(
+        'Tugas yang sudah diterima dan dinilai pengajar tidak dapat dibatalkan.',
+      );
+    }
+
+    await this.prisma.classSubmission.update({
+      where: {
+        contentId_studentUsername: {
+          contentId,
+          studentUsername: user.username,
+        },
+      },
+      data: { status: 'unsubmitted' },
+    });
+
+    const { formatted } = await this.getFormattedContentById(classId, contentId);
+    return {
+      message: 'Pengiriman tugas berhasil dibatalkan.',
+      item: formatted,
+    };
+  }
+
+  async submitQuizUlangan(
+    classId: string,
+    contentId: string,
+    dto: SubmitQuizUlanganDto,
+    user: ClassAuthUser,
+  ) {
+    const { raw } = await this.getFormattedContentById(classId, contentId);
+
+    const existingSub = raw.submissions.find(
+      (s) => s.studentUsername === user.username,
+    );
+
+    if (existingSub && existingSub.status !== 'unsubmitted') {
+      throw new BadRequestException(
+        'Ulangan ini hanya dapat dikerjakan 1 kali dan jawabanmu sudah tercatat.',
+      );
+    }
+
+    if (raw.dueDate && new Date() > raw.dueDate && !raw.allowLateSubmission) {
+      throw new BadRequestException('Waktu tenggat ulangan sudah berakhir.');
+    }
+
+    const numericScore = Math.max(0, Math.min(100, Number(dto.grade) || 0));
+
+    await this.prisma.classSubmission.upsert({
+      where: {
+        contentId_studentUsername: {
+          contentId,
+          studentUsername: user.username,
+        },
+      },
+      update: {
+        studentName: user.name,
+        files: [],
+        submittedAt: new Date(),
+        status: 'accepted',
+        grade: numericScore,
+        quizCode: dto.quizCode || raw.linkedQuizCode || null,
+        quizTitle: dto.quizTitle || raw.linkedQuiz?.title || raw.title,
+        correctCount: dto.correctCount,
+        totalQuestions: dto.totalQuestions,
+        ...(dto.essayAnswers ? { essayAnswers: dto.essayAnswers } : {}),
+      },
+      create: {
+        contentId,
+        studentUsername: user.username,
+        studentName: user.name,
+        files: [],
+        submittedAt: new Date(),
+        status: 'accepted',
+        grade: numericScore,
+        quizCode: dto.quizCode || raw.linkedQuizCode || null,
+        quizTitle: dto.quizTitle || raw.linkedQuiz?.title || raw.title,
+        correctCount: dto.correctCount,
+        totalQuestions: dto.totalQuestions,
+        ...(dto.essayAnswers ? { essayAnswers: dto.essayAnswers } : {}),
+      },
+    });
+
+    const { formatted } = await this.getFormattedContentById(classId, contentId);
+    return {
+      message: 'Hasil Quiz Ulangan berhasil direkam ke sistem penilaian.',
+      item: formatted,
+    };
+  }
+
+  async gradeSubmission(
+    classId: string,
+    contentId: string,
+    dto: GradeSubmissionDto,
+    user: ClassAuthUser,
+  ) {
+    const { raw } = await this.getFormattedContentById(classId, contentId);
+
+    if (raw.class.teacherUsername !== user.username) {
+      throw new ForbiddenException('Hanya pengajar kelas yang dapat menilai tugas.');
+    }
+
+    const existingSub = raw.submissions.find(
+      (s) => s.studentUsername === dto.studentUsername,
+    );
+    if (!existingSub) {
+      throw new NotFoundException('Pengumpulan siswa tidak ditemukan');
+    }
+
+    const comment = (dto.feedback ?? dto.gradeComment ?? '').trim() || null;
+
+    await this.prisma.classSubmission.update({
+      where: {
+        contentId_studentUsername: {
+          contentId,
+          studentUsername: dto.studentUsername,
+        },
+      },
+      data: {
+        status: dto.status,
+        ...(dto.status === 'accepted' && dto.grade !== undefined
+          ? { grade: Math.max(0, Math.min(100, dto.grade)) }
+          : {}),
+        gradeComment: comment,
+      },
+    });
+
+    const { formatted } = await this.getFormattedContentById(classId, contentId);
+    return {
+      message:
+        dto.status === 'accepted'
+          ? 'Nilai berhasil disimpan!'
+          : 'Tugas dikembalikan ke siswa.',
+      item: formatted,
+    };
+  }
+
+  async addPrivateComment(
+    classId: string,
+    contentId: string,
+    dto: PrivateCommentDto,
+    user: ClassAuthUser,
+  ) {
+    const { raw } = await this.getFormattedContentById(classId, contentId);
+
+    const existingSub = raw.submissions.find(
+      (s) => s.studentUsername === dto.studentUsername,
+    );
+
+    if (existingSub) {
+      await this.prisma.classSubmission.update({
+        where: {
+          contentId_studentUsername: {
+            contentId,
+            studentUsername: dto.studentUsername,
+          },
+        },
+        data: { privateComment: dto.message.trim() },
+      });
+    } else {
+      await this.prisma.classSubmission.create({
+        data: {
+          contentId,
+          studentUsername: dto.studentUsername,
+          studentName: user.name,
+          files: [],
+          status: 'unsubmitted',
+          privateComment: dto.message.trim(),
+        },
+      });
+    }
+
+    const { formatted } = await this.getFormattedContentById(classId, contentId);
+    return {
+      message: 'Komentar pribadi terkirim.',
+      item: formatted,
+    };
+  }
+}

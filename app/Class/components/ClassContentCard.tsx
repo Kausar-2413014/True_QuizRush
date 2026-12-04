@@ -23,7 +23,7 @@ import {
   ClassContentItem,
   ContentType,
   StudentSubmission,
-} from '@/app/api/classes/[id]/route';
+} from '@/app/types/api';
 
 interface CurrentUserInfo {
   username: string;

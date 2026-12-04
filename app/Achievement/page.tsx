@@ -7,7 +7,8 @@ import Background from '@/app/Login/components/Background';
 import DashboardNavbar from '@/app/Dashboard/components/DashboardNavbar';
 import { UserData } from '@/app/Dashboard/components/UserProfileCard';
 import CreateQuizModal from '@/app/Dashboard/components/CreateQuizModal';
-import { BadgeItem, ChallengeItem } from '@/app/api/achievements/route';
+import { BadgeItem, ChallengeItem } from '@/app/types/api';
+import { apiClient } from '@/app/lib/api-client';
 import AchievementProfileCard, {
   AchievementProfile,
 } from '@/app/Achievement/components/AchievementProfileCard';
@@ -30,32 +31,33 @@ export default function AchievementPage() {
   const router = useRouter();
   const { showSuccess, showError } = usePopup();
 
-  const fetchAchievements = useCallback(async () => {
-    try {
-      const res = await fetch('/api/achievements');
-      if (res.ok) {
-        const data = await res.json();
+  const fetchAchievements = useCallback(
+    async (username?: string) => {
+      try {
+        const targetUsername = username || user?.username;
+        if (!targetUsername) return;
+        const data = await apiClient.getAchievements(targetUsername);
         setProfile(data.profile);
         setChallenges(data.challenges || []);
         setBadges(data.badges || []);
         setRedeemedItems(data.redeemedItems || []);
+      } catch (error) {
+        console.error('Gagal memuat data achievement:', error);
       }
-    } catch (error) {
-      console.error('Gagal memuat data achievement:', error);
-    }
-  }, []);
+    },
+    [user],
+  );
 
   useEffect(() => {
     const init = async () => {
       try {
-        const userRes = await fetch('/api/auth/me');
-        if (!userRes.ok) {
+        const userData: UserData | null = await apiClient.getCurrentUser();
+        if (!userData) {
           router.push('/Login');
           return;
         }
-        const userData: UserData = await userRes.json();
         setUser(userData);
-        await fetchAchievements();
+        await fetchAchievements(userData.username);
       } catch (error) {
         console.error('Error init achievement page:', error);
         router.push('/Login');
@@ -68,23 +70,18 @@ export default function AchievementPage() {
   }, [router, fetchAchievements]);
 
   const handleClaimChallenge = async (challenge: ChallengeItem) => {
-    const res = await fetch('/api/achievements', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        action: 'claim_challenge',
-        challengeId: challenge.id,
-        xpReward: challenge.xpReward,
-        coinReward: challenge.coinReward,
-      }),
-    });
-
-    const data = await res.json();
-    if (res.ok) {
+    try {
+      const data = await apiClient.claimChallenge(
+        challenge.id,
+        challenge.xpReward,
+        challenge.coinReward
+      );
       await showSuccess(data.message, 'Hadiah Diklaim!', 'Mantap!');
       await fetchAchievements();
-    } else {
-      await showError(data.error || 'Gagal mengklaim hadiah', 'Gagal Klaim');
+    } catch (error: unknown) {
+      const message =
+        error instanceof Error ? error.message : 'Gagal mengklaim hadiah';
+      await showError(message, 'Gagal Klaim');
     }
   };
 

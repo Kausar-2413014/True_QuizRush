@@ -4,6 +4,7 @@ import React, { useState, FormEvent } from 'react';
 import { Mail, ArrowLeft } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { usePopup } from '@/app/components/PopupProvider';
+import { apiClient } from '@/app/lib/api-client';
 
 export default function ForgotPasswordPage() {
   const [identifier, setIdentifier] = useState<string>('');
@@ -16,44 +17,25 @@ export default function ForgotPasswordPage() {
     setIsLoading(true);
     
     try {
-      const res = await fetch('/api/auth/forgot-password', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ identifier }),
-      });
+      const data = await apiClient.forgotPassword(identifier);
 
-      const data = await res.json();
-
-      if (res.ok) {
-        await showSuccess(
-          data.message || 'Link reset password telah dikirim. Cek console terminal untuk link.',
-          'Request Berhasil',
-          'OK'
-        );
-        
-        // Jika development mode, tampilkan link
-        if (data.resetUrl) {
-          console.log('Reset URL:', data.resetUrl);
-        }
-        
-        // Redirect ke login setelah 2 detik
-        setTimeout(() => {
-          router.push('/Login');
-        }, 2000);
-      } else {
-        await showError(
-          data.error || 'Terjadi kesalahan',
-          'Request Gagal'
-        );
-      }
-    } catch (error) {
-      console.error('Error:', error);
-      await showError(
-        'Terjadi kesalahan saat menghubungi server.',
-        'Koneksi Bermasalah'
+      await showSuccess(
+        data.message || 'Link reset password telah dikirim. Cek console terminal untuk link.',
+        'Request Berhasil',
+        'OK'
       );
+
+      if (data.resetUrl) {
+        console.log('Reset URL:', data.resetUrl);
+      }
+
+      setTimeout(() => {
+        router.push('/Login');
+      }, 2000);
+    } catch (error: unknown) {
+      console.error('Error:', error);
+      const message = error instanceof Error ? error.message : 'Terjadi kesalahan';
+      await showError(message, 'Request Gagal');
     } finally {
       setIsLoading(false);
     }

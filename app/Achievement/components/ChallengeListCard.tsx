@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { Target, CheckCircle2, Sparkles } from 'lucide-react';
-import { ChallengeItem } from '@/app/api/achievements/route';
+import { ChallengeItem } from '@/app/types/api';
 
 interface ChallengeListCardProps {
   challenges: ChallengeItem[];

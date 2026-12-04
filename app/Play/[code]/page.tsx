@@ -18,7 +18,7 @@ import Background from '@/app/Login/components/Background';
 import type {
   ClassContentItem,
   StudentSubmission,
-} from '@/app/api/classes/[id]/route';
+} from '@/app/types/api';
 import {
   ALL_MINIGAMES,
   ALL_POWERUPS,
@@ -30,6 +30,7 @@ import {
 import SpinningWheelModal from './components/SpinningWheelModal';
 import QuizLobbyView from './components/QuizLobbyView';
 import UlanganArenaView from './components/UlanganArenaView';
+import { apiClient } from '@/app/lib/api-client';
 import LatihanArenaView, {
   AnswerFeedbackState,
 } from './components/LatihanArenaView';
@@ -243,23 +244,24 @@ function PlayQuizByCodeContent() {
 
     const init = async () => {
       try {
-        const res = await fetch(
-          `/api/quizzes?code=${encodeURIComponent(code)}`,
-          { cache: 'no-store' }
-        );
-        const data = await res.json();
+        const data = await apiClient.getQuizByCode(code);
+        const loadedQuiz = data?.quiz ?? data;
         if (!active) return;
-        if (!res.ok || !data.quiz) {
-          setError(data.error || 'Kode Quiz tidak valid.');
+        if (!loadedQuiz?.id) {
+          setError('Kode Quiz tidak valid.');
           return;
         }
-        setQuiz(data.quiz);
+        setQuiz(loadedQuiz);
         setLobbyMiniGamesEnabled(
-          data.quiz.mode === 'Latihan' &&
-            data.quiz.latihanSettings?.miniGamesEnabled !== false
+          loadedQuiz.mode === 'Latihan' &&
+            loadedQuiz.latihanSettings?.miniGamesEnabled !== false
         );
-      } catch {
-        if (active) setError('Gagal memuat data quiz.');
+      } catch (err: unknown) {
+        if (active) {
+          setError(
+            err instanceof Error ? err.message : 'Gagal memuat data quiz.'
+          );
+        }
       } finally {
         if (active) setLoading(false);
       }
@@ -272,20 +274,17 @@ function PlayQuizByCodeContent() {
   }, [code]);
 
   useEffect(() => {
-    if (!isClassExamMode) return;
     let active = true;
 
-    Promise.all([
-      fetch('/api/auth/me', { cache: 'no-store' }).then((r) =>
-        r.ok ? r.json() : null
-      ),
-      fetch(`/api/classes/${classId}`, { cache: 'no-store' }).then((r) =>
-        r.ok ? r.json() : null
-      ),
-    ])
-      .then(([me, classData]) => {
-        if (!active || !me || !classData) return;
+    const loadUserAndClass = async () => {
+      try {
+        const me = await apiClient.getCurrentUser().catch(() => null);
+        if (!active || !me) return;
         setCurrentUserInfo(me);
+
+        if (!isClassExamMode) return;
+        const classData = await apiClient.getClassById(classId).catch(() => null);
+        if (!active || !classData) return;
 
         const content = ((classData.contents || []) as ClassContentItem[]).find(
           (c) => c.id === contentId
@@ -305,11 +304,12 @@ function PlayQuizByCodeContent() {
             );
           }
         }
-      })
-      .catch((err) => {
+      } catch (err) {
         console.error('Gagal memeriksa status ulangan kelas:', err);
-      });
+      }
+    };
 
+    void loadUserAndClass();
     return () => {
       active = false;
     };
@@ -395,46 +395,53 @@ function PlayQuizByCodeContent() {
         document.exitFullscreen().catch(() => {});
       }
 
-      if (
-        isClassExamMode &&
-        quiz &&
-        currentUserInfo &&
-        currentUserInfo.role !== 'Teacher' &&
-        !hasSubmittedClassRef.current
-      ) {
-        hasSubmittedClassRef.current = true;
-
+      if (quiz && currentUserInfo && !hasSubmittedClassRef.current) {
         const scoreSum = forceZero
           ? 0
           : quiz.questions.reduce(
               (acc, _, idx) => acc + getQuestionScoreRatio(idx),
               0
             );
-        const correctTotal = Math.round(scoreSum * 100) / 100;
+        const correctTotal = Math.round(scoreSum);
         const gradeScore = forceZero
           ? 0
           : quiz.questions.length > 0
-          ? Math.round(((scoreSum / quiz.questions.length) * 100) * 100) / 100
-          : 0;
+            ? Math.round((scoreSum / quiz.questions.length) * 100)
+            : 0;
 
-        try {
-          await fetch(`/api/classes/${classId}`, {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              action: 'submit_quiz_ulangan',
-              contentId,
-              studentUsername: currentUserInfo.username,
-              studentName: currentUserInfo.name,
+        if (isClassExamMode && currentUserInfo.role !== 'Teacher') {
+          hasSubmittedClassRef.current = true;
+          try {
+            await apiClient.submitQuizUlangan(classId, contentId, {
+              quizCode: quiz.gameCode,
+              quizTitle: quiz.title,
               grade: gradeScore,
               correctCount: correctTotal,
               totalQuestions: quiz.questions.length,
-              quizCode: quiz.gameCode,
-              quizTitle: quiz.title,
-            }),
+              essayAnswers,
+            });
+          } catch (err) {
+            console.error('Gagal mengirim nilai ulangan ke kelas:', err);
+          }
+        }
+
+        try {
+          await apiClient.recordProgress({
+            quizId: quiz.id,
+            gameCode: quiz.gameCode,
+            quizTitle: quiz.title,
+            subject: quiz.subject,
+            quizSchoolLevel: quiz.schoolLevel,
+            mode: quiz.mode,
+            correctCount: forceZero ? 0 : Math.max(correctCount, correctTotal),
+            totalQuestions: quiz.questions.length,
+            score: gradeScore,
+            earnedPoints: forceZero ? 0 : earnedPoints,
+            classId: isClassExamMode ? classId : undefined,
+            contentId: isClassExamMode ? contentId : undefined,
           });
         } catch (err) {
-          console.error('Gagal mengirim nilai ulangan ke kelas:', err);
+          console.error('Gagal menyimpan progress quiz:', err);
         }
       }
     },
@@ -444,6 +451,9 @@ function PlayQuizByCodeContent() {
       currentUserInfo,
       classId,
       contentId,
+      correctCount,
+      earnedPoints,
+      essayAnswers,
       getQuestionScoreRatio,
     ]
   );

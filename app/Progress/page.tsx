@@ -22,11 +22,12 @@ import Background from '@/app/Login/components/Background';
 import DashboardNavbar from '@/app/Dashboard/components/DashboardNavbar';
 import CreateQuizModal from '@/app/Dashboard/components/CreateQuizModal';
 import { UserData } from '@/app/Dashboard/components/UserProfileCard';
+import { apiClient } from '@/app/lib/api-client';
 import {
   AssignedQuizProgressItem,
   QuizAttemptRecord,
   SchoolLevel,
-} from '@/app/api/progress/route';
+} from '@/app/types/api';
 import {
   ActivityCalendarCard,
   ScoreComparisonBarChart,
@@ -77,24 +78,21 @@ export default function ProgressPage() {
   const [assignedFilter, setAssignedFilter] = useState<'all' | 'pending' | 'completed'>('all');
 
   const fetchProgress = useCallback(
-    async (silent = false) => {
-      if (silent) setRefreshing(true);
+    async () => {
       try {
-        const res = await fetch(
-          `/api/progress?level=${encodeURIComponent(selectedLevel)}`,
-          { cache: 'no-store' }
-        );
-        if (res.status === 401) {
+        const currentUser = await apiClient.getCurrentUser();
+        if (!currentUser?.username) {
           router.push('/Login');
           return;
         }
-        if (!res.ok) {
-          throw new Error('Gagal memuat data progress.');
-        }
-        const json: ProgressApiResponse = await res.json();
+        const json: ProgressApiResponse = await apiClient.getProgressHistory(
+          currentUser.username,
+          selectedLevel
+        );
         setData(json);
       } catch (error) {
         console.error('Error loading progress:', error);
+        router.push('/Login');
       } finally {
         setLoading(false);
         setRefreshing(false);
@@ -105,13 +103,40 @@ export default function ProgressPage() {
 
   // Muat pertama kali & setiap ganti filter jenjang
   useEffect(() => {
-    void fetchProgress(false);
-  }, [fetchProgress]);
+    let active = true;
+    const loadInitialProgress = async () => {
+      try {
+        const currentUser = await apiClient.getCurrentUser();
+        if (!currentUser?.username) {
+          router.push('/Login');
+          return;
+        }
+        const json: ProgressApiResponse = await apiClient.getProgressHistory(
+          currentUser.username,
+          selectedLevel
+        );
+        if (active) setData(json);
+      } catch (error) {
+        console.error('Error loading progress:', error);
+        router.push('/Login');
+      } finally {
+        if (active) {
+          setLoading(false);
+          setRefreshing(false);
+        }
+      }
+    };
+    void loadInitialProgress();
+    return () => {
+      active = false;
+    };
+  }, [selectedLevel, router]);
 
   // Auto-sync setiap kali student kembali dari halaman pengerjaan kuis (/Play)
   useEffect(() => {
     const handleFocus = () => {
-      void fetchProgress(true);
+      setRefreshing(true);
+      void fetchProgress();
     };
     window.addEventListener('focus', handleFocus);
     return () => window.removeEventListener('focus', handleFocus);
@@ -182,7 +207,10 @@ export default function ProgressPage() {
             <div className="flex flex-wrap items-center gap-2.5">
               <button
                 type="button"
-                onClick={() => void fetchProgress(true)}
+                onClick={() => {
+                  setRefreshing(true);
+                  void fetchProgress();
+                }}
                 disabled={refreshing}
                 title="Sinkronkan nilai kuis terbaru"
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#151c36]/90 hover:bg-[#1d274a] border border-purple-500/40 text-xs font-bold text-purple-200 transition-all cursor-pointer disabled:opacity-60"

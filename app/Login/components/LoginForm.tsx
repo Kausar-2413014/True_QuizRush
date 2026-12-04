@@ -4,6 +4,7 @@ import React, { useState, FormEvent } from 'react';
 import { Mail, Lock } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { usePopup } from '@/app/components/PopupProvider';
+import { apiClient } from '@/app/lib/api-client';
 
 interface LoginFormProps {
   onSwitchMode: () => void;
@@ -19,34 +20,13 @@ export default function LoginForm({ onSwitchMode }: LoginFormProps) {
     e.preventDefault();
     
     try {
-      // Kirim data ke API Route Login
-      const res = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        // 'identifier' ini berisi teks dari input Email/Username
-        body: JSON.stringify({ identifier, password }), 
-      });
-
-      const data = await res.json();
-
-      if (res.ok) {
-        // Jika login sukses (status 200), arahkan ke halaman Dashboard
-        router.push('/Dashboard');
-      } else {
-        // Jika login gagal (status 401/404), tampilkan peringatan dan JANGAN pindah halaman
-        await showError(
-          data.error || 'Username atau Password salah!',
-          'Login Gagal'
-        );
-      }
-    } catch (error) {
+      await apiClient.login(identifier, password);
+      router.push('/Dashboard');
+    } catch (error: unknown) {
       console.error('Error:', error);
-      await showError(
-        'Terjadi kesalahan saat menghubungi server.',
-        'Koneksi Bermasalah'
-      );
+      const message =
+        error instanceof Error ? error.message : 'Username atau Password salah!';
+      await showError(message, 'Login Gagal');
     }
   };
 

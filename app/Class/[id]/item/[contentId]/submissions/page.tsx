@@ -27,12 +27,13 @@ import Background from '@/app/Login/components/Background';
 import DashboardNavbar from '@/app/Dashboard/components/DashboardNavbar';
 import { UserData } from '@/app/Dashboard/components/UserProfileCard';
 import CreateQuizModal from '@/app/Dashboard/components/CreateQuizModal';
-import { ClassItem } from '@/app/api/classes/route';
+import { ClassItem } from '@/app/types/api';
+import { apiClient } from '@/app/lib/api-client';
 import {
   AttachmentFile,
   ClassContentItem,
   StudentSubmission,
-} from '@/app/api/classes/[id]/route';
+} from '@/app/types/api';
 import { usePopup } from '@/app/components/PopupProvider';
 
 interface EnrolledStudent {
@@ -126,27 +127,22 @@ function TaskSubmissionsContent() {
 
     const init = async () => {
       try {
-        const [userRes, classRes] = await Promise.all([
-          fetch('/api/auth/me', { cache: 'no-store' }),
-          fetch(`/api/classes/${classId}`, { cache: 'no-store' }),
+        const [userData, classData] = await Promise.all([
+          apiClient.getCurrentUser(),
+          apiClient.getClassById(classId),
         ]);
 
-        if (!userRes.ok) {
+        if (!userData) {
           router.push('/Login');
           return;
         }
-
-        const userData: UserData = await userRes.json();
         if (!active) return;
         setUser(userData);
 
-        if (!classRes.ok) {
+        if (!classData?.classItem) {
           router.push('/Class');
           return;
         }
-
-        const classData = await classRes.json();
-        if (!active) return;
         const loadedClass: ClassItem = classData.classItem;
         const loadedStudents: EnrolledStudent[] =
           classData.enrolledStudents || [];
@@ -269,27 +265,24 @@ function TaskSubmissionsContent() {
   const handleTogglePublishGrades = async () => {
     setTogglingPublish(true);
     try {
-      const res = await fetch(`/api/classes/${classId}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'toggle_publish_grades',
-          contentId: item.id,
-          publish: !Boolean(item.isGradePublished),
-        }),
+      const data = await apiClient.updateClassContent(classId, item.id, {
+        isGradePublished: !Boolean(item.isGradePublished),
       });
-      const data = await res.json();
-      if (res.ok && data.item) {
+      if (data?.item) {
         setItem(data.item);
-        await showSuccess(data.message, 'Status Nilai Diperbarui!');
-      } else {
-        await showError(
-          data.error || 'Gagal mengubah status publikasi nilai.',
-          'Gagal Memperbarui'
+        await showSuccess(
+          data.item.isGradePublished
+            ? 'Nilai ulangan berhasil dipublikasikan ke seluruh siswa!'
+            : 'Nilai ulangan disembunyikan dari siswa.',
+          'Status Nilai Diperbarui!'
         );
+      } else {
+        await showError('Gagal mengubah status publikasi nilai.', 'Gagal Memperbarui');
       }
-    } catch {
-      await showError('Gagal menghubungi server.', 'Koneksi Bermasalah');
+    } catch (error: unknown) {
+      const message =
+        error instanceof Error ? error.message : 'Gagal menghubungi server.';
+      await showError(message, 'Gagal Memperbarui');
     } finally {
       setTogglingPublish(false);
     }
@@ -309,20 +302,14 @@ function TaskSubmissionsContent() {
 
     setProcessingStudent(sub.studentUsername);
     try {
-      const res = await fetch(`/api/classes/${classId}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'grade_submission',
-          contentId: item.id,
-          studentUsername: sub.studentUsername,
-          grade: Number(rawGrade),
-          feedback: rawFeedback,
-        }),
+      const data = await apiClient.gradeSubmission(classId, item.id, {
+        studentUsername: sub.studentUsername,
+        status: 'accepted',
+        grade: Number(rawGrade),
+        feedback: rawFeedback,
       });
 
-      const data = await res.json();
-      if (res.ok && data.item) {
+      if (data?.item) {
         setItem(data.item);
         setGradeInputs((prev) => ({ ...prev, [sub.studentUsername]: '' }));
         setFeedbackInputs((prev) => ({ ...prev, [sub.studentUsername]: '' }));
@@ -331,10 +318,13 @@ function TaskSubmissionsContent() {
           'Nilai Tersimpan!'
         );
       } else {
-        await showError(data.error || 'Gagal menyimpan nilai', 'Gagal Menyimpan');
+        await showError('Gagal menyimpan nilai', 'Gagal Menyimpan');
       }
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Error grading:', error);
+      const message =
+        error instanceof Error ? error.message : 'Gagal menyimpan nilai';
+      await showError(message, 'Gagal Menyimpan');
     } finally {
       setProcessingStudent(null);
     }
@@ -355,19 +345,13 @@ function TaskSubmissionsContent() {
 
     setProcessingStudent(sub.studentUsername);
     try {
-      const res = await fetch(`/api/classes/${classId}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'return_submission',
-          contentId: item.id,
-          studentUsername: sub.studentUsername,
-          feedback: rawFeedback,
-        }),
+      const data = await apiClient.gradeSubmission(classId, item.id, {
+        studentUsername: sub.studentUsername,
+        status: 'returned',
+        feedback: rawFeedback,
       });
 
-      const data = await res.json();
-      if (res.ok && data.item) {
+      if (data?.item) {
         setItem(data.item);
         setGradeInputs((prev) => ({ ...prev, [sub.studentUsername]: '' }));
         setFeedbackInputs((prev) => ({ ...prev, [sub.studentUsername]: '' }));
@@ -376,10 +360,13 @@ function TaskSubmissionsContent() {
           'Tugas Dikembalikan!'
         );
       } else {
-        await showError(data.error || 'Gagal mengembalikan tugas', 'Gagal Mengembalikan');
+        await showError('Gagal mengembalikan tugas', 'Gagal Mengembalikan');
       }
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Error returning:', error);
+      const message =
+        error instanceof Error ? error.message : 'Gagal mengembalikan tugas';
+      await showError(message, 'Gagal Mengembalikan');
     } finally {
       setProcessingStudent(null);
     }
@@ -394,32 +381,23 @@ function TaskSubmissionsContent() {
 
     setSendingPrivateComment(true);
     try {
-      const res = await fetch(`/api/classes/${classId}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'add_private_comment',
-          contentId: item.id,
-          studentUsername: targetStudentUsername,
-          senderUsername: user.username,
-          senderName: user.name,
-          senderRole: user.role,
-          message: text,
-        }),
-      });
-
-      const data = await res.json();
-      if (res.ok && data.item) {
+      const data = await apiClient.addPrivateComment(
+        classId,
+        item.id,
+        targetStudentUsername,
+        text
+      );
+      if (data?.item) {
         setItem(data.item);
         setReplyInputs((prev) => ({ ...prev, [targetStudentUsername]: '' }));
       } else {
-        await showError(
-          data.error || 'Gagal mengirim komentar pribadi',
-          'Gagal Mengirim'
-        );
+        await showError('Gagal mengirim komentar pribadi', 'Gagal Mengirim');
       }
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Error sending private comment:', error);
+      const message =
+        error instanceof Error ? error.message : 'Gagal mengirim komentar pribadi';
+      await showError(message, 'Gagal Mengirim');
     } finally {
       setSendingPrivateComment(false);
     }

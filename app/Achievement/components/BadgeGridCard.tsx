@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { Award, X, Sparkles, CheckCircle2, Lock } from 'lucide-react';
-import { BadgeItem } from '@/app/api/achievements/route';
+import { BadgeItem } from '@/app/types/api';
 import BadgeMedallion from './BadgeMedallion';
 
 interface BadgeGridCardProps {

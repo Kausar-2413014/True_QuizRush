@@ -9,7 +9,8 @@ import { UserData } from '@/app/Dashboard/components/UserProfileCard';
 import CreateQuizModal from '@/app/Dashboard/components/CreateQuizModal';
 import ClassCard from '@/app/Class/components/ClassCard';
 import ClassActionModal from '@/app/Class/components/ClassActionModal';
-import { ClassItem } from '@/app/api/classes/route';
+import { ClassItem } from '@/app/types/api';
+import { apiClient } from '@/app/lib/api-client';
 
 export default function ClassPage() {
   const [user, setUser] = useState<UserData | null>(null);
@@ -24,11 +25,8 @@ export default function ClassPage() {
 
   const fetchClasses = useCallback(async () => {
     try {
-      const res = await fetch('/api/classes');
-      if (res.ok) {
-        const data = await res.json();
-        setClasses(data.classes || []);
-      }
+      const data = await apiClient.getClasses();
+      setClasses(data.classes || []);
     } catch (error) {
       console.error('Gagal memuat daftar kelas:', error);
     }
@@ -37,12 +35,11 @@ export default function ClassPage() {
   useEffect(() => {
     const initPage = async () => {
       try {
-        const userRes = await fetch('/api/auth/me');
-        if (!userRes.ok) {
+        const userData: UserData | null = await apiClient.getCurrentUser();
+        if (!userData) {
           router.push('/Login');
           return;
         }
-        const userData: UserData = await userRes.json();
         setUser(userData);
         await fetchClasses();
       } catch (error) {

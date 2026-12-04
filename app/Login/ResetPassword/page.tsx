@@ -4,27 +4,25 @@ import React, { useState, FormEvent, useEffect, Suspense } from 'react';
 import { Lock, Eye, EyeOff } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { usePopup } from '@/app/components/PopupProvider';
+import { apiClient } from '@/app/lib/api-client';
 
 function ResetPasswordForm() {
   const [newPassword, setNewPassword] = useState<string>('');
   const [confirmPassword, setConfirmPassword] = useState<string>('');
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [token, setToken] = useState<string | null>(null);
   const router = useRouter();
   const searchParams = useSearchParams();
+  const token = searchParams.get('token');
   const { showSuccess, showError } = usePopup();
 
   useEffect(() => {
-    const tokenParam = searchParams.get('token');
-    if (!tokenParam) {
+    if (!token) {
       showError('Token reset password tidak valid', 'Token Tidak Ada').then(() => {
         router.push('/Login');
       });
-    } else {
-      setToken(tokenParam);
     }
-  }, [searchParams, router, showError]);
+  }, [token, router, showError]);
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -47,36 +45,19 @@ function ResetPasswordForm() {
     setIsLoading(true);
     
     try {
-      const res = await fetch('/api/auth/reset-password', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ token, newPassword }),
-      });
+      const data = await apiClient.resetPassword(token, newPassword);
 
-      const data = await res.json();
-
-      if (res.ok) {
-        await showSuccess(
-          data.message || 'Password berhasil diubah! Silakan login dengan password baru.',
-          'Reset Password Berhasil',
-          'Ke Halaman Login'
-        );
-        
-        router.push('/Login');
-      } else {
-        await showError(
-          data.error || 'Terjadi kesalahan',
-          'Reset Password Gagal'
-        );
-      }
-    } catch (error) {
-      console.error('Error:', error);
-      await showError(
-        'Terjadi kesalahan saat menghubungi server.',
-        'Koneksi Bermasalah'
+      await showSuccess(
+        data.message || 'Password berhasil diubah! Silakan login dengan password baru.',
+        'Reset Password Berhasil',
+        'Ke Halaman Login'
       );
+
+      router.push('/Login');
+    } catch (error: unknown) {
+      console.error('Error:', error);
+      const message = error instanceof Error ? error.message : 'Terjadi kesalahan';
+      await showError(message, 'Reset Password Gagal');
     } finally {
       setIsLoading(false);
     }

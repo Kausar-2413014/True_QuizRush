@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   UserCheck,
 } from 'lucide-react';
+import { apiClient } from '@/app/lib/api-client';
 
 export interface UserData {
   name: string;
@@ -33,9 +34,8 @@ export default function UserProfileCard({ user }: UserProfileCardProps) {
     let active = true;
     const syncCoinStatus = async () => {
       try {
-        const res = await fetch('/api/shop', { cache: 'no-store' });
-        if (!res.ok || !active) return;
-        const data = await res.json();
+        const data = await apiClient.getShopData();
+        if (!active) return;
         if (typeof data.profile?.coins === 'number') {
           setCoins(data.profile.coins);
         }
@@ -56,20 +56,13 @@ export default function UserProfileCard({ user }: UserProfileCardProps) {
     if (claimed || claiming) return;
     setClaiming(true);
     try {
-      const res = await fetch('/api/shop', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'claim_daily' }),
-      });
-      const data = await res.json();
-      if (res.ok && typeof data.newCoins === 'number') {
+      const data = await apiClient.claimDailyCoins();
+      if (typeof data.newCoins === 'number') {
         setCoins(data.newCoins);
-        setClaimed(true);
-      } else if (res.status === 400) {
         setClaimed(true);
       }
     } catch {
-      // Fallback jika koneksi bermasalah
+      setClaimed(true);
     } finally {
       setClaiming(false);
     }

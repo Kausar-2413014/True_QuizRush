@@ -30,6 +30,7 @@ import { UserData } from '@/app/Dashboard/components/UserProfileCard';
 import CreateQuizModal from '@/app/Dashboard/components/CreateQuizModal';
 import { trackAchievement } from '@/app/utils/trackAchievement';
 import { usePopup } from '@/app/components/PopupProvider';
+import { apiClient } from '@/app/lib/api-client';
 import {
   ALL_POWERUPS,
   LatihanMiniGameMode,
@@ -130,12 +131,11 @@ function CreateQuizBuilderInner() {
     let active = true;
     const init = async () => {
       try {
-        const res = await fetch('/api/auth/me', { cache: 'no-store' });
-        if (!res.ok) {
+        const userData: UserData | null = await apiClient.getCurrentUser();
+        if (!userData) {
           router.push('/Login');
           return;
         }
-        const userData: UserData = await res.json();
         if (!active) return;
         setUser(userData);
 
@@ -393,27 +393,26 @@ function CreateQuizBuilderInner() {
           : undefined,
       };
 
-      const res = await fetch('/api/quizzes', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-
-      const data = await res.json();
-      if (res.ok && data.quiz) {
-        await trackAchievement('quiz_created', data.quiz.id);
+      const data = await apiClient.createQuiz(payload);
+      const createdQuiz = data?.quiz ?? data;
+      if (createdQuiz?.id) {
+        await trackAchievement('quiz_created', createdQuiz.id);
         await showSuccess(
-          `Quiz ${data.quiz.mode} "${data.quiz.title}" (${normalizedQuestions.length} soal, Kode: ${data.quiz.gameCode}) berhasil disimpan!`,
+          `Quiz ${createdQuiz.mode} "${createdQuiz.title}" (${normalizedQuestions.length} soal, Kode: ${createdQuiz.gameCode}) berhasil disimpan!`,
           'Quiz Tersimpan!',
           'Ke Dashboard'
         );
         router.push('/Dashboard');
       } else {
-        await showError(data.error || 'Gagal menyimpan Quiz.', 'Gagal Menyimpan');
+        await showError('Gagal menyimpan Quiz.', 'Gagal Menyimpan');
       }
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Error saving quiz:', error);
-      await showError('Terjadi kesalahan saat menyimpan Quiz.', 'Koneksi Bermasalah');
+      const message =
+        error instanceof Error
+          ? error.message
+          : 'Terjadi kesalahan saat menyimpan Quiz.';
+      await showError(message, 'Gagal Menyimpan');
     } finally {
       setSaving(false);
     }

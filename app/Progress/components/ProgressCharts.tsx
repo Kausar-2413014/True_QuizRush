@@ -80,12 +80,12 @@ export function ScoreComparisonBarChart({
       ) : (
         <div className="flex-1 flex flex-col justify-end">
           <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-9 gap-3 items-end min-h-52.5 pt-6">
-            {sessions.map((pt) => {
+            {sessions.map((pt, idx) => {
               const currH = Math.max(8, Math.min(100, pt.score));
               const prevH = Math.max(8, Math.min(100, pt.previousAvg));
               return (
                 <div
-                  key={pt.id}
+                  key={pt.id || `${pt.label}-${idx}`}
                   title={`${pt.fullTitle} (${pt.schoolLevel} • ${pt.mode})\nSkor: ${pt.score}% | Rata-rata sebelumnya: ${pt.previousAvg}%`}
                   className="flex flex-col items-center gap-2 group"
                 >

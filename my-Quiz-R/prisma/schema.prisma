@@ -1,16 +1,280 @@
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "mysql"
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
+// ============================================
+// ENUMS
+// ============================================
+
+enum Role {
+  Teacher
+  Student
+}
+
+enum SchoolLevel {
+  SD
+  SMP
+  SMA
+}
+
+enum QuizMode {
+  Latihan
+  Ulangan
+}
+
+enum KeywordMatchMode {
+  any
+  all
+  proportional
+}
+
+// ============================================
+// USER MODEL
+// ============================================
+
 model User {
-  id        String   @id @default(cuid())
-  email     String   @unique
-  name      String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id           String      @id @default(uuid())
+  username     String      @unique
+  password     String      // Will be hashed with bcrypt
+  name         String
+  email        String?     @unique
+  role         Role
+  schoolLevel  SchoolLevel
+  coins        Int         @default(0)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  // Relations
+  quizzes          Quiz[]
+  teacherClasses   Class[]              @relation("TeacherClasses")
+  studentClasses   ClassStudent[]
+  achievements     Achievement?
+  submissions      ClassSubmission[]
+  progressRecords  ProgressRecord[]
+  shopTransactions ShopTransaction[]
+
+  @@map("users")
+}
+
+// ============================================
+// QUIZ MODELS
+// ============================================
+
+model Quiz {
+  id              String      @id @default(uuid())
+  gameCode        String      @unique @db.VarChar(6)
+  title           String
+  subject         String
+  schoolLevel     SchoolLevel
+  mode            QuizMode
+  authorUsername  String
+  authorName      String
+  authorRole      Role
+  
+  // Settings (stored as JSON for flexibility)
+  latihanSettings Json?
+  ulanganSettings Json?
+  
+  questions       QuizQuestion[]
+  
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  
+  author          User        @relation(fields: [authorUsername], references: [username])
+  classContents   ClassContent[]
+  progressRecords ProgressRecord[]
+
+  @@map("quizzes")
+}
+
+model QuizQuestion {
+  id                  String           @id @default(uuid())
+  quizId              String
+  type                String           // 'PG' or 'Esai'
+  prompt              String           @db.Text
+  options             String[]         // Array of 4 options
+  correctOptionIndex  Int?
+  referenceKeywords   String[]
+  keywordMatchMode    KeywordMatchMode @default(any)
+  essaySampleAnswer   String?          @db.Text
+  timeLimitSeconds    Int
+  basePoints          Int?
+  miniGameId          String?
+  orderIndex          Int              // For question ordering
+  
+  quiz                Quiz             @relation(fields: [quizId], references: [id], onDelete: Cascade)
+
+  @@map("quiz_questions")
+}
+
+// ============================================
+// CLASS MODELS
+// ============================================
+
+model Class {
+  id              String         @id @default(uuid())
+  code            String         @unique @db.VarChar(6)
+  name            String
+  subject         String
+  schoolLevel     SchoolLevel
+  teacherUsername String
+  teacherName     String
+  bannerTheme     String
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  teacher         User           @relation("TeacherClasses", fields: [teacherUsername], references: [username])
+  students        ClassStudent[]
+  contents        ClassContent[]
+
+  @@map("classes")
+}
+
+model ClassStudent {
+  id              String   @id @default(uuid())
+  classId         String
+  studentUsername String
+  joinedAt        DateTime @default(now())
+
+  class           Class    @relation(fields: [classId], references: [id], onDelete: Cascade)
+  student         User     @relation(fields: [studentUsername], references: [username], onDelete: Cascade)
+
+  @@unique([classId, studentUsername])
+  @@map("class_students")
+}
+
+model ClassContent {
+  id                      String            @id @default(uuid())
+  classId                 String
+  type                    String            // 'Materi', 'Tugas', 'Ulangan', 'Pengumuman'
+  title                   String
+  description             String            @db.Text
+  linkUrl                 String?
+  teacherFiles            String[]          // File paths
+  dueDate                 DateTime?
+  allowLateSubmission     Boolean           @default(false)
+  linkedQuizCode          String?
+  publishGradeImmediately Boolean           @default(false)
+  createdAt               DateTime          @default(now())
+  updatedAt               DateTime          @updatedAt
+
+  class                   Class             @relation(fields: [classId], references: [id], onDelete: Cascade)
+  linkedQuiz              Quiz?             @relation(fields: [linkedQuizCode], references: [gameCode])
+  submissions             ClassSubmission[]
+
+  @@map("class_contents")
+}
+
+model ClassSubmission {
+  id                String   @id @default(uuid())
+  contentId         String
+  studentUsername   String
+  studentName       String
+  files             String[] // Uploaded file paths
+  submittedAt       DateTime @default(now())
+  status            String   @default("submitted")
+  essayAnswers      Json?
+  grade             Int?
+  gradeComment      String?  @db.Text
+  privateComment    String?  @db.Text
+  quizCode          String?
+  quizTitle         String?
+  correctCount      Int?
+  totalQuestions    Int?
+
+  content           ClassContent @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  student           User         @relation(fields: [studentUsername], references: [username], onDelete: Cascade)
+
+  @@unique([contentId, studentUsername])
+  @@map("class_submissions")
+}
+
+// ============================================
+// ACHIEVEMENT & SHOP MODELS
+// ============================================
+
+model Achievement {
+  id                   String              @id @default(uuid())
+  username             String              @unique
+  extraXp              Int                 @default(0)
+  claimedChallengeIds  String[]
+  redeemedItems        String[]
+  dailyClaims          Int                 @default(0)
+  lastDailyClaimDate   String?
+  readMaterialIds      String[]
+  joinedGameCodes      String[]
+  activeDates          String[]
+  quizzesCreated       Int                 @default(0)
+  gamesJoined          Int                 @default(0)
+  
+  shopInventory        Json?               // {itemId: quantity}
+  shopTransactions     ShopTransaction[]
+  
+  user                 User                @relation(fields: [username], references: [username], onDelete: Cascade)
+
+  @@map("achievements")
+}
+
+model ShopTransaction {
+  id                String      @id @default(uuid())
+  username          String
+  itemId            String
+  itemName          String
+  quantity          Int
+  totalCost         Int
+  transactionType   String      // 'purchase' or 'use'
+  createdAt         DateTime    @default(now())
+
+  achievement       Achievement @relation(fields: [username], references: [username], onDelete: Cascade)
+  user              User        @relation(fields: [username], references: [username], onDelete: Cascade, map: "shop_transactions_user_fkey")
+
+  @@map("shop_transactions")
+}
+
+// ============================================
+// PROGRESS MODEL
+// ============================================
+
+model ProgressRecord {
+  id                 String      @id @default(uuid())
+  username           String
+  quizId             String
+  gameCode           String
+  quizTitle          String
+  subject            String
+  quizSchoolLevel    SchoolLevel
+  mode               QuizMode
+  correctCount       Int
+  totalQuestions     Int
+  score              Int
+  earnedPoints       Int
+  durationSeconds    Int?
+  classId            String?
+  contentId          String?
+  createdAt          DateTime    @default(now())
+
+  user               User        @relation(fields: [username], references: [username], onDelete: Cascade)
+  quiz               Quiz        @relation(fields: [quizId], references: [id], onDelete: Cascade)
+
+  @@map("progress_records")
+}
+
+// ============================================
+// PASSWORD RESET MODEL
+// ============================================
+
+model PasswordResetToken {
+  id         String   @id @default(uuid())
+  username   String
+  token      String   @unique
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+
+  @@index([username])
+  @@map("password_reset_tokens")
 }

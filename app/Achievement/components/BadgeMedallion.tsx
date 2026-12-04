@@ -20,7 +20,7 @@ import {
   Trophy,
   Lock,
 } from 'lucide-react';
-import { BadgeArtwork, BadgeItem } from '@/app/api/achievements/route';
+import { BadgeArtwork, BadgeItem } from '@/app/types/api';
 
 interface BadgeMedallionProps {
   artwork: BadgeArtwork;

@@ -4,6 +4,7 @@ import React from 'react';
 import { Search, Home, Trophy, TrendingUp, Users, Plus, LogOut } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
+import { apiClient } from '@/app/lib/api-client';
 
 interface DashboardNavbarProps {
   role?: string;
@@ -15,7 +16,7 @@ export default function DashboardNavbar({ role, onOpenCreateQuiz }: DashboardNav
   const pathname = usePathname();
 
   const handleLogout = async () => {
-    await fetch('/api/auth/me', { method: 'DELETE' });
+    await apiClient.logout();
     router.push('/Login');
   };
 

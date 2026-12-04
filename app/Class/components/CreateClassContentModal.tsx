@@ -18,8 +18,9 @@ import {
   Sparkles,
   Eye,
 } from 'lucide-react';
-import { ContentType, ClassContentItem } from '@/app/api/classes/[id]/route';
+import { ContentType, ClassContentItem } from '@/app/types/api';
 import { usePopup } from '@/app/components/PopupProvider';
+import { apiClient } from '@/app/lib/api-client';
 
 const MAX_TEACHER_FILES = 10;
 
@@ -61,9 +62,8 @@ export default function CreateClassContentModal({
   onCreated,
 }: CreateClassContentModalProps) {
   const { showWarning, showError } = usePopup();
-  const [type, setType] = useState<ContentType>(
-    isTeacher ? initialType : 'Pengumuman'
-  );
+  const [typeOverride, setTypeOverride] = useState<ContentType | null>(null);
+  const type: ContentType = isTeacher ? (typeOverride ?? initialType) : 'Pengumuman';
   const [title, setTitle] = useState<string>('');
   const [description, setDescription] = useState<string>('');
   const [dueDate, setDueDate] = useState<string>('');
@@ -83,26 +83,23 @@ export default function CreateClassContentModal({
   const [publishGradeImmediately, setPublishGradeImmediately] =
     useState<boolean>(false);
 
-  useEffect(() => {
-    setType(isTeacher ? initialType : 'Pengumuman');
-  }, [initialType, isTeacher, isOpen]);
-
   // Muat daftar Quiz Ulangan milik pengajar saat modal terbuka
   useEffect(() => {
     if (!isOpen || !isTeacher) return;
 
     let active = true;
-    setLoadingQuizzes(true);
-
-    fetch('/api/quizzes', { cache: 'no-store' })
-      .then((res) => res.json())
-      .then((data) => {
+    const loadQuizzes = async () => {
+      await Promise.resolve();
+      if (!active) return;
+      setLoadingQuizzes(true);
+      try {
+        const data = await apiClient.getQuizzes();
         if (!active) return;
-        const rawList: UlanganQuizOption[] = Array.isArray(data.quizzes)
+        const rawList: UlanganQuizOption[] = Array.isArray(data?.quizzes)
           ? data.quizzes
           : Array.isArray(data)
-          ? data
-          : [];
+            ? data
+            : [];
 
         const ulanganOnly = rawList.filter((q) => q.mode === 'Ulangan');
         const ownedUlangan = authorUsername
@@ -110,15 +107,16 @@ export default function CreateClassContentModal({
           : ulanganOnly;
 
         setAvailableUlanganQuizzes(
-          ownedUlangan.length > 0 ? ownedUlangan : ulanganOnly
+          ownedUlangan.length > 0 ? ownedUlangan : ulanganOnly,
         );
-      })
-      .catch(() => {
+      } catch {
         if (active) setAvailableUlanganQuizzes([]);
-      })
-      .finally(() => {
+      } finally {
         if (active) setLoadingQuizzes(false);
-      });
+      }
+    };
+
+    void loadQuizzes();
 
     return () => {
       active = false;
@@ -240,31 +238,24 @@ export default function CreateClassContentModal({
         formData.append('files', file);
       });
 
-      const res = await fetch(`/api/classes/${classId}`, {
-        method: 'POST',
-        body: formData,
-      });
+      const data = await apiClient.createClassContent(classId, formData);
 
-      const data = await res.json();
-
-      if (res.ok) {
-        setTitle('');
-        setDescription('');
-        setDueDate('');
-        setDueTime('');
-        setAllowLateSubmission(false);
-        setSelectedQuizCode('');
-        setPublishGradeImmediately(false);
-        setLinkUrl('');
-        clearAllFiles();
-        onCreated(data.item);
-        onClose();
-      } else {
-        await showError(data.error || 'Gagal menyimpan konten', 'Gagal Menyimpan');
-      }
-    } catch (error) {
+      setTitle('');
+      setDescription('');
+      setDueDate('');
+      setDueTime('');
+      setAllowLateSubmission(false);
+      setSelectedQuizCode('');
+      setPublishGradeImmediately(false);
+      setLinkUrl('');
+      clearAllFiles();
+      onCreated(data.item);
+      onClose();
+    } catch (error: unknown) {
       console.error('Error creating class content:', error);
-      await showError('Terjadi kesalahan saat menghubungi server.', 'Koneksi Bermasalah');
+      const message =
+        error instanceof Error ? error.message : 'Gagal menyimpan konten';
+      await showError(message, 'Gagal Menyimpan');
     } finally {
       setSubmitting(false);
     }
@@ -301,7 +292,7 @@ export default function CreateClassContentModal({
                 <button
                   key={itemType}
                   type="button"
-                  onClick={() => setType(itemType)}
+                  onClick={() => setTypeOverride(itemType)}
                   className={`flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-xl border text-xs font-bold transition-all ${
                     isSelected
                       ? 'bg-cyan-500/20 border-cyan-400 text-cyan-300 shadow-[0_0_12px_rgba(0,195,255,0.25)]'

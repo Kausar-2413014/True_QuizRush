@@ -27,12 +27,13 @@ import Background from '@/app/Login/components/Background';
 import DashboardNavbar from '@/app/Dashboard/components/DashboardNavbar';
 import { UserData } from '@/app/Dashboard/components/UserProfileCard';
 import CreateQuizModal from '@/app/Dashboard/components/CreateQuizModal';
-import { ClassItem } from '@/app/api/classes/route';
+import { ClassItem } from '@/app/types/api';
+import { apiClient } from '@/app/lib/api-client';
 import {
   AttachmentFile,
   ClassContentItem,
   ContentType,
-} from '@/app/api/classes/[id]/route';
+} from '@/app/types/api';
 import ClassContentCard from '@/app/Class/components/ClassContentCard';
 import CreateClassContentModal from '@/app/Class/components/CreateClassContentModal';
 import QuizRushPopup from '@/app/components/QuizRushPopup';
@@ -120,15 +121,10 @@ function ClassDetailContent() {
 
   const fetchClassDetail = useCallback(async () => {
     try {
-      const res = await fetch(`/api/classes/${classId}`);
-      if (res.ok) {
-        const data = await res.json();
-        setClassItem(data.classItem);
-        setStudents(data.enrolledStudents || []);
-        setContents(data.contents || []);
-      } else {
-        router.push('/Class');
-      }
+      const data = await apiClient.getClassById(classId);
+      setClassItem(data.classItem);
+      setStudents(data.enrolledStudents || []);
+      setContents(data.contents || []);
     } catch (error) {
       console.error('Gagal memuat detail kelas:', error);
       router.push('/Class');
@@ -138,12 +134,11 @@ function ClassDetailContent() {
   useEffect(() => {
     const init = async () => {
       try {
-        const userRes = await fetch('/api/auth/me');
-        if (!userRes.ok) {
+        const userData: UserData | null = await apiClient.getCurrentUser();
+        if (!userData) {
           router.push('/Login');
           return;
         }
-        const userData: UserData = await userRes.json();
         setUser(userData);
         await fetchClassDetail();
       } catch (error) {
@@ -193,18 +188,15 @@ function ClassDetailContent() {
 
     if (item.type === 'Ulangan') {
       try {
-        const res = await fetch('/api/quizzes', { cache: 'no-store' });
-        if (res.ok) {
-          const data = await res.json();
-          const list: UlanganQuizOption[] = Array.isArray(data?.quizzes)
-            ? data.quizzes
-            : Array.isArray(data)
+        const data = await apiClient.getQuizzes();
+        const list: UlanganQuizOption[] = Array.isArray(data?.quizzes)
+          ? data.quizzes
+          : Array.isArray(data)
             ? data
             : [];
-          setAvailableQuizzes(
-            list.filter((q) => String(q?.mode || '') === 'Ulangan')
-          );
-        }
+        setAvailableQuizzes(
+          list.filter((q) => String(q?.mode || '') === 'Ulangan')
+        );
       } catch (err) {
         console.error('Gagal memuat daftar quiz ulangan:', err);
       }
@@ -218,41 +210,24 @@ function ClassDetailContent() {
 
     setIsSavingEdit(true);
     try {
-      const res = await fetch(`/api/classes/${classItem.id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'edit_content',
-          contentId: editingItem.id,
-          title: editTitle.trim(),
-          description: editDescription.trim(),
-          dueDate: editDueDate,
-          dueTime: editDueTime,
-          allowLateSubmission: editAllowLate,
-          linkUrl: editLinkUrl.trim(),
-          attachments: editAttachments,
-          linkedQuizCode: editQuizCode,
-          linkedQuizTitle: editQuizTitle,
-        }),
+      const data = await apiClient.updateClassContent(classItem.id, editingItem.id, {
+        title: editTitle.trim(),
+        description: editDescription.trim(),
+        dueDate: editDueDate,
+        dueTime: editDueTime,
+        allowLateSubmission: editAllowLate,
+        linkUrl: editLinkUrl.trim(),
+        attachments: editAttachments,
+        linkedQuizCode: editQuizCode,
       });
-
-      const data = await res.json();
-      if (!res.ok) {
-        await showError(
-          data.error || 'Gagal menyimpan perubahan konten.',
-          'Gagal Menyimpan'
-        );
-        return;
-      }
 
       handleItemUpdated(data.item);
       setEditingItem(null);
-    } catch (err) {
+    } catch (err: unknown) {
       console.error('Gagal memperbarui konten:', err);
-      await showError(
-        'Terjadi kesalahan saat memperbarui konten.',
-        'Koneksi Bermasalah'
-      );
+      const message =
+        err instanceof Error ? err.message : 'Gagal menyimpan perubahan konten.';
+      await showError(message, 'Gagal Menyimpan');
     } finally {
       setIsSavingEdit(false);
     }
@@ -263,29 +238,15 @@ function ClassDetailContent() {
 
     setIsDeletingContent(true);
     try {
-      const res = await fetch(`/api/classes/${classItem.id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'delete_content',
-          contentId: deletingItem.id,
-        }),
-      });
-
-      const data = await res.json();
-      if (!res.ok) {
-        await showError(data.error || 'Gagal menghapus konten.', 'Gagal Menghapus');
-        return;
-      }
+      await apiClient.deleteClassContent(classItem.id, deletingItem.id);
 
       handleItemDeleted(deletingItem.id);
       setDeletingItem(null);
-    } catch (err) {
+    } catch (err: unknown) {
       console.error('Gagal menghapus konten:', err);
-      await showError(
-        'Terjadi kesalahan saat menghapus konten.',
-        'Koneksi Bermasalah'
-      );
+      const message =
+        err instanceof Error ? err.message : 'Gagal menghapus konten.';
+      await showError(message, 'Gagal Menghapus');
     } finally {
       setIsDeletingContent(false);
     }

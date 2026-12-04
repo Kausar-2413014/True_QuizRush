@@ -3,8 +3,9 @@
 import React, { useState, FormEvent } from 'react';
 import { X, PlusCircle, LogIn, Loader2 } from 'lucide-react';
 import { UserData } from '@/app/Dashboard/components/UserProfileCard';
-import { ClassItem } from '@/app/api/classes/route';
+import { ClassItem } from '@/app/types/api';
 import { usePopup } from '@/app/components/PopupProvider';
+import { apiClient } from '@/app/lib/api-client';
 
 interface ClassActionModalProps {
   isOpen: boolean;
@@ -45,35 +46,25 @@ export default function ClassActionModal({
     setSubmitting(true);
 
     try {
-      const payload =
+      const data =
         mode === 'create' && isTeacher
-          ? { action: 'create', name, subject, schoolLevel, bannerTheme }
-          : { action: 'join', code: classCode };
+          ? await apiClient.createClass({ name, subject, schoolLevel, bannerTheme })
+          : await apiClient.joinClass(classCode);
 
-      const res = await fetch('/api/classes', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-
-      const data = await res.json();
-
-      if (res.ok) {
-        await showSuccess(
-          data.message,
-          mode === 'create' && isTeacher ? 'Kelas Dibuat!' : 'Berhasil Bergabung!'
-        );
-        setClassCode('');
-        setName('');
-        setSubject('');
-        onSuccess(data.classItem);
-        handleClose();
-      } else {
-        await showError(data.error || 'Terjadi kesalahan', 'Aksi Kelas Gagal');
-      }
-    } catch (error) {
+      await showSuccess(
+        data.message,
+        mode === 'create' && isTeacher ? 'Kelas Dibuat!' : 'Berhasil Bergabung!'
+      );
+      setClassCode('');
+      setName('');
+      setSubject('');
+      onSuccess(data.classItem);
+      handleClose();
+    } catch (error: unknown) {
       console.error('Error submitting class action:', error);
-      await showError('Gagal menghubungi server.', 'Koneksi Bermasalah');
+      const message =
+        error instanceof Error ? error.message : 'Gagal menghubungi server.';
+      await showError(message, 'Aksi Kelas Gagal');
     } finally {
       setSubmitting(false);
     }

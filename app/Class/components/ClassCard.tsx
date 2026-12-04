@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Copy, Check, Users, FolderOpen, ClipboardList, BookOpen } from 'lucide-react';
-import { ClassItem } from '@/app/api/classes/route';
+import { ClassItem } from '@/app/types/api';
 
 interface ClassCardProps {
   classData: ClassItem;

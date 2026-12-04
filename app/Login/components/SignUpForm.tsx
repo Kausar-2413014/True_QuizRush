@@ -3,6 +3,7 @@
 import React, { useState, FormEvent } from 'react';
 import { User, Lock, GraduationCap, AtSign } from 'lucide-react';
 import { usePopup } from '@/app/components/PopupProvider';
+import { apiClient } from '@/app/lib/api-client';
 
 interface SignUpFormProps {
   onSwitchMode: () => void;
@@ -26,33 +27,17 @@ export default function SignUpForm({ onSwitchMode }: SignUpFormProps) {
     e.preventDefault();
     
     try {
-      // Mengirim data ke API Route Next.js untuk disimpan ke file lokal (JSON)
-      const res = await fetch('/api/auth/signup', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(formData),
-      });
-
-      const data = await res.json();
-
-      if (res.ok) {
-        await showSuccess(
-          'Sign Up Berhasil! Silakan Login dengan akun baru Anda.',
-          'Akun Terdaftar!',
-          'Ke Halaman Login'
-        );
-        onSwitchMode(); // Otomatis pindah ke tampilan Login
-      } else {
-        await showError(data.error || 'Pendaftaran gagal.', 'Gagal Mendaftar');
-      }
-    } catch (error) {
-      console.error('Error:', error);
-      await showError(
-        'Terjadi kesalahan saat menghubungi server. Pastikan API route sudah dibuat.',
-        'Koneksi Bermasalah'
+      await apiClient.signup(formData);
+      await showSuccess(
+        'Sign Up Berhasil! Silakan Login dengan akun baru Anda.',
+        'Akun Terdaftar!',
+        'Ke Halaman Login'
       );
+      onSwitchMode(); // Otomatis pindah ke tampilan Login
+    } catch (error: unknown) {
+      console.error('Error:', error);
+      const message = error instanceof Error ? error.message : 'Pendaftaran gagal.';
+      await showError(message, 'Gagal Mendaftar');
     }
   };
 

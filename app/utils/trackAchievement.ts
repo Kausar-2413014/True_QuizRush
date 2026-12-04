@@ -1,3 +1,5 @@
+import { apiClient } from '@/app/lib/api-client';
+
 export type AchievementEvent =
   | 'quiz_created'
   | 'game_joined'
@@ -7,15 +9,7 @@ export type AchievementEvent =
 
 export async function trackAchievement(event: AchievementEvent, refId?: string) {
   try {
-    await fetch('/api/achievements', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        action: 'track',
-        event,
-        refId,
-      }),
-    });
+    await apiClient.trackAchievementEvent(event, refId);
   } catch {
     // Abaikan error jaringan agar tidak mengganggu alur utama pengguna
   }

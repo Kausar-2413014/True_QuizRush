@@ -1,6 +1,5 @@
 import { Injectable } from "@nestjs/common";
-
-import { PrismaService } from "./prisma.service";
+import { PrismaService } from "./prisma/prisma.service";
 
 @Injectable()
 export class UsersService {
@@ -11,6 +10,17 @@ export class UsersService {
       take: 10,
       orderBy: {
         createdAt: "desc",
+      },
+      select: {
+        id: true,
+        username: true,
+        name: true,
+        email: true,
+        role: true,
+        schoolLevel: true,
+        coins: true,
+        createdAt: true,
+        updatedAt: true,
       },
     });
   }

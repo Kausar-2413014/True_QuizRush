@@ -10,6 +10,7 @@ import UserProfileCard, { UserData } from './components/UserProfileCard';
 import CreateQuizModal from './components/CreateQuizModal';
 import QuizCard from './components/QuizCard';
 import { CreatedQuizRecord } from '@/app/Createquiz/types';
+import { apiClient } from '@/app/lib/api-client';
 
 const CARD_GRADIENTS = [
   'bg-linear-to-br from-cyan-600 via-blue-700 to-indigo-900',
@@ -33,24 +34,22 @@ export default function DashboardPage() {
 
     const fetchDashboardData = async () => {
       try {
-        const res = await fetch('/api/auth/me', { cache: 'no-store' });
-        if (!res.ok) {
+        const userData: UserData | null = await apiClient.getCurrentUser();
+        if (!userData) {
           router.push('/Login');
           return;
         }
 
-        const userData: UserData = await res.json();
         if (!active) return;
         setUser(userData);
 
-        const quizzesRes = await fetch('/api/quizzes', { cache: 'no-store' });
-        if (quizzesRes.ok && active) {
-          const quizzesData = await quizzesRes.json();
-          const allQuizzes: CreatedQuizRecord[] = Array.isArray(
-            quizzesData?.quizzes
-          )
-            ? quizzesData.quizzes
-            : [];
+        const quizzesData = await apiClient.getQuizzes();
+        if (active) {
+          const allQuizzes: CreatedQuizRecord[] = Array.isArray(quizzesData)
+            ? quizzesData
+            : Array.isArray(quizzesData?.quizzes)
+              ? quizzesData.quizzes
+              : [];
 
           const userLevel = String(userData.schoolLevel || '').toUpperCase();
           const filtered = allQuizzes

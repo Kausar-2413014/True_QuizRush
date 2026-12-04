@@ -3,6 +3,7 @@
 import React, { useState, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { Gamepad2, Loader2, AlertCircle } from 'lucide-react';
+import { apiClient } from '@/app/lib/api-client';
 
 export default function GameCodeInput() {
   const router = useRouter();
@@ -23,21 +24,22 @@ export default function GameCodeInput() {
     setErrorMsg(null);
 
     try {
-      const res = await fetch(
-        `/api/quizzes?code=${encodeURIComponent(cleaned)}`,
-        { cache: 'no-store' }
-      );
-      const data = await res.json();
+      const data = await apiClient.getQuizByCode(cleaned);
+      const quiz = data?.quiz ?? data;
 
-      if (!res.ok || !data.quiz) {
-        setErrorMsg(data.error || `Kode quiz "${cleaned}" tidak ditemukan.`);
+      if (!quiz?.gameCode) {
+        setErrorMsg(`Kode quiz "${cleaned}" tidak ditemukan.`);
         return;
       }
 
-      router.push(`/Play/${data.quiz.gameCode}`);
-    } catch (error) {
+      router.push(`/Play/${quiz.gameCode}`);
+    } catch (error: unknown) {
       console.error('Error joining quiz:', error);
-      setErrorMsg('Gagal memeriksa kode quiz. Coba lagi.');
+      setErrorMsg(
+        error instanceof Error
+          ? error.message
+          : `Kode quiz "${cleaned}" tidak ditemukan.`
+      );
     } finally {
       setLoading(false);
     }

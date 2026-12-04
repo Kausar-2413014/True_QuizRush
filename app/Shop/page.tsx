@@ -25,6 +25,7 @@ import {
   ShopTransaction,
 } from './catalog';
 import { CARD_ACCENT_STYLES, renderPowerUpIcon } from './components/ShopIcons';
+import { apiClient } from '@/app/lib/api-client';
 
 interface ShopApiResponse {
   profile: UserData & { coins: number };
@@ -55,36 +56,22 @@ export default function ShopPage() {
 
   const refreshShop = useCallback(async () => {
     try {
-      const res = await fetch('/api/shop', { cache: 'no-store' });
-      if (res.status === 401) {
-        router.push('/Login');
-        return;
-      }
-      if (!res.ok) return;
-      const json: ShopApiResponse = await res.json();
+      const json: ShopApiResponse = await apiClient.getShopData();
       setData(json);
     } catch (error) {
       console.error('Gagal memuat ulang toko:', error);
     }
-  }, [router]);
+  }, []);
 
   useEffect(() => {
     let active = true;
     const initShop = async () => {
       try {
-        const res = await fetch('/api/shop', { cache: 'no-store' });
-        if (!active) return;
-        if (res.status === 401) {
-          router.push('/Login');
-          return;
-        }
-        if (!res.ok) {
-          throw new Error('Gagal memuat data toko.');
-        }
-        const json: ShopApiResponse = await res.json();
+        const json: ShopApiResponse = await apiClient.getShopData();
         if (active) setData(json);
       } catch (error) {
         console.error('Error loading shop:', error);
+        router.push('/Login');
       } finally {
         if (active) setLoading(false);
       }
@@ -107,26 +94,13 @@ export default function ShopPage() {
     setFeedback(null);
 
     try {
-      const res = await fetch('/api/shop', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'buy', itemId: item.id }),
-      });
-      const resJson = await res.json();
-
-      if (res.ok) {
-        setFeedback({ type: 'success', text: resJson.message });
-        await refreshShop();
-      } else {
-        setFeedback({
-          type: 'error',
-          text: resJson.error || 'Gagal membeli Power-Up.',
-        });
-      }
-    } catch {
+      const resJson = await apiClient.purchaseItem(item.id);
+      setFeedback({ type: 'success', text: resJson.message });
+      await refreshShop();
+    } catch (error: unknown) {
       setFeedback({
         type: 'error',
-        text: 'Terjadi kesalahan saat menghubungi server.',
+        text: error instanceof Error ? error.message : 'Gagal membeli Power-Up.',
       });
     } finally {
       setBusyItemId(null);
@@ -139,26 +113,14 @@ export default function ShopPage() {
     setFeedback(null);
 
     try {
-      const res = await fetch('/api/shop', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'claim_daily' }),
-      });
-      const resJson = await res.json();
-
-      if (res.ok) {
-        setFeedback({ type: 'success', text: resJson.message });
-        await refreshShop();
-      } else {
-        setFeedback({
-          type: 'error',
-          text: resJson.error || 'Bonus harian sudah diklaim.',
-        });
-      }
-    } catch {
+      const resJson = await apiClient.claimDailyCoins();
+      setFeedback({ type: 'success', text: resJson.message });
+      await refreshShop();
+    } catch (error: unknown) {
       setFeedback({
         type: 'error',
-        text: 'Gagal mengklaim koin harian.',
+        text:
+          error instanceof Error ? error.message : 'Bonus harian sudah diklaim.',
       });
     } finally {
       setClaimingDaily(false);

@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { X, Gift, CircleDollarSign, Check } from 'lucide-react';
 import { usePopup } from '@/app/components/PopupProvider';
+import { apiClient } from '@/app/lib/api-client';
 
 interface RedeemModalProps {
   isOpen: boolean;
@@ -52,25 +53,18 @@ export default function RedeemModal({
   const handleRedeem = async (item: (typeof REDEEM_CATALOG)[number]) => {
     setLoadingId(item.id);
     try {
-      const res = await fetch('/api/achievements', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'redeem',
-          itemId: item.id,
-          itemName: item.name,
-          cost: item.cost,
-        }),
-      });
-      const data = await res.json();
-      if (res.ok) {
-        await showSuccess(data.message, 'Penukaran Berhasil!', 'Keren!');
-        onRedeemSuccess(data.newCoins, item.id);
-      } else {
-        await showError(data.error || 'Gagal menukar koin', 'Penukaran Gagal');
-      }
-    } catch (error) {
+      const data = await apiClient.redeemAchievementItem(
+        item.id,
+        item.name,
+        item.cost
+      );
+      await showSuccess(data.message, 'Penukaran Berhasil!', 'Keren!');
+      onRedeemSuccess(data.newCoins, item.id);
+    } catch (error: unknown) {
       console.error('Error redeem:', error);
+      const message =
+        error instanceof Error ? error.message : 'Gagal menukar koin';
+      await showError(message, 'Penukaran Gagal');
     } finally {
       setLoadingId(null);
     }

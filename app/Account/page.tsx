@@ -25,6 +25,7 @@ import DashboardNavbar from '@/app/Dashboard/components/DashboardNavbar';
 import { UserData } from '@/app/Dashboard/components/UserProfileCard';
 import CreateQuizModal from '@/app/Dashboard/components/CreateQuizModal';
 import { CreatedQuizRecord } from '@/app/Createquiz/types';
+import { apiClient } from '@/app/lib/api-client';
 import { usePopup } from '@/app/components/PopupProvider';
 
 export default function AccountPage() {
@@ -53,25 +54,25 @@ export default function AccountPage() {
     let active = true;
     const init = async () => {
       try {
-        const userRes = await fetch('/api/auth/me', { cache: 'no-store' });
-        if (!userRes.ok) {
+        const userData: UserData | null = await apiClient.getCurrentUser();
+        if (!userData) {
           router.push('/Login');
           return;
         }
 
-        const userData: UserData = await userRes.json();
         if (!active) return;
         setUser(userData);
         setNameInput(userData.name);
         setSchoolLevelInput(userData.schoolLevel || 'SMP');
 
-        const quizRes = await fetch(
-          `/api/quizzes?author=${encodeURIComponent(userData.username)}`,
-          { cache: 'no-store' }
-        );
-        if (quizRes.ok && active) {
-          const quizData = await quizRes.json();
-          setMyQuizzes(quizData.quizzes || []);
+        const quizData = await apiClient.getQuizzes({ author: userData.username });
+        if (active) {
+          const list: CreatedQuizRecord[] = Array.isArray(quizData)
+            ? quizData
+            : Array.isArray(quizData?.quizzes)
+              ? quizData.quizzes
+              : [];
+          setMyQuizzes(list);
         }
       } catch (error) {
         console.error('Error loading account data:', error);
@@ -164,22 +165,13 @@ export default function AccountPage() {
     if (!confirmed) return;
 
     try {
-      const res = await fetch(
-        `/api/quizzes?id=${encodeURIComponent(
-          quiz.id
-        )}&username=${encodeURIComponent(user.username)}`,
-        { method: 'DELETE' }
-      );
-      if (res.ok) {
-        setMyQuizzes((prev) => prev.filter((item) => item.id !== quiz.id));
-        await showSuccess(`Quiz "${quiz.title}" berhasil dihapus.`, 'Quiz Terhapus');
-      } else {
-        const data = await res.json();
-        await showError(data.error || 'Gagal menghapus quiz.', 'Gagal Menghapus');
-      }
-    } catch (error) {
-      console.error('Error deleting quiz:', error);
-      await showError('Terjadi kesalahan saat menghapus quiz.', 'Gagal Menghapus');
+      await apiClient.deleteQuiz(quiz.id);
+      setMyQuizzes((prev) => prev.filter((item) => item.id !== quiz.id));
+      await showSuccess(`Quiz "${quiz.title}" berhasil dihapus.`, 'Quiz Terhapus');
+    } catch (error: unknown) {
+      const message =
+        error instanceof Error ? error.message : 'Gagal menghapus quiz.';
+      await showError(message, 'Gagal Menghapus');
     }
   };
 

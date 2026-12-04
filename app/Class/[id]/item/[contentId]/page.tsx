@@ -44,7 +44,8 @@ import Background from '@/app/Login/components/Background';
 import DashboardNavbar from '@/app/Dashboard/components/DashboardNavbar';
 import { UserData } from '@/app/Dashboard/components/UserProfileCard';
 import CreateQuizModal from '@/app/Dashboard/components/CreateQuizModal';
-import { ClassItem } from '@/app/api/classes/route';
+import { ClassItem } from '@/app/types/api';
+import { apiClient } from '@/app/lib/api-client';
 import {
   ClassContentItem,
   ContentType,
@@ -52,7 +53,7 @@ import {
   StudentSubmission,
   ClassComment,
   PrivateComment,
-} from '@/app/api/classes/[id]/route';
+} from '@/app/types/api';
 import { trackAchievement } from '@/app/utils/trackAchievement';
 import { usePopup } from '@/app/components/PopupProvider';
 
@@ -194,27 +195,22 @@ function ClassContentDetailContent() {
 
     const init = async () => {
       try {
-        const [userRes, classRes] = await Promise.all([
-          fetch('/api/auth/me', { cache: 'no-store' }),
-          fetch(`/api/classes/${classId}`, { cache: 'no-store' }),
+        const [userData, classData] = await Promise.all([
+          apiClient.getCurrentUser(),
+          apiClient.getClassById(classId),
         ]);
 
-        if (!userRes.ok) {
+        if (!userData) {
           router.push('/Login');
           return;
         }
-
-        const userData: UserData = await userRes.json();
         if (!active) return;
         setUser(userData);
 
-        if (!classRes.ok) {
+        if (!classData?.classItem) {
           router.push('/Class');
           return;
         }
-
-        const classData = await classRes.json();
-        if (!active) return;
         setClassItem(classData.classItem);
         setStudents(classData.enrolledStudents || []);
 
@@ -350,22 +346,13 @@ function ClassContentDetailContent() {
     setSubmittingWork(true);
     try {
       const formData = new FormData();
-      formData.append('action', 'submit_assignment');
-      formData.append('contentId', item.id);
-      formData.append('studentUsername', user.username);
-      formData.append('studentName', user.name);
       formData.append('note', studentNote);
       formData.append('keepFiles', JSON.stringify(keptFiles));
 
       pendingFiles.forEach((f) => formData.append('files', f));
 
-      const res = await fetch(`/api/classes/${classId}`, {
-        method: 'PATCH',
-        body: formData,
-      });
-
-      const data = await parseSafeJson(res);
-      if (res.ok && data.item) {
+      const data = await apiClient.submitAssignment(classId, item.id, formData);
+      if (data?.item) {
         setItem(data.item);
         setPendingFiles([]);
         const updatedSub = data.item.submissions?.find(
@@ -374,11 +361,13 @@ function ClassContentDetailContent() {
         setKeptFiles(updatedSub?.files || []);
         await showSuccess(data.message || 'Tugas berhasil diserahkan!', 'Tugas Terkirim!');
       } else {
-        await showError(data.error || 'Gagal mengumpulkan tugas', 'Gagal Mengirim');
+        await showError('Gagal mengumpulkan tugas', 'Gagal Mengirim');
       }
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Error submitting work:', error);
-      await showError('Terjadi kesalahan saat menghubungi server.', 'Koneksi Bermasalah');
+      const message =
+        error instanceof Error ? error.message : 'Gagal mengumpulkan tugas';
+      await showError(message, 'Gagal Mengirim');
     } finally {
       setSubmittingWork(false);
     }
@@ -402,18 +391,8 @@ function ClassContentDetailContent() {
 
     setUnsubmittingWork(true);
     try {
-      const res = await fetch(`/api/classes/${classId}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'unsubmit_assignment',
-          contentId: item.id,
-          studentUsername: user.username,
-        }),
-      });
-
-      const data = await parseSafeJson(res);
-      if (res.ok && data.item) {
+      const data = await apiClient.unsubmitAssignment(classId, item.id);
+      if (data?.item) {
         setItem(data.item);
         const updatedSub = data.item.submissions?.find(
           (s: StudentSubmission) => s.studentUsername === user.username
@@ -421,11 +400,13 @@ function ClassContentDetailContent() {
         setKeptFiles(updatedSub?.files || []);
         setStudentNote(updatedSub?.note || '');
       } else {
-        await showError(data.error || 'Gagal membatalkan pengiriman', 'Gagal Membatalkan');
+        await showError('Gagal membatalkan pengiriman', 'Gagal Membatalkan');
       }
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Error unsubmitting work:', error);
-      await showError('Terjadi kesalahan saat menghubungi server.', 'Koneksi Bermasalah');
+      const message =
+        error instanceof Error ? error.message : 'Gagal membatalkan pengiriman';
+      await showError(message, 'Gagal Membatalkan');
     } finally {
       setUnsubmittingWork(false);
     }
@@ -475,29 +456,23 @@ function ClassContentDetailContent() {
 
     setSendingPrivateComment(true);
     try {
-      const res = await fetch(`/api/classes/${classId}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'add_private_comment',
-          contentId: item.id,
-          studentUsername: targetStudentUsername,
-          senderUsername: user.username,
-          senderName: user.name,
-          senderRole: user.role,
-          message: text,
-        }),
-      });
-
-      const data = await parseSafeJson(res);
-      if (res.ok && data.item) {
+      const data = await apiClient.addPrivateComment(
+        classId,
+        item.id,
+        targetStudentUsername,
+        text
+      );
+      if (data?.item) {
         setItem(data.item);
         clearFn();
       } else {
-        await showError(data.error || 'Gagal mengirim komentar pribadi', 'Gagal Mengirim');
+        await showError('Gagal mengirim komentar pribadi', 'Gagal Mengirim');
       }
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Error sending private comment:', error);
+      const message =
+        error instanceof Error ? error.message : 'Gagal mengirim komentar pribadi';
+      await showError(message, 'Gagal Mengirim');
     } finally {
       setSendingPrivateComment(false);
     }
