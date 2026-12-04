@@ -19,7 +19,6 @@ import {
   Lock,
   X,
   Save,
-  AlertTriangle,
   Link2,
   FileText,
   Trash2,
@@ -36,6 +35,8 @@ import {
 } from '@/app/api/classes/[id]/route';
 import ClassContentCard from '@/app/Class/components/ClassContentCard';
 import CreateClassContentModal from '@/app/Class/components/CreateClassContentModal';
+import QuizRushPopup from '@/app/components/QuizRushPopup';
+import { usePopup } from '@/app/components/PopupProvider';
 
 interface EnrolledStudent {
   username: string;
@@ -74,6 +75,7 @@ function ClassDetailContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const classId = params?.id as string;
+  const { showError } = usePopup();
 
   const [user, setUser] = useState<UserData | null>(null);
   const [classItem, setClassItem] = useState<ClassItem | null>(null);
@@ -236,7 +238,10 @@ function ClassDetailContent() {
 
       const data = await res.json();
       if (!res.ok) {
-        alert(data.error || 'Gagal menyimpan perubahan konten.');
+        await showError(
+          data.error || 'Gagal menyimpan perubahan konten.',
+          'Gagal Menyimpan'
+        );
         return;
       }
 
@@ -244,7 +249,10 @@ function ClassDetailContent() {
       setEditingItem(null);
     } catch (err) {
       console.error('Gagal memperbarui konten:', err);
-      alert('Terjadi kesalahan saat memperbarui konten.');
+      await showError(
+        'Terjadi kesalahan saat memperbarui konten.',
+        'Koneksi Bermasalah'
+      );
     } finally {
       setIsSavingEdit(false);
     }
@@ -266,7 +274,7 @@ function ClassDetailContent() {
 
       const data = await res.json();
       if (!res.ok) {
-        alert(data.error || 'Gagal menghapus konten.');
+        await showError(data.error || 'Gagal menghapus konten.', 'Gagal Menghapus');
         return;
       }
 
@@ -274,7 +282,10 @@ function ClassDetailContent() {
       setDeletingItem(null);
     } catch (err) {
       console.error('Gagal menghapus konten:', err);
-      alert('Terjadi kesalahan saat menghapus konten.');
+      await showError(
+        'Terjadi kesalahan saat menghapus konten.',
+        'Koneksi Bermasalah'
+      );
     } finally {
       setIsDeletingContent(false);
     }
@@ -896,46 +907,23 @@ function ClassDetailContent() {
       )}
 
       {/* MODAL KONFIRMASI HAPUS MATERI / TUGAS / ULANGAN */}
-      {deletingItem && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="max-w-md w-full rounded-3xl bg-[#151c36] border border-rose-500/45 p-6 text-center space-y-4 shadow-2xl">
-            <div className="w-12 h-12 rounded-2xl bg-rose-500/20 border border-rose-400/40 flex items-center justify-center mx-auto">
-              <AlertTriangle className="w-6 h-6 text-rose-400" />
-            </div>
-
-            <h3 className="text-lg font-black text-white">
-              Hapus {deletingItem.type} Ini?
-            </h3>
-            <p className="text-xs text-gray-300 leading-relaxed">
-              Kamu yakin ingin menghapus{' '}
-              <strong className="text-white">
-                &ldquo;{deletingItem.title}&rdquo;
-              </strong>
-              ? Seluruh lampiran, komentar, dan data nilai siswa pada{' '}
-              {deletingItem.type.toLowerCase()} ini akan terhapus permanen.
-            </p>
-
-            <div className="flex gap-2.5 pt-2">
-              <button
-                type="button"
-                disabled={isDeletingContent}
-                onClick={() => setDeletingItem(null)}
-                className="flex-1 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-gray-200 cursor-pointer"
-              >
-                Batal
-              </button>
-              <button
-                type="button"
-                disabled={isDeletingContent}
-                onClick={handleConfirmDelete}
-                className="flex-1 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-xs font-extrabold disabled:opacity-50 cursor-pointer"
-              >
-                {isDeletingContent ? 'Menghapus...' : 'Ya, Hapus Permanen'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <QuizRushPopup
+        isOpen={Boolean(deletingItem)}
+        variant="confirm"
+        destructive
+        loading={isDeletingContent}
+        title={deletingItem ? `Hapus ${deletingItem.type} Ini?` : 'Hapus Konten?'}
+        message={
+          deletingItem
+            ? `Kamu yakin ingin menghapus "${deletingItem.title}"? Seluruh lampiran, komentar, dan data nilai siswa pada ${deletingItem.type.toLowerCase()} ini akan terhapus permanen.`
+            : ''
+        }
+        confirmText={isDeletingContent ? 'Menghapus...' : 'Ya, Hapus Permanen'}
+        cancelText="Batal"
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setDeletingItem(null)}
+        onClose={() => setDeletingItem(null)}
+      />
 
       <CreateClassContentModal
         isOpen={contentModalOpen}

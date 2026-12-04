@@ -19,6 +19,7 @@ import {
   Eye,
 } from 'lucide-react';
 import { ContentType, ClassContentItem } from '@/app/api/classes/[id]/route';
+import { usePopup } from '@/app/components/PopupProvider';
 
 const MAX_TEACHER_FILES = 10;
 
@@ -59,10 +60,10 @@ export default function CreateClassContentModal({
   onClose,
   onCreated,
 }: CreateClassContentModalProps) {
-  const [selectedType, setSelectedType] = useState<ContentType | null>(null);
-  const type: ContentType = isTeacher
-    ? (selectedType ?? initialType)
-    : 'Pengumuman';
+  const { showWarning, showError } = usePopup();
+  const [type, setType] = useState<ContentType>(
+    isTeacher ? initialType : 'Pengumuman'
+  );
   const [title, setTitle] = useState<string>('');
   const [description, setDescription] = useState<string>('');
   const [dueDate, setDueDate] = useState<string>('');
@@ -77,17 +78,21 @@ export default function CreateClassContentModal({
   const [availableUlanganQuizzes, setAvailableUlanganQuizzes] = useState<
     UlanganQuizOption[]
   >([]);
-  const [quizzesLoaded, setQuizzesLoaded] = useState<boolean>(false);
-  const loadingQuizzes = isOpen && isTeacher && !quizzesLoaded;
+  const [loadingQuizzes, setLoadingQuizzes] = useState<boolean>(false);
   const [selectedQuizCode, setSelectedQuizCode] = useState<string>('');
   const [publishGradeImmediately, setPublishGradeImmediately] =
     useState<boolean>(false);
+
+  useEffect(() => {
+    setType(isTeacher ? initialType : 'Pengumuman');
+  }, [initialType, isTeacher, isOpen]);
 
   // Muat daftar Quiz Ulangan milik pengajar saat modal terbuka
   useEffect(() => {
     if (!isOpen || !isTeacher) return;
 
     let active = true;
+    setLoadingQuizzes(true);
 
     fetch('/api/quizzes', { cache: 'no-store' })
       .then((res) => res.json())
@@ -112,7 +117,7 @@ export default function CreateClassContentModal({
         if (active) setAvailableUlanganQuizzes([]);
       })
       .finally(() => {
-        if (active) setQuizzesLoaded(true);
+        if (active) setLoadingQuizzes(false);
       });
 
     return () => {
@@ -121,12 +126,6 @@ export default function CreateClassContentModal({
   }, [isOpen, isTeacher, authorUsername]);
 
   if (!isOpen) return null;
-
-  const handleClose = () => {
-    setSelectedType(null);
-    setQuizzesLoaded(false);
-    onClose();
-  };
 
   const availableTypes: ContentType[] = isTeacher
     ? ['Materi', 'Tugas', 'Ulangan', 'Pengumuman']
@@ -150,14 +149,15 @@ export default function CreateClassContentModal({
 
     const remainingSlots = MAX_TEACHER_FILES - selectedFiles.length;
     if (remainingSlots <= 0) {
-      alert(`Maksimal ${MAX_TEACHER_FILES} file lampiran.`);
+      void showWarning(`Maksimal ${MAX_TEACHER_FILES} file lampiran.`, 'Batas File');
       e.target.value = '';
       return;
     }
 
     if (filesArray.length > remainingSlots) {
-      alert(
-        `Batas maksimal adalah ${MAX_TEACHER_FILES} file. Hanya ${remainingSlots} file tambahan yang dimasukkan.`
+      void showWarning(
+        `Batas maksimal adalah ${MAX_TEACHER_FILES} file. Hanya ${remainingSlots} file tambahan yang dimasukkan.`,
+        'Sebagian File Ditambahkan'
       );
     }
 
@@ -258,13 +258,13 @@ export default function CreateClassContentModal({
         setLinkUrl('');
         clearAllFiles();
         onCreated(data.item);
-        handleClose();
+        onClose();
       } else {
-        alert(data.error || 'Gagal menyimpan konten');
+        await showError(data.error || 'Gagal menyimpan konten', 'Gagal Menyimpan');
       }
     } catch (error) {
       console.error('Error creating class content:', error);
-      alert('Terjadi kesalahan saat menghubungi server.');
+      await showError('Terjadi kesalahan saat menghubungi server.', 'Koneksi Bermasalah');
     } finally {
       setSubmitting(false);
     }
@@ -275,7 +275,7 @@ export default function CreateClassContentModal({
       <div className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto bg-[#151c36] border-2 border-cyan-500/40 rounded-3xl p-6 md:p-7 shadow-[0_0_35px_rgba(0,195,255,0.35)] text-white">
         <button
           type="button"
-          onClick={handleClose}
+          onClick={onClose}
           className="absolute top-5 right-5 p-2 rounded-full bg-white/5 hover:bg-white/15 text-gray-400 hover:text-white transition-colors"
         >
           <X className="w-5 h-5" />
@@ -301,7 +301,7 @@ export default function CreateClassContentModal({
                 <button
                   key={itemType}
                   type="button"
-                  onClick={() => setSelectedType(itemType)}
+                  onClick={() => setType(itemType)}
                   className={`flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-xl border text-xs font-bold transition-all ${
                     isSelected
                       ? 'bg-cyan-500/20 border-cyan-400 text-cyan-300 shadow-[0_0_12px_rgba(0,195,255,0.25)]'
@@ -569,7 +569,7 @@ export default function CreateClassContentModal({
           <div className="pt-2 flex items-center justify-end gap-2">
             <button
               type="button"
-              onClick={handleClose}
+              onClick={onClose}
               className="px-4 py-2.5 rounded-xl text-xs font-bold text-gray-400 hover:text-white hover:bg-white/5"
             >
               Batal

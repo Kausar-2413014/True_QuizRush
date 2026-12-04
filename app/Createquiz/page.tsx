@@ -29,6 +29,7 @@ import DashboardNavbar from '@/app/Dashboard/components/DashboardNavbar';
 import { UserData } from '@/app/Dashboard/components/UserProfileCard';
 import CreateQuizModal from '@/app/Dashboard/components/CreateQuizModal';
 import { trackAchievement } from '@/app/utils/trackAchievement';
+import { usePopup } from '@/app/components/PopupProvider';
 import {
   ALL_POWERUPS,
   LatihanMiniGameMode,
@@ -77,6 +78,7 @@ function CreateQuizLoadingFallback() {
 function CreateQuizBuilderInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { showSuccess, showError, showWarning } = usePopup();
 
   const [user, setUser] = useState<UserData | null>(null);
   const [loadingUser, setLoadingUser] = useState<boolean>(true);
@@ -306,30 +308,34 @@ function CreateQuizBuilderInner() {
 
   const handleSaveQuiz = async () => {
     if (!title.trim() || !subject.trim()) {
-      alert('Judul Quiz dan Mata Pelajaran wajib diisi.');
+      await showWarning('Judul Quiz dan Mata Pelajaran wajib diisi.', 'Data Belum Lengkap');
       return;
     }
 
     if (questions.length < 1) {
-      alert('Minimal harus terdapat 1 soal.');
+      await showWarning('Minimal harus terdapat 1 soal.', 'Soal Kosong');
       return;
     }
 
     for (let i = 0; i < questions.length; i++) {
       const q = questions[i];
       if (!q.prompt.trim()) {
-        alert(`Pertanyaan pada Soal #${i + 1} belum diisi.`);
+        await showWarning(`Pertanyaan pada Soal #${i + 1} belum diisi.`, 'Soal Belum Lengkap');
         return;
       }
       if (q.type === 'PG') {
         if (q.options.some((opt) => !opt.trim())) {
-          alert(`Semua opsi jawaban (A, B, C, D) pada Soal #${i + 1} wajib diisi.`);
+          await showWarning(
+            `Semua opsi jawaban (A, B, C, D) pada Soal #${i + 1} wajib diisi.`,
+            'Opsi Belum Lengkap'
+          );
           return;
         }
       } else {
         if (q.referenceKeywords.length === 0) {
-          alert(
-            `Soal Esai #${i + 1} wajib memiliki minimal 1 kata kunci acuan jawaban.`
+          await showWarning(
+            `Soal Esai #${i + 1} wajib memiliki minimal 1 kata kunci acuan jawaban.`,
+            'Kata Kunci Esai Kosong'
           );
           return;
         }
@@ -396,16 +402,18 @@ function CreateQuizBuilderInner() {
       const data = await res.json();
       if (res.ok && data.quiz) {
         await trackAchievement('quiz_created', data.quiz.id);
-        alert(
-          `Quiz ${data.quiz.mode} "${data.quiz.title}" (${normalizedQuestions.length} soal, Kode: ${data.quiz.gameCode}) berhasil disimpan!`
+        await showSuccess(
+          `Quiz ${data.quiz.mode} "${data.quiz.title}" (${normalizedQuestions.length} soal, Kode: ${data.quiz.gameCode}) berhasil disimpan!`,
+          'Quiz Tersimpan!',
+          'Ke Dashboard'
         );
         router.push('/Dashboard');
       } else {
-        alert(data.error || 'Gagal menyimpan Quiz.');
+        await showError(data.error || 'Gagal menyimpan Quiz.', 'Gagal Menyimpan');
       }
     } catch (error) {
       console.error('Error saving quiz:', error);
-      alert('Terjadi kesalahan saat menyimpan Quiz.');
+      await showError('Terjadi kesalahan saat menyimpan Quiz.', 'Koneksi Bermasalah');
     } finally {
       setSaving(false);
     }

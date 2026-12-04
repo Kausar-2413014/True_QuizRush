@@ -2,12 +2,14 @@
 
 import React, { useState, FormEvent } from 'react';
 import { User, Lock, GraduationCap, AtSign } from 'lucide-react';
+import { usePopup } from '@/app/components/PopupProvider';
 
 interface SignUpFormProps {
   onSwitchMode: () => void;
 }
 
 export default function SignUpForm({ onSwitchMode }: SignUpFormProps) {
+  const { showSuccess, showError } = usePopup();
   const [formData, setFormData] = useState({
     name: '',
     schoolLevel: 'SD',
@@ -36,14 +38,21 @@ export default function SignUpForm({ onSwitchMode }: SignUpFormProps) {
       const data = await res.json();
 
       if (res.ok) {
-        alert('Sign Up Berhasil! Silakan Login dengan akun baru Anda.');
+        await showSuccess(
+          'Sign Up Berhasil! Silakan Login dengan akun baru Anda.',
+          'Akun Terdaftar!',
+          'Ke Halaman Login'
+        );
         onSwitchMode(); // Otomatis pindah ke tampilan Login
       } else {
-        alert(`Gagal: ${data.error}`);
+        await showError(data.error || 'Pendaftaran gagal.', 'Gagal Mendaftar');
       }
     } catch (error) {
       console.error('Error:', error);
-      alert('Terjadi kesalahan saat menghubungi server. Pastikan API route sudah dibuat.');
+      await showError(
+        'Terjadi kesalahan saat menghubungi server. Pastikan API route sudah dibuat.',
+        'Koneksi Bermasalah'
+      );
     }
   };
 

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   Coins,
@@ -16,6 +16,7 @@ export interface UserData {
   username: string;
   schoolLevel: string;
   role: string;
+  coins?: number;
 }
 
 interface UserProfileCardProps {
@@ -24,13 +25,53 @@ interface UserProfileCardProps {
 
 export default function UserProfileCard({ user }: UserProfileCardProps) {
   const router = useRouter();
-  const [coins, setCoins] = useState<number>(750);
+  const [coins, setCoins] = useState<number>(user.coins ?? 0);
   const [claimed, setClaimed] = useState<boolean>(false);
+  const [claiming, setClaiming] = useState<boolean>(false);
 
-  const handleClaimCoins = () => {
-    if (!claimed) {
-      setCoins((prev) => prev + 500);
-      setClaimed(true);
+  useEffect(() => {
+    let active = true;
+    const syncCoinStatus = async () => {
+      try {
+        const res = await fetch('/api/shop', { cache: 'no-store' });
+        if (!res.ok || !active) return;
+        const data = await res.json();
+        if (typeof data.profile?.coins === 'number') {
+          setCoins(data.profile.coins);
+        }
+        if (typeof data.dailyClaimedToday === 'boolean') {
+          setClaimed(data.dailyClaimedToday);
+        }
+      } catch {
+        // Abaikan jika gagal sinkronisasi awal
+      }
+    };
+    syncCoinStatus();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleClaimCoins = async () => {
+    if (claimed || claiming) return;
+    setClaiming(true);
+    try {
+      const res = await fetch('/api/shop', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'claim_daily' }),
+      });
+      const data = await res.json();
+      if (res.ok && typeof data.newCoins === 'number') {
+        setCoins(data.newCoins);
+        setClaimed(true);
+      } else if (res.status === 400) {
+        setClaimed(true);
+      }
+    } catch {
+      // Fallback jika koneksi bermasalah
+    } finally {
+      setClaiming(false);
     }
   };
 
@@ -65,15 +106,31 @@ export default function UserProfileCard({ user }: UserProfileCardProps) {
             </div>
           </div>
 
-          {/* Tombol Menu Akun */}
-          <button
-            type="button"
-            onClick={() => router.push('/Account')}
-            title="Pengaturan Akun & Daftar Quiz"
-            className="p-2 rounded-xl bg-white/5 hover:bg-cyan-500/20 border border-white/10 hover:border-cyan-400/50 text-gray-300 hover:text-cyan-300 transition-all shrink-0 cursor-pointer"
-          >
-            <Settings className="w-4 h-4" />
-          </button>
+          {/* Kolom Tombol Aksi Kanan Atas: Pengaturan & Shopping */}
+          <div className="flex flex-col items-end gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => router.push('/Account')}
+              title="Pengaturan Akun & Daftar Quiz"
+              className="p-2 rounded-xl bg-white/5 hover:bg-cyan-500/20 border border-white/10 hover:border-cyan-400/50 text-gray-300 hover:text-cyan-300 transition-all cursor-pointer"
+            >
+              <Settings className="w-4 h-4" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => router.push('/Shop')}
+              title="QuizRush Shop — Tukar Koin & Item"
+              aria-label="QuizRush Shop"
+              className="group p-2 rounded-xl bg-white/5 hover:bg-cyan-500/20 border border-white/10 hover:border-cyan-400/50 hover:shadow-[0_0_12px_rgba(34,211,238,0.35)] transition-all cursor-pointer"
+            >
+              <img
+                src="/icons/shopping-bag.png"
+                alt="QuizRush Shop"
+                className="w-4 h-4 object-contain brightness-0 invert opacity-80 group-hover:opacity-100 group-hover:drop-shadow-[0_0_6px_rgba(34,211,238,0.9)] transition-all"
+              />
+            </button>
+          </div>
         </div>
 
         {/* Badge Role & Jenjang Sekolah */}
@@ -114,16 +171,20 @@ export default function UserProfileCard({ user }: UserProfileCardProps) {
         <button
           type="button"
           onClick={handleClaimCoins}
-          disabled={claimed}
+          disabled={claimed || claiming}
           className={`w-full flex items-center justify-between px-3 py-2 rounded-lg font-bold text-xs transition-all ${
             claimed
               ? 'bg-gray-800/60 text-gray-500 border border-gray-700 cursor-not-allowed'
-              : 'bg-[#ffb800]/15 border border-[#ffb800]/40 text-[#ffcf40] hover:bg-[#ffb800]/25 active:scale-[0.98]'
+              : 'bg-[#ffb800]/15 border border-[#ffb800]/40 text-[#ffcf40] hover:bg-[#ffb800]/25 active:scale-[0.98] cursor-pointer'
           }`}
         >
           <span className="flex items-center gap-2">
             <Coins className="w-4 h-4" />
-            {claimed ? 'Koin Harian Diklaim' : 'Klaim Koin Harian +500'}
+            {claiming
+              ? 'Mengklaim...'
+              : claimed
+              ? 'Koin Harian Diklaim'
+              : 'Klaim Koin Harian +500'}
           </span>
         </button>
 

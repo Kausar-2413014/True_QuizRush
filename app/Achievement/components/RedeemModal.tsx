@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { X, Gift, CircleDollarSign, Check } from 'lucide-react';
+import { usePopup } from '@/app/components/PopupProvider';
 
 interface RedeemModalProps {
   isOpen: boolean;
@@ -44,6 +45,7 @@ export default function RedeemModal({
   onRedeemSuccess,
 }: RedeemModalProps) {
   const [loadingId, setLoadingId] = useState<string | null>(null);
+  const { showSuccess, showError } = usePopup();
 
   if (!isOpen) return null;
 
@@ -62,10 +64,10 @@ export default function RedeemModal({
       });
       const data = await res.json();
       if (res.ok) {
-        alert(data.message);
+        await showSuccess(data.message, 'Penukaran Berhasil!', 'Keren!');
         onRedeemSuccess(data.newCoins, item.id);
       } else {
-        alert(data.error || 'Gagal menukar koin');
+        await showError(data.error || 'Gagal menukar koin', 'Penukaran Gagal');
       }
     } catch (error) {
       console.error('Error redeem:', error);

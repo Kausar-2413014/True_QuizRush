@@ -1,5 +1,29 @@
 [
   {
+    "id": "cls_1796364822459_52sl",
+    "name": "belajar main aldous",
+    "subject": "mobile legend",
+    "schoolLevel": "SMP",
+    "code": "R4RU8B",
+    "teacherName": "Mr. Manggo",
+    "teacherUsername": "manggo",
+    "bannerTheme": "emerald",
+    "students": [],
+    "createdAt": "2026-12-04T06:13:42.460Z"
+  },
+  {
+    "id": "cls_1796362321458_u6j6",
+    "name": "Pubg",
+    "subject": "kimia",
+    "schoolLevel": "SMA",
+    "code": "LT3N22",
+    "teacherName": "Rahmat RohmatDoni",
+    "teacherUsername": "Rahmat",
+    "bannerTheme": "amber",
+    "students": [],
+    "createdAt": "2026-12-04T05:32:01.458Z"
+  },
+  {
     "id": "cls_1796022925288",
     "code": "AB6U99",
     "name": "Belajar Nana ML",

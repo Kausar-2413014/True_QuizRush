@@ -25,9 +25,11 @@ import DashboardNavbar from '@/app/Dashboard/components/DashboardNavbar';
 import { UserData } from '@/app/Dashboard/components/UserProfileCard';
 import CreateQuizModal from '@/app/Dashboard/components/CreateQuizModal';
 import { CreatedQuizRecord } from '@/app/Createquiz/types';
+import { usePopup } from '@/app/components/PopupProvider';
 
 export default function AccountPage() {
   const router = useRouter();
+  const { showSuccess, showError, showConfirm } = usePopup();
 
   const [user, setUser] = useState<UserData | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
@@ -146,15 +148,19 @@ export default function AccountPage() {
       setCopiedCode(code);
       setTimeout(() => setCopiedCode(null), 2000);
     } catch {
-      alert(`Kode Quiz: ${code}`);
+      await showSuccess(`Kode Quiz kamu adalah: ${code}`, 'Kode Quiz', 'Tutup');
     }
   };
 
   const handleDeleteQuiz = async (quiz: CreatedQuizRecord) => {
     if (!user) return;
-    const confirmed = window.confirm(
-      `Hapus quiz "${quiz.title}" (Kode: ${quiz.gameCode})?`
-    );
+    const confirmed = await showConfirm({
+      title: 'Hapus Quiz Ini?',
+      message: `Quiz "${quiz.title}" (Kode: ${quiz.gameCode}) akan dihapus permanen beserta datanya.`,
+      confirmText: 'Ya, Hapus',
+      cancelText: 'Batal',
+      destructive: true,
+    });
     if (!confirmed) return;
 
     try {
@@ -166,12 +172,14 @@ export default function AccountPage() {
       );
       if (res.ok) {
         setMyQuizzes((prev) => prev.filter((item) => item.id !== quiz.id));
+        await showSuccess(`Quiz "${quiz.title}" berhasil dihapus.`, 'Quiz Terhapus');
       } else {
         const data = await res.json();
-        alert(data.error || 'Gagal menghapus quiz.');
+        await showError(data.error || 'Gagal menghapus quiz.', 'Gagal Menghapus');
       }
     } catch (error) {
       console.error('Error deleting quiz:', error);
+      await showError('Terjadi kesalahan saat menghapus quiz.', 'Gagal Menghapus');
     }
   };
 

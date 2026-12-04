@@ -1,0 +1,26 @@
+[
+  {
+    "id": "att_1796304670047_5csw",
+    "username": "manggo",
+    "studentName": "Mr. Manggo",
+    "studentSchoolLevel": "SMP",
+    "quizId": "quiz-1796116410426",
+    "gameCode": "728809",
+    "quizTitle": "Ulangan TKJ",
+    "subject": "TKJ",
+    "quizSchoolLevel": "SMA",
+    "mode": "Ulangan",
+    "correctCount": 17,
+    "totalQuestions": 30,
+    "accuracyPercent": 57,
+    "score": 57,
+    "earnedPoints": 57,
+    "durationSeconds": 163,
+    "classId": "cls_1796020934576",
+    "className": "Tutor Brody ML",
+    "contentId": "cnt_1796118069775_3o71i",
+    "teacherUsername": "manggo",
+    "teacherName": "Mr. Manggo",
+    "completedAt": "2026-12-03T13:31:10.047Z"
+  }
+]

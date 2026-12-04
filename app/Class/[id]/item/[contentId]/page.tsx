@@ -54,6 +54,7 @@ import {
   PrivateComment,
 } from '@/app/api/classes/[id]/route';
 import { trackAchievement } from '@/app/utils/trackAchievement';
+import { usePopup } from '@/app/components/PopupProvider';
 
 interface EnrolledStudent {
   username: string;
@@ -160,6 +161,7 @@ function DetailLoadingFallback({ label = 'konten' }: { label?: string }) {
 function ClassContentDetailContent() {
   const params = useParams();
   const router = useRouter();
+  const { showSuccess, showError, showWarning, showConfirm } = usePopup();
   const classId = String(params?.id || '');
   const contentId = String(params?.contentId || '');
 
@@ -341,7 +343,7 @@ function ClassContentDetailContent() {
   const handleSubmitWork = async () => {
     if (!canStudentEditOrSubmit) return;
     if (pendingFiles.length === 0 && keptFiles.length === 0) {
-      alert('Tambahkan minimal 1 file sebelum mengumpulkan.');
+      await showWarning('Tambahkan minimal 1 file sebelum mengumpulkan.', 'Lampiran Kosong');
       return;
     }
 
@@ -370,13 +372,13 @@ function ClassContentDetailContent() {
           (s: StudentSubmission) => s.studentUsername === user.username
         );
         setKeptFiles(updatedSub?.files || []);
-        alert(data.message || 'Tugas berhasil diserahkan!');
+        await showSuccess(data.message || 'Tugas berhasil diserahkan!', 'Tugas Terkirim!');
       } else {
-        alert(data.error || 'Gagal mengumpulkan tugas');
+        await showError(data.error || 'Gagal mengumpulkan tugas', 'Gagal Mengirim');
       }
     } catch (error) {
       console.error('Error submitting work:', error);
-      alert('Terjadi kesalahan saat menghubungi server.');
+      await showError('Terjadi kesalahan saat menghubungi server.', 'Koneksi Bermasalah');
     } finally {
       setSubmittingWork(false);
     }
@@ -386,9 +388,15 @@ function ClassContentDetailContent() {
     if (!isSubmittedStatus) return;
 
     if (isPastDeadline && !item.allowLateSubmission) {
-      const confirmed = window.confirm(
-        'Tenggat waktu sudah lewat dan pengumpulan terlambat ditutup oleh pengajar. Jika dibatalkan, Anda tidak dapat mengirim ulang. Tetap batalkan pengiriman?'
-      );
+      const confirmed = await showConfirm({
+        variant: 'warning',
+        destructive: true,
+        title: 'Batalkan Pengiriman?',
+        message:
+          'Tenggat waktu sudah lewat dan pengumpulan terlambat ditutup oleh pengajar. Jika dibatalkan, Anda tidak dapat mengirim ulang. Tetap batalkan pengiriman?',
+        confirmText: 'Ya, Batalkan',
+        cancelText: 'Kembali',
+      });
       if (!confirmed) return;
     }
 
@@ -413,11 +421,11 @@ function ClassContentDetailContent() {
         setKeptFiles(updatedSub?.files || []);
         setStudentNote(updatedSub?.note || '');
       } else {
-        alert(data.error || 'Gagal membatalkan pengiriman');
+        await showError(data.error || 'Gagal membatalkan pengiriman', 'Gagal Membatalkan');
       }
     } catch (error) {
       console.error('Error unsubmitting work:', error);
-      alert('Terjadi kesalahan saat menghubungi server.');
+      await showError('Terjadi kesalahan saat menghubungi server.', 'Koneksi Bermasalah');
     } finally {
       setUnsubmittingWork(false);
     }
@@ -448,7 +456,7 @@ function ClassContentDetailContent() {
         setItem(data.item);
         setClassCommentInput('');
       } else {
-        alert(data.error || 'Gagal mengirim komentar');
+        await showError(data.error || 'Gagal mengirim komentar', 'Gagal Mengirim');
       }
     } catch (error) {
       console.error('Error sending class comment:', error);
@@ -486,7 +494,7 @@ function ClassContentDetailContent() {
         setItem(data.item);
         clearFn();
       } else {
-        alert(data.error || 'Gagal mengirim komentar pribadi');
+        await showError(data.error || 'Gagal mengirim komentar pribadi', 'Gagal Mengirim');
       }
     } catch (error) {
       console.error('Error sending private comment:', error);

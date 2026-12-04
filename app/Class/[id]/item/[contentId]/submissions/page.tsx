@@ -33,6 +33,7 @@ import {
   ClassContentItem,
   StudentSubmission,
 } from '@/app/api/classes/[id]/route';
+import { usePopup } from '@/app/components/PopupProvider';
 
 interface EnrolledStudent {
   username: string;
@@ -92,6 +93,7 @@ function SubmissionsLoadingFallback() {
 function TaskSubmissionsContent() {
   const params = useParams();
   const router = useRouter();
+  const { showSuccess, showError, showWarning } = usePopup();
   const classId = String(params?.id || '');
   const contentId = String(params?.contentId || '');
 
@@ -279,12 +281,15 @@ function TaskSubmissionsContent() {
       const data = await res.json();
       if (res.ok && data.item) {
         setItem(data.item);
-        alert(data.message);
+        await showSuccess(data.message, 'Status Nilai Diperbarui!');
       } else {
-        alert(data.error || 'Gagal mengubah status publikasi nilai.');
+        await showError(
+          data.error || 'Gagal mengubah status publikasi nilai.',
+          'Gagal Memperbarui'
+        );
       }
     } catch {
-      alert('Gagal menghubungi server.');
+      await showError('Gagal menghubungi server.', 'Koneksi Bermasalah');
     } finally {
       setTogglingPublish(false);
     }
@@ -295,7 +300,10 @@ function TaskSubmissionsContent() {
     const rawFeedback = feedbackInputs[sub.studentUsername] ?? '';
 
     if (rawGrade.trim() === '') {
-      alert('Masukkan nilai (0 - 100) terlebih dahulu.');
+      await showWarning(
+        'Masukkan nilai (0 - 100) terlebih dahulu.',
+        'Nilai Belum Diisi'
+      );
       return;
     }
 
@@ -318,9 +326,12 @@ function TaskSubmissionsContent() {
         setItem(data.item);
         setGradeInputs((prev) => ({ ...prev, [sub.studentUsername]: '' }));
         setFeedbackInputs((prev) => ({ ...prev, [sub.studentUsername]: '' }));
-        alert(data.message || 'Nilai berhasil disimpan!');
+        await showSuccess(
+          data.message || 'Nilai berhasil disimpan!',
+          'Nilai Tersimpan!'
+        );
       } else {
-        alert(data.error || 'Gagal menyimpan nilai');
+        await showError(data.error || 'Gagal menyimpan nilai', 'Gagal Menyimpan');
       }
     } catch (error) {
       console.error('Error grading:', error);
@@ -335,8 +346,9 @@ function TaskSubmissionsContent() {
     const rawFeedback = (feedbackInputs[sub.studentUsername] ?? '').trim();
 
     if (!rawFeedback) {
-      alert(
-        'Tuliskan alasan pengembalian di kolom catatan sebelum mengembalikan tugas siswa.'
+      await showWarning(
+        'Tuliskan alasan pengembalian di kolom catatan sebelum mengembalikan tugas siswa.',
+        'Catatan Wajib Diisi'
       );
       return;
     }
@@ -359,9 +371,12 @@ function TaskSubmissionsContent() {
         setItem(data.item);
         setGradeInputs((prev) => ({ ...prev, [sub.studentUsername]: '' }));
         setFeedbackInputs((prev) => ({ ...prev, [sub.studentUsername]: '' }));
-        alert(data.message || 'Tugas dikembalikan ke siswa.');
+        await showSuccess(
+          data.message || 'Tugas dikembalikan ke siswa.',
+          'Tugas Dikembalikan!'
+        );
       } else {
-        alert(data.error || 'Gagal mengembalikan tugas');
+        await showError(data.error || 'Gagal mengembalikan tugas', 'Gagal Mengembalikan');
       }
     } catch (error) {
       console.error('Error returning:', error);
@@ -398,7 +413,10 @@ function TaskSubmissionsContent() {
         setItem(data.item);
         setReplyInputs((prev) => ({ ...prev, [targetStudentUsername]: '' }));
       } else {
-        alert(data.error || 'Gagal mengirim komentar pribadi');
+        await showError(
+          data.error || 'Gagal mengirim komentar pribadi',
+          'Gagal Mengirim'
+        );
       }
     } catch (error) {
       console.error('Error sending private comment:', error);

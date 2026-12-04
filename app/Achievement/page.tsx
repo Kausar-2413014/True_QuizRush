@@ -14,6 +14,7 @@ import AchievementProfileCard, {
 import ChallengeListCard from '@/app/Achievement/components/ChallengeListCard';
 import BadgeGridCard from '@/app/Achievement/components/BadgeGridCard';
 import RedeemModal from '@/app/Achievement/components/RedeemModal';
+import { usePopup } from '@/app/components/PopupProvider';
 
 export default function AchievementPage() {
   const [user, setUser] = useState<UserData | null>(null);
@@ -27,6 +28,7 @@ export default function AchievementPage() {
   const [isRedeemOpen, setIsRedeemOpen] = useState<boolean>(false);
 
   const router = useRouter();
+  const { showSuccess, showError } = usePopup();
 
   const fetchAchievements = useCallback(async () => {
     try {
@@ -79,10 +81,10 @@ export default function AchievementPage() {
 
     const data = await res.json();
     if (res.ok) {
-      alert(data.message);
+      await showSuccess(data.message, 'Hadiah Diklaim!', 'Mantap!');
       await fetchAchievements();
     } else {
-      alert(data.error || 'Gagal mengklaim hadiah');
+      await showError(data.error || 'Gagal mengklaim hadiah', 'Gagal Klaim');
     }
   };
 

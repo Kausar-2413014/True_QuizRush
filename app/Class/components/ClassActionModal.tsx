@@ -4,6 +4,7 @@ import React, { useState, FormEvent } from 'react';
 import { X, PlusCircle, LogIn, Loader2 } from 'lucide-react';
 import { UserData } from '@/app/Dashboard/components/UserProfileCard';
 import { ClassItem } from '@/app/api/classes/route';
+import { usePopup } from '@/app/components/PopupProvider';
 
 interface ClassActionModalProps {
   isOpen: boolean;
@@ -20,6 +21,7 @@ export default function ClassActionModal({
   user,
   onSuccess,
 }: ClassActionModalProps) {
+  const { showSuccess, showError } = usePopup();
   const isTeacher = user.role === 'Teacher';
   const [selectedMode, setSelectedMode] = useState<'join' | 'create' | null>(null);
   const mode: 'join' | 'create' = isTeacher ? (selectedMode ?? initialMode) : 'join';
@@ -57,18 +59,21 @@ export default function ClassActionModal({
       const data = await res.json();
 
       if (res.ok) {
-        alert(data.message);
+        await showSuccess(
+          data.message,
+          mode === 'create' && isTeacher ? 'Kelas Dibuat!' : 'Berhasil Bergabung!'
+        );
         setClassCode('');
         setName('');
         setSubject('');
         onSuccess(data.classItem);
         handleClose();
       } else {
-        alert(data.error || 'Terjadi kesalahan');
+        await showError(data.error || 'Terjadi kesalahan', 'Aksi Kelas Gagal');
       }
     } catch (error) {
       console.error('Error submitting class action:', error);
-      alert('Gagal menghubungi server.');
+      await showError('Gagal menghubungi server.', 'Koneksi Bermasalah');
     } finally {
       setSubmitting(false);
     }

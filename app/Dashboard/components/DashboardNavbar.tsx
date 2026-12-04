@@ -22,6 +22,7 @@ export default function DashboardNavbar({ role, onOpenCreateQuiz }: DashboardNav
   // Deteksi rute aktif untuk garis bawah biru neon
   const isBeranda = pathname === '/Dashboard';
   const isAchievement = pathname?.startsWith('/Achievement');
+  const isProgress = pathname?.startsWith('/Progress');
   const isKelas = pathname?.startsWith('/Class');
 
   const getNavLinkClass = (isActive?: boolean) =>
@@ -66,7 +67,7 @@ export default function DashboardNavbar({ role, onOpenCreateQuiz }: DashboardNav
             <Trophy className="w-4 h-4" /> Achievement
           </Link>
 
-          <Link href="#" className={getNavLinkClass(false)}>
+          <Link href="/Progress" className={getNavLinkClass(isProgress)}>
             <TrendingUp className="w-4 h-4" /> My Progress
           </Link>
 

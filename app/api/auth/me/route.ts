@@ -3,13 +3,6 @@ import { cookies } from 'next/headers';
 import fs from 'fs';
 import path from 'path';
 
-interface StoredUser {
-  name?: string;
-  username: string;
-  role?: string;
-  schoolLevel?: string;
-}
-
 export async function GET() {
   try {
     const cookieStore = await cookies();
@@ -25,7 +18,15 @@ export async function GET() {
     }
 
     const fileData = fs.readFileSync(filePath, 'utf8');
-    const users: StoredUser[] = fileData.trim() !== '' ? JSON.parse(fileData) : [];
+    const users = (
+      fileData.trim() !== '' ? JSON.parse(fileData) : []
+    ) as Array<{
+      name: string;
+      username: string;
+      schoolLevel: string;
+      role: string;
+      coins?: number;
+    }>;
 
     const currentUser = users.find((u) => u.username === sessionUsername);
 
@@ -39,6 +40,7 @@ export async function GET() {
       username: currentUser.username,
       schoolLevel: currentUser.schoolLevel,
       role: currentUser.role,
+      coins: Number(currentUser.coins || 0),
     }, { status: 200 });
 
   } catch (error) {

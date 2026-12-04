@@ -3,6 +3,7 @@
 import React, { useState, FormEvent } from 'react';
 import { Mail, Lock } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { usePopup } from '@/app/components/PopupProvider';
 
 interface LoginFormProps {
   onSwitchMode: () => void;
@@ -12,6 +13,7 @@ export default function LoginForm({ onSwitchMode }: LoginFormProps) {
   const [identifier, setIdentifier] = useState<string>('');
   const [password, setPassword] = useState<string>('');
   const router = useRouter();
+  const { showError } = usePopup();
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -34,11 +36,17 @@ export default function LoginForm({ onSwitchMode }: LoginFormProps) {
         router.push('/Dashboard');
       } else {
         // Jika login gagal (status 401/404), tampilkan peringatan dan JANGAN pindah halaman
-        alert(data.error); // Akan memunculkan "Username atau Password salah!"
+        await showError(
+          data.error || 'Username atau Password salah!',
+          'Login Gagal'
+        );
       }
     } catch (error) {
       console.error('Error:', error);
-      alert('Terjadi kesalahan saat menghubungi server.');
+      await showError(
+        'Terjadi kesalahan saat menghubungi server.',
+        'Koneksi Bermasalah'
+      );
     }
   };
 
@@ -75,9 +83,13 @@ export default function LoginForm({ onSwitchMode }: LoginFormProps) {
         </div>
 
         <div className="flex justify-end pt-0.5">
-          <a href="#forgot-password" className="text-xs font-semibold text-gray-600 hover:text-blue-600 transition-colors">
+          <button 
+            type="button"
+            onClick={() => router.push('/Login/ForgotPassword')}
+            className="text-xs font-semibold text-gray-600 hover:text-blue-600 transition-colors"
+          >
             Forget password?
-          </a>
+          </button>
         </div>
 
         <button
