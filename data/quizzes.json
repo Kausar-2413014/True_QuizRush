@@ -1,5 +1,59 @@
 [
   {
+    "id": "quiz-1796367732309",
+    "gameCode": "297537",
+    "title": "123",
+    "subject": "321",
+    "schoolLevel": "SMP",
+    "mode": "Latihan",
+    "authorUsername": "manggo",
+    "authorName": "Mr. Manggo",
+    "authorRole": "Teacher",
+    "questions": [
+      {
+        "id": "q-1796367630476-pwrhz",
+        "type": "Esai",
+        "prompt": "kalau kamu apa",
+        "options": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "correctOptionIndex": 0,
+        "referenceKeywords": [
+          "gagah",
+          "nyaman",
+          "kuat"
+        ],
+        "keywordMatchMode": "proportional",
+        "essaySampleAnswer": "gagah,nyaman,kuat",
+        "timeLimitSeconds": 30,
+        "basePoints": 100,
+        "miniGameId": "auto"
+      }
+    ],
+    "latihanSettings": {
+      "timeMode": "total_quiz",
+      "defaultQuestionSeconds": 30,
+      "totalQuizMinutes": 15,
+      "powerUpsEnabled": true,
+      "bannedPowerUpIds": [
+        "second_chance",
+        "fifty_fifty"
+      ],
+      "correctStreakInterval": 3,
+      "wrongPenaltyInterval": 5,
+      "allowInventorySave": true,
+      "hasPoints": true,
+      "hasGrade": true,
+      "miniGamesEnabled": true,
+      "miniGameMode": "random_pool",
+      "disabledMiniGameIds": []
+    },
+    "createdAt": "2026-12-04T07:02:12.310Z"
+  },
+  {
     "id": "quiz-1796308979774",
     "gameCode": "312790",
     "title": "contoh esai",

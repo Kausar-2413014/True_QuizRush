@@ -213,5 +213,42 @@
       }
     ],
     "privateComments": []
+  },
+  {
+    "id": "cnt_1796368358477_twfx7",
+    "classId": "cls_1796020934576",
+    "type": "Ulangan",
+    "title": "Ulangan TKJ",
+    "description": "kontol",
+    "authorUsername": "manggo",
+    "authorName": "Mr. Manggo",
+    "createdAt": "2026-12-04T07:12:38.477Z",
+    "allowLateSubmission": false,
+    "attachments": [],
+    "submissions": [
+      {
+        "studentUsername": "Kausar303",
+        "studentName": "Muhammad Kausar",
+        "files": [],
+        "note": "Menyelesaikan Quiz Ulangan (0/30 soal benar)",
+        "submittedAt": "2026-12-04T07:13:22.916Z",
+        "isLate": false,
+        "status": "accepted",
+        "grade": 0,
+        "gradedAt": "2026-12-04T07:13:22.916Z",
+        "quizResult": {
+          "quizCode": "728809",
+          "quizTitle": "Ulangan TKJ",
+          "correctCount": 0,
+          "totalQuestions": 30,
+          "score": 0
+        }
+      }
+    ],
+    "classComments": [],
+    "privateComments": [],
+    "linkedQuizCode": "728809",
+    "linkedQuizTitle": "Ulangan TKJ",
+    "isGradePublished": true
   }
 ]
