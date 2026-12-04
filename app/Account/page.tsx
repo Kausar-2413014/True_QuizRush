@@ -107,18 +107,8 @@ export default function AccountPage() {
     setProfileFeedback(null);
 
     try {
-      const res = await fetch('/api/account', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          username: user.username,
-          name: trimmedName,
-          schoolLevel: schoolLevelInput,
-        }),
-      });
-
-      const data = await res.json();
-      if (res.ok && data.user) {
+      const data = await apiClient.updateProfile(trimmedName, schoolLevelInput);
+      if (data?.user) {
         setUser(data.user);
         setNameInput(data.user.name);
         setSchoolLevelInput(data.user.schoolLevel);
@@ -129,14 +119,17 @@ export default function AccountPage() {
       } else {
         setProfileFeedback({
           type: 'error',
-          text: data.error || 'Gagal memperbarui identitas akun.',
+          text: 'Gagal memperbarui identitas akun.',
         });
       }
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Error updating profile:', error);
       setProfileFeedback({
         type: 'error',
-        text: 'Terjadi kesalahan saat menghubungi server.',
+        text:
+          error instanceof Error
+            ? error.message
+            : 'Terjadi kesalahan saat menghubungi server.',
       });
     } finally {
       setSavingProfile(false);

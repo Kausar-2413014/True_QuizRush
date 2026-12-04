@@ -84,6 +84,13 @@ export class ApiClient {
     return this.request('/auth/me');
   }
 
+  async updateProfile(name: string, schoolLevel: string) {
+    return this.request('/auth/me', {
+      method: 'PATCH',
+      body: JSON.stringify({ name, schoolLevel }),
+    });
+  }
+
   async forgotPassword(identifier: string) {
     return this.request('/auth/forgot-password', {
       method: 'POST',
