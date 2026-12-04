@@ -173,11 +173,18 @@ function PlayQuizByCodeContent() {
   const [doubtfulIds, setDoubtfulIds] = useState<Record<string, boolean>>({});
 
   // State khusus Fullscreen & Anti-Cheat Mode Ujian
+  const MAX_CHEAT_VIOLATIONS = 3;
   const [fullscreenWarningSeconds, setFullscreenWarningSeconds] = useState<
     number | null
   >(null);
+  const [antiCheatReason, setAntiCheatReason] = useState<string>('');
+  const [cheatViolations, setCheatViolations] = useState<number>(0);
+  const cheatViolationsRef = useRef<number>(0);
+  const lastViolationAtRef = useRef<number>(0);
   const [disqualifiedByFullscreen, setDisqualifiedByFullscreen] =
     useState<boolean>(false);
+  const [disqualificationReason, setDisqualificationReason] =
+    useState<string>('');
   const [showSubmitConfirmModal, setShowSubmitConfirmModal] =
     useState<boolean>(false);
 
@@ -450,37 +457,125 @@ function PlayQuizByCodeContent() {
       ) {
         await document.documentElement.requestFullscreen();
       }
+      if (document.fullscreenElement && document.hasFocus()) {
+        setFullscreenWarningSeconds(null);
+        setAntiCheatReason('');
+      }
     } catch (err) {
       console.warn('Permintaan Fullscreen ditolak browser:', err);
     }
   }, []);
 
-  // Pemantau Fullscreen wajib khusus Mode Ujian (Ulangan)
+  // Pemantau Fullscreen, Perpindahan Tab, & Perpindahan Desktop/Aplikasi (Khusus Mode Ulangan)
   useEffect(() => {
     if (stage !== 'playing' || !quiz || quiz.mode === 'Latihan') return;
 
+    const triggerViolation = (reason: string) => {
+      const now = Date.now();
+      if (now - lastViolationAtRef.current < 750) {
+        setAntiCheatReason((prev) => prev || reason);
+        setFullscreenWarningSeconds((prev) => (prev === null ? 5 : prev));
+        return;
+      }
+      lastViolationAtRef.current = now;
+
+      const nextCount = cheatViolationsRef.current + 1;
+      cheatViolationsRef.current = nextCount;
+      setCheatViolations(nextCount);
+      setAntiCheatReason(reason);
+
+      if (nextCount >= MAX_CHEAT_VIOLATIONS) {
+        setDisqualificationReason(
+          `Terdeteksi ${MAX_CHEAT_VIOLATIONS}x pelanggaran anti-curang (${reason}). Ujian otomatis dihentikan dengan nilai 0.`
+        );
+        finishQuiz(true);
+        return;
+      }
+
+      setFullscreenWarningSeconds((prev) => (prev === null ? 5 : prev));
+    };
+
     const handleFullscreenChange = () => {
       if (document.fullscreenElement) {
-        setFullscreenWarningSeconds(null);
+        if (document.hasFocus() && !document.hidden) {
+          setFullscreenWarningSeconds(null);
+          setAntiCheatReason('');
+        }
       } else {
-        setFullscreenWarningSeconds((prev) => (prev === null ? 5 : prev));
+        triggerViolation('Keluar dari Layar Penuh (Fullscreen)');
       }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        triggerViolation('Terdeteksi Pindah Tab Browser');
+      }
+    };
+
+    let blurCheckTimer: ReturnType<typeof setTimeout> | null = null;
+    const handleWindowBlur = () => {
+      if (blurCheckTimer) clearTimeout(blurCheckTimer);
+      blurCheckTimer = setTimeout(() => {
+        if (document.hidden || !document.hasFocus()) {
+          triggerViolation('Terdeteksi Pindah Aplikasi / Desktop');
+        }
+      }, 90);
+    };
+
+    const handleKeyDownCapture = (e: KeyboardEvent) => {
+      const key = e.key.toLowerCase();
+      const ctrlOrMeta = e.ctrlKey || e.metaKey;
+      const isBlockedShortcut =
+        e.key === 'F12' ||
+        (ctrlOrMeta && e.shiftKey && (key === 'i' || key === 'j' || key === 'c')) ||
+        (ctrlOrMeta &&
+          (key === 'u' ||
+            key === 't' ||
+            key === 'n' ||
+            key === 'w' ||
+            key === 'c' ||
+            key === 'x' ||
+            key === 'tab')) ||
+        (e.altKey && key === 'tab');
+
+      if (isBlockedShortcut) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    };
+
+    const handlePreventDefault = (e: Event) => {
+      e.preventDefault();
     };
 
     const initialCheckTimer = setTimeout(() => {
       if (!document.fullscreenElement) {
-        setFullscreenWarningSeconds((prev) => (prev === null ? 5 : prev));
+        triggerViolation('Keluar dari Layar Penuh (Fullscreen)');
       }
     }, 450);
 
     document.addEventListener('fullscreenchange', handleFullscreenChange);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('blur', handleWindowBlur);
+    window.addEventListener('keydown', handleKeyDownCapture, { capture: true });
+    document.addEventListener('contextmenu', handlePreventDefault);
+    document.addEventListener('copy', handlePreventDefault);
+
     return () => {
       clearTimeout(initialCheckTimer);
+      if (blurCheckTimer) clearTimeout(blurCheckTimer);
       document.removeEventListener('fullscreenchange', handleFullscreenChange);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('blur', handleWindowBlur);
+      window.removeEventListener('keydown', handleKeyDownCapture, {
+        capture: true,
+      });
+      document.removeEventListener('contextmenu', handlePreventDefault);
+      document.removeEventListener('copy', handlePreventDefault);
     };
-  }, [stage, quiz]);
+  }, [stage, quiz, finishQuiz]);
 
-  // Hitung mundur 5 detik jika keluar dari Fullscreen saat Ujian berlangsung
+  // Hitung mundur 5 detik jika melanggar Fullscreen / Tab / Desktop saat Ujian berlangsung
   useEffect(() => {
     if (
       stage !== 'playing' ||
@@ -493,6 +588,11 @@ function PlayQuizByCodeContent() {
 
     if (fullscreenWarningSeconds <= 0) {
       const timer = setTimeout(() => {
+        setDisqualificationReason(
+          antiCheatReason
+            ? `${antiCheatReason} — Anda tidak kembali ke layar ujian dalam 5 detik.`
+            : 'Anda tidak kembali ke layar ujian dalam batas waktu 5 detik.'
+        );
         finishQuiz(true);
       }, 0);
       return () => clearTimeout(timer);
@@ -505,7 +605,7 @@ function PlayQuizByCodeContent() {
     }, 1000);
 
     return () => clearTimeout(countdown);
-  }, [stage, quiz, fullscreenWarningSeconds, finishQuiz]);
+  }, [stage, quiz, fullscreenWarningSeconds, antiCheatReason, finishQuiz]);
 
   const showToast = useCallback(
     (msg: string, tone: 'info' | 'danger' = 'info') => {
@@ -658,7 +758,12 @@ function PlayQuizByCodeContent() {
     setHintShown({});
     setInventory([]);
     setFullscreenWarningSeconds(null);
+    setAntiCheatReason('');
+    setCheatViolations(0);
+    cheatViolationsRef.current = 0;
+    lastViolationAtRef.current = 0;
     setDisqualifiedByFullscreen(false);
+    setDisqualificationReason('');
     setShowSubmitConfirmModal(false);
 
     if (!isLatihan) {
@@ -1156,6 +1261,9 @@ function PlayQuizByCodeContent() {
           essayAnswers={essayAnswers}
           doubtfulIds={doubtfulIds}
           fullscreenWarningSeconds={fullscreenWarningSeconds}
+          antiCheatReason={antiCheatReason}
+          cheatViolations={cheatViolations}
+          maxCheatViolations={MAX_CHEAT_VIOLATIONS}
           showSubmitConfirmModal={showSubmitConfirmModal}
           totalAnsweredUlangan={totalAnsweredUlangan}
           totalDoubtfulUlangan={totalDoubtfulUlangan}
@@ -1235,6 +1343,7 @@ function PlayQuizByCodeContent() {
           isClassExamMode={isClassExamMode}
           classGradePublished={classGradePublished}
           disqualifiedByFullscreen={disqualifiedByFullscreen}
+          disqualificationReason={disqualificationReason}
           earnedPoints={earnedPoints}
           finalGrade={finalGrade}
           fullCorrectCount={fullCorrectCount}

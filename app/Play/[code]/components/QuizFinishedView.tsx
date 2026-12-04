@@ -22,6 +22,7 @@ interface QuizFinishedViewProps {
   isClassExamMode: boolean;
   classGradePublished: boolean;
   disqualifiedByFullscreen: boolean;
+  disqualificationReason?: string;
   earnedPoints: number;
   finalGrade: number;
   fullCorrectCount: number;
@@ -108,6 +109,7 @@ export default function QuizFinishedView({
   isClassExamMode,
   classGradePublished,
   disqualifiedByFullscreen,
+  disqualificationReason,
   earnedPoints,
   finalGrade,
   fullCorrectCount,
@@ -134,8 +136,8 @@ export default function QuizFinishedView({
             Ujian Dihentikan (Nilai 0)
           </h2>
           <p className="text-sm text-gray-300">
-            Anda keluar dari mode Fullscreen lebih dari 5 detik. Sesuai aturan
-            ujian, nilai Anda tercatat 0.
+            {disqualificationReason ||
+              'Anda keluar dari mode Fullscreen lebih dari 5 detik. Sesuai aturan ujian, nilai Anda tercatat 0.'}
           </p>
           <button
             type="button"

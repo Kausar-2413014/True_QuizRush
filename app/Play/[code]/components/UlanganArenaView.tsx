@@ -24,6 +24,9 @@ interface UlanganArenaViewProps {
   essayAnswers: Record<string, string>;
   doubtfulIds: Record<string, boolean>;
   fullscreenWarningSeconds: number | null;
+  antiCheatReason: string;
+  cheatViolations: number;
+  maxCheatViolations: number;
   showSubmitConfirmModal: boolean;
   totalAnsweredUlangan: number;
   totalDoubtfulUlangan: number;
@@ -49,6 +52,9 @@ export default function UlanganArenaView({
   essayAnswers,
   doubtfulIds,
   fullscreenWarningSeconds,
+  antiCheatReason,
+  cheatViolations,
+  maxCheatViolations,
   showSubmitConfirmModal,
   totalAnsweredUlangan,
   totalDoubtfulUlangan,
@@ -74,16 +80,23 @@ export default function UlanganArenaView({
             </div>
 
             <div className="space-y-1.5">
-              <span className="inline-block px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/50 text-[11px] font-black uppercase tracking-wider text-rose-200">
-                Peringatan Pengawas Ujian
-              </span>
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                <span className="inline-block px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/50 text-[11px] font-black uppercase tracking-wider text-rose-200">
+                  Peringatan Pengawas Ujian
+                </span>
+                <span className="inline-block px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/50 text-[11px] font-black text-amber-200">
+                  Pelanggaran {cheatViolations} / {maxCheatViolations}
+                </span>
+              </div>
               <h2 className="text-xl font-black text-white">
-                Anda Keluar dari Layar Penuh!
+                {antiCheatReason || 'Anda Keluar dari Layar Penuh!'}
               </h2>
               <p className="text-xs text-gray-300 leading-relaxed">
                 Ujian wajib dikerjakan dalam mode{' '}
-                <strong className="text-white">Fullscreen</strong>. Segera
-                kembali ke layar penuh sebelum waktu habis atau ujian akan{' '}
+                <strong className="text-white">Fullscreen</strong> tanpa
+                berpindah Tab atau Desktop/Aplikasi lain. Segera kembali sebelum
+                waktu habis atau mencapai {maxCheatViolations}x pelanggaran,
+                atau ujian akan{' '}
                 <strong className="text-rose-300">
                   dihentikan otomatis dengan nilai 0
                 </strong>
@@ -201,7 +214,12 @@ export default function UlanganArenaView({
           <div className="flex flex-wrap items-center gap-3">
             <span className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-cyan-500/10 border border-cyan-400/35 text-xs font-bold text-cyan-200">
               <Maximize2 className="w-3.5 h-3.5 text-cyan-300" />
-              <span>Fullscreen Terkunci</span>
+              <span>
+                Fullscreen &amp; Anti-Curang
+                {cheatViolations > 0
+                  ? ` (${cheatViolations}/${maxCheatViolations})`
+                  : ''}
+              </span>
             </span>
 
             <div
@@ -271,12 +289,12 @@ export default function UlanganArenaView({
             </div>
 
             <div className="flex-1 p-6 sm:p-8 lg:p-10 flex flex-col justify-between gap-6">
-              <div className="text-lg sm:text-xl md:text-2xl font-semibold text-white leading-relaxed whitespace-pre-line">
+              <div className="text-lg sm:text-xl md:text-2xl font-semibold text-white leading-relaxed whitespace-pre-line select-none">
                 {currentQ.prompt}
               </div>
 
               {currentQ.type === 'PG' ? (
-                <div className="grid grid-cols-1 gap-3.5 my-auto">
+                <div className="grid grid-cols-1 gap-3.5 my-auto select-none">
                   {currentQ.options.map((opt, optIdx) => {
                     const letter = ['A', 'B', 'C', 'D'][optIdx] || 'A';
                     const isSelected = pgAnswers[currentQ.id] === optIdx;

@@ -134,16 +134,21 @@ export default function QuizLobbyView({
           <div className="p-4 rounded-2xl bg-indigo-500/10 border border-indigo-400/35 space-y-1.5 text-xs text-indigo-100 leading-relaxed">
             <p className="font-extrabold text-cyan-300 flex items-center gap-1.5">
               <Maximize2 className="w-3.5 h-3.5" />
-              <span>Tata Tertib Ujian Layar Penuh (Fullscreen)</span>
+              <span>Tata Tertib Ujian Layar Penuh &amp; Anti-Curang</span>
             </p>
             <p className="text-gray-300">
               Saat ujian dimulai, browser akan otomatis masuk ke mode{' '}
-              <strong className="text-white">Fullscreen</strong>. Menekan{' '}
-              <strong className="text-amber-300">ESC</strong> atau keluar dari
-              layar penuh memicu peringatan selama{' '}
-              <strong className="text-rose-300">5 detik</strong>; jika tidak
-              kembali ke Fullscreen, ujian otomatis berakhir dengan{' '}
-              <strong className="text-rose-300">nilai 0</strong>.
+              <strong className="text-white">Fullscreen</strong>. Sistem
+              memantau{' '}
+              <strong className="text-amber-300">
+                perpindahan Tab, perpindahan Desktop/Aplikasi lain, serta tombol
+                ESC
+              </strong>
+              . Setiap pelanggaran memicu peringatan{' '}
+              <strong className="text-rose-300">5 detik</strong> (maksimal{' '}
+              <strong className="text-rose-300">3x pelanggaran</strong>); jika
+              melampaui batas atau tidak kembali ke Fullscreen, ujian otomatis
+              berakhir dengan <strong className="text-rose-300">nilai 0</strong>.
             </p>
           </div>
         )}
