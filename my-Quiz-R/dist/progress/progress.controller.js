@@ -25,8 +25,11 @@ let ProgressController = class ProgressController {
     async recordProgress(req, dto) {
         return this.progressService.recordProgress(req.user.username, dto);
     }
-    async getProgressHistory(username, level) {
-        return this.progressService.getProgressHistory(username, level);
+    async getProgressHistory(username, req, level) {
+        if (req.user.username !== username) {
+            throw new common_1.ForbiddenException('Anda hanya dapat mengakses progres akun sendiri.');
+        }
+        return this.progressService.getProgressHistory(req.user.username, level);
     }
 };
 exports.ProgressController = ProgressController;
@@ -41,9 +44,10 @@ __decorate([
 __decorate([
     (0, common_1.Get)(':username'),
     __param(0, (0, common_1.Param)('username')),
-    __param(1, (0, common_1.Query)('level')),
+    __param(1, (0, common_1.Request)()),
+    __param(2, (0, common_1.Query)('level')),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, String]),
+    __metadata("design:paramtypes", [String, Object, String]),
     __metadata("design:returntype", Promise)
 ], ProgressController.prototype, "getProgressHistory", null);
 exports.ProgressController = ProgressController = __decorate([

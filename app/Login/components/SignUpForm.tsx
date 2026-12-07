@@ -4,6 +4,7 @@ import React, { useState, FormEvent } from 'react';
 import { User, Lock, GraduationCap, AtSign } from 'lucide-react';
 import { usePopup } from '@/app/components/PopupProvider';
 import { apiClient } from '@/app/lib/api-client';
+import { SCHOOL_LEVEL_OPTIONS } from '@/app/lib/school-level';
 
 interface SignUpFormProps {
   onSwitchMode: () => void;
@@ -11,6 +12,7 @@ interface SignUpFormProps {
 
 export default function SignUpForm({ onSwitchMode }: SignUpFormProps) {
   const { showSuccess, showError } = usePopup();
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [formData, setFormData] = useState({
     name: '',
     schoolLevel: 'SD',
@@ -25,7 +27,14 @@ export default function SignUpForm({ onSwitchMode }: SignUpFormProps) {
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    
+    if (isSubmitting) return;
+
+    if (formData.password.length < 6) {
+      await showError('Password minimal 6 karakter.', 'Password Terlalu Pendek');
+      return;
+    }
+
+    setIsSubmitting(true);
     try {
       await apiClient.signup(formData);
       await showSuccess(
@@ -35,9 +44,10 @@ export default function SignUpForm({ onSwitchMode }: SignUpFormProps) {
       );
       onSwitchMode(); // Otomatis pindah ke tampilan Login
     } catch (error: unknown) {
-      console.error('Error:', error);
       const message = error instanceof Error ? error.message : 'Pendaftaran gagal.';
       await showError(message, 'Gagal Mendaftar');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -86,9 +96,11 @@ export default function SignUpForm({ onSwitchMode }: SignUpFormProps) {
             onChange={handleChange}
             className="w-full pl-12 pr-4 py-3.5 bg-[#3b73c4] text-white rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-cyan-300 shadow-inner transition-all appearance-none"
           >
-            <option value="SD">SD (Sekolah Dasar)</option>
-            <option value="SMP">SMP (Sekolah Menengah Pertama)</option>
-            <option value="SMA">SMA (Sekolah Menengah Atas)</option>
+            {SCHOOL_LEVEL_OPTIONS.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.description}
+              </option>
+            ))}
           </select>
         </div>
 
@@ -100,7 +112,8 @@ export default function SignUpForm({ onSwitchMode }: SignUpFormProps) {
             name="password"
             value={formData.password}
             onChange={handleChange}
-            placeholder="Password"
+            placeholder="Password (min. 6 karakter)"
+            minLength={6}
             required
             className="w-full pl-12 pr-4 py-3.5 bg-[#3b73c4] text-white placeholder-blue-100/70 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-cyan-300 shadow-inner transition-all"
           />
@@ -124,9 +137,10 @@ export default function SignUpForm({ onSwitchMode }: SignUpFormProps) {
 
         <button
           type="submit"
-          className="w-full py-3.5 bg-[#0084ff] hover:bg-[#0073e6] active:scale-[0.98] text-white font-bold rounded-xl shadow-md transition-all duration-200 mt-2 text-sm"
+          disabled={isSubmitting}
+          className="w-full py-3.5 bg-[#0084ff] hover:bg-[#0073e6] active:scale-[0.98] text-white font-bold rounded-xl shadow-md transition-all duration-200 mt-2 text-sm disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
         >
-          Sign Up
+          {isSubmitting ? 'Mendaftar...' : 'Sign Up'}
         </button>
       </form>
 

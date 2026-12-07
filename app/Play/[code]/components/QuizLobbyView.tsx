@@ -10,6 +10,7 @@ import {
   Play,
 } from 'lucide-react';
 import { CreatedQuizRecord } from '@/app/Createquiz/types';
+import { formatSchoolLevel } from '@/app/lib/school-level';
 
 interface QuizLobbyViewProps {
   quiz: CreatedQuizRecord;
@@ -90,7 +91,10 @@ export default function QuizLobbyView({
           <p className="text-xs text-gray-300">
             Mata Pelajaran:{' '}
             <strong className="text-white">{quiz.subject}</strong> • Jenjang{' '}
-            <strong className="text-white">{quiz.schoolLevel}</strong> • Oleh{' '}
+            <strong className="text-white">
+              {formatSchoolLevel(quiz.schoolLevel)}
+            </strong>{' '}
+            • Oleh{' '}
             <strong className="text-cyan-300">{quiz.authorName}</strong>
           </p>
         </div>

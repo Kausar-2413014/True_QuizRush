@@ -12,6 +12,7 @@ const app_controller_1 = require("./app.controller");
 const achievements_module_1 = require("./achievements/achievements.module");
 const auth_module_1 = require("./auth/auth.module");
 const classes_module_1 = require("./classes/classes.module");
+const daily_challenge_module_1 = require("./daily-challenge/daily-challenge.module");
 const prisma_module_1 = require("./prisma/prisma.module");
 const progress_module_1 = require("./progress/progress.module");
 const quizzes_module_1 = require("./quizzes/quizzes.module");
@@ -31,6 +32,7 @@ exports.AppModule = AppModule = __decorate([
             achievements_module_1.AchievementsModule,
             shop_module_1.ShopModule,
             progress_module_1.ProgressModule,
+            daily_challenge_module_1.DailyChallengeModule,
         ],
         controllers: [app_controller_1.AppController, users_controller_1.UsersController],
         providers: [users_service_1.UsersService],

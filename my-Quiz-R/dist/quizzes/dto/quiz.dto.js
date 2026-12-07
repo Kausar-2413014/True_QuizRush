@@ -110,7 +110,9 @@ __decorate([
     __metadata("design:type", String)
 ], CreateQuizDto.prototype, "subject", void 0);
 __decorate([
-    (0, class_validator_1.IsEnum)(client_1.SchoolLevel, { message: 'Jenjang sekolah harus SD, SMP, atau SMA' }),
+    (0, class_validator_1.IsEnum)(client_1.SchoolLevel, {
+        message: 'Jenjang harus SD, SMP, SMA, PERGURUAN_TINGGI, atau PUBLIC',
+    }),
     __metadata("design:type", String)
 ], CreateQuizDto.prototype, "schoolLevel", void 0);
 __decorate([

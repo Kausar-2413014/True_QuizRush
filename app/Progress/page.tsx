@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -13,6 +13,7 @@ import {
   GraduationCap,
   Layers,
   Loader2,
+  Lock,
   Play,
   RefreshCw,
   Target,
@@ -23,6 +24,7 @@ import DashboardNavbar from '@/app/Dashboard/components/DashboardNavbar';
 import CreateQuizModal from '@/app/Dashboard/components/CreateQuizModal';
 import { UserData } from '@/app/Dashboard/components/UserProfileCard';
 import { apiClient } from '@/app/lib/api-client';
+import { formatSchoolLevel } from '@/app/lib/school-level';
 import {
   AssignedQuizProgressItem,
   QuizAttemptRecord,
@@ -48,11 +50,13 @@ interface LevelSummary {
   overallAccuracy: number;
   avgScore: number;
   masteryPercent: number;
+  isLocked?: boolean;
 }
 
 interface ProgressApiResponse {
   profile: UserData & { coins: number };
-  selectedLevel: 'ALL' | SchoolLevel;
+  selectedLevel: SchoolLevel;
+  lockedLevel?: SchoolLevel;
   summary: LevelSummary & {
     totalXp: number;
     weeklyXp: number;
@@ -70,24 +74,33 @@ interface ProgressApiResponse {
 export default function ProgressPage() {
   const router = useRouter();
 
-  const [selectedLevel, setSelectedLevel] = useState<'ALL' | SchoolLevel>('ALL');
   const [data, setData] = useState<ProgressApiResponse | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [refreshing, setRefreshing] = useState<boolean>(false);
   const [isQuizModalOpen, setIsQuizModalOpen] = useState<boolean>(false);
   const [assignedFilter, setAssignedFilter] = useState<'all' | 'pending' | 'completed'>('all');
+  const usernameRef = useRef<string | null>(null);
+  const schoolLevelRef = useRef<string | null>(null);
 
   const fetchProgress = useCallback(
     async () => {
       try {
-        const currentUser = await apiClient.getCurrentUser();
-        if (!currentUser?.username) {
-          router.push('/Login');
-          return;
+        let targetUsername = usernameRef.current;
+        let targetLevel = schoolLevelRef.current;
+        if (!targetUsername || !targetLevel) {
+          const currentUser = await apiClient.getCurrentUser();
+          if (!currentUser?.username) {
+            router.push('/Login');
+            return;
+          }
+          targetUsername = String(currentUser.username);
+          targetLevel = String(currentUser.schoolLevel || 'SD');
+          usernameRef.current = targetUsername;
+          schoolLevelRef.current = targetLevel;
         }
         const json: ProgressApiResponse = await apiClient.getProgressHistory(
-          currentUser.username,
-          selectedLevel
+          targetUsername,
+          targetLevel
         );
         setData(json);
       } catch (error) {
@@ -98,22 +111,30 @@ export default function ProgressPage() {
         setRefreshing(false);
       }
     },
-    [selectedLevel, router]
+    [router]
   );
 
-  // Muat pertama kali & setiap ganti filter jenjang
+  // Muat pertama kali (otomatis terkunci pada jenjang akun)
   useEffect(() => {
     let active = true;
     const loadInitialProgress = async () => {
       try {
-        const currentUser = await apiClient.getCurrentUser();
-        if (!currentUser?.username) {
-          router.push('/Login');
-          return;
+        let targetUsername = usernameRef.current;
+        let targetLevel = schoolLevelRef.current;
+        if (!targetUsername || !targetLevel) {
+          const currentUser = await apiClient.getCurrentUser();
+          if (!currentUser?.username) {
+            router.push('/Login');
+            return;
+          }
+          targetUsername = String(currentUser.username);
+          targetLevel = String(currentUser.schoolLevel || 'SD');
+          usernameRef.current = targetUsername;
+          schoolLevelRef.current = targetLevel;
         }
         const json: ProgressApiResponse = await apiClient.getProgressHistory(
-          currentUser.username,
-          selectedLevel
+          targetUsername,
+          targetLevel
         );
         if (active) setData(json);
       } catch (error) {
@@ -130,7 +151,7 @@ export default function ProgressPage() {
     return () => {
       active = false;
     };
-  }, [selectedLevel, router]);
+  }, [router]);
 
   // Auto-sync setiap kali student kembali dari halaman pengerjaan kuis (/Play)
   useEffect(() => {
@@ -173,10 +194,7 @@ export default function ProgressPage() {
     return true;
   });
 
-  const activeLevelHeading =
-    selectedLevel === 'ALL'
-      ? `Jenjang ${profile.schoolLevel} (Semua)`
-      : `Jenjang ${selectedLevel}`;
+  const activeLevelHeading = `Jenjang ${formatSchoolLevel(profile.schoolLevel)}`;
 
   return (
     <div className="relative min-h-screen w-full bg-[#0b1026] text-white overflow-x-hidden select-none">
@@ -200,7 +218,7 @@ export default function ProgressPage() {
                 Pantau perkembangan skor kuis yang diberikan guru, akurasi jawaban,
                 dan pencapaian belajar{' '}
                 <span className="text-cyan-300 font-semibold">{profile.name}</span>{' '}
-                ({profile.role} • Akun Jenjang {profile.schoolLevel}).
+                ({profile.role} • Akun Jenjang {formatSchoolLevel(profile.schoolLevel)}).
               </p>
             </div>
 
@@ -229,51 +247,63 @@ export default function ProgressPage() {
             </div>
           </div>
 
-          {/* Filter Terstruktur Antar Jenjang (SD / SMP / SMA) */}
-          <div className="bg-[#151c36]/80 backdrop-blur-md border border-cyan-500/25 rounded-2xl p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-xs font-bold text-gray-300">
-              <GraduationCap className="w-4 h-4 text-purple-300 shrink-0" />
-              <span>Filter Progress per Jenjang Soal:</span>
-            </div>
+          {/* Status Jenjang Progress (Terkunci sesuai Jenjang Akun) */}
+          <div className="bg-[#151c36]/80 backdrop-blur-md border border-cyan-500/25 rounded-2xl p-3.5 space-y-2.5">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div className="flex items-center gap-2 text-xs font-bold text-gray-300">
+                <GraduationCap className="w-4 h-4 text-purple-300 shrink-0" />
+                <span>Progress per Jenjang Pendidikan:</span>
+              </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setSelectedLevel('ALL')}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
-                  selectedLevel === 'ALL'
-                    ? 'bg-linear-to-r from-cyan-500 to-blue-600 text-white border-cyan-400 shadow-[0_0_12px_rgba(34,211,238,0.35)]'
-                    : 'bg-[#0b1026]/70 text-gray-300 border-white/10 hover:border-cyan-400/50'
-                }`}
-              >
-                Semua Jenjang
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                {levelBreakdown.map((lvl) => {
+                  const isOwnLevel = profile.schoolLevel === lvl.level;
+                  const isLocked = Boolean(lvl.isLocked ?? !isOwnLevel);
 
-              {levelBreakdown.map((lvl) => {
-                const isSelected = selectedLevel === lvl.level;
-                const isOwnLevel = profile.schoolLevel === lvl.level;
-                return (
-                  <button
-                    key={lvl.level}
-                    type="button"
-                    onClick={() => setSelectedLevel(lvl.level as SchoolLevel)}
-                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border inline-flex items-center gap-2 transition-all cursor-pointer ${
-                      isSelected
-                        ? 'bg-purple-600 text-white border-purple-400 shadow-[0_0_12px_rgba(168,85,247,0.4)]'
-                        : 'bg-[#0b1026]/70 text-gray-300 border-white/10 hover:border-purple-400/50'
-                    }`}
-                  >
-                    <span>Jenjang {lvl.level}</span>
-                    {isOwnLevel && (
+                  if (isLocked) {
+                    return (
+                      <button
+                        key={lvl.level}
+                        type="button"
+                        disabled
+                        title={`Terkunci — Akunmu terdaftar pada Jenjang ${formatSchoolLevel(profile.schoolLevel)}`}
+                        className="px-3.5 py-1.5 rounded-xl text-xs font-bold border inline-flex items-center gap-1.5 bg-[#0b1026]/50 text-gray-500 border-white/10 opacity-65 cursor-not-allowed select-none"
+                      >
+                        <Lock className="w-3.5 h-3.5 text-gray-500 shrink-0" />
+                        <span>Jenjang {formatSchoolLevel(lvl.level)}</span>
+                        <span className="px-1.5 py-0.5 rounded bg-white/5 text-gray-400 text-[9px] font-extrabold">
+                          Terkunci
+                        </span>
+                      </button>
+                    );
+                  }
+
+                  return (
+                    <div
+                      key={lvl.level}
+                      className="px-3.5 py-1.5 rounded-xl text-xs font-bold border inline-flex items-center gap-2 bg-purple-600 text-white border-purple-400 shadow-[0_0_12px_rgba(168,85,247,0.4)]"
+                    >
+                      <span>Jenjang {formatSchoolLevel(lvl.level)}</span>
                       <span className="px-1.5 py-0.5 rounded bg-cyan-500/25 text-cyan-200 text-[9px] font-extrabold">
-                        Akunmu
+                        Aktif (Akunmu)
                       </span>
-                    )}
-                    <span className="text-[10px] opacity-80">{lvl.masteryPercent}%</span>
-                  </button>
-                );
-              })}
+                      <span className="text-[10px] opacity-90">{lvl.masteryPercent}%</span>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
+
+            <p className="text-[11px] text-gray-400 flex items-center gap-1.5">
+              <Lock className="w-3.5 h-3.5 text-amber-300/80 shrink-0" />
+              <span>
+                Progress jenjang lain dikunci otomatis karena akun ini terdaftar di{' '}
+                <strong className="text-cyan-300">
+                  Jenjang {formatSchoolLevel(profile.schoolLevel)}
+                </strong>
+                .
+              </span>
+            </p>
           </div>
 
           {/* 4 KPI Cards Row */}
@@ -459,7 +489,7 @@ export default function ProgressPage() {
                         <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                           <div className="flex flex-wrap items-center gap-1.5">
                             <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-purple-500/20 text-purple-200 border border-purple-400/35">
-                              Jenjang {item.quizSchoolLevel}
+                              Jenjang {formatSchoolLevel(item.quizSchoolLevel)}
                             </span>
                             {isCrossLevel && (
                               <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/20 text-indigo-200 border border-indigo-400/35">
@@ -499,24 +529,35 @@ export default function ProgressPage() {
 
                       {isDone ? (
                         <div className="pt-3 border-t border-white/10 space-y-2">
-                          <div className="flex items-center justify-between text-xs">
-                            <span className="text-gray-300 font-medium">
-                              {item.isGradePublished
-                                ? `Capaian: ${item.correctCount ?? 0}/${item.totalQuestions} soal benar`
-                                : 'Selesai dikerjakan • Menunggu nilai rilis'}
-                            </span>
-                            <span className="font-extrabold text-emerald-300">
-                              Skor {item.score ?? displayScore}%
-                            </span>
-                          </div>
-                          <div className="w-full h-2 bg-[#151c36] rounded-full overflow-hidden border border-white/10">
-                            <div
-                              className="h-full rounded-full bg-linear-to-r from-emerald-400 to-cyan-400 transition-all duration-500"
-                              style={{
-                                width: `${Math.min(100, item.score ?? displayScore)}%`,
-                              }}
-                            />
-                          </div>
+                          {item.isGradePublished || profile.role === 'Teacher' ? (
+                            <>
+                              <div className="flex items-center justify-between text-xs">
+                                <span className="text-gray-300 font-medium">
+                                  Capaian: {item.correctCount ?? 0}/{item.totalQuestions} soal benar
+                                </span>
+                                <span className="font-extrabold text-emerald-300">
+                                  Skor {item.score ?? displayScore}%
+                                </span>
+                              </div>
+                              <div className="w-full h-2 bg-[#151c36] rounded-full overflow-hidden border border-white/10">
+                                <div
+                                  className="h-full rounded-full bg-linear-to-r from-emerald-400 to-cyan-400 transition-all duration-500"
+                                  style={{
+                                    width: `${Math.min(100, item.score ?? displayScore)}%`,
+                                  }}
+                                />
+                              </div>
+                            </>
+                          ) : (
+                            <div className="flex items-center justify-between text-xs">
+                              <span className="text-amber-200/90 font-medium">
+                                Selesai dikerjakan • Menunggu publikasi guru
+                              </span>
+                              <span className="font-bold text-amber-300">
+                                Nilai Tersembunyi
+                              </span>
+                            </div>
+                          )}
                         </div>
                       ) : (
                         <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-2">

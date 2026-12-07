@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import Background from '@/app/Login/components/Background';
@@ -30,25 +30,24 @@ export default function AchievementPage() {
 
   const router = useRouter();
   const { showSuccess, showError } = usePopup();
+  const usernameRef = useRef<string | null>(null);
 
-  const fetchAchievements = useCallback(
-    async (username?: string) => {
-      try {
-        const targetUsername = username || user?.username;
-        if (!targetUsername) return;
-        const data = await apiClient.getAchievements(targetUsername);
-        setProfile(data.profile);
-        setChallenges(data.challenges || []);
-        setBadges(data.badges || []);
-        setRedeemedItems(data.redeemedItems || []);
-      } catch (error) {
-        console.error('Gagal memuat data achievement:', error);
-      }
-    },
-    [user],
-  );
+  const fetchAchievements = useCallback(async (username?: string) => {
+    try {
+      const targetUsername = username || usernameRef.current;
+      if (!targetUsername) return;
+      const data = await apiClient.getAchievements(targetUsername);
+      setProfile(data.profile);
+      setChallenges(data.challenges || []);
+      setBadges(data.badges || []);
+      setRedeemedItems(data.redeemedItems || []);
+    } catch (error) {
+      console.error('Gagal memuat data achievement:', error);
+    }
+  }, []);
 
   useEffect(() => {
+    let active = true;
     const init = async () => {
       try {
         const userData: UserData | null = await apiClient.getCurrentUser();
@@ -56,17 +55,22 @@ export default function AchievementPage() {
           router.push('/Login');
           return;
         }
+        if (!active) return;
+        usernameRef.current = userData.username;
         setUser(userData);
         await fetchAchievements(userData.username);
       } catch (error) {
         console.error('Error init achievement page:', error);
         router.push('/Login');
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
 
-    init();
+    void init();
+    return () => {
+      active = false;
+    };
   }, [router, fetchAchievements]);
 
   const handleClaimChallenge = async (challenge: ChallengeItem) => {

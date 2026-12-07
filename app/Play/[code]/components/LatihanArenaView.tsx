@@ -4,12 +4,22 @@ import React from 'react';
 import {
   ArrowRight,
   Award,
+  BarChart3,
   CheckCircle2,
   Clock,
+  Coins,
+  Crown,
   Flame,
   Gamepad2,
+  Gauge,
+  Heart,
+  Hourglass,
+  Rocket,
   RotateCcw,
   Shield,
+  ShieldCheck,
+  SpellCheck2,
+  TrendingUp,
   Trophy,
   XCircle,
   Zap,
@@ -20,8 +30,15 @@ import {
   PowerUpDefinition,
   QuizQuestion,
 } from '@/app/Createquiz/types';
+import { ShopItem } from '@/app/Shop/catalog';
 import RollingCounter from './RollingCounter';
 import LatihanMiniGameArena from './LatihanMiniGameArena';
+import ShopPowerUpBag from './ShopPowerUpBag';
+
+export interface AudiencePollData {
+  options?: number[];
+  topKeyword?: string;
+}
 
 export interface AnswerFeedbackState {
   isCorrect: boolean;
@@ -65,10 +82,23 @@ interface LatihanArenaViewProps {
   quiz: CreatedQuizRecord;
   currentQ: QuizQuestion;
   currentIdx: number;
+  totalQuestionsCount: number;
   slideState: 'in' | 'out';
   secondsLeft: number;
   timePercentage: number;
   freezeSecondsLeft: number;
+  slowMoQuestionsLeft: number;
+  doubleCoinsSecLeft: number;
+  nextQuestionDoublePoints: boolean;
+  finalScoreBonus10: boolean;
+  overdriveQuestionsLeft: number;
+  speedRushQuestionsLeft: number;
+  typoAutoFixActive: boolean;
+  pointShieldCharges: number;
+  antiPenaltyCharges: number;
+  extraHearts: number;
+  antiDisruptShieldActive: boolean;
+  audiencePoll: AudiencePollData | null;
   correctStreak: number;
   shieldActive: boolean;
   secondChanceActive: boolean;
@@ -83,6 +113,8 @@ interface LatihanArenaViewProps {
   currentWrongAttempts: number[];
   essayValue: string;
   inventory: PowerUpDefinition[];
+  shopInventory: Record<string, number>;
+  usingShopItemId: string | null;
   inventoryToast: { msg: string; tone: 'info' | 'danger' } | null;
   onExit: () => void;
   onChangeEssay: (val: string) => void;
@@ -90,16 +122,30 @@ interface LatihanArenaViewProps {
   onContinueAfterFeedback: () => void;
   onPenaltyPoints: (penalty: number, reason: string) => void;
   onActivateInventorySlot: (slotIdx: number) => void;
+  onUseShopItem: (item: ShopItem) => Promise<boolean> | void;
 }
 
 export default function LatihanArenaView({
   quiz,
   currentQ,
   currentIdx,
+  totalQuestionsCount,
   slideState,
   secondsLeft,
   timePercentage,
   freezeSecondsLeft,
+  slowMoQuestionsLeft,
+  doubleCoinsSecLeft,
+  nextQuestionDoublePoints,
+  finalScoreBonus10,
+  overdriveQuestionsLeft,
+  speedRushQuestionsLeft,
+  typoAutoFixActive,
+  pointShieldCharges,
+  antiPenaltyCharges,
+  extraHearts,
+  antiDisruptShieldActive,
+  audiencePoll,
   correctStreak,
   shieldActive,
   secondChanceActive,
@@ -114,6 +160,8 @@ export default function LatihanArenaView({
   currentWrongAttempts,
   essayValue,
   inventory,
+  shopInventory,
+  usingShopItemId,
   inventoryToast,
   onExit,
   onChangeEssay,
@@ -121,6 +169,7 @@ export default function LatihanArenaView({
   onContinueAfterFeedback,
   onPenaltyPoints,
   onActivateInventorySlot,
+  onUseShopItem,
 }: LatihanArenaViewProps) {
   const feedbackContainerClass = answerFeedback
     ? answerFeedback.isPartial
@@ -161,6 +210,73 @@ export default function LatihanArenaView({
                   <RotateCcw className="w-3.5 h-3.5" /> Second Chance Siap
                 </span>
               )}
+
+              {extraHearts > 0 && (
+                <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-rose-500/20 border border-rose-400/60 text-rose-200 text-xs font-black">
+                  <Heart className="w-3.5 h-3.5 fill-rose-400 text-rose-300" />
+                  Nyawa x{extraHearts}
+                </span>
+              )}
+
+              {slowMoQuestionsLeft > 0 && (
+                <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-indigo-500/25 border border-indigo-400/60 text-indigo-200 text-xs font-bold">
+                  <Hourglass className="w-3.5 h-3.5" /> Slow-Mo ({slowMoQuestionsLeft})
+                </span>
+              )}
+
+              {doubleCoinsSecLeft > 0 && (
+                <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/60 text-amber-200 text-xs font-bold tabular-nums">
+                  <Coins className="w-3.5 h-3.5" /> 2x Koin ({Math.floor(doubleCoinsSecLeft / 60)}:{String(doubleCoinsSecLeft % 60).padStart(2, '0')})
+                </span>
+              )}
+
+              {nextQuestionDoublePoints && (
+                <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-cyan-500/20 border border-cyan-300 text-cyan-200 text-xs font-black">
+                  <Zap className="w-3.5 h-3.5" /> 2x Poin (1 Soal)
+                </span>
+              )}
+
+              {overdriveQuestionsLeft > 0 && (
+                <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-fuchsia-500/25 border border-fuchsia-400 text-fuchsia-200 text-xs font-black">
+                  <Rocket className="w-3.5 h-3.5" /> Overdrive ({overdriveQuestionsLeft})
+                </span>
+              )}
+
+              {speedRushQuestionsLeft > 0 && (
+                <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-sky-500/20 border border-sky-400/60 text-sky-200 text-xs font-bold">
+                  <Gauge className="w-3.5 h-3.5" /> Speed Rush ({speedRushQuestionsLeft})
+                </span>
+              )}
+
+              {finalScoreBonus10 && (
+                <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/60 text-emerald-200 text-xs font-bold">
+                  <TrendingUp className="w-3.5 h-3.5" /> +10% Skor Akhir
+                </span>
+              )}
+
+              {typoAutoFixActive && (
+                <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-purple-500/20 border border-purple-400/60 text-purple-200 text-xs font-bold">
+                  <SpellCheck2 className="w-3.5 h-3.5" /> Auto-Fix Typo
+                </span>
+              )}
+
+              {pointShieldCharges > 0 && (
+                <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-violet-500/20 border border-violet-400/60 text-violet-200 text-xs font-bold">
+                  <Shield className="w-3.5 h-3.5" /> Perisai Poin x{pointShieldCharges}
+                </span>
+              )}
+
+              {antiPenaltyCharges > 0 && (
+                <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-teal-500/20 border border-teal-400/60 text-teal-200 text-xs font-bold">
+                  <ShieldCheck className="w-3.5 h-3.5" /> Anti-Penalti x{antiPenaltyCharges}
+                </span>
+              )}
+
+              {antiDisruptShieldActive && (
+                <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-500/20 border border-amber-300/60 text-amber-200 text-xs font-bold">
+                  <Crown className="w-3.5 h-3.5" /> Kebal Penalti Sesi
+                </span>
+              )}
             </div>
 
             <div className="flex items-center gap-2.5">
@@ -198,6 +314,8 @@ export default function LatihanArenaView({
               className={`h-full rounded-full transition-all duration-700 ease-linear ${
                 freezeSecondsLeft > 0
                   ? 'bg-sky-400'
+                  : slowMoQuestionsLeft > 0
+                  ? 'bg-purple-400'
                   : timePercentage > 50
                   ? 'bg-cyan-400'
                   : timePercentage > 25
@@ -211,7 +329,7 @@ export default function LatihanArenaView({
 
         {/* KONTAINER SOAL & JAWABAN */}
         <div
-          key={currentIdx}
+          key={`${currentIdx}-${currentQ.id}`}
           className={`flex-1 flex flex-col justify-between gap-4 md:gap-5 pt-6 ${
             slideState === 'out' ? 'animate-slideOutLeft' : 'animate-slideInRight'
           }`}
@@ -219,7 +337,7 @@ export default function LatihanArenaView({
           <div className="relative flex-[0.44] min-h-40 md:min-h-48 w-full rounded-3xl bg-[#131033]/92 backdrop-blur-md border-2 border-indigo-400/35 px-6 sm:px-10 py-7 flex flex-col items-center justify-center text-center">
             <div className="absolute -top-4 left-1/2 -translate-x-1/2 flex items-center gap-2">
               <span className="px-5 py-1 rounded-full bg-[#0b0920] border-2 border-indigo-400/50 text-sm md:text-base font-black tracking-wider text-cyan-200">
-                {currentIdx + 1}/{quiz.questions.length}
+                {currentIdx + 1}/{totalQuestionsCount}
               </span>
 
               {activeMiniGameMeta && (
@@ -237,6 +355,53 @@ export default function LatihanArenaView({
             {hintShown[currentQ.id] && (
               <div className="mt-4 inline-block px-4 py-1.5 rounded-xl bg-cyan-500/15 border border-cyan-400/45 text-xs sm:text-sm text-cyan-200 font-semibold">
                 {hintShown[currentQ.id]}
+              </div>
+            )}
+
+            {audiencePoll && (
+              <div className="mt-4 w-full max-w-xl rounded-2xl bg-[#09071c]/90 border border-cyan-400/45 px-4 py-3 text-left space-y-2 animate-popIn">
+                <div className="flex items-center justify-between text-[11px] font-extrabold text-cyan-300">
+                  <span className="inline-flex items-center gap-1.5">
+                    <BarChart3 className="w-3.5 h-3.5" />
+                    Teropong Mayoritas (Audience Poll)
+                  </span>
+                  <span className="text-[10px] text-gray-400">
+                    Statistik Pemain
+                  </span>
+                </div>
+
+                {audiencePoll.options ? (
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    {audiencePoll.options.map((pct, i) => (
+                      <div
+                        key={i}
+                        className="rounded-xl bg-[#131033] border border-white/10 p-2 space-y-1"
+                      >
+                        <div className="flex items-center justify-between text-[11px] font-black">
+                          <span className="text-cyan-200">
+                            Opsi {['A', 'B', 'C', 'D'][i]}
+                          </span>
+                          <span className="text-amber-300 tabular-nums">
+                            {pct}%
+                          </span>
+                        </div>
+                        <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-linear-to-r from-cyan-400 to-purple-400"
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-xs font-bold text-amber-200">
+                    Mayoritas pemain memasukkan kata kunci:{' '}
+                    <span className="text-cyan-300">
+                      &ldquo;{audiencePoll.topKeyword}&rdquo;
+                    </span>
+                  </p>
+                )}
               </div>
             )}
           </div>
@@ -341,7 +506,7 @@ export default function LatihanArenaView({
                 className="px-6 py-4 rounded-2xl bg-cyan-400 hover:bg-cyan-300 text-[#071324] text-sm font-black inline-flex items-center gap-2 transition-colors cursor-pointer shrink-0"
               >
                 <span>
-                  {currentIdx + 1 < quiz.questions.length
+                  {currentIdx + 1 < totalQuestionsCount
                     ? 'Soal Berikutnya'
                     : 'Lihat Hasil'}
                 </span>
@@ -379,7 +544,7 @@ export default function LatihanArenaView({
                       key={optIdx}
                       className="h-full min-h-32 md:min-h-56 rounded-2xl border-2 border-dashed border-white/10 bg-white/5 flex items-center justify-center text-xs text-gray-500 font-bold"
                     >
-                      Dihilangkan (50:50)
+                      Opsi Dihilangkan
                     </div>
                   );
                 }
@@ -485,58 +650,69 @@ export default function LatihanArenaView({
         </div>
       </div>
 
-      {/* 3-SLOT POWER-UP INVENTORY DI POJOK LAYAR */}
-      {quiz.latihanSettings?.powerUpsEnabled && (
-        <div className="fixed bottom-3 right-3 z-40 flex flex-col items-end gap-1.5">
-          {inventoryToast && (
-            <div
-              className={`px-3.5 py-2 rounded-xl border text-xs font-bold animate-popIn ${
-                inventoryToast.tone === 'danger'
-                  ? 'bg-rose-950/95 border-rose-400 text-rose-200 shadow-[0_0_20px_rgba(244,63,94,0.4)]'
-                  : 'bg-[#0b1026]/95 border-cyan-400/60 text-cyan-200'
-              }`}
-            >
-              {inventoryToast.msg}
+      {/* DOCK POJOK BAWAH: TAS SHOP (BAG) + 3-SLOT POWER-UP INVENTORY */}
+      <div className="fixed bottom-3 right-3 z-40 flex flex-col items-end gap-1.5">
+        {inventoryToast && (
+          <div
+            className={`px-3.5 py-2 rounded-xl border text-xs font-bold animate-popIn max-w-[92vw] sm:max-w-md ${
+              inventoryToast.tone === 'danger'
+                ? 'bg-rose-950/95 border-rose-400 text-rose-200 shadow-[0_0_20px_rgba(244,63,94,0.4)]'
+                : 'bg-[#0b1026]/95 border-cyan-400/60 text-cyan-200'
+            }`}
+          >
+            {inventoryToast.msg}
+          </div>
+        )}
+
+        <div className="flex items-end gap-2">
+          {/* Icon Tas (Bag) tersinkron dengan Power-Up Shop di samping Inventory */}
+          <ShopPowerUpBag
+            shopInventory={shopInventory}
+            usingShopItemId={usingShopItemId}
+            disabled={Boolean(answerFeedback)}
+            onUseShopItem={onUseShopItem}
+          />
+
+          {/* 3-Slot Inventory Spinning Power-Up */}
+          {quiz.latihanSettings?.powerUpsEnabled && (
+            <div className="rounded-2xl bg-[#100d29]/95 backdrop-blur-md border border-indigo-400/35 px-2.5 py-2">
+              <div className="flex items-center justify-between px-1 mb-1">
+                <span className="text-[10px] font-black uppercase tracking-wider text-cyan-300 flex items-center gap-1">
+                  <Zap className="w-3 h-3" /> Inventory ({inventory.length}/3)
+                </span>
+              </div>
+
+              <div className="grid grid-cols-3 gap-1.5">
+                {[0, 1, 2].map((slotIndex) => {
+                  const item = inventory[slotIndex];
+                  return item ? (
+                    <button
+                      key={`${item.id}-${slotIndex}`}
+                      type="button"
+                      disabled={Boolean(answerFeedback)}
+                      onClick={() => onActivateInventorySlot(slotIndex)}
+                      title={`${item.name}: ${item.description} (Klik untuk pakai)`}
+                      className="w-20 h-14 p-1 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/55 flex flex-col items-center justify-center text-center transition-colors disabled:opacity-50 cursor-pointer"
+                    >
+                      <Zap className="w-3.5 h-3.5 text-cyan-300 mb-0.5 shrink-0" />
+                      <span className="text-[10px] font-extrabold text-white leading-tight line-clamp-2">
+                        {item.name}
+                      </span>
+                    </button>
+                  ) : (
+                    <div
+                      key={`empty-${slotIndex}`}
+                      className="w-20 h-14 rounded-xl border border-dashed border-white/15 bg-white/5 flex items-center justify-center text-[10px] text-gray-500 font-semibold"
+                    >
+                      Slot {slotIndex + 1}
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           )}
-
-          <div className="rounded-2xl bg-[#100d29]/95 backdrop-blur-md border border-indigo-400/35 px-2.5 py-2">
-            <div className="flex items-center justify-between px-1 mb-1">
-              <span className="text-[10px] font-black uppercase tracking-wider text-cyan-300 flex items-center gap-1">
-                <Zap className="w-3 h-3" /> Inventory ({inventory.length}/3)
-              </span>
-            </div>
-
-            <div className="grid grid-cols-3 gap-1.5">
-              {[0, 1, 2].map((slotIndex) => {
-                const item = inventory[slotIndex];
-                return item ? (
-                  <button
-                    key={`${item.id}-${slotIndex}`}
-                    type="button"
-                    disabled={Boolean(answerFeedback)}
-                    onClick={() => onActivateInventorySlot(slotIndex)}
-                    title={`${item.name}: ${item.description} (Klik untuk pakai)`}
-                    className="w-20 h-14 p-1 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/55 flex flex-col items-center justify-center text-center transition-colors disabled:opacity-50 cursor-pointer"
-                  >
-                    <Zap className="w-3.5 h-3.5 text-cyan-300 mb-0.5 shrink-0" />
-                    <span className="text-[10px] font-extrabold text-white leading-tight line-clamp-2">
-                      {item.name}
-                    </span>
-                  </button>
-                ) : (
-                  <div
-                    key={`empty-${slotIndex}`}
-                    className="w-20 h-14 rounded-xl border border-dashed border-white/15 bg-white/5 flex items-center justify-center text-[10px] text-gray-500 font-semibold"
-                  >
-                    Slot {slotIndex + 1}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
         </div>
-      )}
+      </div>
     </>
   );
 }

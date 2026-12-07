@@ -40,6 +40,8 @@ let ProgressService = class ProgressService {
         const totalQuestions = Math.max(1, Number(dto.totalQuestions) || 1);
         const correctCount = Math.max(0, Math.min(totalQuestions, Number(dto.correctCount) || 0));
         const accuracyPercent = Math.round((correctCount / totalQuestions) * 100);
+        const clampedScore = Math.max(0, Math.min(100, Math.round(Number(dto.score ?? accuracyPercent) || 0)));
+        const safeEarnedPoints = Math.max(0, Math.round(Number(dto.earnedPoints || 0)));
         const created = await this.prisma.progressRecord.create({
             data: {
                 username,
@@ -51,8 +53,8 @@ let ProgressService = class ProgressService {
                 mode: dto.mode || quiz.mode,
                 correctCount,
                 totalQuestions,
-                score: Number(dto.score ?? accuracyPercent),
-                earnedPoints: Number(dto.earnedPoints || 0),
+                score: clampedScore,
+                earnedPoints: safeEarnedPoints,
                 durationSeconds: dto.durationSeconds ?? null,
                 classId: dto.classId ?? null,
                 contentId: dto.contentId ?? null,
@@ -77,8 +79,48 @@ let ProgressService = class ProgressService {
             where: { username },
             data: { activeDates, joinedGameCodes, gamesJoined },
         });
+        // Reward Koin untuk Mode Latihan:
+        // Nilai 100 = 1000 Koin, Nilai 0 = 0 Koin (proporsional: nilai * 10)
+        // + bonus 10% dari total koin jika Point > 3000
+        // + sinkronisasi Power-Up 2x Koin dari Shop jika aktif
+        let baseCoins = 0;
+        let pointBonusCoins = 0;
+        let pointBonusApplied = false;
+        let doubleCoinsApplied = false;
+        let coinsEarned = 0;
+        if ((dto.mode || quiz.mode) === client_1.QuizMode.Latihan && clampedScore > 0) {
+            baseCoins = Math.round(clampedScore * 10);
+            const fiveMinutesAgo = new Date(Date.now() - 5 * 60 * 1000);
+            const recentDoubleCoinUse = await this.prisma.shopTransaction.findFirst({
+                where: {
+                    username,
+                    itemId: 'boost_double_coins',
+                    transactionType: 'use',
+                    createdAt: { gte: fiveMinutesAgo },
+                },
+                orderBy: { createdAt: 'desc' },
+            });
+            doubleCoinsApplied = Boolean(recentDoubleCoinUse);
+            const subtotalCoins = doubleCoinsApplied ? baseCoins * 2 : baseCoins;
+            if (safeEarnedPoints > 3000) {
+                pointBonusCoins = Math.round(subtotalCoins * 0.1);
+                pointBonusApplied = pointBonusCoins > 0;
+            }
+            coinsEarned = subtotalCoins + pointBonusCoins;
+            if (coinsEarned > 0) {
+                await this.prisma.user.update({
+                    where: { username },
+                    data: { coins: { increment: coinsEarned } },
+                });
+            }
+        }
         return {
             message: 'Progress quiz berhasil disimpan.',
+            coinsEarned,
+            baseCoins,
+            pointBonusCoins,
+            pointBonusApplied,
+            doubleCoinsApplied,
             attempt: {
                 id: created.id,
                 username: created.username,
@@ -102,7 +144,8 @@ let ProgressService = class ProgressService {
             },
         };
     }
-    async getProgressHistory(username, levelParam = 'ALL') {
+    async getProgressHistory(username, _levelParam = 'ALL') {
+        void _levelParam;
         const user = await this.prisma.user.findUnique({
             where: { username },
             select: {
@@ -116,10 +159,9 @@ let ProgressService = class ProgressService {
         if (!user) {
             throw new common_1.NotFoundException('Akun tidak ditemukan.');
         }
-        const upperLevel = String(levelParam || 'ALL').toUpperCase();
-        const selectedLevel = upperLevel === 'SD' || upperLevel === 'SMP' || upperLevel === 'SMA'
-            ? upperLevel
-            : 'ALL';
+        // Kunci progress hanya untuk jenjang pendidikan akun pengguna
+        const lockedLevel = user.schoolLevel;
+        const selectedLevel = lockedLevel;
         const [records, achievement, relevantClasses, allQuizzes] = await Promise.all([
             this.prisma.progressRecord.findMany({
                 where: { username },
@@ -235,6 +277,7 @@ let ProgressService = class ProgressService {
         }
         userAttempts.sort((a, b) => new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime());
         // 2. Daftar terstruktur Kuis yang Diberikan Guru dari Kelas
+        const unpublishedContentIds = new Set();
         const assignedQuizzes = relevantClasses.flatMap((cls) => cls.contents
             .filter((item) => Boolean(item.linkedQuizCode?.trim()))
             .map((item) => {
@@ -248,12 +291,16 @@ let ProgressService = class ProgressService {
                 matchingAttempt?.totalQuestions ||
                 linkedQuiz?.questions.length ||
                 0;
-            const correctCount = mySub?.correctCount ?? matchingAttempt?.correctCount;
-            const score = mySub?.grade ?? matchingAttempt?.score ?? undefined;
-            const accuracyPercent = matchingAttempt?.accuracyPercent ??
-                (correctCount !== undefined && totalQuestions > 0
-                    ? Math.round((correctCount / totalQuestions) * 100)
-                    : score);
+            const rawCorrectCount = mySub?.correctCount ?? matchingAttempt?.correctCount;
+            const rawScore = mySub?.grade ?? matchingAttempt?.score ?? undefined;
+            const rawAccuracyPercent = matchingAttempt?.accuracyPercent ??
+                (rawCorrectCount !== undefined && totalQuestions > 0
+                    ? Math.round((rawCorrectCount / totalQuestions) * 100)
+                    : rawScore);
+            const shouldHideGrade = user.role !== 'Teacher' && !item.publishGradeImmediately;
+            if (shouldHideGrade) {
+                unpublishedContentIds.add(item.id);
+            }
             return {
                 contentId: item.id,
                 classId: cls.id,
@@ -273,9 +320,9 @@ let ProgressService = class ProgressService {
                     : undefined,
                 createdAt: item.createdAt.toISOString(),
                 status: (completed ? 'completed' : 'pending'),
-                correctCount: completed ? correctCount : undefined,
-                score: completed ? score : undefined,
-                accuracyPercent: completed ? accuracyPercent : undefined,
+                correctCount: completed && !shouldHideGrade ? rawCorrectCount : undefined,
+                score: completed && !shouldHideGrade ? rawScore : undefined,
+                accuracyPercent: completed && !shouldHideGrade ? rawAccuracyPercent : undefined,
                 submittedAt: completed
                     ? mySub?.submittedAt.toISOString() || matchingAttempt?.completedAt
                     : undefined,
@@ -283,10 +330,14 @@ let ProgressService = class ProgressService {
                 playUrl: `/Play/${quizCode}?classId=${cls.id}&contentId=${item.id}`,
             };
         }));
+        const visibleAttempts = userAttempts.filter((a) => !a.contentId || !unpublishedContentIds.has(a.contentId));
         const computeScopeSummary = (scopeLevel) => {
-            const scopedAttempts = scopeLevel === 'ALL'
+            const allScopedAttempts = scopeLevel === 'ALL'
                 ? userAttempts
                 : userAttempts.filter((a) => a.quizSchoolLevel === scopeLevel);
+            const scopedAttempts = scopeLevel === 'ALL'
+                ? visibleAttempts
+                : visibleAttempts.filter((a) => a.quizSchoolLevel === scopeLevel);
             const scopedAssigned = scopeLevel === 'ALL'
                 ? assignedQuizzes
                 : assignedQuizzes.filter((q) => q.quizSchoolLevel === scopeLevel);
@@ -300,22 +351,23 @@ let ProgressService = class ProgressService {
             const avgScore = scopedAttempts.length > 0
                 ? Math.round(scopedAttempts.reduce((sum, a) => sum + Number(a.accuracyPercent || 0), 0) / scopedAttempts.length)
                 : 0;
-            const assignedScoreSum = scopedAssigned.reduce((sum, item) => {
+            const scorableAssigned = scopedAssigned.filter((item) => item.status !== 'completed' || item.score !== undefined || item.accuracyPercent !== undefined);
+            const assignedScoreSum = scorableAssigned.reduce((sum, item) => {
                 if (item.status !== 'completed')
                     return sum;
                 return sum + Number(item.accuracyPercent ?? item.score ?? 0);
             }, 0);
             const standaloneSum = standaloneAttempts.reduce((sum, a) => sum + Number(a.accuracyPercent || 0), 0);
-            const totalItemsWeight = scopedAssigned.length + standaloneAttempts.length;
+            const totalItemsWeight = scorableAssigned.length + standaloneAttempts.length;
             const masteryPercent = totalItemsWeight > 0
                 ? Math.round((assignedScoreSum + standaloneSum) / totalItemsWeight)
                 : 0;
             const assignedCompletedCount = scopedAssigned.filter((q) => q.status === 'completed').length;
             return {
                 level: scopeLevel,
-                completedCount: scopedAttempts.length,
-                latihanCount: scopedAttempts.filter((a) => a.mode === client_1.QuizMode.Latihan).length,
-                ulanganCount: scopedAttempts.filter((a) => a.mode === client_1.QuizMode.Ulangan).length,
+                completedCount: allScopedAttempts.length,
+                latihanCount: allScopedAttempts.filter((a) => a.mode === client_1.QuizMode.Latihan).length,
+                ulanganCount: allScopedAttempts.filter((a) => a.mode === client_1.QuizMode.Ulangan).length,
                 assignedTotal: scopedAssigned.length,
                 assignedCompleted: assignedCompletedCount,
                 assignedPending: scopedAssigned.length - assignedCompletedCount,
@@ -325,13 +377,29 @@ let ProgressService = class ProgressService {
             };
         };
         const activeSummary = computeScopeSummary(selectedLevel);
-        const levelBreakdown = ['SD', 'SMP', 'SMA'].map((lvl) => computeScopeSummary(lvl));
-        const filteredAttempts = selectedLevel === 'ALL'
-            ? userAttempts
-            : userAttempts.filter((a) => a.quizSchoolLevel === selectedLevel);
-        const filteredAssigned = selectedLevel === 'ALL'
-            ? assignedQuizzes
-            : assignedQuizzes.filter((q) => q.quizSchoolLevel === selectedLevel);
+        const levelBreakdown = ['SD', 'SMP', 'SMA', 'PERGURUAN_TINGGI', 'PUBLIC'].map((lvl) => {
+            if (lvl !== lockedLevel) {
+                return {
+                    level: lvl,
+                    completedCount: 0,
+                    latihanCount: 0,
+                    ulanganCount: 0,
+                    assignedTotal: 0,
+                    assignedCompleted: 0,
+                    assignedPending: 0,
+                    overallAccuracy: 0,
+                    avgScore: 0,
+                    masteryPercent: 0,
+                    isLocked: true,
+                };
+            }
+            return {
+                ...computeScopeSummary(lvl),
+                isLocked: false,
+            };
+        });
+        const filteredVisibleAttempts = visibleAttempts.filter((a) => a.quizSchoolLevel === lockedLevel);
+        const filteredAssigned = assignedQuizzes.filter((q) => q.quizSchoolLevel === lockedLevel);
         // 3. Rincian Mata Pelajaran (Subject Breakdown)
         const subjectMap = new Map();
         for (const item of filteredAssigned) {
@@ -343,8 +411,10 @@ let ProgressService = class ProgressService {
                 scoreSum: 0,
             };
             if (item.status === 'completed') {
-                entry.completedCount += 1;
-                entry.scoreSum += Number(item.accuracyPercent ?? item.score ?? 0);
+                if (item.score !== undefined || item.accuracyPercent !== undefined) {
+                    entry.completedCount += 1;
+                    entry.scoreSum += Number(item.accuracyPercent ?? item.score ?? 0);
+                }
             }
             else {
                 entry.pendingCount += 1;
@@ -352,7 +422,7 @@ let ProgressService = class ProgressService {
             subjectMap.set(key, entry);
         }
         const assignedIdsInScope = new Set(filteredAssigned.map((q) => q.contentId));
-        for (const att of filteredAttempts) {
+        for (const att of filteredVisibleAttempts) {
             if (att.contentId && assignedIdsInScope.has(att.contentId))
                 continue;
             const key = (att.subject || 'Umum').trim();
@@ -381,8 +451,8 @@ let ProgressService = class ProgressService {
             };
         })
             .sort((a, b) => b.totalCount - a.totalCount || b.avgPercent - a.avgPercent);
-        // 4. Grafik Perbandingan Skor Sesi (terbaru hingga 9 sesi terakhir)
-        const chronologicalAttempts = [...filteredAttempts].reverse().slice(-9);
+        // 4. Grafik Perbandingan Skor Sesi (terbaru hingga 9 sesi terakhir, tidak membocorkan nilai ujian belum rilis)
+        const chronologicalAttempts = [...filteredVisibleAttempts].reverse().slice(-9);
         const sessionChart = chronologicalAttempts.map((att, idx) => {
             const prevSlice = chronologicalAttempts.slice(0, idx);
             const prevAvg = prevSlice.length > 0
@@ -417,10 +487,10 @@ let ProgressService = class ProgressService {
             (achievement?.extraXp || 0) +
             (achievement?.quizzesCreated || 0) * 80;
         let accuracyDelta = 0;
-        if (filteredAttempts.length >= 2) {
-            const half = Math.ceil(filteredAttempts.length / 2);
-            const recentHalf = filteredAttempts.slice(0, half);
-            const olderHalf = filteredAttempts.slice(half);
+        if (filteredVisibleAttempts.length >= 2) {
+            const half = Math.ceil(filteredVisibleAttempts.length / 2);
+            const recentHalf = filteredVisibleAttempts.slice(0, half);
+            const olderHalf = filteredVisibleAttempts.slice(half);
             const recentAvg = recentHalf.reduce((s, a) => s + a.accuracyPercent, 0) /
                 recentHalf.length;
             const olderAvg = olderHalf.reduce((s, a) => s + a.accuracyPercent, 0) / olderHalf.length;
@@ -435,6 +505,7 @@ let ProgressService = class ProgressService {
                 coins: user.coins,
             },
             selectedLevel,
+            lockedLevel,
             summary: {
                 ...activeSummary,
                 totalXp,
@@ -446,7 +517,7 @@ let ProgressService = class ProgressService {
             subjectBreakdown,
             sessionChart,
             assignedQuizzes: filteredAssigned,
-            recentAttempts: filteredAttempts.slice(0, 15),
+            recentAttempts: filteredVisibleAttempts.slice(0, 15),
             activeDates,
         };
     }

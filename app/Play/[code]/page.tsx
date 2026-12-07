@@ -5,14 +5,13 @@ import React, {
   useEffect,
   useState,
   useCallback,
+  useMemo,
   useRef,
 } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import {
-  ArrowLeft,
   Loader2,
   Lock,
-  XCircle,
 } from 'lucide-react';
 import Background from '@/app/Login/components/Background';
 import type {
@@ -31,10 +30,102 @@ import SpinningWheelModal from './components/SpinningWheelModal';
 import QuizLobbyView from './components/QuizLobbyView';
 import UlanganArenaView from './components/UlanganArenaView';
 import { apiClient } from '@/app/lib/api-client';
+import { ShopItem } from '@/app/Shop/catalog';
 import LatihanArenaView, {
   AnswerFeedbackState,
+  AudiencePollData,
 } from './components/LatihanArenaView';
 import QuizFinishedView from './components/QuizFinishedView';
+
+function levenshteinDistance(a: string, b: string): number {
+  const m = a.length;
+  const n = b.length;
+  if (m === 0) return n;
+  if (n === 0) return m;
+  const dp: number[] = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) {
+    let prev = dp[0];
+    dp[0] = i;
+    for (let j = 1; j <= n; j++) {
+      const temp = dp[j];
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      dp[j] = Math.min(dp[j] + 1, dp[j - 1] + 1, prev + cost);
+      prev = temp;
+    }
+  }
+  return dp[n];
+}
+
+function matchesKeywordWithTypoTolerance(
+  answer: string,
+  keyword: string
+): boolean {
+  const normAns = answer.toLowerCase().trim();
+  const normKw = keyword.toLowerCase().trim();
+  if (!normKw) return false;
+  if (normAns.includes(normKw)) return true;
+
+  const maxDist = normKw.length <= 3 ? 1 : 2;
+  const kwWords = normKw.split(/\s+/).filter(Boolean);
+  const ansWords = normAns.split(/[\s,.;:!?()]+/).filter(Boolean);
+  const winSize = kwWords.length;
+
+  if (winSize === 1) {
+    return ansWords.some(
+      (word) =>
+        Math.abs(word.length - normKw.length) <= maxDist &&
+        levenshteinDistance(word, normKw) <= maxDist
+    );
+  }
+
+  for (let i = 0; i <= ansWords.length - winSize; i++) {
+    const phrase = ansWords.slice(i, i + winSize).join(' ');
+    if (
+      Math.abs(phrase.length - normKw.length) <= maxDist &&
+      levenshteinDistance(phrase, normKw) <= maxDist
+    ) {
+      return true;
+    }
+  }
+
+  return (
+    Math.abs(normAns.length - normKw.length) <= maxDist &&
+    levenshteinDistance(normAns, normKw) <= maxDist
+  );
+}
+
+function buildAudiencePollPercentages(
+  correctIdx: number,
+  excludedIndices: Set<number>
+): number[] {
+  const pcts = [0, 0, 0, 0];
+  const remainingWrong = [0, 1, 2, 3].filter(
+    (i) => i !== correctIdx && !excludedIndices.has(i)
+  );
+  if (remainingWrong.length === 0) {
+    pcts[correctIdx] = 100;
+    return pcts;
+  }
+
+  const correctPct = 56 + Math.floor(Math.random() * 17); // 56% - 72%
+  pcts[correctIdx] = correctPct;
+  let leftover = 100 - correctPct;
+
+  remainingWrong.forEach((optIdx, pos) => {
+    if (pos === remainingWrong.length - 1) {
+      pcts[optIdx] = Math.max(0, leftover);
+    } else {
+      const share = Math.max(
+        2,
+        Math.floor(Math.random() * Math.max(3, leftover - (remainingWrong.length - pos - 1) * 2))
+      );
+      pcts[optIdx] = share;
+      leftover -= share;
+    }
+  });
+
+  return pcts;
+}
 
 /**
  * Mengacak mini-game menggunakan algoritma Shuffle-Bag per tipe soal (PG & Esai).
@@ -157,6 +248,42 @@ function PlayQuizByCodeContent() {
     role: string;
   } | null>(null);
   const hasSubmittedClassRef = useRef<boolean>(false);
+  const hasFinishedSessionRef = useRef<boolean>(false);
+  const quizStartTimeRef = useRef<number>(0);
+  const questionShownAtRef = useRef<number>(0);
+  const totalPenaltyLostRef = useRef<number>(0);
+  const slideTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const [sessionQuestions, setSessionQuestions] = useState<QuizQuestion[]>([]);
+  const [shopInventory, setShopInventory] = useState<Record<string, number>>(
+    {}
+  );
+  const [usingShopItemId, setUsingShopItemId] = useState<string | null>(null);
+
+  // State khusus Power-Up Shop (termasuk item Langka)
+  const [audiencePollByQuestion, setAudiencePollByQuestion] = useState<
+    Record<string, AudiencePollData>
+  >({});
+  const [typoAutoFixActive, setTypoAutoFixActive] = useState<boolean>(false);
+  const [slowMoQuestionsLeft, setSlowMoQuestionsLeft] = useState<number>(0);
+  const [doubleCoinsSecLeft, setDoubleCoinsSecLeft] = useState<number>(0);
+  const [nextQuestionDoublePoints, setNextQuestionDoublePoints] =
+    useState<boolean>(false);
+  const [finalScoreBonus10, setFinalScoreBonus10] = useState<boolean>(false);
+  const [overdriveQuestionsLeft, setOverdriveQuestionsLeft] =
+    useState<number>(0);
+  const [speedRushQuestionsLeft, setSpeedRushQuestionsLeft] =
+    useState<number>(0);
+  const [pointShieldCharges, setPointShieldCharges] = useState<number>(0);
+  const [antiPenaltyCharges, setAntiPenaltyCharges] = useState<number>(0);
+  const [extraHearts, setExtraHearts] = useState<number>(0);
+  const [antiDisruptShieldActive, setAntiDisruptShieldActive] =
+    useState<boolean>(false);
+  const [coinsEarned, setCoinsEarned] = useState<number>(0);
+  const [baseCoinsEarned, setBaseCoinsEarned] = useState<number>(0);
+  const [pointBonusCoins, setPointBonusCoins] = useState<number>(0);
+  const [pointBonusApplied, setPointBonusApplied] = useState<boolean>(false);
+  const [doubleCoinsApplied, setDoubleCoinsApplied] = useState<boolean>(false);
 
   const [stage, setStage] = useState<'lobby' | 'playing' | 'finished'>('lobby');
   const [currentIdx, setCurrentIdx] = useState<number>(0);
@@ -226,16 +353,21 @@ function PlayQuizByCodeContent() {
   );
   const [hintShown, setHintShown] = useState<Record<string, string>>({});
 
+  const activeQuestions = useMemo(
+    () => (sessionQuestions.length > 0 ? sessionQuestions : quiz?.questions || []),
+    [sessionQuestions, quiz]
+  );
+
   const getQuestionDurationSeconds = useCallback(
     (idx: number): number => {
       if (!quiz) return 30;
-      const qSec = Number(quiz.questions[idx]?.timeLimitSeconds);
+      const qSec = Number(activeQuestions[idx]?.timeLimitSeconds);
       if (Number.isFinite(qSec) && qSec >= 5) return qSec;
       const defaultSec = Number(quiz.latihanSettings?.defaultQuestionSeconds);
       if (Number.isFinite(defaultSec) && defaultSec >= 5) return defaultSec;
       return 30;
     },
-    [quiz]
+    [quiz, activeQuestions]
   );
 
   useEffect(() => {
@@ -279,8 +411,19 @@ function PlayQuizByCodeContent() {
     const loadUserAndClass = async () => {
       try {
         const me = await apiClient.getCurrentUser().catch(() => null);
-        if (!active || !me) return;
+        if (!active) return;
+        if (!me) {
+          apiClient.clearToken();
+          router.replace('/Login');
+          return;
+        }
         setCurrentUserInfo(me);
+
+        // Sinkronisasi inventaris Power-Up yang dibeli di halaman Shop
+        const shopData = await apiClient.getShopData().catch(() => null);
+        if (active && shopData?.shopInventory) {
+          setShopInventory(shopData.shopInventory);
+        }
 
         if (!isClassExamMode) return;
         const classData = await apiClient.getClassById(classId).catch(() => null);
@@ -313,7 +456,7 @@ function PlayQuizByCodeContent() {
     return () => {
       active = false;
     };
-  }, [isClassExamMode, classId, contentId]);
+  }, [isClassExamMode, classId, contentId, router]);
 
   const getQuestionEvaluation = useCallback(
     (
@@ -326,7 +469,7 @@ function PlayQuizByCodeContent() {
       totalKeywords?: number;
     } => {
       if (!quiz) return { scoreRatio: 0 };
-      const q = quiz.questions[qIdx];
+      const q = activeQuestions[qIdx];
       if (!q) return { scoreRatio: 0 };
       if (q.type === 'PG') {
         const chosen =
@@ -344,7 +487,9 @@ function PlayQuizByCodeContent() {
       }
 
       const matchedKeywords = q.referenceKeywords.filter((kw) =>
-        ans.includes(kw.toLowerCase())
+        typoAutoFixActive
+          ? matchesKeywordWithTypoTolerance(ans, kw)
+          : ans.includes(kw.toLowerCase())
       ).length;
 
       if (q.keywordMatchMode === 'all') {
@@ -367,7 +512,7 @@ function PlayQuizByCodeContent() {
         totalKeywords,
       };
     },
-    [quiz, pgAnswers, essayAnswers]
+    [quiz, activeQuestions, pgAnswers, essayAnswers, typoAutoFixActive]
   );
 
   const getQuestionScoreRatio = useCallback(
@@ -384,6 +529,14 @@ function PlayQuizByCodeContent() {
 
   const finishQuiz = useCallback(
     async (forceZero = false) => {
+      if (hasFinishedSessionRef.current) return;
+      hasFinishedSessionRef.current = true;
+
+      if (slideTimeoutRef.current) {
+        clearTimeout(slideTimeoutRef.current);
+        slideTimeoutRef.current = null;
+      }
+
       setShowSubmitConfirmModal(false);
       setFullscreenWarningSeconds(null);
       if (forceZero) {
@@ -395,21 +548,42 @@ function PlayQuizByCodeContent() {
         document.exitFullscreen().catch(() => {});
       }
 
-      if (quiz && currentUserInfo && !hasSubmittedClassRef.current) {
+      if (quiz && currentUserInfo) {
+        const durationSeconds =
+          quizStartTimeRef.current > 0
+            ? Math.max(
+                1,
+                Math.round((Date.now() - quizStartTimeRef.current) / 1000)
+              )
+            : 1;
+        const totalQ = Math.max(1, activeQuestions.length);
         const scoreSum = forceZero
           ? 0
-          : quiz.questions.reduce(
+          : activeQuestions.reduce(
               (acc, _, idx) => acc + getQuestionScoreRatio(idx),
               0
             );
         const correctTotal = Math.round(scoreSum);
-        const gradeScore = forceZero
+        const rawGradeScore = forceZero
           ? 0
-          : quiz.questions.length > 0
-            ? Math.round((scoreSum / quiz.questions.length) * 100)
-            : 0;
+          : Math.round((scoreSum / totalQ) * 100);
+        const bonusApplies =
+          quiz.mode === 'Latihan' && finalScoreBonus10 && !forceZero;
+        const gradeScore = bonusApplies
+          ? Math.min(100, Math.round(rawGradeScore * 1.1))
+          : rawGradeScore;
+        const finalPoints = forceZero
+          ? 0
+          : Math.max(
+              0,
+              Math.round(bonusApplies ? earnedPoints * 1.1 : earnedPoints)
+            );
 
-        if (isClassExamMode && currentUserInfo.role !== 'Teacher') {
+        if (
+          isClassExamMode &&
+          currentUserInfo.role !== 'Teacher' &&
+          !hasSubmittedClassRef.current
+        ) {
           hasSubmittedClassRef.current = true;
           try {
             await apiClient.submitQuizUlangan(classId, contentId, {
@@ -417,7 +591,7 @@ function PlayQuizByCodeContent() {
               quizTitle: quiz.title,
               grade: gradeScore,
               correctCount: correctTotal,
-              totalQuestions: quiz.questions.length,
+              totalQuestions: activeQuestions.length,
               essayAnswers,
             });
           } catch (err) {
@@ -426,20 +600,30 @@ function PlayQuizByCodeContent() {
         }
 
         try {
-          await apiClient.recordProgress({
+          const progressRes = await apiClient.recordProgress({
             quizId: quiz.id,
             gameCode: quiz.gameCode,
             quizTitle: quiz.title,
             subject: quiz.subject,
             quizSchoolLevel: quiz.schoolLevel,
             mode: quiz.mode,
-            correctCount: forceZero ? 0 : Math.max(correctCount, correctTotal),
-            totalQuestions: quiz.questions.length,
-            score: gradeScore,
-            earnedPoints: forceZero ? 0 : earnedPoints,
+            correctCount: forceZero
+              ? 0
+              : Math.round(Math.max(correctCount, correctTotal)),
+            totalQuestions: activeQuestions.length,
+            score: Math.round(gradeScore),
+            earnedPoints: finalPoints,
+            durationSeconds,
             classId: isClassExamMode ? classId : undefined,
             contentId: isClassExamMode ? contentId : undefined,
           });
+          if (typeof progressRes?.coinsEarned === 'number') {
+            setCoinsEarned(progressRes.coinsEarned);
+            setBaseCoinsEarned(Number(progressRes.baseCoins) || 0);
+            setPointBonusCoins(Number(progressRes.pointBonusCoins) || 0);
+            setPointBonusApplied(Boolean(progressRes.pointBonusApplied));
+            setDoubleCoinsApplied(Boolean(progressRes.doubleCoinsApplied));
+          }
         } catch (err) {
           console.error('Gagal menyimpan progress quiz:', err);
         }
@@ -448,11 +632,13 @@ function PlayQuizByCodeContent() {
     [
       isClassExamMode,
       quiz,
+      activeQuestions,
       currentUserInfo,
       classId,
       contentId,
       correctCount,
       earnedPoints,
+      finalScoreBonus10,
       essayAnswers,
       getQuestionScoreRatio,
     ]
@@ -629,72 +815,137 @@ function PlayQuizByCodeContent() {
 
   const handleMiniGamePenalty = useCallback(
     (penalty: number, reason: string) => {
+      if (antiDisruptShieldActive) {
+        showToast(
+          '👑 Kebal Penalti Sesi aktif! Penalti mini-game ditangkis.'
+        );
+        return;
+      }
+      if (antiPenaltyCharges > 0) {
+        setAntiPenaltyCharges((prev) => Math.max(0, prev - 1));
+        showToast('🧪 Penawar Racun menetralkan penalti mini-game!');
+        return;
+      }
+      if (pointShieldCharges > 0) {
+        setPointShieldCharges((prev) => Math.max(0, prev - 1));
+        showToast('🛡️ Perisai Poin melindungi skormu dari penalti!');
+        return;
+      }
+      totalPenaltyLostRef.current += penalty;
       setEarnedPoints((prev) => Math.max(0, prev - penalty));
       showToast(reason, 'danger');
     },
-    [showToast]
+    [
+      antiDisruptShieldActive,
+      antiPenaltyCharges,
+      pointShieldCharges,
+      showToast,
+    ]
   );
 
   useEffect(() => {
-    if (stage !== 'playing' || !quiz || answerFeedback || wheelOpen) return;
+    return () => {
+      if (slideTimeoutRef.current) {
+        clearTimeout(slideTimeoutRef.current);
+      }
+    };
+  }, []);
 
-    const timer = setInterval(() => {
+  useEffect(() => {
+    if (
+      stage !== 'playing' ||
+      !quiz ||
+      answerFeedback ||
+      wheelOpen ||
+      slideState === 'out'
+    ) {
+      return;
+    }
+
+    const isSlowMo = quiz.mode === 'Latihan' && slowMoQuestionsLeft > 0;
+    const tickMs = isSlowMo ? 2000 : 1000;
+
+    const tick = setTimeout(() => {
       if (multiplierSecLeft > 0) {
-        setMultiplierSecLeft((prev) => {
-          if (prev <= 1) {
-            setPointMultiplier(1);
-            return 0;
-          }
-          return prev - 1;
-        });
+        if (multiplierSecLeft <= 1) {
+          setMultiplierSecLeft(0);
+          setPointMultiplier(1);
+        } else {
+          setMultiplierSecLeft(multiplierSecLeft - 1);
+        }
+      }
+
+      if (doubleCoinsSecLeft > 0) {
+        setDoubleCoinsSecLeft((prev) =>
+          Math.max(0, prev - (isSlowMo ? 2 : 1))
+        );
       }
 
       if (freezeSecondsLeft > 0) {
-        setFreezeSecondsLeft((prev) => Math.max(0, prev - 1));
+        setFreezeSecondsLeft(freezeSecondsLeft - 1);
         return;
       }
 
-      setSecondsLeft((prev) => {
-        if (prev <= 1) {
-          if (
-            quiz.mode === 'Latihan' &&
-            quiz.latihanSettings?.timeMode === 'per_question'
-          ) {
-            if (currentIdx + 1 < quiz.questions.length) {
-              setSlideState('out');
-              setTimeout(() => {
-                const nextSec = getQuestionDurationSeconds(currentIdx + 1);
-                setCurrentIdx((idx) => idx + 1);
-                setMaxSecondsForBar(nextSec);
-                setSecondsLeft(nextSec);
-                setSlideState('in');
-              }, 300);
-              return 0;
-            }
-            finishQuiz(false);
-            return 0;
-          }
-          finishQuiz(false);
-          return 0;
+      if (secondsLeft <= 1) {
+        if (quiz.mode === 'Latihan' && extraHearts > 0) {
+          setExtraHearts((prev) => Math.max(0, prev - 1));
+          setSecondsLeft(15);
+          setMaxSecondsForBar((prev) => Math.max(prev, 15));
+          showToast(
+            '❤️ Nyawa Ekstra menyelamatkanmu dari waktu habis! (+15 detik)'
+          );
+          return;
         }
-        return prev - 1;
-      });
-    }, 1000);
 
-    return () => clearInterval(timer);
+        setSecondsLeft(0);
+        if (
+          quiz.mode === 'Latihan' &&
+          quiz.latihanSettings?.timeMode === 'per_question'
+        ) {
+          if (currentIdx + 1 < activeQuestions.length) {
+            setSlideState('out');
+            if (slideTimeoutRef.current) clearTimeout(slideTimeoutRef.current);
+            slideTimeoutRef.current = setTimeout(() => {
+              const nextIdx = currentIdx + 1;
+              const nextSec = getQuestionDurationSeconds(nextIdx);
+              setCurrentIdx(nextIdx);
+              setMaxSecondsForBar(nextSec);
+              setSecondsLeft(nextSec);
+              setSlowMoQuestionsLeft((prev) => Math.max(0, prev - 1));
+              questionShownAtRef.current = Date.now();
+              setSlideState('in');
+            }, 300);
+            return;
+          }
+        }
+        void finishQuiz(false);
+        return;
+      }
+
+      setSecondsLeft(secondsLeft - 1);
+    }, tickMs);
+
+    return () => clearTimeout(tick);
   }, [
     stage,
     quiz,
+    activeQuestions.length,
     currentIdx,
+    secondsLeft,
     freezeSecondsLeft,
     multiplierSecLeft,
+    slowMoQuestionsLeft,
+    doubleCoinsSecLeft,
+    extraHearts,
     answerFeedback,
     wheelOpen,
+    slideState,
     finishQuiz,
     getQuestionDurationSeconds,
+    showToast,
   ]);
 
-  if (loading) {
+  if (loading || !currentUserInfo) {
     return <PlayQuizLoadingFallback />;
   }
 
@@ -745,15 +996,29 @@ function PlayQuizByCodeContent() {
   }
 
   const isLatihan = quiz.mode === 'Latihan';
-  const currentQ = quiz.questions[currentIdx];
+  const currentQ = activeQuestions[currentIdx];
 
   const handleStartQuiz = async () => {
+    hasFinishedSessionRef.current = false;
+    quizStartTimeRef.current = Date.now();
+    questionShownAtRef.current = Date.now();
+    totalPenaltyLostRef.current = 0;
+    if (slideTimeoutRef.current) {
+      clearTimeout(slideTimeoutRef.current);
+      slideTimeoutRef.current = null;
+    }
+    const freshQuestions = quiz.questions.map((q) => ({
+      ...q,
+      options: [...q.options] as [string, string, string, string],
+    }));
+    setSessionQuestions(freshQuestions);
     setCurrentIdx(0);
     setSlideState('in');
     setPgAnswers({});
     setEssayAnswers({});
     setDoubtfulIds({});
     setAnswerFeedback(null);
+    setFreezeSecondsLeft(0);
     setAnsweredCount(0);
     setCorrectCount(0);
     setCorrectStreak(0);
@@ -767,6 +1032,23 @@ function PlayQuizByCodeContent() {
     setHiddenOptions({});
     setHintShown({});
     setInventory([]);
+    setAudiencePollByQuestion({});
+    setTypoAutoFixActive(false);
+    setSlowMoQuestionsLeft(0);
+    setDoubleCoinsSecLeft(0);
+    setNextQuestionDoublePoints(false);
+    setFinalScoreBonus10(false);
+    setOverdriveQuestionsLeft(0);
+    setSpeedRushQuestionsLeft(0);
+    setPointShieldCharges(0);
+    setAntiPenaltyCharges(0);
+    setExtraHearts(0);
+    setAntiDisruptShieldActive(false);
+    setCoinsEarned(0);
+    setBaseCoinsEarned(0);
+    setPointBonusCoins(0);
+    setPointBonusApplied(false);
+    setDoubleCoinsApplied(false);
     setFullscreenWarningSeconds(null);
     setAntiCheatReason('');
     setCheatViolations(0);
@@ -775,6 +1057,17 @@ function PlayQuizByCodeContent() {
     setDisqualifiedByFullscreen(false);
     setDisqualificationReason('');
     setShowSubmitConfirmModal(false);
+
+    if (isLatihan) {
+      void apiClient
+        .getShopData()
+        .then((shopData) => {
+          if (shopData?.shopInventory) {
+            setShopInventory(shopData.shopInventory);
+          }
+        })
+        .catch(() => {});
+    }
 
     if (!isLatihan) {
       await requestEnterFullscreen();
@@ -786,11 +1079,11 @@ function PlayQuizByCodeContent() {
         (mg) => !disabledIds.includes(mg.id)
       );
       setResolvedMiniGames(
-        buildShuffledMiniGameAssignments(quiz.questions, activePool)
+        buildShuffledMiniGameAssignments(freshQuestions, activePool)
       );
     } else {
       const emptyMap: Record<string, string | null> = {};
-      for (const q of quiz.questions) {
+      for (const q of freshQuestions) {
         emptyMap[q.id] = null;
       }
       setResolvedMiniGames(emptyMap);
@@ -798,7 +1091,14 @@ function PlayQuizByCodeContent() {
 
     if (isLatihan) {
       if (quiz.latihanSettings?.timeMode === 'per_question') {
-        const initialSec = getQuestionDurationSeconds(0);
+        const qSec = Number(freshQuestions[0]?.timeLimitSeconds);
+        const defaultSec = Number(quiz.latihanSettings?.defaultQuestionSeconds);
+        const initialSec =
+          Number.isFinite(qSec) && qSec >= 5
+            ? qSec
+            : Number.isFinite(defaultSec) && defaultSec >= 5
+            ? defaultSec
+            : 30;
         setSecondsLeft(initialSec);
         setMaxSecondsForBar(initialSec);
       } else {
@@ -815,21 +1115,40 @@ function PlayQuizByCodeContent() {
     setStage('playing');
   };
 
+  const isQuestionAnswered = (q: QuizQuestion): boolean => {
+    if (q.type === 'PG') {
+      return pgAnswers[q.id] !== undefined;
+    }
+    return (essayAnswers[q.id] || '').trim().length > 0;
+  };
+
   const slideToQuestionIndex = (targetIdx: number) => {
     if (targetIdx === currentIdx) return;
 
     if (!isLatihan) {
+      const allowSkip = quiz.ulanganSettings?.allowSkipQuestion !== false;
+      if (!allowSkip && targetIdx > currentIdx) {
+        const hasUnansweredBefore = quiz.questions
+          .slice(0, targetIdx)
+          .some((q) => !isQuestionAnswered(q));
+        if (hasUnansweredBefore) {
+          return;
+        }
+      }
       setAnswerFeedback(null);
       setCurrentIdx(targetIdx);
       return;
     }
 
     if (slideState === 'out') return;
+    if (slideTimeoutRef.current) clearTimeout(slideTimeoutRef.current);
     setSlideState('out');
 
-    setTimeout(() => {
+    slideTimeoutRef.current = setTimeout(() => {
       setAnswerFeedback(null);
       setCurrentIdx(targetIdx);
+      setSlowMoQuestionsLeft((prev) => Math.max(0, prev - 1));
+      questionShownAtRef.current = Date.now();
       if (quiz.latihanSettings?.timeMode === 'per_question') {
         const nextSec = getQuestionDurationSeconds(targetIdx);
         setSecondsLeft(nextSec);
@@ -843,7 +1162,7 @@ function PlayQuizByCodeContent() {
     selectedOptionIdx?: number,
     overrideEssayText?: string
   ) => {
-    if (answerFeedback || slideState === 'out') return;
+    if (answerFeedback || slideState === 'out' || !currentQ) return;
 
     const evaluation = getQuestionEvaluation(
       currentIdx,
@@ -876,6 +1195,33 @@ function PlayQuizByCodeContent() {
         );
       }
       return;
+    }
+
+    if (!isCorrect && extraHearts > 0) {
+      setExtraHearts((prev) => Math.max(0, prev - 1));
+      if (currentQ.type === 'PG' && selectedOptionIdx !== undefined) {
+        setSecondChanceWrongOptions((prev) => {
+          const existing = prev[currentQ.id] || [];
+          return {
+            ...prev,
+            [currentQ.id]: existing.includes(selectedOptionIdx)
+              ? existing
+              : [...existing, selectedOptionIdx],
+          };
+        });
+        showToast(
+          '❤️ Nyawa Ekstra menyelamatkanmu! Pilih jawaban lain tanpa memutus Streak!'
+        );
+      } else {
+        showToast(
+          '❤️ Nyawa Ekstra menyelamatkanmu! Perbaiki jawaban esaimu tanpa memutus Streak!'
+        );
+      }
+      return;
+    }
+
+    if (currentQ.type === 'Esai' && typoAutoFixActive) {
+      setTypoAutoFixActive(false);
     }
 
     if (selectedOptionIdx !== undefined) {
@@ -913,12 +1259,39 @@ function PlayQuizByCodeContent() {
     const speedBonus = Math.round(
       (secondsLeft / Math.max(1, maxSecondsForBar)) * 50
     );
+    const effectiveMultiplier =
+      pointMultiplier * (nextQuestionDoublePoints ? 2 : 1);
+    const overdriveFactor = overdriveQuestionsLeft > 0 ? 1.5 : 1;
+    const answeredUnder5Sec =
+      questionShownAtRef.current > 0 &&
+      Date.now() - questionShownAtRef.current < 5000;
+    const speedRushBonus =
+      isCorrect && speedRushQuestionsLeft > 0 && answeredUnder5Sec ? 150 : 0;
+
     const pointsAdded = isCorrect
-      ? Math.round((100 + speedBonus) * scoreRatio) * pointMultiplier
+      ? Math.round((100 + speedBonus) * scoreRatio * overdriveFactor) *
+          effectiveMultiplier +
+        speedRushBonus
       : 0;
+
+    if (speedRushBonus > 0) {
+      showToast('🏎️ Speed Rush! Menjawab cepat (<5 detik): +150 Poin Ekstra!');
+    }
+    if (nextQuestionDoublePoints) {
+      setNextQuestionDoublePoints(false);
+    }
+    if (overdriveQuestionsLeft > 0) {
+      setOverdriveQuestionsLeft((prev) => Math.max(0, prev - 1));
+    }
+    if (speedRushQuestionsLeft > 0) {
+      setSpeedRushQuestionsLeft((prev) => Math.max(0, prev - 1));
+    }
+
     const newPoints = prevPoints + pointsAdded;
     const newGrade =
-      Math.round(((nextCorrect / quiz.questions.length) * 100) * 100) / 100;
+      Math.round(
+        ((nextCorrect / Math.max(1, activeQuestions.length)) * 100) * 100
+      ) / 100;
     const gradeDelta = Math.round((newGrade - prevGrade) * 100) / 100;
 
     setAnsweredCount(nextAnswered);
@@ -973,7 +1346,7 @@ function PlayQuizByCodeContent() {
       return;
     }
 
-    if (currentIdx + 1 < quiz.questions.length) {
+    if (currentIdx + 1 < activeQuestions.length) {
       slideToQuestionIndex(currentIdx + 1);
     } else {
       finishQuiz(false);
@@ -996,10 +1369,12 @@ function PlayQuizByCodeContent() {
     setWheelOpen(false);
     if (pendingNextAfterWheel) {
       setPendingNextAfterWheel(false);
-      if (currentIdx + 1 < quiz.questions.length) {
+      if (currentIdx + 1 < activeQuestions.length) {
         setAnswerFeedback(null);
         const nextIdx = currentIdx + 1;
         setCurrentIdx(nextIdx);
+        setSlowMoQuestionsLeft((prev) => Math.max(0, prev - 1));
+        questionShownAtRef.current = Date.now();
         if (isLatihan && quiz.latihanSettings?.timeMode === 'per_question') {
           const nextSec = getQuestionDurationSeconds(nextIdx);
           setSecondsLeft(nextSec);
@@ -1030,14 +1405,31 @@ function PlayQuizByCodeContent() {
       );
     } else if (key.includes('fifty') || key.includes('50')) {
       if (currentQ.type === 'PG') {
+        const alreadyExcluded = new Set<number>([
+          currentQ.correctOptionIndex,
+          ...(hiddenOptions[currentQ.id] || []),
+          ...(secondChanceWrongOptions[currentQ.id] || []),
+        ]);
         const wrongIndices = [0, 1, 2, 3].filter(
-          (i) => i !== currentQ.correctOptionIndex
+          (i) => !alreadyExcluded.has(i)
         );
+        for (let i = wrongIndices.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [wrongIndices[i], wrongIndices[j]] = [
+            wrongIndices[j],
+            wrongIndices[i],
+          ];
+        }
+        const toHide = wrongIndices.slice(0, 2);
         setHiddenOptions((prev) => ({
           ...prev,
-          [currentQ.id]: wrongIndices.slice(0, 2),
+          [currentQ.id]: Array.from(
+            new Set([...(prev[currentQ.id] || []), ...toHide])
+          ),
         }));
-        showToast('✂️ 50:50 aktif! 2 pilihan salah dihilangkan.');
+        showToast(
+          `✂️ 50:50 aktif! ${toHide.length} pilihan salah dihilangkan.`
+        );
       } else {
         const kw = currentQ.referenceKeywords[0] || '';
         setHintShown((prev) => ({
@@ -1082,7 +1474,7 @@ function PlayQuizByCodeContent() {
       }
     } else if (key.includes('skip') || key.includes('lewati')) {
       showToast('⏭️ Tactical Skip! Melewati soal tanpa memutus Streak.');
-      if (currentIdx + 1 < quiz.questions.length) {
+      if (currentIdx + 1 < activeQuestions.length) {
         slideToQuestionIndex(currentIdx + 1);
       } else {
         finishQuiz(false);
@@ -1107,11 +1499,435 @@ function PlayQuizByCodeContent() {
     }
   };
 
-  const isQuestionAnswered = (q: QuizQuestion): boolean => {
-    if (q.type === 'PG') {
-      return pgAnswers[q.id] !== undefined;
+  // Menggunakan seluruh 24 Power-Up yang dibeli di halaman Shop (termasuk item langka)
+  const handleUseShopItem = async (item: ShopItem): Promise<boolean> => {
+    if (!currentQ || answerFeedback || usingShopItemId || !isLatihan) {
+      return false;
     }
-    return (essayAnswers[q.id] || '').trim().length > 0;
+
+    const ownedQty = Number(shopInventory[item.id]) || 0;
+    if (ownedQty <= 0) {
+      showToast(`Stok "${item.name}" habis.`, 'danger');
+      return false;
+    }
+
+    const getAvailableWrongPgIndices = (): number[] => {
+      const excluded = new Set<number>([
+        currentQ.correctOptionIndex,
+        ...(hiddenOptions[currentQ.id] || []),
+        ...(secondChanceWrongOptions[currentQ.id] || []),
+      ]);
+      const list = [0, 1, 2, 3].filter((i) => !excluded.has(i));
+      for (let i = list.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [list[i], list[j]] = [list[j], list[i]];
+      }
+      return list;
+    };
+
+    // Validasi awal sebelum mengurangi stok di database
+    if (
+      (item.id === 'assist_50_50_neon' || item.id === 'assist_eliminate_one') &&
+      currentQ.type === 'PG' &&
+      getAvailableWrongPgIndices().length === 0
+    ) {
+      showToast('Semua opsi salah pada soal ini sudah dihilangkan!', 'danger');
+      return false;
+    }
+    if (
+      item.id === 'assist_audience_poll' &&
+      audiencePollByQuestion[currentQ.id]
+    ) {
+      showToast('Teropong Mayoritas sudah aktif pada soal ini!', 'danger');
+      return false;
+    }
+    if (item.id === 'assist_typo_autofix' && typoAutoFixActive) {
+      showToast('Korektor Typo (Auto-Fix) sudah aktif!', 'danger');
+      return false;
+    }
+    if (item.id === 'boost_double_points_1q' && nextQuestionDoublePoints) {
+      showToast('Poin Bonus 2x (1 Soal) sudah aktif untuk soal ini!', 'danger');
+      return false;
+    }
+    if (item.id === 'boost_final_score_10' && finalScoreBonus10) {
+      showToast('Pengganda Skor Akhir (+10%) sudah aktif di sesi ini!', 'danger');
+      return false;
+    }
+    if (item.id === 'boost_streak_freeze' && shieldActive) {
+      showToast('Penyelamat Streak sudah aktif!', 'danger');
+      return false;
+    }
+    if (item.id === 'def_second_chance' && secondChanceActive) {
+      showToast('Kesempatan Kedua sudah aktif!', 'danger');
+      return false;
+    }
+    if (item.id === 'special_minigame_bypass' && !resolvedMiniGames[currentQ.id]) {
+      showToast('Soal ini tidak sedang memakai Mini-Game!', 'danger');
+      return false;
+    }
+    if (item.id === 'special_lucky_spin') {
+      const wheelPool = ALL_POWERUPS.filter(
+        (p) => !(quiz.latihanSettings?.bannedPowerUpIds || []).includes(p.id)
+      );
+      if (wheelPool.length === 0) {
+        showToast('Tidak ada Power-Up tersedia pada roda putar kuis ini!', 'danger');
+        return false;
+      }
+    }
+
+    setUsingShopItemId(item.id);
+    try {
+      const res = await apiClient.useShopItem(item.id);
+      if (res?.shopInventory) {
+        setShopInventory(res.shopInventory);
+      } else {
+        setShopInventory((prev) => {
+          const next = { ...prev };
+          const rem = (Number(next[item.id]) || 1) - 1;
+          if (rem <= 0) delete next[item.id];
+          else next[item.id] = rem;
+          return next;
+        });
+      }
+    } catch (err: unknown) {
+      showToast(
+        err instanceof Error ? err.message : 'Gagal menggunakan Power-Up Shop.',
+        'danger'
+      );
+      setUsingShopItemId(null);
+      return false;
+    } finally {
+      setUsingShopItemId(null);
+    }
+
+    switch (item.id) {
+      // 1. Bantuan Menjawab Soal
+      case 'assist_50_50_neon': {
+        if (currentQ.type === 'PG') {
+          const toHide = getAvailableWrongPgIndices().slice(0, 2);
+          setHiddenOptions((prev) => ({
+            ...prev,
+            [currentQ.id]: Array.from(
+              new Set([...(prev[currentQ.id] || []), ...toHide])
+            ),
+          }));
+          showToast(
+            `✂️ 50:50 Neon aktif! ${toHide.length} opsi jawaban salah dihilangkan.`
+          );
+        } else {
+          const kw = currentQ.referenceKeywords[0] || '';
+          setHintShown((prev) => ({
+            ...prev,
+            [currentQ.id]: `✂️ 50:50 Neon Esai: Kata kunci (${kw.length} huruf) diawali "${kw.slice(0, Math.ceil(kw.length / 2))}..."`,
+          }));
+          showToast('✂️ 50:50 Neon Esai: Separuh kata kunci ditampilkan!');
+        }
+        break;
+      }
+
+      case 'assist_hint_reveal': {
+        const hint =
+          currentQ.type === 'PG'
+            ? (() => {
+                const ansText =
+                  currentQ.options[currentQ.correctOptionIndex] || '';
+                const revealLen = Math.max(3, Math.ceil(ansText.length * 0.4));
+                return `💡 Petunjuk Cepat: Jawaban benar dimulai dengan "${ansText.slice(0, revealLen)}..." (${ansText.length} karakter)`;
+              })()
+            : `💡 Petunjuk Cepat (${currentQ.referenceKeywords.length} kata kunci): "${currentQ.referenceKeywords[0] || '-'}"`;
+        setHintShown((prev) => ({ ...prev, [currentQ.id]: hint }));
+        showToast('💡 Petunjuk Cepat ditampilkan di bawah soal!');
+        break;
+      }
+
+      case 'assist_eliminate_one': {
+        if (currentQ.type === 'PG') {
+          const toHide = getAvailableWrongPgIndices().slice(0, 1);
+          setHiddenOptions((prev) => ({
+            ...prev,
+            [currentQ.id]: Array.from(
+              new Set([...(prev[currentQ.id] || []), ...toHide])
+            ),
+          }));
+          showToast('🎯 Eliminasi 1 Opsi! 1 jawaban mengecoh dihilangkan.');
+        } else {
+          const kw = currentQ.referenceKeywords[0] || '';
+          setHintShown((prev) => ({
+            ...prev,
+            [currentQ.id]: `🎯 Petunjuk Ringkas: Kata kunci diawali "${kw.slice(0, 2)}..." (${kw.length} huruf)`,
+          }));
+          showToast('🎯 Petunjuk awal kata kunci ditampilkan!');
+        }
+        break;
+      }
+
+      case 'assist_instant_key': {
+        showToast('🔑 Kunci Jawaban Instan! Menjawab soal secara otomatis...');
+        if (currentQ.type === 'PG') {
+          handleSubmitLatihanAnswer(currentQ.correctOptionIndex);
+        } else {
+          const autoAnswer = currentQ.referenceKeywords.join(' ');
+          handleSubmitLatihanAnswer(undefined, autoAnswer);
+        }
+        break;
+      }
+
+      case 'assist_audience_poll': {
+        if (currentQ.type === 'PG') {
+          const excluded = new Set<number>([
+            ...(hiddenOptions[currentQ.id] || []),
+            ...(secondChanceWrongOptions[currentQ.id] || []),
+          ]);
+          const pollPcts = buildAudiencePollPercentages(
+            currentQ.correctOptionIndex,
+            excluded
+          );
+          setAudiencePollByQuestion((prev) => ({
+            ...prev,
+            [currentQ.id]: { options: pollPcts },
+          }));
+          showToast(
+            '📊 Teropong Mayoritas aktif! Lihat statistik pilihan pemain di bawah soal.'
+          );
+        } else {
+          const topKw = currentQ.referenceKeywords[0] || 'kata kunci utama';
+          setAudiencePollByQuestion((prev) => ({
+            ...prev,
+            [currentQ.id]: { topKeyword: topKw },
+          }));
+          showToast(
+            '📊 Teropong Mayoritas menampilkan kata kunci paling populer!'
+          );
+        }
+        break;
+      }
+
+      case 'assist_typo_autofix': {
+        setTypoAutoFixActive(true);
+        showToast(
+          '✍️ Korektor Typo (Auto-Fix) aktif! Toleransi salah ketik hingga 2 huruf pada soal Esai.'
+        );
+        break;
+      }
+
+      // 2. Manipulasi Waktu & Alur
+      case 'time_extra_30s': {
+        setSecondsLeft((prev) => prev + 30);
+        setMaxSecondsForBar((prev) => prev + 30);
+        showToast('⏱️ Ekstra Waktu +30 detik ditambahkan!');
+        break;
+      }
+
+      case 'time_freeze': {
+        setFreezeSecondsLeft((prev) => prev + 15);
+        showToast('❄️ Bekukan Waktu! Timer berhenti selama 15 detik penuh.');
+        break;
+      }
+
+      case 'flow_skip': {
+        showToast('⏭️ Lompati Soal! Melewati soal tanpa memutus Streak.');
+        if (currentIdx + 1 < activeQuestions.length) {
+          slideToQuestionIndex(currentIdx + 1);
+        } else {
+          void finishQuiz(false);
+        }
+        break;
+      }
+
+      case 'flow_reroll': {
+        if (currentIdx + 1 < activeQuestions.length) {
+          const remainingCount = activeQuestions.length - 1 - currentIdx;
+          const swapIdx =
+            currentIdx + 1 + Math.floor(Math.random() * remainingCount);
+          const nextQuestions = [...activeQuestions];
+          const swappedOut = nextQuestions[currentIdx];
+          nextQuestions[currentIdx] = nextQuestions[swapIdx];
+          nextQuestions[swapIdx] = swappedOut;
+          setSessionQuestions(nextQuestions);
+          questionShownAtRef.current = Date.now();
+          if (quiz.latihanSettings?.timeMode === 'per_question') {
+            const newQSec = Number(nextQuestions[currentIdx]?.timeLimitSeconds);
+            const fallbackSec =
+              Number(quiz.latihanSettings?.defaultQuestionSeconds) || 30;
+            const dur =
+              Number.isFinite(newQSec) && newQSec >= 5 ? newQSec : fallbackSec;
+            setSecondsLeft(dur);
+            setMaxSecondsForBar(dur);
+          }
+          showToast('🔀 Tukar Soal! Soal diganti dengan soal lain di kuis ini.');
+        } else {
+          // Soal terakhir: reset timer, hapus blokir pilihan, dan acak ulang mini-game
+          const dur = getQuestionDurationSeconds(currentIdx);
+          setSecondsLeft(dur);
+          setMaxSecondsForBar(dur);
+          questionShownAtRef.current = Date.now();
+          setHiddenOptions((prev) => ({ ...prev, [currentQ.id]: [] }));
+          setSecondChanceWrongOptions((prev) => ({ ...prev, [currentQ.id]: [] }));
+          if (lobbyMiniGamesEnabled) {
+            const disabledIds = quiz.latihanSettings?.disabledMiniGameIds || [];
+            const currentMg = resolvedMiniGames[currentQ.id];
+            const candidates = ALL_MINIGAMES.filter(
+              (mg) =>
+                mg.targetType.toUpperCase() === currentQ.type.toUpperCase() &&
+                !disabledIds.includes(mg.id) &&
+                mg.id !== currentMg
+            );
+            if (candidates.length > 0) {
+              const nextMg =
+                candidates[Math.floor(Math.random() * candidates.length)];
+              setResolvedMiniGames((prev) => ({
+                ...prev,
+                [currentQ.id]: nextMg.id,
+              }));
+            }
+          }
+          showToast(
+            '🔀 Tukar Tantangan! Timer & mini-game soal terakhir disegarkan ulang!'
+          );
+        }
+        break;
+      }
+
+      case 'time_slow_mo': {
+        setSlowMoQuestionsLeft((prev) => prev + 2);
+        showToast(
+          '⏳ Mode Santai (Slow-Mo) aktif! Laju waktu melambat 50% untuk 2 soal.'
+        );
+        break;
+      }
+
+      // 3. Pengganda Skor & Poin
+      case 'boost_double_coins': {
+        setDoubleCoinsSecLeft(180);
+        showToast(
+          '🪙 Koin Ganda (2x Coins) aktif selama 3 menit! Selesaikan kuis untuk klaim 2x Koin.'
+        );
+        break;
+      }
+
+      case 'boost_double_points_1q': {
+        setNextQuestionDoublePoints(true);
+        showToast(
+          '⚡ Poin Bonus 2x aktif! Jawaban benar pada soal ini akan mendapat 2x poin.'
+        );
+        break;
+      }
+
+      case 'boost_final_score_10': {
+        setFinalScoreBonus10(true);
+        showToast(
+          '📈 Pengganda Skor Akhir (+10%) aktif! Total poin & nilai akhir akan ditambah +10%.'
+        );
+        break;
+      }
+
+      case 'boost_streak_freeze': {
+        setShieldActive(true);
+        showToast(
+          '🔥 Penyelamat Streak aktif! Combo streak tetap aman jika 1x salah menjawab.'
+        );
+        break;
+      }
+
+      case 'boost_overdrive_streak': {
+        setOverdriveQuestionsLeft((prev) => prev + 3);
+        setCorrectStreak((prev) => Math.max(prev, 3));
+        showToast(
+          '🚀 Pemicu Overdrive aktif! Streak menyala maksimal & +50% poin untuk 3 soal!'
+        );
+        break;
+      }
+
+      case 'boost_speed_rush': {
+        setSpeedRushQuestionsLeft((prev) => prev + 3);
+        questionShownAtRef.current = Date.now();
+        showToast(
+          '🏎️ Speed Rush aktif (3 soal)! Jawab benar di bawah 5 detik untuk +150 Poin ekstra!'
+        );
+        break;
+      }
+
+      // 4. Pertahanan & Kesempatan Kedua
+      case 'def_point_shield': {
+        setPointShieldCharges((prev) => prev + 1);
+        showToast(
+          '🛡️ Perisai Poin aktif! Melindungi skormu dari pengurangan poin penalti.'
+        );
+        break;
+      }
+
+      case 'def_second_chance': {
+        setSecondChanceActive(true);
+        showToast(
+          '🔄 Kesempatan Kedua aktif! Kamu bisa langsung mencoba ulang jika salah menjawab.'
+        );
+        break;
+      }
+
+      case 'def_anti_penalty': {
+        const refunded = totalPenaltyLostRef.current;
+        totalPenaltyLostRef.current = 0;
+        if (refunded > 0) {
+          setEarnedPoints((prev) => prev + refunded);
+        }
+        setSecondsLeft((prev) => prev + 10);
+        setMaxSecondsForBar((prev) => prev + 10);
+        setAntiPenaltyCharges((prev) => prev + 1);
+        showToast(
+          refunded > 0
+            ? `🧪 Penawar Racun aktif! +${refunded} poin penalti dipulihkan, +10s waktu & 1x kebal penalti!`
+            : '🧪 Penawar Racun aktif! +10s waktu dipulihkan & kebal 1x penalti berikutnya!'
+        );
+        break;
+      }
+
+      case 'def_extra_heart': {
+        setExtraHearts((prev) => prev + 1);
+        showToast(
+          '❤️ Nyawa Ekstra (+1)! Otomatis menyelamatkanmu dari salah jawab atau waktu habis.'
+        );
+        break;
+      }
+
+      // 5. Spesial Arena & Mini-Game (Khusus Quiz Latihan)
+      case 'special_minigame_bypass': {
+        setResolvedMiniGames((prev) => ({
+          ...prev,
+          [currentQ.id]: null,
+        }));
+        setSecondsLeft((prev) => prev + 5);
+        setMaxSecondsForBar((prev) => prev + 5);
+        showToast(
+          '🎮 Mode Fokus aktif! Mini-game dilewati ke tampilan 2D bersih (+5 detik).'
+        );
+        break;
+      }
+
+      case 'special_lucky_spin': {
+        setWheelReason('✨ Putar Roda Instan (Lucky Wheel dari Tas Shop)!');
+        setPendingNextAfterWheel(false);
+        setWheelOpen(true);
+        showToast('✨ Lucky Wheel aktif! Putar roda Power-Up sekarang juga!');
+        break;
+      }
+
+      case 'special_mega_combo': {
+        setPointMultiplier(3);
+        setMultiplierSecLeft(30);
+        setAntiDisruptShieldActive(true);
+        showToast(
+          '👑 Poin Mega 3x aktif selama 30 detik + Kebal Penalti Mini-Game sepanjang sesi!'
+        );
+        break;
+      }
+
+      default: {
+        showToast(`✨ Power-Up "${item.name}" berhasil diaktifkan!`);
+        break;
+      }
+    }
+
+    return true;
   };
 
   const allowedWheelPowerUps = ALL_POWERUPS.filter(
@@ -1125,28 +1941,37 @@ function PlayQuizByCodeContent() {
 
   const finalCorrectTotal = disqualifiedByFullscreen
     ? 0
-    : quiz.questions.reduce(
+    : activeQuestions.reduce(
         (acc, _, idx) => acc + getQuestionScoreRatio(idx),
         0
       );
-  const finalGrade = disqualifiedByFullscreen
+  const rawFinalGrade = disqualifiedByFullscreen
     ? 0
-    : Math.round(((finalCorrectTotal / quiz.questions.length) * 100) * 100) /
-      100;
+    : Math.round(
+        ((finalCorrectTotal / Math.max(1, activeQuestions.length)) * 100) * 100
+      ) / 100;
+  const finalScoreBonusApplied =
+    isLatihan && finalScoreBonus10 && !disqualifiedByFullscreen;
+  const finalGrade = finalScoreBonusApplied
+    ? Math.min(100, Math.round(rawFinalGrade * 1.1 * 100) / 100)
+    : rawFinalGrade;
+  const finalDisplayedPoints = finalScoreBonusApplied
+    ? Math.round(earnedPoints * 1.1)
+    : earnedPoints;
 
   const fullCorrectCount = disqualifiedByFullscreen
     ? 0
-    : quiz.questions.filter((_, idx) => getQuestionScoreRatio(idx) === 1)
+    : activeQuestions.filter((_, idx) => getQuestionScoreRatio(idx) === 1)
         .length;
   const partialCount = disqualifiedByFullscreen
     ? 0
-    : quiz.questions.filter((_, idx) => {
+    : activeQuestions.filter((_, idx) => {
         const ratio = getQuestionScoreRatio(idx);
         return ratio > 0 && ratio < 1;
       }).length;
   const wrongCount = Math.max(
     0,
-    quiz.questions.length - fullCorrectCount - partialCount
+    activeQuestions.length - fullCorrectCount - partialCount
   );
 
   const activeMiniGameId =
@@ -1302,10 +2127,23 @@ function PlayQuizByCodeContent() {
           quiz={quiz}
           currentQ={currentQ}
           currentIdx={currentIdx}
+          totalQuestionsCount={activeQuestions.length}
           slideState={slideState}
           secondsLeft={secondsLeft}
           timePercentage={timePercentage}
           freezeSecondsLeft={freezeSecondsLeft}
+          slowMoQuestionsLeft={slowMoQuestionsLeft}
+          doubleCoinsSecLeft={doubleCoinsSecLeft}
+          nextQuestionDoublePoints={nextQuestionDoublePoints}
+          finalScoreBonus10={finalScoreBonus10}
+          overdriveQuestionsLeft={overdriveQuestionsLeft}
+          speedRushQuestionsLeft={speedRushQuestionsLeft}
+          typoAutoFixActive={typoAutoFixActive}
+          pointShieldCharges={pointShieldCharges}
+          antiPenaltyCharges={antiPenaltyCharges}
+          extraHearts={extraHearts}
+          antiDisruptShieldActive={antiDisruptShieldActive}
+          audiencePoll={audiencePollByQuestion[currentQ.id] || null}
           correctStreak={correctStreak}
           shieldActive={shieldActive}
           secondChanceActive={secondChanceActive}
@@ -1320,6 +2158,8 @@ function PlayQuizByCodeContent() {
           currentWrongAttempts={currentWrongAttempts}
           essayValue={essayAnswers[currentQ.id] || ''}
           inventory={inventory}
+          shopInventory={shopInventory}
+          usingShopItemId={usingShopItemId}
           inventoryToast={inventoryToast}
           onExit={() =>
             router.push(isClassExamMode ? `/Class/${classId}` : '/Dashboard')
@@ -1334,6 +2174,7 @@ function PlayQuizByCodeContent() {
           onContinueAfterFeedback={handleContinueAfterFeedback}
           onPenaltyPoints={handleMiniGamePenalty}
           onActivateInventorySlot={handleActivateInventorySlot}
+          onUseShopItem={handleUseShopItem}
         />
       )}
 
@@ -1354,11 +2195,17 @@ function PlayQuizByCodeContent() {
           classGradePublished={classGradePublished}
           disqualifiedByFullscreen={disqualifiedByFullscreen}
           disqualificationReason={disqualificationReason}
-          earnedPoints={earnedPoints}
+          earnedPoints={finalDisplayedPoints}
           finalGrade={finalGrade}
           fullCorrectCount={fullCorrectCount}
           partialCount={partialCount}
           wrongCount={wrongCount}
+          finalScoreBonus10Applied={finalScoreBonusApplied}
+          coinsEarned={coinsEarned}
+          baseCoinsEarned={baseCoinsEarned}
+          pointBonusCoins={pointBonusCoins}
+          pointBonusApplied={pointBonusApplied}
+          doubleCoinsApplied={doubleCoinsApplied}
           onPlayAgain={handleStartQuiz}
           onBack={() =>
             router.push(isClassExamMode ? `/Class/${classId}` : '/Dashboard')

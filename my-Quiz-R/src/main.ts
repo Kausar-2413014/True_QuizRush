@@ -18,8 +18,18 @@ async function bootstrap() {
   }
   app.useStaticAssets(uploadsDir, { prefix: "/uploads/" });
 
+  const allowedOrigins = Array.from(
+    new Set(
+      [
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+        process.env.FRONTEND_URL,
+      ].filter((origin): origin is string => Boolean(origin && origin.trim())),
+    ),
+  );
+
   app.enableCors({
-    origin: "http://localhost:3000",
+    origin: allowedOrigins,
     credentials: true,
   });
 

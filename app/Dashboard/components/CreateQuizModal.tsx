@@ -4,6 +4,7 @@ import React, { useState, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { X, BookOpen, ClipboardCheck, Lock, ArrowRight } from 'lucide-react';
 import { UserData } from './UserProfileCard';
+import { SCHOOL_LEVEL_OPTIONS } from '@/app/lib/school-level';
 
 interface CreateQuizModalProps {
   isOpen: boolean;
@@ -185,16 +186,18 @@ export default function CreateQuizModal({
 
             <div>
               <label className="block text-xs font-bold text-gray-300 mb-1.5">
-                Jenjang Sekolah
+                Jenjang / Kategori
               </label>
               <select
                 value={schoolLevel}
                 onChange={(e) => setSchoolLevel(e.target.value)}
                 className="w-full px-4 py-3 bg-[#0b1026] border border-cyan-500/30 rounded-xl text-sm text-white focus:outline-none focus:border-cyan-400 transition-all"
               >
-                <option value="SD">SD</option>
-                <option value="SMP">SMP</option>
-                <option value="SMA">SMA</option>
+                {SCHOOL_LEVEL_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.description}
+                  </option>
+                ))}
               </select>
             </div>
           </div>

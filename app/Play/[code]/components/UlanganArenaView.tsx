@@ -13,6 +13,7 @@ import {
   Maximize2,
 } from 'lucide-react';
 import { CreatedQuizRecord, QuizQuestion } from '@/app/Createquiz/types';
+import { formatSchoolLevel } from '@/app/lib/school-level';
 
 interface UlanganArenaViewProps {
   quiz: CreatedQuizRecord;
@@ -202,7 +203,7 @@ export default function UlanganArenaView({
                   Ujian Resmi • CBT
                 </span>
                 <span className="text-xs text-gray-300 font-semibold">
-                  {quiz.subject} • Jenjang {quiz.schoolLevel}
+                  {quiz.subject} • Jenjang {formatSchoolLevel(quiz.schoolLevel)}
                 </span>
               </div>
               <h1 className="text-base sm:text-lg font-extrabold text-white truncate">
@@ -377,14 +378,27 @@ export default function UlanganArenaView({
               )}
 
               {currentIdx + 1 < quiz.questions.length ? (
-                <button
-                  type="button"
-                  onClick={() => onNavigateQuestion(currentIdx + 1)}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-blue-600/30 hover:bg-blue-600/45 border border-blue-400/60 text-blue-100 text-xs sm:text-sm font-extrabold cursor-pointer"
-                >
-                  <span>Soal Selanjutnya</span>
-                  <ChevronRight className="w-4 h-4" />
-                </button>
+                (() => {
+                  const allowSkip =
+                    quiz.ulanganSettings?.allowSkipQuestion !== false;
+                  const nextDisabled = !allowSkip && !isQuestionAnswered(currentQ);
+                  return (
+                    <button
+                      type="button"
+                      disabled={nextDisabled}
+                      title={
+                        nextDisabled
+                          ? 'Jawab soal ini terlebih dahulu (mode tidak boleh melewati soal)'
+                          : 'Lanjut ke soal berikutnya'
+                      }
+                      onClick={() => onNavigateQuestion(currentIdx + 1)}
+                      className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-blue-600/30 hover:bg-blue-600/45 border border-blue-400/60 text-blue-100 text-xs sm:text-sm font-extrabold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                    >
+                      <span>Soal Selanjutnya</span>
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  );
+                })()
               ) : (
                 <button
                   type="button"
@@ -417,12 +431,23 @@ export default function UlanganArenaView({
                   const isCurrent = idx === currentIdx;
                   const isDoubtful = Boolean(doubtfulIds[qItem.id]);
                   const isFilled = isQuestionAnswered(qItem);
+                  const allowSkip =
+                    quiz.ulanganSettings?.allowSkipQuestion !== false;
+                  const isJumpLocked =
+                    !allowSkip &&
+                    idx > currentIdx &&
+                    quiz.questions
+                      .slice(0, idx)
+                      .some((prevQ) => !isQuestionAnswered(prevQ));
 
                   let tileStyle =
                     'bg-transparent border-white/20 text-gray-300 hover:border-white/50 hover:bg-white/5';
                   if (isCurrent) {
                     tileStyle =
                       'bg-blue-600 border-blue-300 text-white shadow-[0_0_16px_rgba(37,99,235,0.6)]';
+                  } else if (isJumpLocked) {
+                    tileStyle =
+                      'bg-[#0b0920]/60 border-white/10 text-gray-600 opacity-50 cursor-not-allowed';
                   } else if (isDoubtful) {
                     tileStyle =
                       'bg-amber-400/25 border-amber-400 text-amber-200 hover:bg-amber-400/35';
@@ -435,17 +460,22 @@ export default function UlanganArenaView({
                     <button
                       key={qItem.id}
                       type="button"
+                      disabled={isJumpLocked}
                       onClick={() => onNavigateQuestion(idx)}
                       title={`Soal ${idx + 1} — ${
                         isCurrent
                           ? 'Sedang Dibuka'
+                          : isJumpLocked
+                          ? 'Terkunci (Jawab soal sebelumnya terlebih dahulu)'
                           : isDoubtful
                           ? 'Ragu-ragu'
                           : isFilled
                           ? 'Sudah Diisi'
                           : 'Belum Diisi'
                       }`}
-                      className={`h-11 rounded-xl border text-xs sm:text-sm font-extrabold flex items-center justify-center transition-all cursor-pointer tabular-nums ${tileStyle}`}
+                      className={`h-11 rounded-xl border text-xs sm:text-sm font-extrabold flex items-center justify-center transition-all tabular-nums ${
+                        isJumpLocked ? '' : 'cursor-pointer'
+                      } ${tileStyle}`}
                     >
                       {idx + 1}
                     </button>

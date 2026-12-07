@@ -15,12 +15,9 @@ export class UsersService {
         id: true,
         username: true,
         name: true,
-        email: true,
         role: true,
         schoolLevel: true,
-        coins: true,
         createdAt: true,
-        updatedAt: true,
       },
     });
   }

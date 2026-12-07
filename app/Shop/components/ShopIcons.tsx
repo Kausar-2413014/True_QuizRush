@@ -1,11 +1,11 @@
 import React from 'react';
 import {
   Clock,
-  CloudFog,
   Coins,
-  Dices,
+  Crown,
   Filter,
   Flame,
+  Gamepad2,
   Gauge,
   Heart,
   Hourglass,
@@ -15,11 +15,11 @@ import {
   RotateCcw,
   Scissors,
   Shield,
-  ShieldAlert,
   ShieldCheck,
   Shuffle,
   SkipForward,
   Snowflake,
+  Sparkles,
   SpellCheck2,
   TrendingUp,
   Users,
@@ -102,12 +102,12 @@ export function renderPowerUpIcon(
       return <ShieldCheck className={className} />;
     case 'heart':
       return <Heart className={className} />;
-    case 'cloud_fog':
-      return <CloudFog className={className} />;
-    case 'dices':
-      return <Dices className={className} />;
-    case 'shield_alert':
-      return <ShieldAlert className={className} />;
+    case 'gamepad':
+      return <Gamepad2 className={className} />;
+    case 'sparkles':
+      return <Sparkles className={className} />;
+    case 'crown':
+      return <Crown className={className} />;
     default:
       return <Zap className={className} />;
   }

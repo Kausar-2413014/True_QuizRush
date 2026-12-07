@@ -16,40 +16,49 @@ exports.AchievementsController = void 0;
 const common_1 = require("@nestjs/common");
 const jwt_auth_guard_1 = require("../auth/jwt-auth.guard");
 const achievements_service_1 = require("./achievements.service");
+const achievement_dto_1 = require("./dto/achievement.dto");
 let AchievementsController = class AchievementsController {
     achievementsService;
     constructor(achievementsService) {
         this.achievementsService = achievementsService;
     }
-    async getAchievements(username) {
-        return this.achievementsService.getAchievements(username);
+    async getAchievements(username, req) {
+        if (req.user.username !== username) {
+            throw new common_1.ForbiddenException('Anda hanya dapat mengakses pencapaian akun sendiri.');
+        }
+        return this.achievementsService.getAchievements(req.user.username);
     }
-    async claimDailyReward(username) {
-        return this.achievementsService.claimDailyReward(username);
+    async claimDailyReward(username, req) {
+        if (req.user.username !== username) {
+            throw new common_1.ForbiddenException('Anda hanya dapat mengklaim hadiah untuk akun sendiri.');
+        }
+        return this.achievementsService.claimDailyReward(req.user.username);
     }
     async trackEvent(req, body) {
         return this.achievementsService.trackEvent(req.user.username, body.event, body.refId);
     }
     async claimChallenge(req, body) {
-        return this.achievementsService.claimChallenge(req.user.username, body.challengeId, body.xpReward, body.coinReward);
+        return this.achievementsService.claimChallenge(req.user.username, body.challengeId);
     }
     async redeemItem(req, body) {
-        return this.achievementsService.redeemItem(req.user.username, body.itemId, body.itemName, body.cost);
+        return this.achievementsService.redeemItem(req.user.username, body.itemId);
     }
 };
 exports.AchievementsController = AchievementsController;
 __decorate([
     (0, common_1.Get)(':username'),
     __param(0, (0, common_1.Param)('username')),
+    __param(1, (0, common_1.Request)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String]),
+    __metadata("design:paramtypes", [String, Object]),
     __metadata("design:returntype", Promise)
 ], AchievementsController.prototype, "getAchievements", null);
 __decorate([
     (0, common_1.Post)(':username/daily-claim'),
     __param(0, (0, common_1.Param)('username')),
+    __param(1, (0, common_1.Request)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String]),
+    __metadata("design:paramtypes", [String, Object]),
     __metadata("design:returntype", Promise)
 ], AchievementsController.prototype, "claimDailyReward", null);
 __decorate([
@@ -57,7 +66,7 @@ __decorate([
     __param(0, (0, common_1.Request)()),
     __param(1, (0, common_1.Body)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object, Object]),
+    __metadata("design:paramtypes", [Object, achievement_dto_1.TrackEventDto]),
     __metadata("design:returntype", Promise)
 ], AchievementsController.prototype, "trackEvent", null);
 __decorate([
@@ -65,7 +74,7 @@ __decorate([
     __param(0, (0, common_1.Request)()),
     __param(1, (0, common_1.Body)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object, Object]),
+    __metadata("design:paramtypes", [Object, achievement_dto_1.ClaimChallengeDto]),
     __metadata("design:returntype", Promise)
 ], AchievementsController.prototype, "claimChallenge", null);
 __decorate([
@@ -73,7 +82,7 @@ __decorate([
     __param(0, (0, common_1.Request)()),
     __param(1, (0, common_1.Body)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object, Object]),
+    __metadata("design:paramtypes", [Object, achievement_dto_1.RedeemItemDto]),
     __metadata("design:returntype", Promise)
 ], AchievementsController.prototype, "redeemItem", null);
 exports.AchievementsController = AchievementsController = __decorate([

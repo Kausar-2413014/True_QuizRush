@@ -5,11 +5,13 @@ import {
   AlertTriangle,
   Award,
   CheckCircle2,
+  Coins,
   Crown,
   EyeOff,
   Home,
   RotateCcw,
   Sparkles,
+  TrendingUp,
   Trophy,
   XCircle,
 } from 'lucide-react';
@@ -28,6 +30,12 @@ interface QuizFinishedViewProps {
   fullCorrectCount: number;
   partialCount: number;
   wrongCount: number;
+  finalScoreBonus10Applied?: boolean;
+  coinsEarned?: number;
+  baseCoinsEarned?: number;
+  pointBonusCoins?: number;
+  pointBonusApplied?: boolean;
+  doubleCoinsApplied?: boolean;
   onPlayAgain: () => void;
   onBack: () => void;
 }
@@ -115,6 +123,12 @@ export default function QuizFinishedView({
   fullCorrectCount,
   partialCount,
   wrongCount,
+  finalScoreBonus10Applied = false,
+  coinsEarned = 0,
+  baseCoinsEarned = 0,
+  pointBonusCoins = 0,
+  pointBonusApplied = false,
+  doubleCoinsApplied = false,
   onPlayAgain,
   onBack,
 }: QuizFinishedViewProps) {
@@ -302,9 +316,64 @@ export default function QuizFinishedView({
                     duration={1000}
                   />
                 </div>
+                {finalScoreBonus10Applied && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/45 text-[10px] font-extrabold text-emerald-200">
+                    <TrendingUp className="w-3 h-3" /> Bonus +10% Skor Akhir Aktif
+                  </span>
+                )}
               </div>
               <div className="w-11 h-11 rounded-2xl bg-emerald-500/15 border border-emerald-400/40 flex items-center justify-center text-emerald-300 shrink-0">
                 <Award className="w-5 h-5" />
+              </div>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-[#ffb800]/12 border-2 border-[#ffb800]/45 space-y-2 shadow-[0_0_24px_rgba(255,184,0,0.14)]">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-200/85 flex items-center gap-1.5">
+                  <Coins className="w-3.5 h-3.5 text-amber-400" />
+                  Reward Koin Latihan
+                </span>
+                <div className="flex items-center gap-1.5">
+                  {doubleCoinsApplied && (
+                    <span className="px-2 py-0.5 rounded-full bg-amber-400 text-[#0b1026] text-[10px] font-black">
+                      2x KOIN
+                    </span>
+                  )}
+                  {pointBonusApplied && (
+                    <span className="px-2 py-0.5 rounded-full bg-cyan-400/20 border border-cyan-300/60 text-cyan-200 text-[10px] font-black">
+                      +10% POIN &gt; 3000
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <div className="text-2xl sm:text-3xl font-black text-[#ffcf40] tabular-nums">
+                +<RollingCounter from={0} to={coinsEarned} suffix=" Koin" duration={1000} />
+              </div>
+
+              <div className="text-[11px] text-amber-100/80 leading-relaxed space-y-0.5">
+                {coinsEarned > 0 ? (
+                  <>
+                    <p>
+                      Dasar Nilai ({Math.round(finalGrade)}/100):{' '}
+                      <strong className="text-white">
+                        +{(baseCoinsEarned || Math.round(finalGrade * 10)).toLocaleString('id-ID')} Koin
+                      </strong>
+                      {doubleCoinsApplied && (
+                        <span className="text-amber-300"> × 2 (Koin Ganda)</span>
+                      )}
+                    </p>
+                    {pointBonusApplied && (
+                      <p className="text-cyan-200 font-semibold">
+                        Bonus Poin &gt; 3.000 (+10%): +{pointBonusCoins.toLocaleString('id-ID')} Koin
+                      </p>
+                    )}
+                  </>
+                ) : (
+                  <p className="text-gray-300">
+                    Nilai 0 = 0 Koin. Raih Nilai 100 untuk 1.000 Koin (+10% jika Poin &gt; 3.000)!
+                  </p>
+                )}
               </div>
             </div>
           </div>

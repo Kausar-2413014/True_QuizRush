@@ -9,12 +9,32 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { PrismaService } from '../prisma/prisma.service';
 import {
+  AddClassCommentDto,
   CreateClassDto,
   GradeSubmissionDto,
   PrivateCommentDto,
   SubmitQuizUlanganDto,
   UpdateClassContentDto,
 } from './dto/class.dto';
+
+export interface ClassCommentRecord {
+  id: string;
+  authorUsername: string;
+  authorName: string;
+  authorRole: string;
+  message: string;
+  createdAt: string;
+}
+
+export interface PrivateCommentRecord {
+  id: string;
+  studentUsername: string;
+  senderUsername: string;
+  senderName: string;
+  senderRole: string;
+  message: string;
+  createdAt: string;
+}
 
 export interface ClassAuthUser {
   username: string;
@@ -121,6 +141,33 @@ export class ClassesService {
     };
   }
 
+  private async assertClassMember(classId: string, username: string) {
+    const cls = await this.prisma.class.findUnique({
+      where: { id: classId },
+      select: {
+        id: true,
+        teacherUsername: true,
+        students: {
+          where: { studentUsername: username },
+          select: { id: true },
+        },
+      },
+    });
+
+    if (!cls) {
+      throw new NotFoundException('Kelas tidak ditemukan');
+    }
+
+    const isTeacher = cls.teacherUsername === username;
+    const isEnrolled = cls.students.length > 0;
+
+    if (!isTeacher && !isEnrolled) {
+      throw new ForbiddenException('Anda bukan anggota kelas ini.');
+    }
+
+    return { cls, isTeacher };
+  }
+
   private formatContent(
     content: Prisma.ClassContentGetPayload<{
       include: {
@@ -129,45 +176,74 @@ export class ClassesService {
         class: { select: { teacherUsername: true; teacherName: true } };
       };
     }>,
+    viewer?: { username: string; isTeacher: boolean },
   ) {
     const { dueDate, dueTime } = this.formatDueDateParts(content.dueDate);
     const attachments = (content.teacherFiles || []).map((f) =>
       this.deserializeAttachment(f),
     );
 
-    const submissions = (content.submissions || []).map((sub) => ({
+    const visibleRawSubmissions =
+      viewer && !viewer.isTeacher
+        ? (content.submissions || []).filter(
+            (sub) => sub.studentUsername === viewer.username,
+          )
+        : content.submissions || [];
+
+    const hideUnpublishedExamGrade =
+      Boolean(viewer && !viewer.isTeacher) &&
+      content.type === 'Ulangan' &&
+      Boolean(content.linkedQuizCode) &&
+      !content.publishGradeImmediately;
+
+    const submissions = visibleRawSubmissions.map((sub) => ({
       studentUsername: sub.studentUsername,
       studentName: sub.studentName,
       files: (sub.files || []).map((f) => this.deserializeAttachment(f)),
+      note: sub.note ?? undefined,
       submittedAt: sub.submittedAt.toISOString(),
+      isLate: Boolean(content.dueDate && sub.submittedAt > content.dueDate),
       status: sub.status as 'submitted' | 'accepted' | 'returned' | 'unsubmitted',
       essayAnswers:
         (sub.essayAnswers as Record<string, string> | null) ?? undefined,
-      grade: sub.grade ?? undefined,
+      grade: hideUnpublishedExamGrade ? undefined : (sub.grade ?? undefined),
       feedback: sub.gradeComment ?? undefined,
       privateComment: sub.privateComment ?? undefined,
-      quizResult: sub.quizCode
-        ? {
-            quizCode: sub.quizCode,
-            quizTitle: sub.quizTitle || content.title,
-            correctCount: sub.correctCount ?? 0,
-            totalQuestions: sub.totalQuestions ?? 0,
-            score: sub.grade ?? 0,
-          }
-        : undefined,
+      quizResult:
+        sub.quizCode && !hideUnpublishedExamGrade
+          ? {
+              quizCode: sub.quizCode,
+              quizTitle: sub.quizTitle || content.title,
+              correctCount: sub.correctCount ?? 0,
+              totalQuestions: sub.totalQuestions ?? 0,
+              score: sub.grade ?? 0,
+            }
+          : undefined,
     }));
 
-    const privateComments = (content.submissions || [])
-      .filter((sub) => Boolean(sub.privateComment))
-      .map((sub) => ({
-        id: `pc_${sub.id}`,
-        studentUsername: sub.studentUsername,
-        senderUsername: sub.studentUsername,
-        senderName: sub.studentName,
-        senderRole: 'Student',
-        message: sub.privateComment || '',
-        createdAt: sub.submittedAt.toISOString(),
-      }));
+    const classComments = Array.isArray(content.classComments)
+      ? (content.classComments as unknown as ClassCommentRecord[])
+      : [];
+
+    const privateComments = visibleRawSubmissions.flatMap((sub) => {
+      if (Array.isArray(sub.privateComments) && sub.privateComments.length > 0) {
+        return sub.privateComments as unknown as PrivateCommentRecord[];
+      }
+      if (sub.privateComment) {
+        return [
+          {
+            id: `pc_${sub.id}`,
+            studentUsername: sub.studentUsername,
+            senderUsername: sub.studentUsername,
+            senderName: sub.studentName,
+            senderRole: 'Student',
+            message: sub.privateComment,
+            createdAt: sub.submittedAt.toISOString(),
+          },
+        ];
+      }
+      return [];
+    });
 
     return {
       id: content.id,
@@ -184,7 +260,7 @@ export class ClassesService {
       linkUrl: content.linkUrl ?? undefined,
       attachments,
       submissions,
-      classComments: [],
+      classComments,
       privateComments,
       linkedQuizCode: content.linkedQuizCode ?? undefined,
       linkedQuizTitle: content.linkedQuiz?.title ?? undefined,
@@ -192,7 +268,11 @@ export class ClassesService {
     };
   }
 
-  private async getFormattedContentById(classId: string, contentId: string) {
+  private async getFormattedContentById(
+    classId: string,
+    contentId: string,
+    viewer?: { username: string; isTeacher: boolean },
+  ) {
     const content = await this.prisma.classContent.findFirst({
       where: { id: contentId, classId },
       include: {
@@ -206,7 +286,7 @@ export class ClassesService {
       throw new NotFoundException('Konten tidak ditemukan');
     }
 
-    return { raw: content, formatted: this.formatContent(content) };
+    return { raw: content, formatted: this.formatContent(content, viewer) };
   }
 
   async findAllForUser(username: string) {
@@ -336,7 +416,9 @@ export class ClassesService {
     };
   }
 
-  async getClassDetail(classId: string) {
+  async getClassDetail(classId: string, user: ClassAuthUser) {
+    const { isTeacher } = await this.assertClassMember(classId, user.username);
+
     const cls = await this.prisma.class.findUnique({
       where: { id: classId },
       include: {
@@ -363,6 +445,8 @@ export class ClassesService {
       throw new NotFoundException('Kelas tidak ditemukan');
     }
 
+    const viewer = { username: user.username, isTeacher };
+
     return {
       classItem: {
         id: cls.id,
@@ -376,7 +460,7 @@ export class ClassesService {
         students: cls.students.map((s) => s.studentUsername),
         createdAt: cls.createdAt.toISOString(),
       },
-      contents: cls.contents.map((c) => this.formatContent(c)),
+      contents: cls.contents.map((c) => this.formatContent(c, viewer)),
       enrolledStudents: cls.students.map((s) => ({
         username: s.student.username,
         name: s.student.name,
@@ -389,21 +473,25 @@ export class ClassesService {
     classId: string,
     body: Record<string, any>,
     files: Express.Multer.File[],
+    user: ClassAuthUser,
   ) {
     this.ensureUploadDir();
-    const cls = await this.prisma.class.findUnique({
-      where: { id: classId },
-      select: { id: true },
-    });
-    if (!cls) {
-      throw new NotFoundException('Kelas tidak ditemukan');
-    }
+    const { isTeacher } = await this.assertClassMember(classId, user.username);
 
     if ((files?.length || 0) > MAX_FILES) {
       throw new BadRequestException(`Maksimal ${MAX_FILES} file lampiran.`);
     }
 
-    const type = String(body.type || 'Materi');
+    const rawType = String(body.type || 'Materi');
+    const allowedTypes = ['Materi', 'Tugas', 'Ulangan', 'Pengumuman'];
+    const type = allowedTypes.includes(rawType) ? rawType : 'Materi';
+
+    if (!isTeacher && type !== 'Pengumuman') {
+      throw new ForbiddenException(
+        'Hanya pengajar kelas yang dapat membuat Materi, Tugas, atau Ulangan.',
+      );
+    }
+
     const rawTitle = String(body.title || '').trim();
     const title = type === 'Pengumuman' ? 'Pengumuman' : rawTitle;
     if (!title) {
@@ -465,7 +553,7 @@ export class ClassesService {
 
     return {
       message: `${type} berhasil diposting!`,
-      item: this.formatContent(created),
+      item: this.formatContent(created, { username: user.username, isTeacher }),
     };
   }
 
@@ -596,7 +684,13 @@ export class ClassesService {
     user: ClassAuthUser,
   ) {
     this.ensureUploadDir();
-    const { raw } = await this.getFormattedContentById(classId, contentId);
+    const { isTeacher } = await this.assertClassMember(classId, user.username);
+    if (isTeacher) {
+      throw new ForbiddenException('Pengajar tidak dapat mengumpulkan tugas di kelas sendiri.');
+    }
+
+    const viewer = { username: user.username, isTeacher: false };
+    const { raw } = await this.getFormattedContentById(classId, contentId, viewer);
 
     const existingSub = raw.submissions.find(
       (s) => s.studentUsername === user.username,
@@ -630,8 +724,15 @@ export class ClassesService {
       keptFiles = body.keepFiles;
     }
 
+    const existingAllowedUrls = new Set(
+      (existingSub?.files || []).map((f) => this.deserializeAttachment(f).url),
+    );
+    const sanitizedKeptFiles = keptFiles.filter(
+      (f) => f && typeof f.url === 'string' && existingAllowedUrls.has(f.url),
+    );
+
     const newlyUploaded = this.mapFilesToAttachments(files);
-    const finalFiles = [...keptFiles, ...newlyUploaded];
+    const finalFiles = [...sanitizedKeptFiles, ...newlyUploaded];
 
     if (finalFiles.length === 0) {
       throw new BadRequestException(
@@ -654,7 +755,15 @@ export class ClassesService {
       essayAnswers = body.essayAnswers;
     }
 
+    const dbUser = await this.prisma.user.findUnique({
+      where: { username: user.username },
+      select: { name: true },
+    });
+    const studentName = dbUser?.name || user.name;
+
     const serializedFiles = finalFiles.map((f) => this.serializeAttachment(f));
+    const note =
+      typeof body.note === 'string' ? body.note.trim() || null : undefined;
 
     await this.prisma.classSubmission.upsert({
       where: {
@@ -664,8 +773,9 @@ export class ClassesService {
         },
       },
       update: {
-        studentName: user.name,
+        studentName,
         files: serializedFiles,
+        ...(note !== undefined ? { note } : {}),
         submittedAt: new Date(),
         status: 'submitted',
         ...(essayAnswers !== undefined ? { essayAnswers } : {}),
@@ -673,15 +783,16 @@ export class ClassesService {
       create: {
         contentId,
         studentUsername: user.username,
-        studentName: user.name,
+        studentName,
         files: serializedFiles,
+        ...(note !== undefined ? { note } : {}),
         submittedAt: new Date(),
         status: 'submitted',
         ...(essayAnswers !== undefined ? { essayAnswers } : {}),
       },
     });
 
-    const { formatted } = await this.getFormattedContentById(classId, contentId);
+    const { formatted } = await this.getFormattedContentById(classId, contentId, viewer);
     return {
       message: isLate
         ? 'Tugas berhasil diserahkan (Terlambat).'
@@ -695,7 +806,9 @@ export class ClassesService {
     contentId: string,
     user: ClassAuthUser,
   ) {
-    const { raw } = await this.getFormattedContentById(classId, contentId);
+    const { isTeacher } = await this.assertClassMember(classId, user.username);
+    const viewer = { username: user.username, isTeacher };
+    const { raw } = await this.getFormattedContentById(classId, contentId, viewer);
 
     const existingSub = raw.submissions.find(
       (s) => s.studentUsername === user.username,
@@ -721,7 +834,7 @@ export class ClassesService {
       data: { status: 'unsubmitted' },
     });
 
-    const { formatted } = await this.getFormattedContentById(classId, contentId);
+    const { formatted } = await this.getFormattedContentById(classId, contentId, viewer);
     return {
       message: 'Pengiriman tugas berhasil dibatalkan.',
       item: formatted,
@@ -734,7 +847,13 @@ export class ClassesService {
     dto: SubmitQuizUlanganDto,
     user: ClassAuthUser,
   ) {
-    const { raw } = await this.getFormattedContentById(classId, contentId);
+    const { isTeacher } = await this.assertClassMember(classId, user.username);
+    if (isTeacher) {
+      throw new ForbiddenException('Pengajar tidak dapat mengumpulkan ulangan sebagai siswa.');
+    }
+
+    const viewer = { username: user.username, isTeacher: false };
+    const { raw } = await this.getFormattedContentById(classId, contentId, viewer);
 
     const existingSub = raw.submissions.find(
       (s) => s.studentUsername === user.username,
@@ -750,6 +869,17 @@ export class ClassesService {
       throw new BadRequestException('Waktu tenggat ulangan sudah berakhir.');
     }
 
+    const dbUser = await this.prisma.user.findUnique({
+      where: { username: user.username },
+      select: { name: true },
+    });
+    const studentName = dbUser?.name || user.name;
+
+    const totalQuestions = Math.max(0, Number(dto.totalQuestions) || 0);
+    const correctCount = Math.max(
+      0,
+      Math.min(totalQuestions, Number(dto.correctCount) || 0),
+    );
     const numericScore = Math.max(0, Math.min(100, Number(dto.grade) || 0));
 
     await this.prisma.classSubmission.upsert({
@@ -760,34 +890,34 @@ export class ClassesService {
         },
       },
       update: {
-        studentName: user.name,
+        studentName,
         files: [],
         submittedAt: new Date(),
         status: 'accepted',
         grade: numericScore,
         quizCode: dto.quizCode || raw.linkedQuizCode || null,
         quizTitle: dto.quizTitle || raw.linkedQuiz?.title || raw.title,
-        correctCount: dto.correctCount,
-        totalQuestions: dto.totalQuestions,
+        correctCount,
+        totalQuestions,
         ...(dto.essayAnswers ? { essayAnswers: dto.essayAnswers } : {}),
       },
       create: {
         contentId,
         studentUsername: user.username,
-        studentName: user.name,
+        studentName,
         files: [],
         submittedAt: new Date(),
         status: 'accepted',
         grade: numericScore,
         quizCode: dto.quizCode || raw.linkedQuizCode || null,
         quizTitle: dto.quizTitle || raw.linkedQuiz?.title || raw.title,
-        correctCount: dto.correctCount,
-        totalQuestions: dto.totalQuestions,
+        correctCount,
+        totalQuestions,
         ...(dto.essayAnswers ? { essayAnswers: dto.essayAnswers } : {}),
       },
     });
 
-    const { formatted } = await this.getFormattedContentById(classId, contentId);
+    const { formatted } = await this.getFormattedContentById(classId, contentId, viewer);
     return {
       message: 'Hasil Quiz Ulangan berhasil direkam ke sistem penilaian.',
       item: formatted,
@@ -800,7 +930,8 @@ export class ClassesService {
     dto: GradeSubmissionDto,
     user: ClassAuthUser,
   ) {
-    const { raw } = await this.getFormattedContentById(classId, contentId);
+    const viewer = { username: user.username, isTeacher: true };
+    const { raw } = await this.getFormattedContentById(classId, contentId, viewer);
 
     if (raw.class.teacherUsername !== user.username) {
       throw new ForbiddenException('Hanya pengajar kelas yang dapat menilai tugas.');
@@ -831,7 +962,7 @@ export class ClassesService {
       },
     });
 
-    const { formatted } = await this.getFormattedContentById(classId, contentId);
+    const { formatted } = await this.getFormattedContentById(classId, contentId, viewer);
     return {
       message:
         dto.status === 'accepted'
@@ -847,11 +978,57 @@ export class ClassesService {
     dto: PrivateCommentDto,
     user: ClassAuthUser,
   ) {
-    const { raw } = await this.getFormattedContentById(classId, contentId);
+    const { isTeacher } = await this.assertClassMember(classId, user.username);
+    if (!isTeacher && dto.studentUsername !== user.username) {
+      throw new ForbiddenException(
+        'Anda hanya dapat mengirim komentar pribadi pada thread Anda sendiri.',
+      );
+    }
+
+    const viewer = { username: user.username, isTeacher };
+    const { raw } = await this.getFormattedContentById(classId, contentId, viewer);
 
     const existingSub = raw.submissions.find(
       (s) => s.studentUsername === dto.studentUsername,
     );
+
+    const dbSender = await this.prisma.user.findUnique({
+      where: { username: user.username },
+      select: { name: true },
+    });
+    const senderName = dbSender?.name || user.name;
+
+    const cleanMessage = dto.message.trim();
+    const newComment: PrivateCommentRecord = {
+      id: `pc_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      studentUsername: dto.studentUsername,
+      senderUsername: user.username,
+      senderName,
+      senderRole: user.role,
+      message: cleanMessage,
+      createdAt: new Date().toISOString(),
+    };
+
+    const existingThread: PrivateCommentRecord[] = existingSub
+      ? Array.isArray(existingSub.privateComments) &&
+        existingSub.privateComments.length > 0
+        ? (existingSub.privateComments as unknown as PrivateCommentRecord[])
+        : existingSub.privateComment
+          ? [
+              {
+                id: `pc_${existingSub.id}`,
+                studentUsername: existingSub.studentUsername,
+                senderUsername: existingSub.studentUsername,
+                senderName: existingSub.studentName,
+                senderRole: 'Student',
+                message: existingSub.privateComment,
+                createdAt: existingSub.submittedAt.toISOString(),
+              },
+            ]
+          : []
+      : [];
+
+    const updatedThread = [...existingThread, newComment];
 
     if (existingSub) {
       await this.prisma.classSubmission.update({
@@ -861,24 +1038,75 @@ export class ClassesService {
             studentUsername: dto.studentUsername,
           },
         },
-        data: { privateComment: dto.message.trim() },
+        data: {
+          privateComment: cleanMessage,
+          privateComments: updatedThread as unknown as Prisma.InputJsonValue,
+        },
       });
     } else {
+      const targetUser = await this.prisma.user.findUnique({
+        where: { username: dto.studentUsername },
+        select: { name: true },
+      });
       await this.prisma.classSubmission.create({
         data: {
           contentId,
           studentUsername: dto.studentUsername,
-          studentName: user.name,
+          studentName: targetUser?.name || dto.studentUsername,
           files: [],
           status: 'unsubmitted',
-          privateComment: dto.message.trim(),
+          privateComment: cleanMessage,
+          privateComments: updatedThread as unknown as Prisma.InputJsonValue,
         },
       });
     }
 
-    const { formatted } = await this.getFormattedContentById(classId, contentId);
+    const { formatted } = await this.getFormattedContentById(classId, contentId, viewer);
     return {
       message: 'Komentar pribadi terkirim.',
+      item: formatted,
+    };
+  }
+
+  async addClassComment(
+    classId: string,
+    contentId: string,
+    dto: AddClassCommentDto,
+    user: ClassAuthUser,
+  ) {
+    const { isTeacher } = await this.assertClassMember(classId, user.username);
+    const viewer = { username: user.username, isTeacher };
+    const { raw } = await this.getFormattedContentById(classId, contentId, viewer);
+
+    const dbSender = await this.prisma.user.findUnique({
+      where: { username: user.username },
+      select: { name: true },
+    });
+    const authorName = dbSender?.name || user.name;
+
+    const existingComments = Array.isArray(raw.classComments)
+      ? (raw.classComments as unknown as ClassCommentRecord[])
+      : [];
+
+    const newComment: ClassCommentRecord = {
+      id: `cc_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      authorUsername: user.username,
+      authorName,
+      authorRole: user.role,
+      message: dto.message.trim(),
+      createdAt: new Date().toISOString(),
+    };
+
+    await this.prisma.classContent.update({
+      where: { id: contentId },
+      data: {
+        classComments: [...existingComments, newComment] as unknown as Prisma.InputJsonValue,
+      },
+    });
+
+    const { formatted } = await this.getFormattedContentById(classId, contentId, viewer);
+    return {
+      message: 'Komentar kelas terkirim.',
       item: formatted,
     };
   }

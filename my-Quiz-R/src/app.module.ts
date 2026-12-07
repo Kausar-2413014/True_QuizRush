@@ -3,6 +3,7 @@ import { AppController } from './app.controller';
 import { AchievementsModule } from './achievements/achievements.module';
 import { AuthModule } from './auth/auth.module';
 import { ClassesModule } from './classes/classes.module';
+import { DailyChallengeModule } from './daily-challenge/daily-challenge.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { ProgressModule } from './progress/progress.module';
 import { QuizzesModule } from './quizzes/quizzes.module';
@@ -19,6 +20,7 @@ import { UsersService } from './users.service';
     AchievementsModule,
     ShopModule,
     ProgressModule,
+    DailyChallengeModule,
   ],
   controllers: [AppController, UsersController],
   providers: [UsersService],

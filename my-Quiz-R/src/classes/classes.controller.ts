@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -18,6 +19,7 @@ import * as path from 'path';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { ClassAuthUser, ClassesService } from './classes.service';
 import {
+  AddClassCommentDto,
   CreateClassDto,
   GradeSubmissionDto,
   JoinClassDto,
@@ -25,6 +27,9 @@ import {
   SubmitQuizUlanganDto,
   UpdateClassContentDto,
 } from './dto/class.dto';
+
+const BLOCKED_UPLOAD_EXTENSIONS =
+  /\.(exe|bat|cmd|com|msi|dll|ps1|sh|vbs|vbe|scr|pif|html|htm|php|jsp|asp|aspx)$/i;
 
 const classUploadStorage = diskStorage({
   destination: (_req, _file, cb) => {
@@ -35,12 +40,37 @@ const classUploadStorage = diskStorage({
     cb(null, dir);
   },
   filename: (_req, file, cb) => {
+    const baseName = path.basename(file.originalname || 'file');
     const safeName = `${Date.now()}-${Math.random()
       .toString(36)
-      .slice(2, 6)}-${file.originalname.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+      .slice(2, 6)}-${baseName.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
     cb(null, safeName);
   },
 });
+
+const classUploadOptions = {
+  storage: classUploadStorage,
+  limits: {
+    fileSize: 15 * 1024 * 1024, // 15 MB per file
+    files: 10,
+  },
+  fileFilter: (
+    _req: unknown,
+    file: Express.Multer.File,
+    cb: (error: Error | null, acceptFile: boolean) => void,
+  ) => {
+    if (BLOCKED_UPLOAD_EXTENSIONS.test(file.originalname || '')) {
+      cb(
+        new BadRequestException(
+          `Tipe file "${path.basename(file.originalname)}" tidak diizinkan demi keamanan.`,
+        ),
+        false,
+      );
+      return;
+    }
+    cb(null, true);
+  },
+};
 
 @Controller('classes')
 @UseGuards(JwtAuthGuard)
@@ -69,20 +99,22 @@ export class ClassesController {
   }
 
   @Get(':id')
-  async getClassDetail(@Param('id') id: string) {
-    return this.classesService.getClassDetail(id);
+  async getClassDetail(
+    @Param('id') id: string,
+    @Request() req: { user: ClassAuthUser },
+  ) {
+    return this.classesService.getClassDetail(id, req.user);
   }
 
   @Post(':id/contents')
-  @UseInterceptors(
-    FilesInterceptor('files', 10, { storage: classUploadStorage }),
-  )
+  @UseInterceptors(FilesInterceptor('files', 10, classUploadOptions))
   async createContent(
     @Param('id') id: string,
     @Body() body: Record<string, any>,
     @UploadedFiles() files: Express.Multer.File[],
+    @Request() req: { user: ClassAuthUser },
   ) {
-    return this.classesService.createContent(id, body, files || []);
+    return this.classesService.createContent(id, body, files || [], req.user);
   }
 
   @Patch(':id/contents/:contentId')
@@ -105,9 +137,7 @@ export class ClassesController {
   }
 
   @Post(':id/contents/:contentId/submit')
-  @UseInterceptors(
-    FilesInterceptor('files', 10, { storage: classUploadStorage }),
-  )
+  @UseInterceptors(FilesInterceptor('files', 10, classUploadOptions))
   async submitAssignment(
     @Param('id') id: string,
     @Param('contentId') contentId: string,
@@ -161,5 +191,15 @@ export class ClassesController {
     @Request() req: { user: ClassAuthUser },
   ) {
     return this.classesService.addPrivateComment(id, contentId, dto, req.user);
+  }
+
+  @Post(':id/contents/:contentId/comments')
+  async addClassComment(
+    @Param('id') id: string,
+    @Param('contentId') contentId: string,
+    @Body() dto: AddClassCommentDto,
+    @Request() req: { user: ClassAuthUser },
+  ) {
+    return this.classesService.addClassComment(id, contentId, dto, req.user);
   }
 }

@@ -9,7 +9,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.ResetPasswordDto = exports.ForgotPasswordDto = exports.SignUpDto = exports.LoginDto = void 0;
+exports.UpdateProfileDto = exports.ResetPasswordDto = exports.ForgotPasswordDto = exports.SignUpDto = exports.LoginDto = void 0;
 const client_1 = require("@prisma/client");
 const class_validator_1 = require("class-validator");
 class LoginDto {
@@ -48,7 +48,7 @@ __decorate([
 ], SignUpDto.prototype, "username", void 0);
 __decorate([
     (0, class_validator_1.IsString)(),
-    (0, class_validator_1.IsNotEmpty)({ message: 'Password harus diisi' }),
+    (0, class_validator_1.MinLength)(6, { message: 'Password minimal 6 karakter' }),
     __metadata("design:type", String)
 ], SignUpDto.prototype, "password", void 0);
 __decorate([
@@ -56,7 +56,9 @@ __decorate([
     __metadata("design:type", String)
 ], SignUpDto.prototype, "role", void 0);
 __decorate([
-    (0, class_validator_1.IsEnum)(client_1.SchoolLevel, { message: 'Jenjang sekolah harus SD, SMP, atau SMA' }),
+    (0, class_validator_1.IsEnum)(client_1.SchoolLevel, {
+        message: 'Jenjang harus SD, SMP, SMA, PERGURUAN_TINGGI, atau PUBLIC',
+    }),
     __metadata("design:type", String)
 ], SignUpDto.prototype, "schoolLevel", void 0);
 __decorate([
@@ -88,3 +90,19 @@ __decorate([
     (0, class_validator_1.MinLength)(6, { message: 'Password minimal 6 karakter' }),
     __metadata("design:type", String)
 ], ResetPasswordDto.prototype, "newPassword", void 0);
+class UpdateProfileDto {
+    name;
+    schoolLevel;
+}
+exports.UpdateProfileDto = UpdateProfileDto;
+__decorate([
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsNotEmpty)({ message: 'Nama tidak boleh kosong' }),
+    __metadata("design:type", String)
+], UpdateProfileDto.prototype, "name", void 0);
+__decorate([
+    (0, class_validator_1.IsEnum)(client_1.SchoolLevel, {
+        message: 'Jenjang harus SD, SMP, SMA, PERGURUAN_TINGGI, atau PUBLIC',
+    }),
+    __metadata("design:type", String)
+], UpdateProfileDto.prototype, "schoolLevel", void 0);

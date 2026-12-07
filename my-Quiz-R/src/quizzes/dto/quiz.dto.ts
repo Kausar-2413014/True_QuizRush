@@ -75,7 +75,9 @@ export class CreateQuizDto {
   @IsNotEmpty({ message: 'Mata pelajaran harus diisi' })
   subject!: string;
 
-  @IsEnum(SchoolLevel, { message: 'Jenjang sekolah harus SD, SMP, atau SMA' })
+  @IsEnum(SchoolLevel, {
+    message: 'Jenjang harus SD, SMP, SMA, PERGURUAN_TINGGI, atau PUBLIC',
+  })
   schoolLevel!: SchoolLevel;
 
   @IsEnum(QuizMode, { message: 'Mode quiz harus Latihan atau Ulangan' })

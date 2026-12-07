@@ -56,13 +56,30 @@ let AuthService = class AuthService {
         this.jwtService = jwtService;
     }
     async login(identifier, password) {
+        const cleanIdentifier = identifier.trim();
         const user = await this.prisma.user.findFirst({
             where: {
-                OR: [{ username: identifier }, { email: identifier }],
+                OR: [
+                    { username: { equals: cleanIdentifier, mode: 'insensitive' } },
+                    { email: { equals: cleanIdentifier, mode: 'insensitive' } },
+                ],
             },
         });
-        if (!user || !(await bcrypt.compare(password, user.password))) {
+        const isBcryptHash = /^\$2[aby]\$\d{2}\$/.test(user?.password || '');
+        const passwordValid = user
+            ? isBcryptHash
+                ? await bcrypt.compare(password, user.password)
+                : password === user.password
+            : false;
+        if (!user || !passwordValid) {
             throw new common_1.UnauthorizedException('Username atau Password salah!');
+        }
+        if (!isBcryptHash) {
+            const hashedPassword = await bcrypt.hash(password, 10);
+            await this.prisma.user.update({
+                where: { username: user.username },
+                data: { password: hashedPassword },
+            });
         }
         const payload = {
             username: user.username,
@@ -80,15 +97,17 @@ let AuthService = class AuthService {
         };
     }
     async signup(signUpDto) {
-        const existingUser = await this.prisma.user.findUnique({
-            where: { username: signUpDto.username },
+        const cleanUsername = signUpDto.username.trim();
+        const cleanEmail = signUpDto.email?.trim() || null;
+        const existingUser = await this.prisma.user.findFirst({
+            where: { username: { equals: cleanUsername, mode: 'insensitive' } },
         });
         if (existingUser) {
             throw new common_1.BadRequestException('Username sudah digunakan!');
         }
-        if (signUpDto.email) {
-            const existingEmail = await this.prisma.user.findUnique({
-                where: { email: signUpDto.email },
+        if (cleanEmail) {
+            const existingEmail = await this.prisma.user.findFirst({
+                where: { email: { equals: cleanEmail, mode: 'insensitive' } },
             });
             if (existingEmail) {
                 throw new common_1.BadRequestException('Email sudah digunakan!');
@@ -97,10 +116,10 @@ let AuthService = class AuthService {
         const hashedPassword = await bcrypt.hash(signUpDto.password, 10);
         const user = await this.prisma.user.create({
             data: {
-                username: signUpDto.username,
+                username: cleanUsername,
                 password: hashedPassword,
-                name: signUpDto.name,
-                email: signUpDto.email ?? null,
+                name: signUpDto.name.trim(),
+                email: cleanEmail,
                 role: signUpDto.role,
                 schoolLevel: signUpDto.schoolLevel,
                 coins: 0,
@@ -135,10 +154,61 @@ let AuthService = class AuthService {
             },
         });
     }
+    async updateProfile(username, dto) {
+        const existing = await this.prisma.user.findUnique({
+            where: { username },
+            select: { username: true },
+        });
+        if (!existing) {
+            throw new common_1.NotFoundException('Akun tidak ditemukan');
+        }
+        const updatedUser = await this.prisma.user.update({
+            where: { username },
+            data: {
+                name: dto.name.trim(),
+                schoolLevel: dto.schoolLevel,
+            },
+            select: {
+                name: true,
+                username: true,
+                role: true,
+                schoolLevel: true,
+                coins: true,
+            },
+        });
+        await this.prisma.$transaction([
+            this.prisma.class.updateMany({
+                where: { teacherUsername: username },
+                data: { teacherName: updatedUser.name },
+            }),
+            this.prisma.quiz.updateMany({
+                where: { authorUsername: username },
+                data: { authorName: updatedUser.name },
+            }),
+            this.prisma.classSubmission.updateMany({
+                where: { studentUsername: username },
+                data: { studentName: updatedUser.name },
+            }),
+        ]);
+        const access_token = this.jwtService.sign({
+            username: updatedUser.username,
+            role: updatedUser.role,
+            name: updatedUser.name,
+        });
+        return {
+            message: 'Identitas akun berhasil diperbarui!',
+            access_token,
+            user: updatedUser,
+        };
+    }
     async forgotPassword(identifier) {
+        const cleanIdentifier = identifier.trim();
         const foundUser = await this.prisma.user.findFirst({
             where: {
-                OR: [{ username: identifier }, { email: identifier }],
+                OR: [
+                    { username: { equals: cleanIdentifier, mode: 'insensitive' } },
+                    { email: { equals: cleanIdentifier, mode: 'insensitive' } },
+                ],
             },
         });
         if (!foundUser) {

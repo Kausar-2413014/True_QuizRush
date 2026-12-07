@@ -28,17 +28,22 @@ function parseDueDate(dueDate?: string | null, dueTime?: string | null): Date | 
   return Number.isNaN(parsed.getTime()) ? null : parsed;
 }
 
-function extractFileUrls(files: unknown): string[] {
+function extractSerializedAttachments(files: unknown): string[] {
   if (!Array.isArray(files)) return [];
   return files
     .map((item) => {
       if (typeof item === 'string') return item;
       if (item && typeof item === 'object' && 'url' in item && typeof item.url === 'string') {
-        return item.url;
+        return JSON.stringify({
+          name: (item as { name?: string }).name || path.basename(item.url) || 'file',
+          url: item.url,
+          type: (item as { type?: string }).type || 'application/octet-stream',
+          size: (item as { size?: number }).size,
+        });
       }
       return null;
     })
-    .filter((url): url is string => Boolean(url));
+    .filter((entry): entry is string => Boolean(entry));
 }
 
 function toJsonInput(value: unknown): Prisma.InputJsonValue | Prisma.NullableJsonNullValueInput {
@@ -155,8 +160,14 @@ async function upsertClassContent(content: any, defaultClassId?: string) {
   if (!classId) return null;
 
   const teacherFiles = content.fileUrl
-    ? [content.fileUrl]
-    : extractFileUrls(content.teacherFiles ?? content.attachments);
+    ? [
+        JSON.stringify({
+          name: content.fileName || path.basename(content.fileUrl) || 'Lampiran File',
+          url: content.fileUrl,
+          type: content.fileType || 'application/octet-stream',
+        }),
+      ]
+    : extractSerializedAttachments(content.teacherFiles ?? content.attachments);
 
   const linkUrl = content.linkUrl ?? content.attachmentNote ?? null;
   const dueDate = parseDueDate(content.dueDate, content.dueTime);
@@ -186,6 +197,7 @@ async function upsertClassContent(content: any, defaultClassId?: string) {
     allowLateSubmission: Boolean(content.allowLateSubmission ?? false),
     linkedQuizCode,
     publishGradeImmediately,
+    classComments: toJsonInput(content.classComments),
   };
 
   return prisma.classContent.upsert({
@@ -261,15 +273,30 @@ async function migrateClassContents() {
     if (!savedContent) continue;
 
     for (const sub of content.submissions || []) {
+      const matchingPrivateComments = Array.isArray(content.privateComments)
+        ? content.privateComments.filter(
+            (pc: any) => pc.studentUsername === sub.studentUsername,
+          )
+        : [];
+      const latestPrivateText =
+        sub.privateComment ??
+        (matchingPrivateComments.length > 0
+          ? matchingPrivateComments[matchingPrivateComments.length - 1].message
+          : null);
+
       const submissionData = {
         studentName: sub.studentName,
-        files: extractFileUrls(sub.files),
+        files: extractSerializedAttachments(sub.files),
+        note: sub.note ?? null,
         submittedAt: sub.submittedAt ? new Date(sub.submittedAt) : new Date(),
         status: sub.status ?? 'submitted',
         essayAnswers: toJsonInput(sub.essayAnswers),
         grade: sub.grade ?? null,
         gradeComment: sub.gradeComment ?? sub.feedback ?? null,
-        privateComment: sub.privateComment ?? null,
+        privateComment: latestPrivateText,
+        privateComments: toJsonInput(
+          matchingPrivateComments.length > 0 ? matchingPrivateComments : sub.privateComments,
+        ),
         quizCode: sub.quizCode ?? sub.quizResult?.quizCode ?? null,
         quizTitle: sub.quizTitle ?? sub.quizResult?.quizTitle ?? null,
         correctCount: sub.correctCount ?? sub.quizResult?.correctCount ?? null,

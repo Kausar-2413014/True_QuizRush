@@ -1,6 +1,6 @@
 import { Body, Controller, Get, Post, Request, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
-import { PurchaseItemDto } from './dto/shop.dto';
+import { PurchaseItemDto, UseItemDto } from './dto/shop.dto';
 import { ShopService } from './shop.service';
 
 @Controller('shop')
@@ -28,6 +28,14 @@ export class ShopController {
       dto.itemId,
       dto.quantity,
     );
+  }
+
+  @Post('use')
+  async useItem(
+    @Request() req: { user: { username: string } },
+    @Body() dto: UseItemDto,
+  ) {
+    return this.shopService.useItem(req.user.username, dto.itemId);
   }
 
   @Post('daily-claim')

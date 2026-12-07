@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import {
   Coins,
@@ -11,6 +12,8 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { apiClient } from '@/app/lib/api-client';
+import { usePopup } from '@/app/components/PopupProvider';
+import { formatSchoolLevel } from '@/app/lib/school-level';
 
 export interface UserData {
   name: string;
@@ -22,13 +25,22 @@ export interface UserData {
 
 interface UserProfileCardProps {
   user: UserData;
+  externalCoins?: number | null;
+  onCoinsChange?: (newCoins: number) => void;
 }
 
-export default function UserProfileCard({ user }: UserProfileCardProps) {
+export default function UserProfileCard({
+  user,
+  externalCoins = null,
+  onCoinsChange,
+}: UserProfileCardProps) {
   const router = useRouter();
-  const [coins, setCoins] = useState<number>(user.coins ?? 0);
+  const { showError } = usePopup();
+  const [fetchedCoins, setFetchedCoins] = useState<number>(user.coins ?? 0);
   const [claimed, setClaimed] = useState<boolean>(false);
   const [claiming, setClaiming] = useState<boolean>(false);
+
+  const coins = externalCoins !== null ? externalCoins : fetchedCoins;
 
   useEffect(() => {
     let active = true;
@@ -37,7 +49,7 @@ export default function UserProfileCard({ user }: UserProfileCardProps) {
         const data = await apiClient.getShopData();
         if (!active) return;
         if (typeof data.profile?.coins === 'number') {
-          setCoins(data.profile.coins);
+          setFetchedCoins(data.profile.coins);
         }
         if (typeof data.dailyClaimedToday === 'boolean') {
           setClaimed(data.dailyClaimedToday);
@@ -58,11 +70,18 @@ export default function UserProfileCard({ user }: UserProfileCardProps) {
     try {
       const data = await apiClient.claimDailyCoins();
       if (typeof data.newCoins === 'number') {
-        setCoins(data.newCoins);
+        setFetchedCoins(data.newCoins);
+        onCoinsChange?.(data.newCoins);
         setClaimed(true);
       }
-    } catch {
-      setClaimed(true);
+    } catch (error: unknown) {
+      const msg =
+        error instanceof Error ? error.message : 'Gagal mengklaim bonus harian.';
+      if (msg.toLowerCase().includes('sudah diklaim')) {
+        setClaimed(true);
+      } else {
+        await showError(msg, 'Klaim Gagal');
+      }
     } finally {
       setClaiming(false);
     }
@@ -117,9 +136,11 @@ export default function UserProfileCard({ user }: UserProfileCardProps) {
               aria-label="QuizRush Shop"
               className="group p-2 rounded-xl bg-white/5 hover:bg-cyan-500/20 border border-white/10 hover:border-cyan-400/50 hover:shadow-[0_0_12px_rgba(34,211,238,0.35)] transition-all cursor-pointer"
             >
-              <img
+              <Image
                 src="/icons/shopping-bag.png"
                 alt="QuizRush Shop"
+                width={16}
+                height={16}
                 className="w-4 h-4 object-contain brightness-0 invert opacity-80 group-hover:opacity-100 group-hover:drop-shadow-[0_0_6px_rgba(34,211,238,0.9)] transition-all"
               />
             </button>
@@ -145,7 +166,7 @@ export default function UserProfileCard({ user }: UserProfileCardProps) {
 
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-purple-500/20 text-purple-200 border border-purple-500/40">
             <GraduationCap className="w-3.5 h-3.5" />
-            Jenjang {user.schoolLevel}
+            Jenjang {formatSchoolLevel(user.schoolLevel)}
           </span>
         </div>
       </div>

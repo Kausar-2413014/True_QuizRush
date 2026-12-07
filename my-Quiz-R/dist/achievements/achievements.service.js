@@ -12,6 +12,23 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.AchievementsService = void 0;
 const common_1 = require("@nestjs/common");
 const prisma_service_1 = require("../prisma/prisma.service");
+const REDEEM_CATALOG = {
+    frame_aurora: {
+        id: 'frame_aurora',
+        name: 'Bingkai Profil Aurora Neon',
+        cost: 300,
+    },
+    powerup_time: {
+        id: 'powerup_time',
+        name: 'Paket 3x Tambah Waktu',
+        cost: 200,
+    },
+    title_champion: {
+        id: 'title_champion',
+        name: 'Gelar Estetik "Bintang Kelas"',
+        cost: 500,
+    },
+};
 let AchievementsService = class AchievementsService {
     prisma;
     constructor(prisma) {
@@ -551,18 +568,64 @@ let AchievementsService = class AchievementsService {
         const currentLevelXp = totalXp % xpPerLevel;
         let rankDisplay = '-';
         if (totalXp > 0) {
-            const sameRoleUsers = await this.prisma.user.findMany({
-                where: { role: user.role },
-                select: { username: true, role: true },
-            });
-            const leaderboard = await Promise.all(sameRoleUsers.map(async (u) => {
+            const [sameRoleUsers, allAchievements, allClasses, studentJoinCounts, quizCounts] = await Promise.all([
+                this.prisma.user.findMany({
+                    where: { role: user.role },
+                    select: { username: true, role: true },
+                }),
+                this.prisma.achievement.findMany({
+                    where: { user: { role: user.role } },
+                }),
+                this.prisma.class.findMany({
+                    where: { teacher: { role: user.role } },
+                    select: {
+                        teacherUsername: true,
+                        students: { select: { id: true } },
+                        contents: { select: { type: true } },
+                    },
+                }),
+                this.prisma.classStudent.groupBy({
+                    by: ['studentUsername'],
+                    _count: { _all: true },
+                }),
+                this.prisma.quiz.groupBy({
+                    by: ['authorUsername'],
+                    _count: { _all: true },
+                }),
+            ]);
+            const achMap = new Map(allAchievements.map((a) => [a.username, a]));
+            const joinCountMap = new Map(studentJoinCounts.map((row) => [row.studentUsername, row._count._all]));
+            const quizCountMap = new Map(quizCounts.map((row) => [row.authorUsername, row._count._all]));
+            const classesByTeacher = new Map();
+            for (const cls of allClasses) {
+                const list = classesByTeacher.get(cls.teacherUsername) || [];
+                list.push(cls);
+                classesByTeacher.set(cls.teacherUsername, list);
+            }
+            const leaderboard = sameRoleUsers.map((u) => {
                 if (u.username === username) {
                     return { username: u.username, xp: totalXp };
                 }
-                const other = await this.computeMetricsForUser(u.username);
-                const evalOther = this.evaluateForUser(u.role, other.metrics, other.record.claimedChallengeIds, other.record.extraXp);
+                const rec = achMap.get(u.username);
+                const owned = classesByTeacher.get(u.username) || [];
+                const allContents = owned.flatMap((c) => c.contents);
+                const otherMetrics = {
+                    teacherClassesCount: owned.length,
+                    teacherTotalStudents: owned.reduce((sum, c) => sum + c.students.length, 0),
+                    teacherMaterialsCount: allContents.filter((i) => i.type === 'Materi').length,
+                    teacherTasksExamsCount: allContents.filter((i) => i.type === 'Tugas' || i.type === 'Ulangan').length,
+                    teacherAnnouncementsCount: allContents.filter((i) => i.type === 'Pengumuman')
+                        .length,
+                    studentClassesJoined: joinCountMap.get(u.username) ?? 0,
+                    studentMaterialsRead: rec?.readMaterialIds.length ?? 0,
+                    quizzesCreated: Math.max(quizCountMap.get(u.username) ?? 0, rec?.quizzesCreated ?? 0),
+                    gamesJoined: rec?.gamesJoined ?? 0,
+                    dailyClaims: rec?.dailyClaims ?? 0,
+                    streakDays: rec?.activeDates.length ?? 0,
+                };
+                const evalOther = this.evaluateForUser(u.role, otherMetrics, rec?.claimedChallengeIds ?? [], rec?.extraXp ?? 0);
                 return { username: u.username, xp: evalOther.totalXp };
-            }));
+            });
             leaderboard.sort((a, b) => b.xp - a.xp);
             const pos = leaderboard.findIndex((entry) => entry.username === username);
             if (pos !== -1) {
@@ -628,23 +691,47 @@ let AchievementsService = class AchievementsService {
         });
         return { ok: true };
     }
-    async claimChallenge(username, challengeId, xpReward = 0, coinReward = 0) {
-        const record = await this.ensureAchievement(username);
+    async claimChallenge(username, challengeId) {
+        const user = await this.prisma.user.findUnique({
+            where: { username },
+            select: { role: true },
+        });
+        if (!user) {
+            throw new common_1.NotFoundException('Akun tidak ditemukan.');
+        }
+        const { record, metrics } = await this.computeMetricsForUser(username);
+        const { challenges } = this.evaluateForUser(user.role, metrics, record.claimedChallengeIds, record.extraXp);
+        const targetChallenge = challenges.find((c) => c.id === challengeId);
+        if (!targetChallenge) {
+            throw new common_1.NotFoundException('Misi tidak ditemukan untuk peran akun Anda.');
+        }
         if (record.claimedChallengeIds.includes(challengeId)) {
             throw new common_1.BadRequestException('Hadiah misi sudah diklaim.');
         }
+        if (targetChallenge.current < targetChallenge.target) {
+            throw new common_1.BadRequestException('Syarat misi belum terpenuhi untuk diklaim.');
+        }
+        const xpReward = targetChallenge.xpReward;
+        const coinReward = targetChallenge.coinReward;
         await this.prisma.$transaction(async (tx) => {
+            const latest = await tx.achievement.findUnique({
+                where: { username },
+                select: { claimedChallengeIds: true },
+            });
+            if (latest?.claimedChallengeIds.includes(challengeId)) {
+                throw new common_1.BadRequestException('Hadiah misi sudah diklaim.');
+            }
             await tx.achievement.update({
                 where: { username },
                 data: {
-                    claimedChallengeIds: [...record.claimedChallengeIds, challengeId],
-                    extraXp: { increment: Number(xpReward) || 0 },
+                    claimedChallengeIds: [...(latest?.claimedChallengeIds || []), challengeId],
+                    extraXp: { increment: xpReward },
                 },
             });
-            if (Number(coinReward) > 0) {
+            if (coinReward > 0) {
                 await tx.user.update({
                     where: { username },
-                    data: { coins: { increment: Number(coinReward) } },
+                    data: { coins: { increment: coinReward } },
                 });
             }
         });
@@ -652,7 +739,12 @@ let AchievementsService = class AchievementsService {
             message: `Selamat! Kamu mendapatkan +${xpReward} XP dan +${coinReward} Koin!`,
         };
     }
-    async redeemItem(username, itemId, itemName, cost) {
+    async redeemItem(username, itemId) {
+        const catalogItem = REDEEM_CATALOG[itemId];
+        if (!catalogItem) {
+            throw new common_1.NotFoundException('Item penukaran tidak ditemukan.');
+        }
+        const { name: itemName, cost } = catalogItem;
         return this.prisma.$transaction(async (tx) => {
             const user = await tx.user.findUnique({
                 where: { username },
@@ -661,6 +753,14 @@ let AchievementsService = class AchievementsService {
             if (!user) {
                 throw new common_1.NotFoundException('Akun tidak ditemukan.');
             }
+            const record = await tx.achievement.upsert({
+                where: { username },
+                update: {},
+                create: { username },
+            });
+            if (record.redeemedItems.includes(itemId)) {
+                throw new common_1.BadRequestException('Item ini sudah kamu miliki.');
+            }
             if (user.coins < cost) {
                 throw new common_1.BadRequestException('Saldo koin tidak mencukupi.');
             }
@@ -668,11 +768,6 @@ let AchievementsService = class AchievementsService {
                 where: { username },
                 data: { coins: { decrement: cost } },
                 select: { coins: true },
-            });
-            const record = await tx.achievement.upsert({
-                where: { username },
-                update: {},
-                create: { username },
             });
             await tx.achievement.update({
                 where: { username },

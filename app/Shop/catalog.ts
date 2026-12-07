@@ -3,7 +3,7 @@ export type ShopCategory =
   | 'time_flow'
   | 'score_boosters'
   | 'defense_recovery'
-  | 'multiplayer_sabotage';
+  | 'arcade_special';
 
 export type ShopIconKey =
   | 'scissors'
@@ -27,9 +27,9 @@ export type ShopIconKey =
   | 'rotate_ccw'
   | 'shield_check'
   | 'heart'
-  | 'cloud_fog'
-  | 'dices'
-  | 'shield_alert';
+  | 'gamepad'
+  | 'sparkles'
+  | 'crown';
 
 export interface ShopItem {
   id: string;
@@ -39,6 +39,30 @@ export interface ShopItem {
   cost: number;
   accent: 'cyan' | 'purple';
   iconKey: ShopIconKey;
+  isRare?: boolean;
+}
+
+export const RARE_SHOP_ITEM_IDS = new Set<string>([
+  'assist_eliminate_one',
+  'assist_audience_poll',
+  'assist_typo_autofix',
+  'time_extra_30s',
+  'flow_reroll',
+  'time_slow_mo',
+  'boost_double_coins',
+  'boost_final_score_10',
+  'boost_overdrive_streak',
+  'boost_speed_rush',
+  'def_point_shield',
+  'def_anti_penalty',
+  'def_extra_heart',
+  'special_minigame_bypass',
+  'special_lucky_spin',
+  'special_mega_combo',
+]);
+
+export function isRareShopItem(itemId: string): boolean {
+  return RARE_SHOP_ITEM_IDS.has(itemId);
 }
 
 export interface ShopTransaction {
@@ -81,9 +105,9 @@ export const SHOP_CATEGORIES: {
     accent: 'purple',
   },
   {
-    id: 'multiplayer_sabotage',
-    title: 'Interaksi & Sabotase Multiplayer',
-    shortLabel: 'Live Quiz',
+    id: 'arcade_special',
+    title: 'Spesial Arena & Mini-Game',
+    shortLabel: 'Arena & Mini-Game',
     accent: 'cyan',
   },
 ];
@@ -307,35 +331,35 @@ export const SHOP_CATALOG: ShopItem[] = [
     iconKey: 'heart',
   },
 
-  // 5. Interaksi & Sabotase Multiplayer (Khusus Live Quiz)
+  // 5. Spesial Arena & Mini-Game (Khusus Quiz Latihan)
   {
-    id: 'mp_screen_fog',
-    name: 'Kabut Layar (Screen Fog)',
+    id: 'special_minigame_bypass',
+    name: 'Mode Fokus (Lewati Mini-Game)',
     description:
-      'Mengaburkan layar lawan di peringkat atas selama 5 detik sehingga mereka harus mengusap layar dulu.',
-    category: 'multiplayer_sabotage',
+      'Menonaktifkan sementara tantangan mini-game pada soal aktif ke mode 2D bersih tanpa penalti + ekstra 5 detik.',
+    category: 'arcade_special',
     cost: 600,
     accent: 'purple',
-    iconKey: 'cloud_fog',
+    iconKey: 'gamepad',
   },
   {
-    id: 'mp_scramble_options',
-    name: 'Acak Posisi Opsi (Scramble)',
+    id: 'special_lucky_spin',
+    name: 'Putar Roda Instan (Lucky Wheel)',
     description:
-      'Mengacak urutan pilihan A, B, C, D milik lawan tepat saat soal baru muncul.',
-    category: 'multiplayer_sabotage',
+      'Langsung memicu Roda Power-Up (Spinning Wheel) sekarang juga tanpa perlu menunggu streak 3x atau milestone 5 soal.',
+    category: 'arcade_special',
     cost: 550,
     accent: 'cyan',
-    iconKey: 'dices',
+    iconKey: 'sparkles',
   },
   {
-    id: 'mp_anti_disrupt_shield',
-    name: 'Perisai Anti-Gangguan',
+    id: 'special_mega_combo',
+    name: 'Poin Mega 3x & Kebal Penalti',
     description:
-      'Melindungi layar sendiri dari efek serangan item pemain lain selama 1 sesi kuis penuh.',
-    category: 'multiplayer_sabotage',
-    cost: 500,
+      'Mengaktifkan pengganda 3x Poin selama 30 detik penuh sekaligus kebal semua penalti mini-game selama 1 sesi kuis.',
+    category: 'arcade_special',
+    cost: 750,
     accent: 'purple',
-    iconKey: 'shield_alert',
+    iconKey: 'crown',
   },
 ];

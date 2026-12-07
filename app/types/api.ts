@@ -1,4 +1,5 @@
-export type SchoolLevel = 'SD' | 'SMP' | 'SMA';
+import type { SchoolLevel } from '@/app/lib/school-level';
+export type { SchoolLevel };
 
 export interface ClassItem {
   id: string;

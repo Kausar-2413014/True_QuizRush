@@ -31,6 +31,9 @@ let AuthController = class AuthController {
     async getCurrentUser(req) {
         return this.authService.getCurrentUser(req.user.username);
     }
+    async updateProfile(req, body) {
+        return this.authService.updateProfile(req.user.username, body);
+    }
     async forgotPassword(body) {
         return this.authService.forgotPassword(body.identifier);
     }
@@ -61,6 +64,15 @@ __decorate([
     __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", Promise)
 ], AuthController.prototype, "getCurrentUser", null);
+__decorate([
+    (0, common_1.Patch)('me'),
+    (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
+    __param(0, (0, common_1.Request)()),
+    __param(1, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, auth_dto_1.UpdateProfileDto]),
+    __metadata("design:returntype", Promise)
+], AuthController.prototype, "updateProfile", null);
 __decorate([
     (0, common_1.Post)('forgot-password'),
     __param(0, (0, common_1.Body)()),

@@ -10,6 +10,7 @@ import {
   FileQuestion,
   TrendingUp,
 } from 'lucide-react';
+import { formatSchoolLevel, SchoolLevel } from '@/app/lib/school-level';
 
 export interface SessionChartPoint {
   id: string;
@@ -18,7 +19,7 @@ export interface SessionChartPoint {
   score: number;
   previousAvg: number;
   mode: 'Latihan' | 'Ulangan';
-  schoolLevel: 'SD' | 'SMP' | 'SMA';
+  schoolLevel: SchoolLevel;
   dateLabel: string;
 }
 
@@ -86,7 +87,7 @@ export function ScoreComparisonBarChart({
               return (
                 <div
                   key={pt.id || `${pt.label}-${idx}`}
-                  title={`${pt.fullTitle} (${pt.schoolLevel} • ${pt.mode})\nSkor: ${pt.score}% | Rata-rata sebelumnya: ${pt.previousAvg}%`}
+                  title={`${pt.fullTitle} (${formatSchoolLevel(pt.schoolLevel)} • ${pt.mode})\nSkor: ${pt.score}% | Rata-rata sebelumnya: ${pt.previousAvg}%`}
                   className="flex flex-col items-center gap-2 group"
                 >
                   <div className="text-[10px] font-extrabold text-cyan-300 opacity-85 group-hover:opacity-100">
@@ -386,7 +387,7 @@ export function SpeedAccuracyTrendCard({
                     {att.quizTitle}
                   </p>
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-500/20 text-purple-200 border border-purple-400/30">
-                    {att.quizSchoolLevel}
+                    {formatSchoolLevel(att.quizSchoolLevel)}
                   </span>
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">
                     {att.mode}

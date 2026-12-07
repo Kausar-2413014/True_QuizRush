@@ -21,13 +21,15 @@ export class SignUpDto {
   username!: string;
 
   @IsString()
-  @IsNotEmpty({ message: 'Password harus diisi' })
+  @MinLength(6, { message: 'Password minimal 6 karakter' })
   password!: string;
 
   @IsEnum(Role, { message: 'Role harus Teacher atau Student' })
   role!: Role;
 
-  @IsEnum(SchoolLevel, { message: 'Jenjang sekolah harus SD, SMP, atau SMA' })
+  @IsEnum(SchoolLevel, {
+    message: 'Jenjang harus SD, SMP, SMA, PERGURUAN_TINGGI, atau PUBLIC',
+  })
   schoolLevel!: SchoolLevel;
 
   @IsOptional()
@@ -49,4 +51,15 @@ export class ResetPasswordDto {
   @IsString()
   @MinLength(6, { message: 'Password minimal 6 karakter' })
   newPassword!: string;
+}
+
+export class UpdateProfileDto {
+  @IsString()
+  @IsNotEmpty({ message: 'Nama tidak boleh kosong' })
+  name!: string;
+
+  @IsEnum(SchoolLevel, {
+    message: 'Jenjang harus SD, SMP, SMA, PERGURUAN_TINGGI, atau PUBLIC',
+  })
+  schoolLevel!: SchoolLevel;
 }

@@ -3,7 +3,13 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { KeywordMatchMode, Prisma, QuizMode, Role } from '@prisma/client';
+import {
+  KeywordMatchMode,
+  Prisma,
+  QuizMode,
+  Role,
+  SchoolLevel,
+} from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   CreateQuizDto,
@@ -113,8 +119,9 @@ export class QuizzesService {
       hasGrade: Boolean(settings?.hasGrade ?? true),
       miniGamesEnabled: Boolean(settings?.miniGamesEnabled ?? true),
       miniGameMode:
+        settings?.miniGameMode === 'per_question' ||
         settings?.miniGameMode === 'manual_per_question'
-          ? 'manual_per_question'
+          ? 'per_question'
           : 'random_pool',
       disabledMiniGameIds: Array.isArray(settings?.disabledMiniGameIds)
         ? settings.disabledMiniGameIds
@@ -153,8 +160,14 @@ export class QuizzesService {
       };
     }
 
-    if (query?.schoolLevel && ['SD', 'SMP', 'SMA'].includes(query.schoolLevel)) {
-      where.schoolLevel = query.schoolLevel as Prisma.EnumSchoolLevelFilter;
+    if (
+      query?.schoolLevel &&
+      (Object.values(SchoolLevel) as string[]).includes(
+        query.schoolLevel.toUpperCase(),
+      )
+    ) {
+      where.schoolLevel =
+        query.schoolLevel.toUpperCase() as Prisma.EnumSchoolLevelFilter;
     }
 
     if (query?.mode && ['Latihan', 'Ulangan'].includes(query.mode)) {
@@ -167,6 +180,8 @@ export class QuizzesService {
         { title: { contains: searchTerm, mode: 'insensitive' } },
         { subject: { contains: searchTerm, mode: 'insensitive' } },
         { gameCode: { contains: searchTerm } },
+        { authorName: { contains: searchTerm, mode: 'insensitive' } },
+        { authorUsername: { contains: searchTerm, mode: 'insensitive' } },
       ];
     }
 
@@ -217,15 +232,20 @@ export class QuizzesService {
 
   async create(createQuizDto: CreateQuizDto, currentUser?: AuthUserPayload) {
     const authorUsername = currentUser?.username || createQuizDto.authorUsername;
-    const authorName =
-      currentUser?.name || createQuizDto.authorName || authorUsername;
-    const rawRole = currentUser?.role || createQuizDto.authorRole;
-    const authorRole: Role =
-      rawRole === Role.Teacher ? Role.Teacher : Role.Student;
-
-    if (!authorUsername || !authorName) {
+    if (!authorUsername) {
       throw new NotFoundException('Data pembuat quiz tidak ditemukan.');
     }
+
+    const dbAuthor = await this.prisma.user.findUnique({
+      where: { username: authorUsername },
+      select: { username: true, name: true, role: true },
+    });
+
+    const authorName =
+      dbAuthor?.name || currentUser?.name || createQuizDto.authorName || authorUsername;
+    const rawRole = dbAuthor?.role || currentUser?.role || createQuizDto.authorRole;
+    const authorRole: Role =
+      rawRole === Role.Teacher ? Role.Teacher : Role.Student;
 
     const safeMode: QuizMode =
       createQuizDto.mode === QuizMode.Ulangan && authorRole === Role.Teacher
@@ -320,17 +340,25 @@ export class QuizzesService {
       mode: safeMode,
     };
 
-    if (updateQuizDto.latihanSettings && safeMode === QuizMode.Latihan) {
-      updateData.latihanSettings = this.sanitizeLatihanSettings(
-        updateQuizDto.latihanSettings,
-        fallbackQuestionSeconds,
-      );
-    }
-
-    if (updateQuizDto.ulanganSettings && safeMode === QuizMode.Ulangan) {
-      updateData.ulanganSettings = this.sanitizeUlanganSettings(
-        updateQuizDto.ulanganSettings,
-      );
+    if (safeMode === QuizMode.Latihan) {
+      if (updateQuizDto.latihanSettings) {
+        updateData.latihanSettings = this.sanitizeLatihanSettings(
+          updateQuizDto.latihanSettings,
+          fallbackQuestionSeconds,
+        );
+      }
+      if (existing.mode !== QuizMode.Latihan) {
+        updateData.ulanganSettings = Prisma.DbNull;
+      }
+    } else if (safeMode === QuizMode.Ulangan) {
+      if (updateQuizDto.ulanganSettings) {
+        updateData.ulanganSettings = this.sanitizeUlanganSettings(
+          updateQuizDto.ulanganSettings,
+        );
+      }
+      if (existing.mode !== QuizMode.Ulangan) {
+        updateData.latihanSettings = Prisma.DbNull;
+      }
     }
 
     if (updateQuizDto.questions) {

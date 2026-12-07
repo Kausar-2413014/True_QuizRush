@@ -10,3 +10,9 @@ export class PurchaseItemDto {
   @Min(1)
   quantity?: number;
 }
+
+export class UseItemDto {
+  @IsString()
+  @IsNotEmpty({ message: 'itemId wajib diisi.' })
+  itemId!: string;
+}

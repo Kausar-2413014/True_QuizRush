@@ -1,18 +1,38 @@
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+const SESSION_COOKIE_NAME = 'quizrush_session';
+const BOOT_COOKIE_NAME = 'quizrush_boot';
+
+function readCookie(name: string): string | null {
+  if (typeof document === 'undefined') return null;
+  const parts = document.cookie.split(';');
+  for (const part of parts) {
+    const [rawKey, ...rest] = part.trim().split('=');
+    if (rawKey === name) {
+      return decodeURIComponent(rest.join('='));
+    }
+  }
+  return null;
+}
 
 export class ApiClient {
   private token: string | null = null;
 
   constructor() {
     if (typeof window !== 'undefined') {
-      this.token = localStorage.getItem('access_token');
+      // Hapus token lama di localStorage agar sesi tidak terbawa lintas restart browser/server
+      localStorage.removeItem('access_token');
+      this.token = sessionStorage.getItem('access_token');
     }
   }
 
   setToken(token: string) {
     this.token = token;
     if (typeof window !== 'undefined') {
-      localStorage.setItem('access_token', token);
+      localStorage.removeItem('access_token');
+      sessionStorage.setItem('access_token', token);
+      const bootId = readCookie(BOOT_COOKIE_NAME) || 'active';
+      // Session cookie (tanpa Max-Age/Expires): otomatis terhapus saat browser ditutup
+      document.cookie = `${SESSION_COOKIE_NAME}=${encodeURIComponent(bootId)}; path=/; SameSite=Lax`;
     }
   }
 
@@ -20,12 +40,14 @@ export class ApiClient {
     this.token = null;
     if (typeof window !== 'undefined') {
       localStorage.removeItem('access_token');
+      sessionStorage.removeItem('access_token');
+      document.cookie = `${SESSION_COOKIE_NAME}=; path=/; max-age=0; SameSite=Lax`;
     }
   }
 
   private getToken(): string | null {
     if (!this.token && typeof window !== 'undefined') {
-      this.token = localStorage.getItem('access_token');
+      this.token = sessionStorage.getItem('access_token');
     }
     return this.token;
   }
@@ -50,6 +72,9 @@ export class ApiClient {
     });
 
     if (!response.ok) {
+      if (response.status === 401 && endpoint !== '/auth/login') {
+        this.clearToken();
+      }
       const error = await response.json().catch(() => ({}));
       const message = Array.isArray(error.message)
         ? error.message.join(', ')
@@ -85,10 +110,14 @@ export class ApiClient {
   }
 
   async updateProfile(name: string, schoolLevel: string) {
-    return this.request('/auth/me', {
+    const data = await this.request('/auth/me', {
       method: 'PATCH',
       body: JSON.stringify({ name, schoolLevel }),
     });
+    if (data?.access_token) {
+      this.setToken(data.access_token);
+    }
+    return data;
   }
 
   async forgotPassword(identifier: string) {
@@ -279,6 +308,16 @@ export class ApiClient {
     );
   }
 
+  async addClassComment(classId: string, contentId: string, message: string) {
+    return this.request(
+      `/classes/${encodeURIComponent(classId)}/contents/${encodeURIComponent(contentId)}/comments`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ message }),
+      },
+    );
+  }
+
   // ============================================
   // ACHIEVEMENT ENDPOINTS
   // ============================================
@@ -353,9 +392,33 @@ export class ApiClient {
     });
   }
 
+  async useShopItem(itemId: string) {
+    return this.request('/shop/use', {
+      method: 'POST',
+      body: JSON.stringify({ itemId }),
+    });
+  }
+
   async claimDailyCoins() {
     return this.request('/shop/daily-claim', {
       method: 'POST',
+    });
+  }
+
+  // ============================================
+  // DAILY CHALLENGE ENDPOINTS
+  // ============================================
+
+  async getDailyChallenge() {
+    return this.request('/daily-challenge/today');
+  }
+
+  async submitDailyChallenge(
+    answers: Array<{ questionId: string; selectedIndex: number }>,
+  ) {
+    return this.request('/daily-challenge/submit', {
+      method: 'POST',
+      body: JSON.stringify({ answers }),
     });
   }
 }

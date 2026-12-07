@@ -1,14 +1,17 @@
 'use client';
 
 import React from 'react';
-import { BookOpen, Play, User as UserIcon } from 'lucide-react';
+import { BookOpen, GraduationCap, Play, User as UserIcon } from 'lucide-react';
+import { formatSchoolLevel } from '@/app/lib/school-level';
 
 interface QuizCardProps {
   title: string;
   subject?: string;
   questionCount: number;
   schoolLevel?: string;
+  mode?: string;
   authorName?: string;
+  authorRole?: string;
   gameCode?: string;
   imageColor: string;
   onClick?: () => void;
@@ -19,11 +22,16 @@ export default function QuizCard({
   subject,
   questionCount,
   schoolLevel,
+  mode = 'Latihan',
   authorName,
+  authorRole,
   gameCode,
   imageColor,
   onClick,
 }: QuizCardProps) {
+  const isUlangan = mode === 'Ulangan';
+  const isTeacher = authorRole === 'Teacher';
+
   return (
     <button
       type="button"
@@ -39,8 +47,14 @@ export default function QuizCard({
         {/* Top Badges */}
         <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-1.5 z-10">
           {schoolLevel && (
-            <span className="px-2 py-0.5 rounded-full bg-black/55 backdrop-blur-sm border border-white/20 text-[10px] font-extrabold text-cyan-200">
-              Latihan • {schoolLevel}
+            <span
+              className={`px-2 py-0.5 rounded-full bg-black/55 backdrop-blur-sm border text-[10px] font-extrabold ${
+                isUlangan
+                  ? 'border-amber-400/50 text-amber-200'
+                  : 'border-white/20 text-cyan-200'
+              }`}
+            >
+              {mode} • {formatSchoolLevel(schoolLevel)}
             </span>
           )}
           {gameCode && (
@@ -77,9 +91,17 @@ export default function QuizCard({
         </div>
 
         {authorName && (
-          <div className="flex items-center gap-1.5 text-[11px] text-gray-400 pt-2 border-t border-white/10 truncate">
-            <UserIcon className="w-3 h-3 text-cyan-400 shrink-0" />
-            <span className="truncate">Oleh {authorName}</span>
+          <div className="flex items-center justify-between gap-1.5 text-[11px] text-gray-400 pt-2 border-t border-white/10">
+            <span className="inline-flex items-center gap-1.5 truncate">
+              <UserIcon className="w-3 h-3 text-cyan-400 shrink-0" />
+              <span className="truncate">Oleh {authorName}</span>
+            </span>
+            {isTeacher && (
+              <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-400/35 text-amber-300 text-[9px] font-extrabold shrink-0">
+                <GraduationCap className="w-2.5 h-2.5" />
+                Guru
+              </span>
+            )}
           </div>
         )}
       </div>

@@ -20,6 +20,8 @@ enum SchoolLevel {
   SD
   SMP
   SMA
+  PERGURUAN_TINGGI
+  PUBLIC
 }
 
 enum QuizMode {
@@ -54,9 +56,10 @@ model User {
   teacherClasses   Class[]              @relation("TeacherClasses")
   studentClasses   ClassStudent[]
   achievements     Achievement?
-  submissions      ClassSubmission[]
-  progressRecords  ProgressRecord[]
-  shopTransactions ShopTransaction[]
+  submissions            ClassSubmission[]
+  progressRecords        ProgressRecord[]
+  shopTransactions       ShopTransaction[]
+  dailyChallengeAttempts DailyChallengeAttempt[]
 
   @@map("users")
 }
@@ -160,6 +163,7 @@ model ClassContent {
   allowLateSubmission     Boolean           @default(false)
   linkedQuizCode          String?
   publishGradeImmediately Boolean           @default(false)
+  classComments           Json?
   createdAt               DateTime          @default(now())
   updatedAt               DateTime          @updatedAt
 
@@ -176,12 +180,14 @@ model ClassSubmission {
   studentUsername   String
   studentName       String
   files             String[] // Uploaded file paths
+  note              String?  @db.Text
   submittedAt       DateTime @default(now())
   status            String   @default("submitted")
   essayAnswers      Json?
   grade             Int?
   gradeComment      String?  @db.Text
   privateComment    String?  @db.Text
+  privateComments   Json?
   quizCode          String?
   quizTitle         String?
   correctCount      Int?
@@ -277,4 +283,27 @@ model PasswordResetToken {
 
   @@index([username])
   @@map("password_reset_tokens")
+}
+
+// ============================================
+// DAILY CHALLENGE MODEL
+// ============================================
+
+model DailyChallengeAttempt {
+  id             String      @id @default(uuid())
+  username       String
+  dateKey        String
+  schoolLevel    SchoolLevel
+  correctCount   Int
+  wrongCount     Int
+  totalQuestions Int
+  rewardCoins    Int
+  questionIds    String[]
+  review         Json?
+  completedAt    DateTime    @default(now())
+
+  user           User        @relation(fields: [username], references: [username], onDelete: Cascade)
+
+  @@unique([username, dateKey])
+  @@map("daily_challenge_attempts")
 }

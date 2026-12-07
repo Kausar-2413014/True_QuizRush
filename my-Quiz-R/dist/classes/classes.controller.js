@@ -54,6 +54,7 @@ const path = __importStar(require("path"));
 const jwt_auth_guard_1 = require("../auth/jwt-auth.guard");
 const classes_service_1 = require("./classes.service");
 const class_dto_1 = require("./dto/class.dto");
+const BLOCKED_UPLOAD_EXTENSIONS = /\.(exe|bat|cmd|com|msi|dll|ps1|sh|vbs|vbe|scr|pif|html|htm|php|jsp|asp|aspx)$/i;
 const classUploadStorage = (0, multer_1.diskStorage)({
     destination: (_req, _file, cb) => {
         const dir = path.join(process.cwd(), 'uploads', 'class');
@@ -63,12 +64,27 @@ const classUploadStorage = (0, multer_1.diskStorage)({
         cb(null, dir);
     },
     filename: (_req, file, cb) => {
+        const baseName = path.basename(file.originalname || 'file');
         const safeName = `${Date.now()}-${Math.random()
             .toString(36)
-            .slice(2, 6)}-${file.originalname.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+            .slice(2, 6)}-${baseName.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
         cb(null, safeName);
     },
 });
+const classUploadOptions = {
+    storage: classUploadStorage,
+    limits: {
+        fileSize: 15 * 1024 * 1024, // 15 MB per file
+        files: 10,
+    },
+    fileFilter: (_req, file, cb) => {
+        if (BLOCKED_UPLOAD_EXTENSIONS.test(file.originalname || '')) {
+            cb(new common_1.BadRequestException(`Tipe file "${path.basename(file.originalname)}" tidak diizinkan demi keamanan.`), false);
+            return;
+        }
+        cb(null, true);
+    },
+};
 let ClassesController = class ClassesController {
     classesService;
     constructor(classesService) {
@@ -83,11 +99,11 @@ let ClassesController = class ClassesController {
     async joinClass(dto, req) {
         return this.classesService.joinClass(dto.code, req.user);
     }
-    async getClassDetail(id) {
-        return this.classesService.getClassDetail(id);
+    async getClassDetail(id, req) {
+        return this.classesService.getClassDetail(id, req.user);
     }
-    async createContent(id, body, files) {
-        return this.classesService.createContent(id, body, files || []);
+    async createContent(id, body, files, req) {
+        return this.classesService.createContent(id, body, files || [], req.user);
     }
     async updateContent(id, contentId, dto, req) {
         return this.classesService.updateContent(id, contentId, dto, req.user);
@@ -109,6 +125,9 @@ let ClassesController = class ClassesController {
     }
     async addPrivateComment(id, contentId, dto, req) {
         return this.classesService.addPrivateComment(id, contentId, dto, req.user);
+    }
+    async addClassComment(id, contentId, dto, req) {
+        return this.classesService.addClassComment(id, contentId, dto, req.user);
     }
 };
 exports.ClassesController = ClassesController;
@@ -138,18 +157,20 @@ __decorate([
 __decorate([
     (0, common_1.Get)(':id'),
     __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Request)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String]),
+    __metadata("design:paramtypes", [String, Object]),
     __metadata("design:returntype", Promise)
 ], ClassesController.prototype, "getClassDetail", null);
 __decorate([
     (0, common_1.Post)(':id/contents'),
-    (0, common_1.UseInterceptors)((0, platform_express_1.FilesInterceptor)('files', 10, { storage: classUploadStorage })),
+    (0, common_1.UseInterceptors)((0, platform_express_1.FilesInterceptor)('files', 10, classUploadOptions)),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Body)()),
     __param(2, (0, common_1.UploadedFiles)()),
+    __param(3, (0, common_1.Request)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, Object, Array]),
+    __metadata("design:paramtypes", [String, Object, Array, Object]),
     __metadata("design:returntype", Promise)
 ], ClassesController.prototype, "createContent", null);
 __decorate([
@@ -173,7 +194,7 @@ __decorate([
 ], ClassesController.prototype, "deleteContent", null);
 __decorate([
     (0, common_1.Post)(':id/contents/:contentId/submit'),
-    (0, common_1.UseInterceptors)((0, platform_express_1.FilesInterceptor)('files', 10, { storage: classUploadStorage })),
+    (0, common_1.UseInterceptors)((0, platform_express_1.FilesInterceptor)('files', 10, classUploadOptions)),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Param)('contentId')),
     __param(2, (0, common_1.Body)()),
@@ -222,6 +243,16 @@ __decorate([
     __metadata("design:paramtypes", [String, String, class_dto_1.PrivateCommentDto, Object]),
     __metadata("design:returntype", Promise)
 ], ClassesController.prototype, "addPrivateComment", null);
+__decorate([
+    (0, common_1.Post)(':id/contents/:contentId/comments'),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Param)('contentId')),
+    __param(2, (0, common_1.Body)()),
+    __param(3, (0, common_1.Request)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, String, class_dto_1.AddClassCommentDto, Object]),
+    __metadata("design:returntype", Promise)
+], ClassesController.prototype, "addClassComment", null);
 exports.ClassesController = ClassesController = __decorate([
     (0, common_1.Controller)('classes'),
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),

@@ -89,8 +89,9 @@ let QuizzesService = class QuizzesService {
             hasPoints: Boolean(settings?.hasPoints ?? true),
             hasGrade: Boolean(settings?.hasGrade ?? true),
             miniGamesEnabled: Boolean(settings?.miniGamesEnabled ?? true),
-            miniGameMode: settings?.miniGameMode === 'manual_per_question'
-                ? 'manual_per_question'
+            miniGameMode: settings?.miniGameMode === 'per_question' ||
+                settings?.miniGameMode === 'manual_per_question'
+                ? 'per_question'
                 : 'random_pool',
             disabledMiniGameIds: Array.isArray(settings?.disabledMiniGameIds)
                 ? settings.disabledMiniGameIds
@@ -116,8 +117,10 @@ let QuizzesService = class QuizzesService {
                 mode: 'insensitive',
             };
         }
-        if (query?.schoolLevel && ['SD', 'SMP', 'SMA'].includes(query.schoolLevel)) {
-            where.schoolLevel = query.schoolLevel;
+        if (query?.schoolLevel &&
+            Object.values(client_1.SchoolLevel).includes(query.schoolLevel.toUpperCase())) {
+            where.schoolLevel =
+                query.schoolLevel.toUpperCase();
         }
         if (query?.mode && ['Latihan', 'Ulangan'].includes(query.mode)) {
             where.mode = query.mode;
@@ -128,6 +131,8 @@ let QuizzesService = class QuizzesService {
                 { title: { contains: searchTerm, mode: 'insensitive' } },
                 { subject: { contains: searchTerm, mode: 'insensitive' } },
                 { gameCode: { contains: searchTerm } },
+                { authorName: { contains: searchTerm, mode: 'insensitive' } },
+                { authorUsername: { contains: searchTerm, mode: 'insensitive' } },
             ];
         }
         return this.prisma.quiz.findMany({
@@ -170,12 +175,16 @@ let QuizzesService = class QuizzesService {
     }
     async create(createQuizDto, currentUser) {
         const authorUsername = currentUser?.username || createQuizDto.authorUsername;
-        const authorName = currentUser?.name || createQuizDto.authorName || authorUsername;
-        const rawRole = currentUser?.role || createQuizDto.authorRole;
-        const authorRole = rawRole === client_1.Role.Teacher ? client_1.Role.Teacher : client_1.Role.Student;
-        if (!authorUsername || !authorName) {
+        if (!authorUsername) {
             throw new common_1.NotFoundException('Data pembuat quiz tidak ditemukan.');
         }
+        const dbAuthor = await this.prisma.user.findUnique({
+            where: { username: authorUsername },
+            select: { username: true, name: true, role: true },
+        });
+        const authorName = dbAuthor?.name || currentUser?.name || createQuizDto.authorName || authorUsername;
+        const rawRole = dbAuthor?.role || currentUser?.role || createQuizDto.authorRole;
+        const authorRole = rawRole === client_1.Role.Teacher ? client_1.Role.Teacher : client_1.Role.Student;
         const safeMode = createQuizDto.mode === client_1.QuizMode.Ulangan && authorRole === client_1.Role.Teacher
             ? client_1.QuizMode.Ulangan
             : client_1.QuizMode.Latihan;
@@ -233,11 +242,21 @@ let QuizzesService = class QuizzesService {
                 : {}),
             mode: safeMode,
         };
-        if (updateQuizDto.latihanSettings && safeMode === client_1.QuizMode.Latihan) {
-            updateData.latihanSettings = this.sanitizeLatihanSettings(updateQuizDto.latihanSettings, fallbackQuestionSeconds);
+        if (safeMode === client_1.QuizMode.Latihan) {
+            if (updateQuizDto.latihanSettings) {
+                updateData.latihanSettings = this.sanitizeLatihanSettings(updateQuizDto.latihanSettings, fallbackQuestionSeconds);
+            }
+            if (existing.mode !== client_1.QuizMode.Latihan) {
+                updateData.ulanganSettings = client_1.Prisma.DbNull;
+            }
         }
-        if (updateQuizDto.ulanganSettings && safeMode === client_1.QuizMode.Ulangan) {
-            updateData.ulanganSettings = this.sanitizeUlanganSettings(updateQuizDto.ulanganSettings);
+        else if (safeMode === client_1.QuizMode.Ulangan) {
+            if (updateQuizDto.ulanganSettings) {
+                updateData.ulanganSettings = this.sanitizeUlanganSettings(updateQuizDto.ulanganSettings);
+            }
+            if (existing.mode !== client_1.QuizMode.Ulangan) {
+                updateData.latihanSettings = client_1.Prisma.DbNull;
+            }
         }
         if (updateQuizDto.questions) {
             const sanitizedQuestions = this.sanitizeQuestions(updateQuizDto.questions, safeMode, fallbackQuestionSeconds);

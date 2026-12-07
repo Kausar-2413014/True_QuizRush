@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Copy, Check, Users, FolderOpen, ClipboardList, BookOpen } from 'lucide-react';
 import { ClassItem } from '@/app/types/api';
+import { formatSchoolLevel } from '@/app/lib/school-level';
 
 interface ClassCardProps {
   classData: ClassItem;
@@ -47,7 +48,7 @@ export default function ClassCard({ classData, currentUsername }: ClassCardProps
         <div className="relative z-10 pr-14">
           <div className="flex items-center gap-2 mb-1.5">
             <span className="px-2 py-0.5 rounded bg-black/30 text-white text-[10px] font-bold tracking-wider uppercase">
-              {classData.schoolLevel}
+              {formatSchoolLevel(classData.schoolLevel)}
             </span>
             <span
               className={`px-2 py-0.5 rounded text-[10px] font-bold ${

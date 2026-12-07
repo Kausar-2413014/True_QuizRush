@@ -58,6 +58,7 @@ export class ShopService {
       itemName: tx.itemName,
       category: catalogById.get(tx.itemId)?.category || 'answer_assists',
       cost: tx.totalCost,
+      transactionType: tx.transactionType,
       purchasedAt: tx.createdAt.toISOString(),
     }));
 
@@ -162,6 +163,58 @@ export class ShopService {
           cost: createdTx.totalCost,
           purchasedAt: createdTx.createdAt.toISOString(),
         },
+      };
+    });
+  }
+
+  async useItem(username: string, itemId: string) {
+    const item = SHOP_CATALOG.find((i) => i.id === itemId);
+    if (!item) {
+      throw new NotFoundException('Power-Up tidak ditemukan di toko.');
+    }
+
+    return this.prisma.$transaction(async (tx) => {
+      const achievement = await tx.achievement.upsert({
+        where: { username },
+        update: {},
+        create: { username },
+      });
+
+      const currentInventory =
+        (achievement.shopInventory as Record<string, number> | null) || {};
+      const currentQty = Number(currentInventory[item.id]) || 0;
+
+      if (currentQty <= 0) {
+        throw new BadRequestException(`Stok "${item.name}" kamu habis.`);
+      }
+
+      const updatedInventory: Record<string, number> = {
+        ...currentInventory,
+        [item.id]: currentQty - 1,
+      };
+      if (updatedInventory[item.id] <= 0) {
+        delete updatedInventory[item.id];
+      }
+
+      await tx.achievement.update({
+        where: { username },
+        data: { shopInventory: updatedInventory },
+      });
+
+      await tx.shopTransaction.create({
+        data: {
+          username,
+          itemId: item.id,
+          itemName: item.name,
+          quantity: 1,
+          totalCost: 0,
+          transactionType: 'use',
+        },
+      });
+
+      return {
+        message: `Power-Up "${item.name}" berhasil digunakan!`,
+        shopInventory: updatedInventory,
       };
     });
   }

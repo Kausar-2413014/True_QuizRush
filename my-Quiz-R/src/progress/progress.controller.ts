@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  ForbiddenException,
   Get,
   Param,
   Post,
@@ -28,8 +29,12 @@ export class ProgressController {
   @Get(':username')
   async getProgressHistory(
     @Param('username') username: string,
+    @Request() req: { user: { username: string } },
     @Query('level') level?: string,
   ) {
-    return this.progressService.getProgressHistory(username, level);
+    if (req.user.username !== username) {
+      throw new ForbiddenException('Anda hanya dapat mengakses progres akun sendiri.');
+    }
+    return this.progressService.getProgressHistory(req.user.username, level);
   }
 }

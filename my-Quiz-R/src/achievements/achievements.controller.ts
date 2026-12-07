@@ -1,6 +1,20 @@
-import { Body, Controller, Get, Param, Post, Request, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  ForbiddenException,
+  Get,
+  Param,
+  Post,
+  Request,
+  UseGuards,
+} from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { AchievementsService } from './achievements.service';
+import {
+  ClaimChallengeDto,
+  RedeemItemDto,
+  TrackEventDto,
+} from './dto/achievement.dto';
 
 @Controller('achievements')
 @UseGuards(JwtAuthGuard)
@@ -8,23 +22,31 @@ export class AchievementsController {
   constructor(private readonly achievementsService: AchievementsService) {}
 
   @Get(':username')
-  async getAchievements(@Param('username') username: string) {
-    return this.achievementsService.getAchievements(username);
+  async getAchievements(
+    @Param('username') username: string,
+    @Request() req: { user: { username: string } },
+  ) {
+    if (req.user.username !== username) {
+      throw new ForbiddenException('Anda hanya dapat mengakses pencapaian akun sendiri.');
+    }
+    return this.achievementsService.getAchievements(req.user.username);
   }
 
   @Post(':username/daily-claim')
-  async claimDailyReward(@Param('username') username: string) {
-    return this.achievementsService.claimDailyReward(username);
+  async claimDailyReward(
+    @Param('username') username: string,
+    @Request() req: { user: { username: string } },
+  ) {
+    if (req.user.username !== username) {
+      throw new ForbiddenException('Anda hanya dapat mengklaim hadiah untuk akun sendiri.');
+    }
+    return this.achievementsService.claimDailyReward(req.user.username);
   }
 
   @Post('track')
   async trackEvent(
     @Request() req: { user: { username: string } },
-    @Body()
-    body: {
-      event: 'quiz_created' | 'game_joined' | 'daily_claimed' | 'material_read' | 'visit';
-      refId?: string;
-    },
+    @Body() body: TrackEventDto,
   ) {
     return this.achievementsService.trackEvent(req.user.username, body.event, body.refId);
   }
@@ -32,26 +54,22 @@ export class AchievementsController {
   @Post('claim-challenge')
   async claimChallenge(
     @Request() req: { user: { username: string } },
-    @Body() body: { challengeId: string; xpReward?: number; coinReward?: number },
+    @Body() body: ClaimChallengeDto,
   ) {
     return this.achievementsService.claimChallenge(
       req.user.username,
       body.challengeId,
-      body.xpReward,
-      body.coinReward,
     );
   }
 
   @Post('redeem')
   async redeemItem(
     @Request() req: { user: { username: string } },
-    @Body() body: { itemId: string; itemName: string; cost: number },
+    @Body() body: RedeemItemDto,
   ) {
     return this.achievementsService.redeemItem(
       req.user.username,
       body.itemId,
-      body.itemName,
-      body.cost,
     );
   }
 }

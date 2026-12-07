@@ -13,20 +13,24 @@ interface LoginFormProps {
 export default function LoginForm({ onSwitchMode }: LoginFormProps) {
   const [identifier, setIdentifier] = useState<string>('');
   const [password, setPassword] = useState<string>('');
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const router = useRouter();
   const { showError } = usePopup();
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+
     try {
       await apiClient.login(identifier, password);
       router.push('/Dashboard');
     } catch (error: unknown) {
-      console.error('Error:', error);
       const message =
         error instanceof Error ? error.message : 'Username atau Password salah!';
       await showError(message, 'Login Gagal');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -74,9 +78,10 @@ export default function LoginForm({ onSwitchMode }: LoginFormProps) {
 
         <button
           type="submit"
-          className="w-full py-3.5 bg-[#0084ff] hover:bg-[#0073e6] active:scale-[0.98] text-white font-bold rounded-xl shadow-md transition-all duration-200 mt-2 text-sm"
+          disabled={isSubmitting}
+          className="w-full py-3.5 bg-[#0084ff] hover:bg-[#0073e6] active:scale-[0.98] text-white font-bold rounded-xl shadow-md transition-all duration-200 mt-2 text-sm disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
         >
-          Login
+          {isSubmitting ? 'Memproses...' : 'Login'}
         </button>
       </form>
 

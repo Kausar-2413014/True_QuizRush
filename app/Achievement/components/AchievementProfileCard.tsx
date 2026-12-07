@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Flame, Star, Sparkles, CircleDollarSign, Gift } from 'lucide-react';
+import { formatSchoolLevel } from '@/app/lib/school-level';
 
 export interface AchievementProfile {
   name: string;
@@ -75,7 +76,7 @@ export default function AchievementProfileCard({
             {profile.role}
           </span>
           <span className="px-3 py-1 rounded-full text-xs font-bold bg-purple-500/15 text-purple-200 border border-purple-500/35">
-            Jenjang {profile.schoolLevel}
+            Jenjang {formatSchoolLevel(profile.schoolLevel)}
           </span>
         </div>
 

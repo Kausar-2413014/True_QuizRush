@@ -29,6 +29,7 @@ import { UserData } from '@/app/Dashboard/components/UserProfileCard';
 import CreateQuizModal from '@/app/Dashboard/components/CreateQuizModal';
 import { ClassItem } from '@/app/types/api';
 import { apiClient } from '@/app/lib/api-client';
+import { formatSchoolLevel } from '@/app/lib/school-level';
 import {
   AttachmentFile,
   ClassContentItem,
@@ -748,7 +749,7 @@ function TaskSubmissionsContent() {
                             </h3>
                             <p className="text-xs text-gray-400">
                               @{activeStudentRow.username} • Jenjang{' '}
-                              {activeStudentRow.schoolLevel}
+                              {formatSchoolLevel(activeStudentRow.schoolLevel)}
                             </p>
                           </div>
                         </div>
@@ -858,6 +859,7 @@ function TaskSubmissionsContent() {
                                       rel="noopener noreferrer"
                                       className="group relative block overflow-hidden rounded-2xl border border-cyan-500/30 bg-[#0b1026] hover:border-cyan-400 transition-all"
                                     >
+                                      {/* eslint-disable-next-line @next/next/no-img-element */}
                                       <img
                                         src={file.url}
                                         alt={file.name}
@@ -999,11 +1001,14 @@ function TaskSubmissionsContent() {
                       ) : (
                         <div className="rounded-2xl bg-[#0b1026]/80 border border-dashed border-white/15 p-8 text-center space-y-1.5">
                           <p className="text-sm font-bold text-gray-300">
-                            Siswa ini belum mengerjakan ulangan
+                            {isQuizUlangan
+                              ? 'Siswa ini belum mengerjakan ulangan'
+                              : `Siswa ini belum mengumpulkan ${item.type.toLowerCase()}`}
                           </p>
                           <p className="text-xs text-gray-500">
-                            Nilai akan masuk ke panel ini secara otomatis begitu
-                            siswa selesai mengerjakan.
+                            {isQuizUlangan
+                              ? 'Nilai akan masuk ke panel ini secara otomatis begitu siswa selesai mengerjakan.'
+                              : 'Pengumpulan file siswa akan tampil di panel ini setelah siswa menyerahkan pekerjaannya.'}
                           </p>
                         </div>
                       )}

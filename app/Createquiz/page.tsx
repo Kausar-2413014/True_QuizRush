@@ -31,6 +31,7 @@ import CreateQuizModal from '@/app/Dashboard/components/CreateQuizModal';
 import { trackAchievement } from '@/app/utils/trackAchievement';
 import { usePopup } from '@/app/components/PopupProvider';
 import { apiClient } from '@/app/lib/api-client';
+import { SCHOOL_LEVEL_OPTIONS } from '@/app/lib/school-level';
 import {
   ALL_POWERUPS,
   LatihanMiniGameMode,
@@ -559,9 +560,11 @@ function CreateQuizBuilderInner() {
                       onChange={(e) => setSchoolLevel(e.target.value)}
                       className="w-full px-2.5 py-2.5 rounded-xl bg-[#0b1026] border border-cyan-500/30 focus:border-cyan-400 text-xs text-white focus:outline-none"
                     >
-                      <option value="SD">SD</option>
-                      <option value="SMP">SMP</option>
-                      <option value="SMA">SMA</option>
+                      {SCHOOL_LEVEL_OPTIONS.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </option>
+                      ))}
                     </select>
                   </div>
                 </div>

@@ -31,6 +31,9 @@ let ShopController = class ShopController {
     async purchaseItem(req, dto) {
         return this.shopService.purchaseItem(req.user.username, dto.itemId, dto.quantity);
     }
+    async useItem(req, dto) {
+        return this.shopService.useItem(req.user.username, dto.itemId);
+    }
     async claimDaily(req) {
         return this.shopService.claimDaily(req.user.username);
     }
@@ -57,6 +60,14 @@ __decorate([
     __metadata("design:paramtypes", [Object, shop_dto_1.PurchaseItemDto]),
     __metadata("design:returntype", Promise)
 ], ShopController.prototype, "purchaseItem", null);
+__decorate([
+    (0, common_1.Post)('use'),
+    __param(0, (0, common_1.Request)()),
+    __param(1, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, shop_dto_1.UseItemDto]),
+    __metadata("design:returntype", Promise)
+], ShopController.prototype, "useItem", null);
 __decorate([
     (0, common_1.Post)('daily-claim'),
     __param(0, (0, common_1.Request)()),

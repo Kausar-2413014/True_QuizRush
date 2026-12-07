@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
@@ -23,6 +24,7 @@ import {
   ShopCategory,
   ShopItem,
   ShopTransaction,
+  isRareShopItem,
 } from './catalog';
 import { CARD_ACCENT_STYLES, renderPowerUpIcon } from './components/ShopIcons';
 import { apiClient } from '@/app/lib/api-client';
@@ -36,7 +38,7 @@ interface ShopApiResponse {
   dailyClaimedToday: boolean;
 }
 
-type CategoryFilter = 'all' | 'owned' | ShopCategory;
+type CategoryFilter = 'all' | 'owned' | 'rare' | ShopCategory;
 
 export default function ShopPage() {
   const router = useRouter();
@@ -135,6 +137,7 @@ export default function ShopPage() {
       (cat) =>
         activeFilter === 'all' ||
         activeFilter === 'owned' ||
+        activeFilter === 'rare' ||
         activeFilter === cat.id
     )
       .map((cat) => {
@@ -143,6 +146,9 @@ export default function ShopPage() {
           if (activeFilter === 'owned') {
             const count = data.shopInventory[item.id] || 0;
             if (count <= 0) return false;
+          }
+          if (activeFilter === 'rare') {
+            if (!item.isRare && !isRareShopItem(item.id)) return false;
           }
           if (!q) return true;
           return (
@@ -209,9 +215,11 @@ export default function ShopPage() {
           {/* Hero Section (terinspirasi layout tengah gambar referensi + tema QuizRush) */}
           <section className="text-center max-w-2xl mx-auto mb-8">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/15 border border-cyan-400/35 text-cyan-300 text-[11px] font-bold uppercase tracking-wider mb-4">
-              <img
+              <Image
                 src="/icons/shopping-bag.png"
                 alt="Shop"
+                width={14}
+                height={14}
                 className="w-3.5 h-3.5 object-contain brightness-0 invert"
               />
               <span>QuizRush Power-Up Store</span>
@@ -223,7 +231,9 @@ export default function ShopPage() {
 
             <p className="text-sm text-gray-300/90 mt-3 leading-relaxed">
               Belanjakan koinmu untuk mengoleksi bantuan menjawab, pengendali
-              waktu, pengganda skor, pertahanan, hingga sabotase Live Quiz!
+              waktu, pengganda skor, pertahanan, hingga item langka eksklusif
+              Shop — semuanya tersinkron otomatis ke <strong>Tas (Bag)</strong>{' '}
+              saat bermain Quiz Latihan!
             </p>
 
             {/* Search Bar */}
@@ -266,6 +276,18 @@ export default function ShopPage() {
                   {cat.shortLabel}
                 </button>
               ))}
+
+              <button
+                type="button"
+                onClick={() => setActiveFilter('rare')}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer ${
+                  activeFilter === 'rare'
+                    ? 'bg-fuchsia-500 text-white border-fuchsia-300 shadow-[0_0_15px_rgba(217,70,239,0.45)]'
+                    : 'bg-[#161B33]/80 text-fuchsia-200 border-fuchsia-400/35 hover:border-fuchsia-400/70'
+                }`}
+              >
+                ★ Langka (Eksklusif Shop)
+              </button>
 
               <button
                 type="button"
@@ -340,12 +362,23 @@ export default function ShopPage() {
                       const ownedCount = shopInventory[item.id] || 0;
                       const canAfford = profile.coins >= item.cost;
                       const isBusy = busyItemId === item.id;
+                      const isRare = Boolean(item.isRare || isRareShopItem(item.id));
 
                       return (
                         <div
                           key={item.id}
                           className={`relative bg-[#161B33]/85 backdrop-blur-md border rounded-2xl p-5 flex flex-col items-center text-center justify-between gap-4 transition-all duration-200 ${style.border}`}
                         >
+                          {/* Badge Langka (tidak tersedia di Spinning Power-Ups) */}
+                          {isRare && (
+                            <span
+                              title="Power-Up Langka — Eksklusif Shop (tidak ada di Spinning Power-Up)"
+                              className="absolute top-3 left-3 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-fuchsia-500/20 text-fuchsia-200 border border-fuchsia-400/45"
+                            >
+                              ★ Langka
+                            </span>
+                          )}
+
                           {/* Indikator stok jika sudah punya */}
                           {ownedCount > 0 && (
                             <span className="absolute top-3 right-3 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-cyan-500/20 text-cyan-200 border border-cyan-400/40">

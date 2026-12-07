@@ -1,0 +1,3 @@
+﻿Tipe (PG/Esai),Pertanyaan,Opsi A,Opsi B,Opsi C,Opsi D,Kunci PG (A/B/C/D),Kata Kunci Esai (pisahkan dengan |),Mode Kata Kunci (any/all),Contoh Jawaban Esai,Waktu Detik,Mini-Game ID (auto/none/id)
+PG,Apa kepanjangan dari CPU?,Central Processing Unit,Computer Personal Unit,Central Program Utility,Computer Processing User,A,,any,,30,maze_pg
+Esai,Sebutkan dua contoh perangkat input pada komputer!,,,,,,keyboard | mouse | scanner | mikrofon,any,Keyboard dan mouse.,30,bridge_builder_esai

@@ -27,6 +27,10 @@ import CreateQuizModal from '@/app/Dashboard/components/CreateQuizModal';
 import { CreatedQuizRecord } from '@/app/Createquiz/types';
 import { apiClient } from '@/app/lib/api-client';
 import { usePopup } from '@/app/components/PopupProvider';
+import {
+  formatSchoolLevel,
+  SCHOOL_LEVEL_OPTIONS,
+} from '@/app/lib/school-level';
 
 export default function AccountPage() {
   const router = useRouter();
@@ -76,6 +80,7 @@ export default function AccountPage() {
         }
       } catch (error) {
         console.error('Error loading account data:', error);
+        router.push('/Login');
       } finally {
         if (active) {
           setLoading(false);
@@ -252,7 +257,7 @@ export default function AccountPage() {
 
                     <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-500/20 text-purple-200 border border-purple-500/40">
                       <GraduationCap className="w-3 h-3" />
-                      Jenjang {user.schoolLevel}
+                      Jenjang {formatSchoolLevel(user.schoolLevel)}
                     </span>
                   </div>
                 </div>
@@ -288,21 +293,21 @@ export default function AccountPage() {
 
                 <div>
                   <label className="block text-xs font-bold text-gray-300 mb-1.5">
-                    Jenjang Pendidikan
+                    Jenjang Pendidikan / Kategori
                   </label>
-                  <div className="grid grid-cols-3 gap-2.5">
-                    {(['SD', 'SMP', 'SMA'] as const).map((lvl) => (
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    {SCHOOL_LEVEL_OPTIONS.map((lvl) => (
                       <button
-                        key={lvl}
+                        key={lvl.value}
                         type="button"
-                        onClick={() => setSchoolLevelInput(lvl)}
-                        className={`py-2.5 rounded-xl border text-xs font-extrabold transition-all cursor-pointer ${
-                          schoolLevelInput === lvl
+                        onClick={() => setSchoolLevelInput(lvl.value)}
+                        className={`py-2.5 px-2 rounded-xl border text-xs font-extrabold transition-all cursor-pointer ${
+                          schoolLevelInput === lvl.value
                             ? 'bg-purple-500/25 border-purple-400 text-white shadow-[0_0_15px_rgba(168,85,247,0.25)]'
                             : 'bg-[#0b1026] border-white/10 text-gray-400 hover:text-white'
                         }`}
                       >
-                        {lvl}
+                        {lvl.label}
                       </button>
                     ))}
                   </div>
@@ -412,7 +417,7 @@ export default function AccountPage() {
                             </span>
 
                             <span className="px-2 py-0.5 rounded-md bg-white/5 text-[10px] font-bold text-gray-300">
-                              {quiz.subject} • {quiz.schoolLevel}
+                              {quiz.subject} • {formatSchoolLevel(quiz.schoolLevel)}
                             </span>
 
                             <span className="text-[11px] text-gray-400 font-semibold">

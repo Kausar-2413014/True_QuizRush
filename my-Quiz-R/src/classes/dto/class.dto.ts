@@ -140,3 +140,9 @@ export class PrivateCommentDto {
   @IsNotEmpty()
   message!: string;
 }
+
+export class AddClassCommentDto {
+  @IsString()
+  @IsNotEmpty({ message: 'Komentar tidak boleh kosong.' })
+  message!: string;
+}

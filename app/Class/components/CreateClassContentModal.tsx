@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, FormEvent, ChangeEvent } from 'react';
+import React, { useState, useEffect, useRef, FormEvent, ChangeEvent } from 'react';
 import {
   X,
   BookOpen,
@@ -72,7 +72,20 @@ export default function CreateClassContentModal({
     useState<boolean>(false);
   const [linkUrl, setLinkUrl] = useState<string>('');
   const [selectedFiles, setSelectedFiles] = useState<SelectedFileItem[]>([]);
+  const selectedFilesRef = useRef<SelectedFileItem[]>([]);
   const [submitting, setSubmitting] = useState<boolean>(false);
+
+  useEffect(() => {
+    selectedFilesRef.current = selectedFiles;
+  }, [selectedFiles]);
+
+  useEffect(() => {
+    return () => {
+      selectedFilesRef.current.forEach((item) => {
+        if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
+      });
+    };
+  }, []);
 
   // State khusus menautkan Quiz Ulangan
   const [availableUlanganQuizzes, setAvailableUlanganQuizzes] = useState<
@@ -187,6 +200,11 @@ export default function CreateClassContentModal({
     setSelectedFiles([]);
   };
 
+  const handleClose = () => {
+    setTypeOverride(null);
+    onClose();
+  };
+
   const handleDateChange = (newDate: string) => {
     setDueDate(newDate);
     if (newDate && !dueTime) {
@@ -248,6 +266,7 @@ export default function CreateClassContentModal({
       setSelectedQuizCode('');
       setPublishGradeImmediately(false);
       setLinkUrl('');
+      setTypeOverride(null);
       clearAllFiles();
       onCreated(data.item);
       onClose();
@@ -266,7 +285,7 @@ export default function CreateClassContentModal({
       <div className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto bg-[#151c36] border-2 border-cyan-500/40 rounded-3xl p-6 md:p-7 shadow-[0_0_35px_rgba(0,195,255,0.35)] text-white">
         <button
           type="button"
-          onClick={onClose}
+          onClick={handleClose}
           className="absolute top-5 right-5 p-2 rounded-full bg-white/5 hover:bg-white/15 text-gray-400 hover:text-white transition-colors"
         >
           <X className="w-5 h-5" />
@@ -523,6 +542,7 @@ export default function CreateClassContentModal({
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       {item.previewUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
                         <img
                           src={item.previewUrl}
                           alt={item.file.name}
@@ -560,7 +580,7 @@ export default function CreateClassContentModal({
           <div className="pt-2 flex items-center justify-end gap-2">
             <button
               type="button"
-              onClick={onClose}
+              onClick={handleClose}
               className="px-4 py-2.5 rounded-xl text-xs font-bold text-gray-400 hover:text-white hover:bg-white/5"
             >
               Batal

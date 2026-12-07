@@ -1,5 +1,6 @@
+import type { SchoolLevel } from '@/app/lib/school-level';
+export type { SchoolLevel };
 export type QuizMode = 'Latihan' | 'Ulangan';
-export type SchoolLevel = 'SD' | 'SMP' | 'SMA';
 export type QuestionType = 'PG' | 'Esai';
 export type LatihanTimeMode = 'per_question' | 'total_quiz';
 export type TimeMode = LatihanTimeMode;

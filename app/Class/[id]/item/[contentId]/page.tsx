@@ -122,27 +122,11 @@ function checkDeadlinePassed(dueDate?: string, dueTime?: string): boolean {
   return new Date() > deadline;
 }
 
-interface SafeApiResponse {
-  item?: ClassContentItem;
-  error?: string;
-  message?: string;
-}
-
 interface LegacyClassContentItem extends ClassContentItem {
   fileUrl?: string;
   fileName?: string;
   fileType?: string;
   attachmentNote?: string;
-}
-
-async function parseSafeJson(res: Response): Promise<SafeApiResponse> {
-  const rawText = await res.text();
-  if (!rawText) return {};
-  try {
-    return JSON.parse(rawText) as SafeApiResponse;
-  } catch {
-    return { error: 'Respons server tidak valid.' };
-  }
 }
 
 function DetailLoadingFallback({ label = 'konten' }: { label?: string }) {
@@ -250,11 +234,14 @@ function ClassContentDetailContent() {
     };
   }, [classId, contentId, router]);
 
+  const itemId = item?.id;
+  const itemType = item?.type;
+
   useEffect(() => {
-    if (item && item.type === 'Materi') {
-      trackAchievement('material_read', item.id);
+    if (itemId && itemType === 'Materi') {
+      trackAchievement('material_read', itemId);
     }
-  }, [item]);
+  }, [itemId, itemType]);
 
   if (loading || !user || !classItem || !item) {
     return (
@@ -327,12 +314,32 @@ function ClassContentDetailContent() {
     item.privateComments || []
   ).filter((pc: PrivateComment) => pc.studentUsername === user.username);
 
+  const MAX_STUDENT_FILES = 10;
+
   const handleSelectFiles = (e: ChangeEvent<HTMLInputElement>) => {
     if (!canStudentEditOrSubmit) return;
     const files = Array.from(e.target.files || []);
-    if (files.length > 0) {
-      setPendingFiles((prev) => [...prev, ...files]);
+    if (files.length === 0) return;
+
+    const currentTotal = keptFiles.length + pendingFiles.length;
+    const remainingSlots = MAX_STUDENT_FILES - currentTotal;
+    if (remainingSlots <= 0) {
+      void showWarning(
+        `Maksimal ${MAX_STUDENT_FILES} file lampiran per pengumpulan.`,
+        'Batas File'
+      );
+      e.target.value = '';
+      return;
     }
+
+    if (files.length > remainingSlots) {
+      void showWarning(
+        `Batas maksimal adalah ${MAX_STUDENT_FILES} file. Hanya ${remainingSlots} file tambahan yang dimasukkan.`,
+        'Sebagian File Ditambahkan'
+      );
+    }
+
+    setPendingFiles((prev) => [...prev, ...files.slice(0, remainingSlots)]);
     e.target.value = '';
   };
 
@@ -419,28 +426,18 @@ function ClassContentDetailContent() {
 
     setSendingClassComment(true);
     try {
-      const res = await fetch(`/api/classes/${classId}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'add_class_comment',
-          contentId: item.id,
-          authorUsername: user.username,
-          authorName: user.name,
-          authorRole: user.role,
-          message: text,
-        }),
-      });
-
-      const data = await parseSafeJson(res);
-      if (res.ok && data.item) {
+      const data = await apiClient.addClassComment(classId, item.id, text);
+      if (data?.item) {
         setItem(data.item);
         setClassCommentInput('');
       } else {
-        await showError(data.error || 'Gagal mengirim komentar', 'Gagal Mengirim');
+        await showError('Gagal mengirim komentar', 'Gagal Mengirim');
       }
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Error sending class comment:', error);
+      const message =
+        error instanceof Error ? error.message : 'Gagal mengirim komentar';
+      await showError(message, 'Gagal Mengirim');
     } finally {
       setSendingClassComment(false);
     }
@@ -620,6 +617,7 @@ function ClassContentDetailContent() {
                             rel="noopener noreferrer"
                             className="group relative block overflow-hidden rounded-2xl border border-cyan-500/30 bg-[#0b1026] hover:border-cyan-400 transition-all"
                           >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
                               src={file.url}
                               alt={file.name}
@@ -1011,7 +1009,10 @@ function ClassContentDetailContent() {
                         {canStudentEditOrSubmit ? (
                           <label className="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-full bg-[#0b1026] hover:bg-cyan-500/15 border border-cyan-400/50 text-cyan-300 text-xs font-extrabold cursor-pointer transition-all shadow-[0_0_15px_rgba(34,211,238,0.12)]">
                             <Plus className="w-4 h-4" />
-                            <span>Tambah file (Tanpa batas)</span>
+                            <span>
+                              Tambah file ({keptFiles.length + pendingFiles.length}/
+                              {MAX_STUDENT_FILES})
+                            </span>
                             <input
                               type="file"
                               multiple
@@ -1031,7 +1032,10 @@ function ClassContentDetailContent() {
                             className="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-full bg-[#0b1026]/60 border border-white/15 text-gray-500 text-xs font-extrabold opacity-55 cursor-not-allowed select-none"
                           >
                             <Plus className="w-4 h-4" />
-                            <span>Tambah file (Tanpa batas)</span>
+                            <span>
+                              Tambah file ({keptFiles.length + pendingFiles.length}/
+                              {MAX_STUDENT_FILES})
+                            </span>
                           </button>
                         )}
 

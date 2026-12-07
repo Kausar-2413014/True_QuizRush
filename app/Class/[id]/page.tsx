@@ -29,6 +29,7 @@ import { UserData } from '@/app/Dashboard/components/UserProfileCard';
 import CreateQuizModal from '@/app/Dashboard/components/CreateQuizModal';
 import { ClassItem } from '@/app/types/api';
 import { apiClient } from '@/app/lib/api-client';
+import { formatSchoolLevel } from '@/app/lib/school-level';
 import {
   AttachmentFile,
   ClassContentItem,
@@ -107,7 +108,6 @@ function ClassDetailContent() {
   const [editLinkUrl, setEditLinkUrl] = useState<string>('');
   const [editAttachments, setEditAttachments] = useState<AttachmentFile[]>([]);
   const [editQuizCode, setEditQuizCode] = useState<string>('');
-  const [editQuizTitle, setEditQuizTitle] = useState<string>('');
   const [availableQuizzes, setAvailableQuizzes] = useState<UlanganQuizOption[]>(
     []
   );
@@ -184,7 +184,6 @@ function ClassDetailContent() {
     setEditLinkUrl(item.linkUrl || '');
     setEditAttachments(Array.isArray(item.attachments) ? [...item.attachments] : []);
     setEditQuizCode(item.linkedQuizCode || '');
-    setEditQuizTitle(item.linkedQuizTitle || '');
 
     if (item.type === 'Ulangan') {
       try {
@@ -324,7 +323,7 @@ function ClassDetailContent() {
               </button>
             </div>
 
-            <span className="hidden md:inline-block text-xs font-semibold text-gray-400 truncate max-w-[220]">
+            <span className="hidden md:inline-block text-xs font-semibold text-gray-400 truncate max-w-[220px]">
               {classItem.name}
             </span>
           </div>
@@ -335,13 +334,13 @@ function ClassDetailContent() {
           {activeTab === 'forum' && (
             <div className="space-y-6">
               <div
-                className={`relative rounded-3xl bg-linear-to-r ${BANNER_STYLES[classItem.bannerTheme]} p-6 md:p-8 min-h-[180] flex flex-col justify-between shadow-[0_10px_30px_rgba(0,0,0,0.4)] overflow-hidden`}
+                className={`relative rounded-3xl bg-linear-to-r ${BANNER_STYLES[classItem.bannerTheme]} p-6 md:p-8 min-h-[180px] flex flex-col justify-between shadow-[0_10px_30px_rgba(0,0,0,0.4)] overflow-hidden`}
               >
                 <BookOpen className="absolute right-6 bottom-2 w-36 h-36 text-white/10 rotate-12 pointer-events-none" />
 
                 <div className="flex items-center justify-between">
                   <span className="px-3 py-1 rounded-full bg-black/30 text-white text-xs font-bold uppercase tracking-wider">
-                    Jenjang {classItem.schoolLevel}
+                    Jenjang {formatSchoolLevel(classItem.schoolLevel)}
                   </span>
 
                   <button
@@ -659,7 +658,7 @@ function ClassDetailContent() {
                         </div>
 
                         <span className="px-2.5 py-1 rounded-full bg-purple-500/15 border border-purple-500/30 text-[11px] font-bold text-purple-200">
-                          {student.schoolLevel}
+                          {formatSchoolLevel(student.schoolLevel)}
                         </span>
                       </div>
                     ))}
@@ -729,12 +728,7 @@ function ClassDetailContent() {
                     <select
                       value={editQuizCode}
                       onChange={(e) => {
-                        const selectedCode = e.target.value;
-                        setEditQuizCode(selectedCode);
-                        const found = availableQuizzes.find(
-                          (q) => q.gameCode === selectedCode
-                        );
-                        if (found) setEditQuizTitle(found.title);
+                        setEditQuizCode(e.target.value);
                       }}
                       className="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1026] border border-purple-400/35 text-white focus:outline-none focus:border-purple-400"
                     >

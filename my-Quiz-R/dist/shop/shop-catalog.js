@@ -1,7 +1,25 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.SHOP_CATALOG = void 0;
-exports.SHOP_CATALOG = [
+const RARE_SHOP_IDS = new Set([
+    'assist_eliminate_one',
+    'assist_audience_poll',
+    'assist_typo_autofix',
+    'time_extra_30s',
+    'flow_reroll',
+    'time_slow_mo',
+    'boost_double_coins',
+    'boost_final_score_10',
+    'boost_overdrive_streak',
+    'boost_speed_rush',
+    'def_point_shield',
+    'def_anti_penalty',
+    'def_extra_heart',
+    'special_minigame_bypass',
+    'special_lucky_spin',
+    'special_mega_combo',
+]);
+const RAW_SHOP_CATALOG = [
     {
         id: 'assist_50_50_neon',
         name: '50:50 Neon',
@@ -192,30 +210,34 @@ exports.SHOP_CATALOG = [
         iconKey: 'heart',
     },
     {
-        id: 'mp_screen_fog',
-        name: 'Kabut Layar (Screen Fog)',
-        description: 'Mengaburkan layar lawan di peringkat atas selama 5 detik sehingga mereka harus mengusap layar dulu.',
-        category: 'multiplayer_sabotage',
+        id: 'special_minigame_bypass',
+        name: 'Mode Fokus (Lewati Mini-Game)',
+        description: 'Menonaktifkan sementara tantangan mini-game pada soal aktif ke mode 2D bersih tanpa penalti + ekstra 5 detik.',
+        category: 'arcade_special',
         cost: 600,
         accent: 'purple',
-        iconKey: 'cloud_fog',
+        iconKey: 'gamepad',
     },
     {
-        id: 'mp_scramble_options',
-        name: 'Acak Posisi Opsi (Scramble)',
-        description: 'Mengacak urutan pilihan A, B, C, D milik lawan tepat saat soal baru muncul.',
-        category: 'multiplayer_sabotage',
+        id: 'special_lucky_spin',
+        name: 'Putar Roda Instan (Lucky Wheel)',
+        description: 'Langsung memicu Roda Power-Up (Spinning Wheel) sekarang juga tanpa perlu menunggu streak 3x atau milestone 5 soal.',
+        category: 'arcade_special',
         cost: 550,
         accent: 'cyan',
-        iconKey: 'dices',
+        iconKey: 'sparkles',
     },
     {
-        id: 'mp_anti_disrupt_shield',
-        name: 'Perisai Anti-Gangguan',
-        description: 'Melindungi layar sendiri dari efek serangan item pemain lain selama 1 sesi kuis penuh.',
-        category: 'multiplayer_sabotage',
-        cost: 500,
+        id: 'special_mega_combo',
+        name: 'Poin Mega 3x & Kebal Penalti',
+        description: 'Mengaktifkan pengganda 3x Poin selama 30 detik penuh sekaligus kebal semua penalti mini-game selama 1 sesi kuis.',
+        category: 'arcade_special',
+        cost: 750,
         accent: 'purple',
-        iconKey: 'shield_alert',
+        iconKey: 'crown',
     },
 ];
+exports.SHOP_CATALOG = RAW_SHOP_CATALOG.map((item) => ({
+    ...item,
+    isRare: RARE_SHOP_IDS.has(item.id),
+}));

@@ -59,6 +59,7 @@ let ShopService = class ShopService {
             itemName: tx.itemName,
             category: catalogById.get(tx.itemId)?.category || 'answer_assists',
             cost: tx.totalCost,
+            transactionType: tx.transactionType,
             purchasedAt: tx.createdAt.toISOString(),
         }));
         return {
@@ -146,6 +147,49 @@ let ShopService = class ShopService {
                     cost: createdTx.totalCost,
                     purchasedAt: createdTx.createdAt.toISOString(),
                 },
+            };
+        });
+    }
+    async useItem(username, itemId) {
+        const item = shop_catalog_1.SHOP_CATALOG.find((i) => i.id === itemId);
+        if (!item) {
+            throw new common_1.NotFoundException('Power-Up tidak ditemukan di toko.');
+        }
+        return this.prisma.$transaction(async (tx) => {
+            const achievement = await tx.achievement.upsert({
+                where: { username },
+                update: {},
+                create: { username },
+            });
+            const currentInventory = achievement.shopInventory || {};
+            const currentQty = Number(currentInventory[item.id]) || 0;
+            if (currentQty <= 0) {
+                throw new common_1.BadRequestException(`Stok "${item.name}" kamu habis.`);
+            }
+            const updatedInventory = {
+                ...currentInventory,
+                [item.id]: currentQty - 1,
+            };
+            if (updatedInventory[item.id] <= 0) {
+                delete updatedInventory[item.id];
+            }
+            await tx.achievement.update({
+                where: { username },
+                data: { shopInventory: updatedInventory },
+            });
+            await tx.shopTransaction.create({
+                data: {
+                    username,
+                    itemId: item.id,
+                    itemName: item.name,
+                    quantity: 1,
+                    totalCost: 0,
+                    transactionType: 'use',
+                },
+            });
+            return {
+                message: `Power-Up "${item.name}" berhasil digunakan!`,
+                shopInventory: updatedInventory,
             };
         });
     }

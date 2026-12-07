@@ -452,7 +452,15 @@ function CutWireBomPg({
     const h = question.id
       .split('')
       .reduce((acc, c) => acc + c.charCodeAt(0), 0);
-    return [(h & 1) === 1, ((h >> 1) & 1) === 1, ((h >> 2) & 1) === 1];
+    const pattern: [boolean, boolean, boolean] = [
+      (h & 1) === 1,
+      ((h >> 1) & 1) === 1,
+      ((h >> 2) & 1) === 1,
+    ];
+    if (!pattern[0] && !pattern[1] && !pattern[2]) {
+      return [true, false, false];
+    }
+    return pattern;
   }, [question.id]);
 
   const [switches, setSwitches] = useState<[boolean, boolean, boolean]>([
@@ -715,7 +723,8 @@ function PuzzleTilePg({
     if (
       disabled ||
       hiddenOptions.includes(idx) ||
-      wrongAttemptOptions.includes(idx)
+      wrongAttemptOptions.includes(idx) ||
+      sealsBroken[idx] >= 3
     ) {
       return;
     }
@@ -1084,12 +1093,18 @@ function MemoryFlipPg({
 }: PgMiniGameProps) {
   const [isFlippedHidden, setIsFlippedHidden] = useState<boolean>(false);
   const [peekUsed, setPeekUsed] = useState<boolean>(false);
+  const peekTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     const timer = setTimeout(() => {
       setIsFlippedHidden(true);
     }, 2400);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      if (peekTimerRef.current) {
+        clearTimeout(peekTimerRef.current);
+      }
+    };
   }, []);
 
   const handlePeek = () => {
@@ -1097,7 +1112,8 @@ function MemoryFlipPg({
     setPeekUsed(true);
     setIsFlippedHidden(false);
     onPenaltyPoints?.(20, '👁️ Menggunakan Intip Kartu (-20 Poin)');
-    setTimeout(() => {
+    if (peekTimerRef.current) clearTimeout(peekTimerRef.current);
+    peekTimerRef.current = setTimeout(() => {
       setIsFlippedHidden(true);
     }, 1400);
   };
@@ -1205,19 +1221,22 @@ function CyberSafeDialPg({
 }: PgMiniGameProps) {
   const [dialIdx, setDialIdx] = useState<number>(0);
 
-  const activeDialIdx = hiddenOptions.includes(dialIdx)
-    ? ([0, 1, 2, 3].find((i) => !hiddenOptions.includes(i)) ?? dialIdx)
+  const isBlockedOption = (idx: number) =>
+    hiddenOptions.includes(idx) || wrongAttemptOptions.includes(idx);
+
+  const activeDialIdx = isBlockedOption(dialIdx)
+    ? ([0, 1, 2, 3].find((i) => !isBlockedOption(i)) ?? dialIdx)
     : dialIdx;
 
   const rotateDial = (step: number) => {
     if (disabled) return;
     setDialIdx((prev) => {
-      const start = hiddenOptions.includes(prev)
-        ? ([0, 1, 2, 3].find((i) => !hiddenOptions.includes(i)) ?? prev)
+      const start = isBlockedOption(prev)
+        ? ([0, 1, 2, 3].find((i) => !isBlockedOption(i)) ?? prev)
         : prev;
       for (let offset = 1; offset <= 4; offset++) {
         const candidate = (start + step * offset + 16) % 4;
-        if (!hiddenOptions.includes(candidate)) {
+        if (!isBlockedOption(candidate)) {
           return candidate;
         }
       }
@@ -1573,18 +1592,37 @@ function CyberGateCatcherPg({
         setCatcherLane((l) => Math.max(0, l - 1));
       } else if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'd') {
         setCatcherLane((l) => Math.min(3, l + 1));
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        const target = e.target as HTMLElement | null;
+        if (
+          target &&
+          (target.tagName === 'BUTTON' ||
+            target.tagName === 'INPUT' ||
+            target.tagName === 'TEXTAREA' ||
+            target.tagName === 'A')
+        ) {
+          return;
+        }
+        const lane = catcherLaneRef.current;
+        if (
+          !hiddenOptions.includes(lane) &&
+          !wrongAttemptOptions.includes(lane)
+        ) {
+          e.preventDefault();
+          onSelectPgOption(lane);
+        }
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [disabled]);
+  }, [disabled, hiddenOptions, wrongAttemptOptions, onSelectPgOption]);
 
   return (
     <div className="flex-[0.56] w-full rounded-3xl bg-[#131033]/92 border-2 border-blue-400/40 p-4 sm:p-6 flex flex-col justify-between gap-3">
       <div className="px-4 py-2 rounded-2xl bg-[#09071c] border border-blue-400/35 text-xs font-bold text-blue-200 flex flex-wrap items-center justify-between gap-2">
         <span>
-          ⚡ Klik jalur / gunakan Panah Kiri-Kanan untuk menangkap kapsul
-          jawaban benar — hindari Virus Merah (-45 Poin)!
+          ⚡ Klik jalur / gunakan Panah Kiri-Kanan + Enter/Spasi untuk menangkap
+          kapsul jawaban benar — hindari Virus Merah (-45 Poin)!
         </span>
       </div>
 
@@ -1684,8 +1722,15 @@ function NeonArcheryPg({
   const [needlePos, setNeedlePos] = useState<number>(50);
   const dirRef = useRef<1 | -1>(1);
 
+  const effectiveTarget =
+    selectedTarget !== null &&
+    !hiddenOptions.includes(selectedTarget) &&
+    !wrongAttemptOptions.includes(selectedTarget)
+      ? selectedTarget
+      : null;
+
   useEffect(() => {
-    if (disabled || selectedTarget === null) return;
+    if (disabled || effectiveTarget === null) return;
     const timer = setInterval(() => {
       setNeedlePos((prev) => {
         if (prev >= 96) {
@@ -1700,10 +1745,10 @@ function NeonArcheryPg({
       });
     }, 45);
     return () => clearInterval(timer);
-  }, [disabled, selectedTarget]);
+  }, [disabled, effectiveTarget]);
 
   const handleReleaseArrow = () => {
-    if (disabled || selectedTarget === null) return;
+    if (disabled || effectiveTarget === null) return;
     const inGreenZone = needlePos >= 32 && needlePos <= 68;
     if (!inGreenZone) {
       onPenaltyPoints?.(
@@ -1712,7 +1757,7 @@ function NeonArcheryPg({
       );
       return;
     }
-    const chosen = selectedTarget;
+    const chosen = effectiveTarget;
     setSelectedTarget(null);
     onSelectPgOption(chosen);
   };
@@ -1723,13 +1768,13 @@ function NeonArcheryPg({
         <span className="flex items-center gap-2 text-xs font-bold text-amber-200">
           <Target className="w-4 h-4 text-rose-400 shrink-0" />
           <span>
-            {selectedTarget === null
+            {effectiveTarget === null
               ? 'Langkah 1: Klik papan target jawaban yang ingin dibidik!'
-              : `Langkah 2: Hentikan jarum di ZONA HIJAU untuk menembak Target ${OPTION_LETTERS[selectedTarget]}!`}
+              : `Langkah 2: Hentikan jarum di ZONA HIJAU untuk menembak Target ${OPTION_LETTERS[effectiveTarget]}!`}
           </span>
         </span>
 
-        {selectedTarget !== null && !disabled && (
+        {effectiveTarget !== null && !disabled && (
           <div className="flex items-center gap-3">
             <div className="relative w-44 h-4 rounded-full bg-rose-950 border border-white/25 overflow-hidden">
               <div
@@ -1757,7 +1802,7 @@ function NeonArcheryPg({
         {question.options.map((opt, idx) => {
           const isEliminated = hiddenOptions.includes(idx);
           const isWrongLocked = wrongAttemptOptions.includes(idx);
-          const isAimed = selectedTarget === idx && !disabled;
+          const isAimed = effectiveTarget === idx && !disabled;
 
           if (isEliminated) {
             return (
