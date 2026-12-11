@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#4c183c"/>
+      <stop offset="100%" stop-color="#11152c"/>
+    </radialGradient>
+  </defs>
+  <rect width="120" height="120" rx="28" fill="url(#bg)"/>
+  <!-- Dark bean body -->
+  <path d="M33 60C33 39 45 29 60 29C75 29 87 39 87 60V86C87 95 81 101 74 101C69 101 67 96 65 94H55C53 96 51 101 46 101C39 101 33 95 33 86V60Z" fill="#1e1b2e" stroke="#090812" stroke-width="3"/>
+  <!-- Pink knit beanie -->
+  <path d="M31 54C33 30 45 22 60 22C75 22 87 30 89 54C75 49 45 49 31 54Z" fill="#f43f8e" stroke="#831843" stroke-width="2.8"/>
+  <rect x="29" y="48" width="62" height="11" rx="5.5" fill="#fb7185" stroke="#831843" stroke-width="2.6"/>
+  <!-- Mini horns poking through beanie -->
+  <path d="M40 43L37 32L46 39Z" fill="#1e1b2e" stroke="#090812" stroke-width="2"/>
+  <path d="M80 43L83 32L74 39Z" fill="#1e1b2e" stroke="#090812" stroke-width="2"/>
+  <!-- Cute eyes under beanie -->
+  <circle cx="46" cy="59" r="4" fill="#ffffff"/>
+  <circle cx="74" cy="59" r="4" fill="#ffffff"/>
+  <circle cx="46" cy="59" r="1.8" fill="#0f172a"/>
+  <circle cx="74" cy="59" r="1.8" fill="#0f172a"/>
+  <!-- Cheeky open mouth + pink tongue -->
+  <path d="M43 68H77C77 79 69 83 60 83C51 83 43 79 43 68Z" fill="#090812" stroke="#334155" stroke-width="1.8"/>
+  <rect x="49" y="68" width="5" height="4" rx="1" fill="#ffffff"/>
+  <rect x="66" y="68" width="5" height="4" rx="1" fill="#ffffff"/>
+  <path d="M53 74C53 88 67 88 67 74Z" fill="#fb7185" stroke="#9f1239" stroke-width="2"/>
+  <path d="M60 75V83" stroke="#9f1239" stroke-width="1.6" stroke-linecap="round"/>
+</svg>

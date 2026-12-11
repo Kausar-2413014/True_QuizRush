@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Copy, Check, Users, FolderOpen, ClipboardList, BookOpen } from 'lucide-react';
 import { ClassItem } from '@/app/types/api';
+import { resolveAvatarUrl } from '@/app/lib/avatars';
 import { formatSchoolLevel } from '@/app/lib/school-level';
 
 interface ClassCardProps {
@@ -20,10 +21,12 @@ const BANNER_STYLES: Record<ClassItem['bannerTheme'], string> = {
 
 export default function ClassCard({ classData, currentUsername }: ClassCardProps) {
   const [copied, setCopied] = useState<boolean>(false);
+  const [avatarFailed, setAvatarFailed] = useState<boolean>(false);
   const router = useRouter();
 
   const isOwner = classData.teacherUsername === currentUsername;
   const teacherInitial = classData.teacherName.charAt(0).toUpperCase();
+  const teacherAvatarSrc = resolveAvatarUrl(classData.teacherAvatarUrl);
 
   const handleOpenClass = () => {
     router.push(`/Class/${classData.id}`);
@@ -77,8 +80,18 @@ export default function ClassCard({ classData, currentUsername }: ClassCardProps
       {/* Avatar Bulat Menggantung di Sisi Kanan */}
       <div className="relative px-4">
         <div className="absolute -top-8 right-4 w-16 h-16 rounded-full bg-linear-to-tr from-cyan-400 to-blue-600 p-0.5 shadow-[0_4px_15px_rgba(0,0,0,0.5)]">
-          <div className="w-full h-full rounded-full bg-[#0b1026] flex items-center justify-center text-xl font-extrabold text-cyan-300">
-            {teacherInitial}
+          <div className="w-full h-full rounded-full bg-[#0b1026] overflow-hidden flex items-center justify-center text-xl font-extrabold text-cyan-300">
+            {teacherAvatarSrc && !avatarFailed ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={teacherAvatarSrc}
+                alt={`Foto ${classData.teacherName}`}
+                onError={() => setAvatarFailed(true)}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              teacherInitial
+            )}
           </div>
         </div>
       </div>

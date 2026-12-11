@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#472814"/>
+      <stop offset="100%" stop-color="#141834"/>
+    </radialGradient>
+  </defs>
+  <rect width="120" height="120" rx="28" fill="url(#bg)"/>
+  <!-- Stem & leaf -->
+  <path d="M60 32C60 22 65 18 70 18" stroke="#166534" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M58 29C42 24 30 34 28 47C42 46 53 41 60 33Z" fill="#4ade80" stroke="#14532d" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M62 30C71 22 81 26 83 36C74 37 67 35 62 30Z" fill="#22c55e" stroke="#14532d" stroke-width="2.4" stroke-linejoin="round"/>
+  <!-- Pumpkin bean body -->
+  <path d="M32 61C32 40 44 29 60 29C76 29 88 40 88 61V86C88 94 82 100 75 100C70 100 68 95 66 93H54C52 95 50 100 45 100C38 100 32 94 32 86V61Z" fill="#fb923c" stroke="#7c2d12" stroke-width="3"/>
+  <!-- Pumpkin ridges -->
+  <path d="M47 32C42 50 42 75 46 94" stroke="#ea580c" stroke-width="2" opacity="0.55"/>
+  <path d="M73 32C78 50 78 75 74 94" stroke="#ea580c" stroke-width="2" opacity="0.55"/>
+  <!-- Cute arms -->
+  <ellipse cx="29" cy="70" rx="4.5" ry="6.5" transform="rotate(-18 29 70)" fill="#fb923c" stroke="#7c2d12" stroke-width="2.5"/>
+  <ellipse cx="91" cy="70" rx="4.5" ry="6.5" transform="rotate(18 91 70)" fill="#fb923c" stroke="#7c2d12" stroke-width="2.5"/>
+  <!-- Sparkling happy eyes -->
+  <circle cx="48" cy="59" r="5" fill="#291207"/>
+  <circle cx="72" cy="59" r="5" fill="#291207"/>
+  <circle cx="46.5" cy="57.2" r="1.9" fill="#ffffff"/>
+  <circle cx="70.5" cy="57.2" r="1.9" fill="#ffffff"/>
+  <!-- Blush -->
+  <ellipse cx="41" cy="65" rx="4" ry="2.2" fill="#f43f5e" opacity="0.45"/>
+  <ellipse cx="79" cy="65" rx="4" ry="2.2" fill="#f43f5e" opacity="0.45"/>
+  <!-- Big happy mouth -->
+  <path d="M53 66C53 75 67 75 67 66Z" fill="#291207"/>
+  <path d="M56 71Q60 74 64 71" fill="#fb7185"/>
+</svg>

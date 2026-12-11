@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#351961"/>
+      <stop offset="100%" stop-color="#0d1129"/>
+    </radialGradient>
+  </defs>
+  <rect width="120" height="120" rx="28" fill="url(#bg)"/>
+  <!-- Cosmic bunny ears -->
+  <ellipse cx="47" cy="24" rx="7" ry="15" transform="rotate(-10 47 24)" fill="#181230" stroke="#3b2d6e" stroke-width="2.6"/>
+  <ellipse cx="73" cy="24" rx="7" ry="15" transform="rotate(10 73 24)" fill="#181230" stroke="#3b2d6e" stroke-width="2.6"/>
+  <!-- Shadow cosmic body -->
+  <path d="M32 61C32 39 44 29 60 29C76 29 88 39 88 61V86C88 95 82 101 75 101C70 101 68 96 66 94H54C52 96 50 101 45 101C38 101 32 95 32 86V61Z" fill="#120e24" stroke="#3b2d6e" stroke-width="3"/>
+  <!-- Arms -->
+  <ellipse cx="29" cy="70" rx="5" ry="7" transform="rotate(-15 29 70)" fill="#120e24" stroke="#3b2d6e" stroke-width="2.4"/>
+  <ellipse cx="91" cy="70" rx="5" ry="7" transform="rotate(15 91 70)" fill="#120e24" stroke="#3b2d6e" stroke-width="2.4"/>
+  <!-- Neon Cyclops Eye -->
+  <circle cx="60" cy="61" r="19" fill="#d946ef" opacity="0.28"/>
+  <circle cx="60" cy="61" r="14.5" fill="#e879f9" stroke="#f0abfc" stroke-width="2.4"/>
+  <circle cx="60" cy="61" r="9.5" fill="#fde047"/>
+  <circle cx="60" cy="61" r="5.5" fill="#38bdf8"/>
+  <ellipse cx="60" cy="61" rx="2.2" ry="4.8" fill="#0f172a"/>
+  <circle cx="56" cy="56" r="2.2" fill="#ffffff"/>
+</svg>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#143a59"/>
+      <stop offset="100%" stop-color="#0f172f"/>
+    </radialGradient>
+  </defs>
+  <rect width="120" height="120" rx="28" fill="url(#bg)"/>
+  <!-- Side fins -->
+  <path d="M33 65L20 74L32 79Z" fill="#7da4c4" stroke="#1e3a5f" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M87 65L100 74L88 79Z" fill="#7da4c4" stroke="#1e3a5f" stroke-width="2.6" stroke-linejoin="round"/>
+  <!-- Shark bean body -->
+  <path d="M33 60C33 37 45 25 60 25C75 25 87 37 87 60V86C87 95 81 101 74 101C69 101 67 96 65 94H55C53 96 51 101 46 101C39 101 33 95 33 86V60Z" fill="#93b7d4" stroke="#1e3a5f" stroke-width="3"/>
+  <!-- White belly -->
+  <path d="M40 60C40 43 49 34 60 34C71 34 80 43 80 60V80H40V60Z" fill="#e2eef8"/>
+  <!-- Pink swim shorts -->
+  <path d="M34 76H86V90C86 95 81 98 75 98H65L60 91L55 98H45C39 98 34 95 34 90V76Z" fill="#f9a8d4" stroke="#1e3a5f" stroke-width="2.6"/>
+  <circle cx="46" cy="86" r="3" fill="#ffffff" opacity="0.8"/>
+  <circle cx="74" cy="86" r="3" fill="#ffffff" opacity="0.8"/>
+  <!-- Little starfish on head -->
+  <path d="M72 28L75 33L80 33L76 37L77 42L72 39L67 42L68 37L64 33L69 33Z" fill="#fb923c" stroke="#7c2d12" stroke-width="1.6"/>
+  <!-- Eyes -->
+  <circle cx="44" cy="52" r="3.5" fill="#0f172a"/>
+  <circle cx="76" cy="52" r="3.5" fill="#0f172a"/>
+  <circle cx="43" cy="51" r="1.2" fill="#ffffff"/>
+  <circle cx="75" cy="51" r="1.2" fill="#ffffff"/>
+  <!-- Jagged shark mouth -->
+  <path d="M46 61C48 51 72 51 74 61Z" fill="#f43f5e" stroke="#1e3a5f" stroke-width="2.4"/>
+  <path d="M49 60L53 54L57 60L60 54L63 60L67 54L71 60" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.6" stroke-linejoin="round"/>
+</svg>

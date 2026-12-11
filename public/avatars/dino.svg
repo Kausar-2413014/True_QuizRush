@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#19423a"/>
+      <stop offset="100%" stop-color="#101830"/>
+    </radialGradient>
+  </defs>
+  <rect width="120" height="120" rx="28" fill="url(#bg)"/>
+  <!-- Orange crest -->
+  <path d="M55 24C58 15 64 15 66 25Z" fill="#fb923c" stroke="#365314" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- Tail -->
+  <path d="M84 82L98 87L84 92Z" fill="#84cc16" stroke="#365314" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- Chubby dino body -->
+  <path d="M33 58C33 36 45 24 60 24C75 24 87 36 87 58V86C87 95 81 101 74 101C69 101 67 96 65 94H55C53 96 51 101 46 101C39 101 33 95 33 86V58Z" fill="#a3d95b" stroke="#365314" stroke-width="3"/>
+  <!-- Belly highlight -->
+  <ellipse cx="60" cy="79" rx="18" ry="12" fill="#d9f99d" opacity="0.55"/>
+  <!-- Arms -->
+  <path d="M33 67C25 69 25 77 32 78" fill="#a3d95b" stroke="#365314" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M87 67C95 69 95 77 88 78" fill="#a3d95b" stroke="#365314" stroke-width="2.8" stroke-linecap="round"/>
+  <!-- Eyes -->
+  <circle cx="44" cy="54" r="6" fill="#ffffff" stroke="#365314" stroke-width="2.5"/>
+  <circle cx="76" cy="54" r="6" fill="#ffffff" stroke="#365314" stroke-width="2.5"/>
+  <circle cx="45" cy="54" r="2.3" fill="#1e293b"/>
+  <circle cx="75" cy="54" r="2.3" fill="#1e293b"/>
+  <!-- Zigzag dino grin -->
+  <path d="M40 68L47 72L53 67L60 72L67 67L73 72L80 68" stroke="#365314" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Spots -->
+  <circle cx="53" cy="36" r="2.5" fill="#65a30d" opacity="0.6"/>
+  <circle cx="67" cy="40" r="3" fill="#65a30d" opacity="0.6"/>
+</svg>

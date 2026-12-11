@@ -14,6 +14,7 @@ datasource db {
 enum Role {
   Teacher
   Student
+  Admin
 }
 
 enum SchoolLevel {
@@ -47,7 +48,11 @@ model User {
   email        String?     @unique
   role         Role
   schoolLevel  SchoolLevel
+  avatarUrl    String?     @db.Text
   coins        Int         @default(0)
+  isBanned     Boolean     @default(false)
+  banReason    String?     @db.Text
+  bannedAt     DateTime?
   createdAt    DateTime    @default(now())
   updatedAt    DateTime    @updatedAt
 

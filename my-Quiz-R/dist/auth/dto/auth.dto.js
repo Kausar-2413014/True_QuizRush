@@ -9,7 +9,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.UpdateProfileDto = exports.ResetPasswordDto = exports.ForgotPasswordDto = exports.SignUpDto = exports.LoginDto = void 0;
+exports.UpdateAvatarDto = exports.UpdateProfileDto = exports.ResetPasswordDto = exports.ForgotPasswordDto = exports.SignUpDto = exports.LoginDto = void 0;
 const client_1 = require("@prisma/client");
 const class_validator_1 = require("class-validator");
 class LoginDto {
@@ -93,6 +93,7 @@ __decorate([
 class UpdateProfileDto {
     name;
     schoolLevel;
+    avatarUrl;
 }
 exports.UpdateProfileDto = UpdateProfileDto;
 __decorate([
@@ -106,3 +107,15 @@ __decorate([
     }),
     __metadata("design:type", String)
 ], UpdateProfileDto.prototype, "schoolLevel", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", Object)
+], UpdateProfileDto.prototype, "avatarUrl", void 0);
+class UpdateAvatarDto {
+    avatarUrl;
+}
+exports.UpdateAvatarDto = UpdateAvatarDto;
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", Object)
+], UpdateAvatarDto.prototype, "avatarUrl", void 0);

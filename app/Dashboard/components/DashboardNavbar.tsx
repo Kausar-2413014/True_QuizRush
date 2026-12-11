@@ -10,6 +10,7 @@ import {
   Play,
   Plus,
   Search,
+  ShieldAlert,
   Sparkles,
   TrendingUp,
   Trophy,
@@ -180,6 +181,9 @@ export default function DashboardNavbar({
   const isAchievement = pathname?.startsWith('/Achievement');
   const isProgress = pathname?.startsWith('/Progress');
   const isKelas = pathname?.startsWith('/Class');
+  const isAdminPage = pathname?.startsWith('/Admin');
+  const isCreditPage = pathname?.startsWith('/Credit');
+  const isAdminRole = role === 'Admin';
 
   const getNavLinkClass = (isActive?: boolean) =>
     `flex items-center gap-1.5 pb-1 text-sm whitespace-nowrap transition-colors ${
@@ -393,10 +397,47 @@ export default function DashboardNavbar({
           <Link href="/Class" className={getNavLinkClass(isKelas)}>
             <Users className="w-4 h-4" /> Kelas
           </Link>
+
+          {isAdminRole ? (
+            <Link
+              href="/Admin"
+              className={`flex items-center gap-1.5 pb-1 text-sm whitespace-nowrap transition-colors ${
+                isAdminPage
+                  ? 'text-amber-300 font-extrabold border-b-2 border-amber-400'
+                  : 'text-amber-200/90 hover:text-amber-300 font-bold border-b-2 border-transparent'
+              }`}
+            >
+              <ShieldAlert className="w-4 h-4 text-amber-400" /> Admin Panel
+            </Link>
+          ) : (
+            <Link href="/Credit" className={getNavLinkClass(isCreditPage)}>
+              <Sparkles className="w-4 h-4" /> Kredit
+            </Link>
+          )}
         </div>
 
         {/* Actions */}
         <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+          {isAdminRole ? (
+            <Link
+              href="/Admin"
+              title="Buka Admin Developer Panel"
+              className="md:hidden inline-flex items-center gap-1 px-2.5 py-2 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-200 text-xs font-extrabold"
+            >
+              <ShieldAlert className="w-4 h-4" />
+              <span>Admin</span>
+            </Link>
+          ) : (
+            <Link
+              href="/Credit"
+              title="Halaman Kredit & Tim Pengembang"
+              className="md:hidden inline-flex items-center gap-1 px-2.5 py-2 rounded-full bg-cyan-500/15 border border-cyan-400/40 text-cyan-200 text-xs font-extrabold"
+            >
+              <Sparkles className="w-4 h-4" />
+              <span>Kredit</span>
+            </Link>
+          )}
+
           <button
             type="button"
             onClick={() => {

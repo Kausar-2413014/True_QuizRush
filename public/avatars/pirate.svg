@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#4d192a"/>
+      <stop offset="100%" stop-color="#11152c"/>
+    </radialGradient>
+  </defs>
+  <rect width="120" height="120" rx="28" fill="url(#bg)"/>
+  <!-- Feather -->
+  <path d="M77 25C88 15 98 18 99 28C90 31 83 32 76 34Z" fill="#34d399" stroke="#065f46" stroke-width="2.2"/>
+  <!-- Pirate bean body -->
+  <path d="M33 61C33 40 45 31 60 31C75 31 87 40 87 61V86C87 95 81 101 74 101C69 101 67 96 65 94H55C53 96 51 101 46 101C39 101 33 95 33 86V61Z" fill="#ef4444" stroke="#7f1d1d" stroke-width="3"/>
+  <!-- Golden hook hand -->
+  <path d="M32 71H23C19 71 19 79 25 79" stroke="#fbbf24" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Tricorne Pirate Hat -->
+  <path d="M23 48C32 30 46 21 60 21C74 21 88 30 97 48C78 53 42 53 23 48Z" fill="#334155" stroke="#0f172a" stroke-width="2.8" stroke-linejoin="round"/>
+  <!-- Cute Skull on Hat -->
+  <circle cx="60" cy="36" r="7.5" fill="#f8fafc" stroke="#0f172a" stroke-width="1.8"/>
+  <circle cx="57.5" cy="35" r="1.6" fill="#0f172a"/>
+  <circle cx="62.5" cy="35" r="1.6" fill="#0f172a"/>
+  <!-- Eyepatch & strap -->
+  <path d="M33 56L87 60" stroke="#0f172a" stroke-width="2.6"/>
+  <ellipse cx="47" cy="60" rx="8" ry="6.5" fill="#0f172a"/>
+  <!-- Right glowing eye -->
+  <circle cx="72" cy="61" r="4.5" fill="#fde047" stroke="#7f1d1d" stroke-width="1.8"/>
+  <circle cx="72" cy="61" r="1.8" fill="#0f172a"/>
+  <!-- Smirk -->
+  <path d="M55 72Q61 75 66 71" stroke="#7f1d1d" stroke-width="2.6" stroke-linecap="round"/>
+</svg>

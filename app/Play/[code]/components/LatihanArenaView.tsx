@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import {
   ArrowRight,
   Award,
@@ -21,9 +21,15 @@ import {
   SpellCheck2,
   TrendingUp,
   Trophy,
+  Volume2,
+  VolumeX,
   XCircle,
   Zap,
 } from 'lucide-react';
+import {
+  isQuizSoundMuted,
+  setQuizSoundMuted,
+} from '@/app/lib/quiz-sounds';
 import {
   CreatedQuizRecord,
   MiniGameDefinition,
@@ -171,6 +177,16 @@ export default function LatihanArenaView({
   onActivateInventorySlot,
   onUseShopItem,
 }: LatihanArenaViewProps) {
+  const [soundMuted, setSoundMuted] = useState<boolean>(() =>
+    isQuizSoundMuted()
+  );
+
+  const handleToggleSound = () => {
+    const nextMuted = !soundMuted;
+    setSoundMuted(nextMuted);
+    setQuizSoundMuted(nextMuted);
+  };
+
   const feedbackContainerClass = answerFeedback
     ? answerFeedback.isPartial
       ? 'bg-amber-950/92 border-amber-400 text-amber-100 shadow-[0_0_25px_rgba(251,191,36,0.22)]'
@@ -192,6 +208,22 @@ export default function LatihanArenaView({
                 className="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-gray-200 cursor-pointer"
               >
                 Keluar
+              </button>
+
+              <button
+                type="button"
+                onClick={handleToggleSound}
+                title={soundMuted ? 'Aktifkan Efek Suara' : 'Bisukan Efek Suara'}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-xs font-bold text-cyan-200 cursor-pointer"
+              >
+                {soundMuted ? (
+                  <VolumeX className="w-3.5 h-3.5 text-rose-300" />
+                ) : (
+                  <Volume2 className="w-3.5 h-3.5 text-cyan-300" />
+                )}
+                <span className="hidden sm:inline">
+                  {soundMuted ? 'Mute' : 'Suara'}
+                </span>
               </button>
 
               <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-orange-500/15 border border-orange-400/40 text-orange-300 text-xs font-black">

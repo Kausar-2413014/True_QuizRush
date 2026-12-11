@@ -245,10 +245,17 @@ export class QuizzesService {
       dbAuthor?.name || currentUser?.name || createQuizDto.authorName || authorUsername;
     const rawRole = dbAuthor?.role || currentUser?.role || createQuizDto.authorRole;
     const authorRole: Role =
-      rawRole === Role.Teacher ? Role.Teacher : Role.Student;
+      rawRole === Role.Admin
+        ? Role.Admin
+        : rawRole === Role.Teacher
+          ? Role.Teacher
+          : Role.Student;
+
+    const canCreateUlangan =
+      authorRole === Role.Teacher || authorRole === Role.Admin;
 
     const safeMode: QuizMode =
-      createQuizDto.mode === QuizMode.Ulangan && authorRole === Role.Teacher
+      createQuizDto.mode === QuizMode.Ulangan && canCreateUlangan
         ? QuizMode.Ulangan
         : QuizMode.Latihan;
 
@@ -305,7 +312,11 @@ export class QuizzesService {
   ) {
     const existing = await this.findById(id);
 
-    if (currentUser && existing.authorUsername !== currentUser.username) {
+    if (
+      currentUser &&
+      currentUser.role !== Role.Admin &&
+      existing.authorUsername !== currentUser.username
+    ) {
       throw new ForbiddenException(
         'Anda tidak memiliki izin untuk mengubah quiz ini.',
       );
@@ -313,7 +324,9 @@ export class QuizzesService {
 
     const safeMode: QuizMode =
       updateQuizDto.mode === QuizMode.Ulangan &&
-      existing.authorRole === Role.Teacher
+      (existing.authorRole === Role.Teacher ||
+        existing.authorRole === Role.Admin ||
+        currentUser?.role === Role.Admin)
         ? QuizMode.Ulangan
         : updateQuizDto.mode === QuizMode.Latihan
           ? QuizMode.Latihan
@@ -388,7 +401,11 @@ export class QuizzesService {
   async delete(id: string, currentUser?: AuthUserPayload) {
     const existing = await this.findById(id);
 
-    if (currentUser && existing.authorUsername !== currentUser.username) {
+    if (
+      currentUser &&
+      currentUser.role !== Role.Admin &&
+      existing.authorUsername !== currentUser.username
+    ) {
       throw new ForbiddenException(
         'Anda tidak memiliki izin untuk menghapus quiz ini.',
       );
@@ -443,7 +460,11 @@ export class QuizzesService {
   ) {
     const existing = await this.findById(id);
 
-    if (currentUser && existing.authorUsername !== currentUser.username) {
+    if (
+      currentUser &&
+      currentUser.role !== Role.Admin &&
+      existing.authorUsername !== currentUser.username
+    ) {
       throw new ForbiddenException(
         'Anda tidak memiliki izin untuk mengimpor soal ke quiz ini.',
       );

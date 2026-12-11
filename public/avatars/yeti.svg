@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#173d66"/>
+      <stop offset="100%" stop-color="#0f162e"/>
+    </radialGradient>
+  </defs>
+  <rect width="120" height="120" rx="28" fill="url(#bg)"/>
+  <!-- Ice Crystal Horns -->
+  <path d="M36 41L24 23L46 31Z" fill="#38bdf8" stroke="#0369a1" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M84 41L96 23L74 31Z" fill="#38bdf8" stroke="#0369a1" stroke-width="2.6" stroke-linejoin="round"/>
+  <!-- Yeti frosty body -->
+  <path d="M32 58C32 37 44 28 60 28C76 28 88 37 88 58V86C88 95 82 101 75 101C70 101 68 96 66 94H54C52 96 50 101 45 101C38 101 32 95 32 86V58Z" fill="#e0f2fe" stroke="#0369a1" stroke-width="3"/>
+  <!-- Icy blue feet -->
+  <path d="M33 83C41 79 49 87 56 83C63 79 71 87 87 83V88C87 95 81 100 75 100C70 100 68 95 66 93H54C52 95 50 100 45 100C39 100 33 95 33 88V83Z" fill="#7dd3fc" stroke="#0369a1" stroke-width="2.4"/>
+  <!-- Heavy snow brow -->
+  <path d="M39 54H81" stroke="#0284c7" stroke-width="5" stroke-linecap="round"/>
+  <!-- Eyes -->
+  <circle cx="48" cy="61" r="3" fill="#0f172a"/>
+  <circle cx="72" cy="61" r="3" fill="#0f172a"/>
+  <!-- Grumpy cute mouth with 2 ice fangs -->
+  <path d="M44 74H76" stroke="#0369a1" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M48 74L51 67L54 74Z" fill="#38bdf8" stroke="#0369a1" stroke-width="1.6"/>
+  <path d="M66 74L69 67L72 74Z" fill="#38bdf8" stroke="#0369a1" stroke-width="1.6"/>
+</svg>

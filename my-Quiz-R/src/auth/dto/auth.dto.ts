@@ -62,4 +62,12 @@ export class UpdateProfileDto {
     message: 'Jenjang harus SD, SMP, SMA, PERGURUAN_TINGGI, atau PUBLIC',
   })
   schoolLevel!: SchoolLevel;
+
+  @IsOptional()
+  avatarUrl?: string | null;
+}
+
+export class UpdateAvatarDto {
+  @IsOptional()
+  avatarUrl?: string | null;
 }

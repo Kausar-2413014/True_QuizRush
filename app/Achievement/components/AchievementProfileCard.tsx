@@ -1,7 +1,10 @@
 'use client';
 
 import React from 'react';
-import { Flame, Star, Sparkles, CircleDollarSign, Gift } from 'lucide-react';
+import Link from 'next/link';
+import { Star, Sparkles, CircleDollarSign } from 'lucide-react';
+import DeveloperBadge from '@/app/components/DeveloperBadge';
+import UserAvatar from '@/app/components/UserAvatar';
 import { formatSchoolLevel } from '@/app/lib/school-level';
 
 export interface AchievementProfile {
@@ -9,6 +12,7 @@ export interface AchievementProfile {
   username: string;
   role: string;
   schoolLevel: string;
+  avatarUrl?: string | null;
   coins: number;
   level: number;
   totalXp: number;
@@ -24,14 +28,13 @@ export interface AchievementProfile {
 
 interface AchievementProfileCardProps {
   profile: AchievementProfile;
-  onOpenRedeem: () => void;
 }
 
 export default function AchievementProfileCard({
   profile,
-  onOpenRedeem,
 }: AchievementProfileCardProps) {
   const isTeacher = profile.role === 'Teacher';
+  const isAdmin = profile.role === 'Admin';
   const progressPercent = Math.min(
     100,
     Math.round((profile.currentLevelXp / profile.xpPerLevel) * 100)
@@ -40,40 +43,44 @@ export default function AchievementProfileCard({
   return (
     <div className="bg-[#151c36]/90 backdrop-blur-md border border-cyan-500/30 rounded-3xl p-5 md:p-6 shadow-[0_0_25px_rgba(0,195,255,0.12)] flex flex-col justify-between h-full">
       <div>
-        {/* Tombol Redeem di Pojok Kanan Atas */}
-        <div className="flex justify-end mb-3">
-          <button
-            type="button"
-            onClick={onOpenRedeem}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#0b1026] hover:bg-[#1b2547] border border-amber-400/40 text-amber-300 text-xs font-bold shadow-[0_0_12px_rgba(251,191,36,0.15)] transition-all active:scale-95"
-          >
-            <Gift className="w-3.5 h-3.5" />
-            <span>Redeem</span>
-          </button>
-        </div>
-
-        {/* Avatar & Identitas */}
-        <div className="flex items-center gap-3.5 mb-4">
-          <div className="w-16 h-16 rounded-2xl bg-[#0b1026] border-2 border-purple-500/70 shadow-[0_0_15px_rgba(168,85,247,0.3)] flex items-center justify-center shrink-0">
-            <Flame className="w-8 h-8 text-amber-400" />
-          </div>
+        {/* Avatar & Identitas Tersinkronisasi */}
+        <Link
+          href="/Account"
+          title="Buka Pengaturan Akun & Foto Profil"
+          className="flex items-center gap-3.5 mb-4 group"
+        >
+          <UserAvatar
+            avatarUrl={profile.avatarUrl}
+            name={profile.name}
+            size="lg"
+            className="group-hover:brightness-110 transition-all"
+          />
 
           <div className="min-w-0">
-            <h2 className="text-lg font-extrabold text-white truncate">{profile.name}</h2>
-            <p className="text-xs text-cyan-400 font-mono truncate">@{profile.username}</p>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <h2 className="text-lg font-extrabold text-white truncate group-hover:text-cyan-300 transition-colors">
+                {profile.name}
+              </h2>
+              {isAdmin && <DeveloperBadge compact />}
+            </div>
+            <p className="text-xs text-cyan-400 font-mono truncate">
+              @{profile.username}
+            </p>
           </div>
-        </div>
+        </Link>
 
         {/* Badge Role & Jenjang */}
         <div className="flex flex-wrap items-center gap-2 pb-5 border-b border-white/10">
           <span
             className={`px-3 py-1 rounded-full text-xs font-bold border ${
-              isTeacher
+              isAdmin
+                ? 'bg-purple-500/20 text-cyan-200 border-cyan-400/50'
+                : isTeacher
                 ? 'bg-amber-500/15 text-amber-300 border-amber-500/35'
                 : 'bg-cyan-500/15 text-cyan-300 border-cyan-500/35'
             }`}
           >
-            {profile.role}
+            {isAdmin ? 'Admin Developer' : profile.role}
           </span>
           <span className="px-3 py-1 rounded-full text-xs font-bold bg-purple-500/15 text-purple-200 border border-purple-500/35">
             Jenjang {formatSchoolLevel(profile.schoolLevel)}
@@ -86,7 +93,9 @@ export default function AchievementProfileCard({
             <div className="w-9 h-9 rounded-full bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center mb-1.5">
               <Star className="w-4 h-4 text-cyan-300" fill="currentColor" />
             </div>
-            <span className="text-lg font-extrabold text-white">{profile.level}</span>
+            <span className="text-lg font-extrabold text-white">
+              {profile.level}
+            </span>
             <span className="text-[11px] text-gray-400 font-medium">Level</span>
           </div>
 
@@ -94,16 +103,24 @@ export default function AchievementProfileCard({
             <div className="w-9 h-9 rounded-full bg-purple-500/15 border border-purple-400/30 flex items-center justify-center mb-1.5">
               <Sparkles className="w-4 h-4 text-purple-300" />
             </div>
-            <span className="text-lg font-extrabold text-white">{profile.totalXp}</span>
-            <span className="text-[11px] text-gray-400 font-medium">Total XP</span>
+            <span className="text-lg font-extrabold text-white">
+              {profile.totalXp}
+            </span>
+            <span className="text-[11px] text-gray-400 font-medium">
+              Total XP
+            </span>
           </div>
 
           <div className="flex flex-col items-center">
             <div className="w-9 h-9 rounded-full bg-amber-500/15 border border-amber-400/30 flex items-center justify-center mb-1.5">
               <CircleDollarSign className="w-4 h-4 text-amber-400" />
             </div>
-            <span className="text-lg font-extrabold text-amber-300">{profile.coins}</span>
-            <span className="text-[11px] text-gray-400 font-medium">Total Saldo</span>
+            <span className="text-lg font-extrabold text-amber-300">
+              {profile.coins}
+            </span>
+            <span className="text-[11px] text-gray-400 font-medium">
+              Total Saldo
+            </span>
           </div>
         </div>
 
@@ -130,22 +147,30 @@ export default function AchievementProfileCard({
       <div className="pt-5 space-y-3.5 text-xs">
         <div className="flex items-center justify-between">
           <span className="text-gray-400 font-medium">Overall rank</span>
-          <span className="text-sm font-extrabold text-gray-300">{profile.ranks.overall}</span>
+          <span className="text-sm font-extrabold text-gray-300">
+            {profile.ranks.overall}
+          </span>
         </div>
 
         <div className="flex items-center justify-between">
           <span className="text-gray-400 font-medium">Yearly rank</span>
-          <span className="text-sm font-extrabold text-gray-300">{profile.ranks.yearly}</span>
+          <span className="text-sm font-extrabold text-gray-300">
+            {profile.ranks.yearly}
+          </span>
         </div>
 
         <div className="flex items-center justify-between">
           <span className="text-gray-400 font-medium">Quarterly rank</span>
-          <span className="text-sm font-extrabold text-gray-300">{profile.ranks.quarterly}</span>
+          <span className="text-sm font-extrabold text-gray-300">
+            {profile.ranks.quarterly}
+          </span>
         </div>
 
         <div className="flex items-center justify-between">
           <span className="text-gray-400 font-medium">Monthly rank</span>
-          <span className="text-sm font-extrabold text-gray-300">{profile.ranks.monthly}</span>
+          <span className="text-sm font-extrabold text-gray-300">
+            {profile.ranks.monthly}
+          </span>
         </div>
       </div>
     </div>

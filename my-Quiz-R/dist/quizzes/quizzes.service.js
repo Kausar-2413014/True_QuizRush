@@ -184,8 +184,13 @@ let QuizzesService = class QuizzesService {
         });
         const authorName = dbAuthor?.name || currentUser?.name || createQuizDto.authorName || authorUsername;
         const rawRole = dbAuthor?.role || currentUser?.role || createQuizDto.authorRole;
-        const authorRole = rawRole === client_1.Role.Teacher ? client_1.Role.Teacher : client_1.Role.Student;
-        const safeMode = createQuizDto.mode === client_1.QuizMode.Ulangan && authorRole === client_1.Role.Teacher
+        const authorRole = rawRole === client_1.Role.Admin
+            ? client_1.Role.Admin
+            : rawRole === client_1.Role.Teacher
+                ? client_1.Role.Teacher
+                : client_1.Role.Student;
+        const canCreateUlangan = authorRole === client_1.Role.Teacher || authorRole === client_1.Role.Admin;
+        const safeMode = createQuizDto.mode === client_1.QuizMode.Ulangan && canCreateUlangan
             ? client_1.QuizMode.Ulangan
             : client_1.QuizMode.Latihan;
         const fallbackQuestionSeconds = Math.max(5, Number(createQuizDto.latihanSettings?.defaultQuestionSeconds) || 30);
@@ -220,11 +225,15 @@ let QuizzesService = class QuizzesService {
     }
     async update(id, updateQuizDto, currentUser) {
         const existing = await this.findById(id);
-        if (currentUser && existing.authorUsername !== currentUser.username) {
+        if (currentUser &&
+            currentUser.role !== client_1.Role.Admin &&
+            existing.authorUsername !== currentUser.username) {
             throw new common_1.ForbiddenException('Anda tidak memiliki izin untuk mengubah quiz ini.');
         }
         const safeMode = updateQuizDto.mode === client_1.QuizMode.Ulangan &&
-            existing.authorRole === client_1.Role.Teacher
+            (existing.authorRole === client_1.Role.Teacher ||
+                existing.authorRole === client_1.Role.Admin ||
+                currentUser?.role === client_1.Role.Admin)
             ? client_1.QuizMode.Ulangan
             : updateQuizDto.mode === client_1.QuizMode.Latihan
                 ? client_1.QuizMode.Latihan
@@ -277,7 +286,9 @@ let QuizzesService = class QuizzesService {
     }
     async delete(id, currentUser) {
         const existing = await this.findById(id);
-        if (currentUser && existing.authorUsername !== currentUser.username) {
+        if (currentUser &&
+            currentUser.role !== client_1.Role.Admin &&
+            existing.authorUsername !== currentUser.username) {
             throw new common_1.ForbiddenException('Anda tidak memiliki izin untuk menghapus quiz ini.');
         }
         await this.prisma.quiz.delete({ where: { id } });
@@ -319,7 +330,9 @@ let QuizzesService = class QuizzesService {
     }
     async importQuestions(id, dto, currentUser) {
         const existing = await this.findById(id);
-        if (currentUser && existing.authorUsername !== currentUser.username) {
+        if (currentUser &&
+            currentUser.role !== client_1.Role.Admin &&
+            existing.authorUsername !== currentUser.username) {
             throw new common_1.ForbiddenException('Anda tidak memiliki izin untuk mengimpor soal ke quiz ini.');
         }
         const existingLatihan = existing.latihanSettings ?? undefined;

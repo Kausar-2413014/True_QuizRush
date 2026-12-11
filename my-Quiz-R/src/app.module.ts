@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AchievementsModule } from './achievements/achievements.module';
+import { AdminModule } from './admin/admin.module';
 import { AuthModule } from './auth/auth.module';
 import { ClassesModule } from './classes/classes.module';
 import { DailyChallengeModule } from './daily-challenge/daily-challenge.module';
@@ -15,6 +16,7 @@ import { UsersService } from './users.service';
   imports: [
     PrismaModule,
     AuthModule,
+    AdminModule,
     QuizzesModule,
     ClassesModule,
     AchievementsModule,

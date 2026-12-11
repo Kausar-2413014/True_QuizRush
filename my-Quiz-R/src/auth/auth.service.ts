@@ -1,12 +1,16 @@
 import {
   BadRequestException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import { Role } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
+import * as fs from 'fs';
+import * as path from 'path';
 import { PrismaService } from '../prisma/prisma.service';
 import { SignUpDto, UpdateProfileDto } from './dto/auth.dto';
 
@@ -39,6 +43,14 @@ export class AuthService {
       throw new UnauthorizedException('Username atau Password salah!');
     }
 
+    if (user.isBanned) {
+      throw new ForbiddenException(
+        user.banReason
+          ? `Akun Anda diblokir (Banned): ${user.banReason}`
+          : 'Akun Anda sedang diblokir (Banned) oleh Admin Developer.',
+      );
+    }
+
     if (!isBcryptHash) {
       const hashedPassword = await bcrypt.hash(password, 10);
       await this.prisma.user.update({
@@ -60,11 +72,18 @@ export class AuthService {
         username: user.username,
         role: user.role,
         schoolLevel: user.schoolLevel,
+        avatarUrl: user.avatarUrl ?? null,
       },
     };
   }
 
   async signup(signUpDto: SignUpDto) {
+    if (signUpDto.role === Role.Admin) {
+      throw new ForbiddenException(
+        'Akun Admin Developer tidak dapat dibuat melalui registrasi publik.',
+      );
+    }
+
     const cleanUsername = signUpDto.username.trim();
     const cleanEmail = signUpDto.email?.trim() || null;
 
@@ -118,6 +137,32 @@ export class AuthService {
     };
   }
 
+  private removeUploadedAvatarIfExists(avatarUrl?: string | null) {
+    if (!avatarUrl || !avatarUrl.startsWith('/uploads/avatars/')) return;
+    const safeName = path.basename(avatarUrl);
+    const fullPath = path.join(process.cwd(), 'uploads', 'avatars', safeName);
+    try {
+      if (fs.existsSync(fullPath) && fs.lstatSync(fullPath).isFile()) {
+        fs.unlinkSync(fullPath);
+      }
+    } catch {
+      // Abaikan jika berkas sudah tidak ada atau terkunci
+    }
+  }
+
+  private normalizeAvatarUrl(avatarUrl?: string | null): string | null {
+    if (!avatarUrl) return null;
+    const trimmed = avatarUrl.trim();
+    if (!trimmed) return null;
+    if (
+      trimmed.startsWith('/avatars/') ||
+      trimmed.startsWith('/uploads/avatars/')
+    ) {
+      return trimmed;
+    }
+    throw new BadRequestException('Format URL avatar tidak valid.');
+  }
+
   async getCurrentUser(username: string) {
     return this.prisma.user.findUnique({
       where: { username },
@@ -126,19 +171,89 @@ export class AuthService {
         username: true,
         role: true,
         schoolLevel: true,
+        avatarUrl: true,
         coins: true,
       },
     });
   }
 
-  async updateProfile(username: string, dto: UpdateProfileDto) {
+  async getDeveloperProfiles() {
+    const developers = await this.prisma.user.findMany({
+      where: { role: Role.Admin },
+      select: {
+        username: true,
+        name: true,
+        role: true,
+        avatarUrl: true,
+      },
+      orderBy: { createdAt: 'asc' },
+    });
+    return { developers };
+  }
+
+  async updateAvatar(username: string, avatarUrl?: string | null) {
     const existing = await this.prisma.user.findUnique({
       where: { username },
-      select: { username: true },
+      select: { username: true, avatarUrl: true },
     });
 
     if (!existing) {
       throw new NotFoundException('Akun tidak ditemukan');
+    }
+
+    const normalized = this.normalizeAvatarUrl(avatarUrl);
+    if (
+      existing.avatarUrl &&
+      existing.avatarUrl !== normalized &&
+      existing.avatarUrl.startsWith('/uploads/avatars/')
+    ) {
+      this.removeUploadedAvatarIfExists(existing.avatarUrl);
+    }
+
+    const updatedUser = await this.prisma.user.update({
+      where: { username },
+      data: { avatarUrl: normalized },
+      select: {
+        name: true,
+        username: true,
+        role: true,
+        schoolLevel: true,
+        avatarUrl: true,
+        coins: true,
+      },
+    });
+
+    return {
+      message: normalized
+        ? 'Foto profil berhasil diperbarui!'
+        : 'Foto profil dikembalikan ke ikon default.',
+      avatarUrl: updatedUser.avatarUrl,
+      user: updatedUser,
+    };
+  }
+
+  async updateProfile(username: string, dto: UpdateProfileDto) {
+    const existing = await this.prisma.user.findUnique({
+      where: { username },
+      select: { username: true, avatarUrl: true },
+    });
+
+    if (!existing) {
+      throw new NotFoundException('Akun tidak ditemukan');
+    }
+
+    const hasAvatarChange = dto.avatarUrl !== undefined;
+    const normalizedAvatar = hasAvatarChange
+      ? this.normalizeAvatarUrl(dto.avatarUrl)
+      : undefined;
+
+    if (
+      hasAvatarChange &&
+      existing.avatarUrl &&
+      existing.avatarUrl !== normalizedAvatar &&
+      existing.avatarUrl.startsWith('/uploads/avatars/')
+    ) {
+      this.removeUploadedAvatarIfExists(existing.avatarUrl);
     }
 
     const updatedUser = await this.prisma.user.update({
@@ -146,12 +261,14 @@ export class AuthService {
       data: {
         name: dto.name.trim(),
         schoolLevel: dto.schoolLevel,
+        ...(hasAvatarChange ? { avatarUrl: normalizedAvatar } : {}),
       },
       select: {
         name: true,
         username: true,
         role: true,
         schoolLevel: true,
+        avatarUrl: true,
         coins: true,
       },
     });

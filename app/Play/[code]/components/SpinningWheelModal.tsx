@@ -16,9 +16,17 @@ import {
   Shield,
   Snowflake,
   Sparkles,
+  Volume2,
+  VolumeX,
   Zap,
 } from 'lucide-react';
 import { ALL_POWERUPS, PowerUpDefinition } from '@/app/Createquiz/types';
+import {
+  isQuizSoundMuted,
+  playSpinningWheelSound,
+  setQuizSoundMuted,
+  stopSpinningWheelSound,
+} from '@/app/lib/quiz-sounds';
 
 interface SpinningWheelModalProps {
   isOpen: boolean;
@@ -96,6 +104,9 @@ function SpinningWheelModalContent({
   const [isSelecting, setIsSelecting] = useState<boolean>(true);
   const [wonPowerUp, setWonPowerUp] = useState<PowerUpDefinition | null>(null);
   const [isClosingSlide, setIsClosingSlide] = useState<boolean>(false);
+  const [soundMuted, setSoundMuted] = useState<boolean>(() =>
+    isQuizSoundMuted()
+  );
 
   // Pastikan selalu menampilkan 12 kartu (4x3)
   const twelveCards = useMemo(() => {
@@ -129,9 +140,22 @@ function SpinningWheelModalContent({
 
     const finalChosenIdx = pool[Math.floor(Math.random() * pool.length)];
 
+    // Durasi pemilihan tepat 5 detik, tersinkron penuh dengan efek suara spinning wheel
+    const TARGET_SPIN_DURATION_MS = 5000;
+    const totalSteps = 32;
+    const rawDelays = Array.from({ length: totalSteps }, (_, i) => {
+      const progress = (i + 1) / totalSteps;
+      return 55 + Math.pow(progress, 2.5) * 380;
+    });
+    const rawSum = rawDelays.reduce((acc, d) => acc + d, 0);
+    const stepDelays = rawDelays.map((d) =>
+      Math.max(35, Math.round((d / rawSum) * TARGET_SPIN_DURATION_MS))
+    );
+
+    playSpinningWheelSound(TARGET_SPIN_DURATION_MS / 1000);
+
     let cancelled = false;
     let step = 0;
-    const totalSteps = 22;
     let timerId: ReturnType<typeof setTimeout>;
 
     const runRandomHighlight = () => {
@@ -141,9 +165,7 @@ function SpinningWheelModalContent({
       if (step < totalSteps) {
         const randomIdx = pool[Math.floor(Math.random() * pool.length)];
         setHighlightedIndex(randomIdx);
-        // Melambat secara bertahap menjelang akhir
-        const delay = 65 + Math.pow(step / totalSteps, 2.2) * 240;
-        timerId = setTimeout(runRandomHighlight, delay);
+        timerId = setTimeout(runRandomHighlight, stepDelays[step]);
       } else {
         setHighlightedIndex(finalChosenIdx);
         setIsSelecting(false);
@@ -151,11 +173,12 @@ function SpinningWheelModalContent({
       }
     };
 
-    timerId = setTimeout(runRandomHighlight, 160);
+    timerId = setTimeout(runRandomHighlight, stepDelays[0]);
 
     return () => {
       cancelled = true;
       clearTimeout(timerId);
+      stopSpinningWheelSound();
     };
   }, [twelveCards, allowedIdSet]);
 
@@ -164,8 +187,15 @@ function SpinningWheelModalContent({
   const isInventoryFull = currentInventory.length >= 3;
   const oldestItem = isInventoryFull ? currentInventory[0] : null;
 
+  const handleToggleSound = () => {
+    const nextMuted = !soundMuted;
+    setSoundMuted(nextMuted);
+    setQuizSoundMuted(nextMuted);
+  };
+
   const handleConfirmClaim = () => {
     if (!wonPowerUp || isClosingSlide) return;
+    stopSpinningWheelSound();
     setIsClosingSlide(true);
     setTimeout(() => {
       onClaimPowerUp(wonPowerUp);
@@ -193,9 +223,24 @@ function SpinningWheelModalContent({
             </h2>
           </div>
 
-          <p className="text-xs text-gray-400">
-            12 Kartu Buff tersedia • Sistem memilih 1 secara otomatis
-          </p>
+          <div className="flex items-center gap-3">
+            <p className="text-xs text-gray-400">
+              12 Kartu Buff tersedia • Sistem memilih 1 secara otomatis
+            </p>
+            <button
+              type="button"
+              onClick={handleToggleSound}
+              title={soundMuted ? 'Aktifkan Suara' : 'Bisukan Suara'}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-bold text-cyan-200 cursor-pointer shrink-0"
+            >
+              {soundMuted ? (
+                <VolumeX className="w-3.5 h-3.5 text-rose-300" />
+              ) : (
+                <Volume2 className="w-3.5 h-3.5 text-cyan-300" />
+              )}
+              <span>{soundMuted ? 'Bisukan' : 'Suara'}</span>
+            </button>
+          </div>
         </div>
 
         {/* GRID 12 KARTU BUFF (4 KOLOM x 3 BARIS FULL SCREEN) */}

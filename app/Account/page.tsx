@@ -5,10 +5,10 @@ import { useRouter } from 'next/navigation';
 import {
   ArrowLeft,
   BookOpen,
+  Camera,
   Check,
   ClipboardCheck,
   Copy,
-  Flame,
   GraduationCap,
   Hash,
   Loader2,
@@ -25,6 +25,9 @@ import DashboardNavbar from '@/app/Dashboard/components/DashboardNavbar';
 import { UserData } from '@/app/Dashboard/components/UserProfileCard';
 import CreateQuizModal from '@/app/Dashboard/components/CreateQuizModal';
 import { CreatedQuizRecord } from '@/app/Createquiz/types';
+import DeveloperBadge from '@/app/components/DeveloperBadge';
+import UserAvatar from '@/app/components/UserAvatar';
+import AvatarPickerModal from './components/AvatarPickerModal';
 import { apiClient } from '@/app/lib/api-client';
 import { usePopup } from '@/app/components/PopupProvider';
 import {
@@ -39,6 +42,7 @@ export default function AccountPage() {
   const [user, setUser] = useState<UserData | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [isQuizModalOpen, setIsQuizModalOpen] = useState<boolean>(false);
+  const [isAvatarModalOpen, setIsAvatarModalOpen] = useState<boolean>(false);
 
   // Form Edit Identitas
   const [nameInput, setNameInput] = useState<string>('');
@@ -188,6 +192,7 @@ export default function AccountPage() {
   }
 
   const isTeacher = user.role === 'Teacher';
+  const isAdmin = user.role === 'Admin';
   const hasProfileChanged =
     nameInput.trim() !== user.name || schoolLevelInput !== user.schoolLevel;
 
@@ -225,34 +230,50 @@ export default function AccountPage() {
             {/* KOLOM KIRI (5/12): UBAH IDENTITAS AKUN */}
             <div className="lg:col-span-5 rounded-3xl bg-[#151c36]/95 backdrop-blur-md border-2 border-purple-500/35 p-6 shadow-[0_0_30px_rgba(139,92,246,0.18)] space-y-6">
               {/* Kartu Pratinjau Profil */}
-              <div className="flex items-center gap-4 pb-5 border-b border-white/10">
-                <div className="w-16 h-16 shrink-0 rounded-2xl bg-linear-to-tr from-cyan-400 to-purple-500 p-0.5 shadow-lg">
-                  <div className="w-full h-full bg-[#0b1026] rounded-[14px] flex items-center justify-center">
-                    <Flame className="w-8 h-8 text-orange-400" />
-                  </div>
-                </div>
+              <div className="flex items-start gap-4 pb-5 border-b border-white/10">
+                <button
+                  type="button"
+                  onClick={() => setIsAvatarModalOpen(true)}
+                  title="Ubah Foto Profil"
+                  className="relative group shrink-0 cursor-pointer focus:outline-none"
+                >
+                  <UserAvatar
+                    avatarUrl={user.avatarUrl}
+                    name={user.name}
+                    size="lg"
+                    className="group-hover:brightness-110 transition-all"
+                  />
+                  <span className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-linear-to-r from-cyan-500 to-blue-600 border-2 border-[#151c36] text-white flex items-center justify-center shadow-[0_0_12px_rgba(34,211,238,0.6)] group-hover:scale-110 transition-transform">
+                    <Camera className="w-3 h-3" />
+                  </span>
+                </button>
 
-                <div className="min-w-0">
-                  <h1 className="text-lg font-extrabold text-white truncate">
-                    {user.name}
-                  </h1>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h1 className="text-lg font-extrabold text-white truncate">
+                      {user.name}
+                    </h1>
+                    {isAdmin && <DeveloperBadge />}
+                  </div>
                   <p className="text-xs text-cyan-300/80 font-mono truncate">
                     @{user.username}
                   </p>
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     <span
                       className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
-                        isTeacher
+                        isAdmin
+                          ? 'bg-purple-500/20 text-cyan-200 border-cyan-400/50'
+                          : isTeacher
                           ? 'bg-amber-500/15 text-amber-300 border-amber-500/40'
                           : 'bg-cyan-500/15 text-cyan-300 border-cyan-500/40'
                       }`}
                     >
-                      {isTeacher ? (
+                      {isAdmin || isTeacher ? (
                         <ShieldCheck className="w-3 h-3" />
                       ) : (
                         <UserCheck className="w-3 h-3" />
                       )}
-                      {user.role}
+                      {isAdmin ? 'Admin Developer' : user.role}
                     </span>
 
                     <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-500/20 text-purple-200 border border-purple-500/40">
@@ -260,6 +281,15 @@ export default function AccountPage() {
                       Jenjang {formatSchoolLevel(user.schoolLevel)}
                     </span>
                   </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setIsAvatarModalOpen(true)}
+                    className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 text-[11px] font-extrabold transition-all cursor-pointer"
+                  >
+                    <Camera className="w-3.5 h-3.5" />
+                    <span>Ubah Foto Profil / Avatar</span>
+                  </button>
                 </div>
               </div>
 
@@ -499,6 +529,22 @@ export default function AccountPage() {
         isOpen={isQuizModalOpen}
         onClose={() => setIsQuizModalOpen(false)}
         user={user}
+      />
+
+      <AvatarPickerModal
+        isOpen={isAvatarModalOpen}
+        onClose={() => setIsAvatarModalOpen(false)}
+        currentAvatarUrl={user.avatarUrl}
+        userName={user.name}
+        onAvatarUpdated={(newAvatarUrl) => {
+          setUser((prev) =>
+            prev ? { ...prev, avatarUrl: newAvatarUrl } : prev,
+          );
+          setProfileFeedback({
+            type: 'success',
+            text: 'Foto profil berhasil diperbarui!',
+          });
+        }}
       />
     </div>
   );

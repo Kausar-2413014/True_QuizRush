@@ -1,4 +1,5 @@
 import { SchoolLevel } from '@prisma/client';
+import { DAILY_CHALLENGE_BANK_EXTRA } from './daily-challenge.bank.extra';
 
 export interface DailyChallengeQuestion {
   id: string;
@@ -645,4 +646,5 @@ export const DAILY_CHALLENGE_BANK: DailyChallengeQuestion[] = [
     correctOptionIndex: 0,
     funFact: 'JavaScript adalah bahasa standar web yang berjalan di hampir seluruh browser modern di dunia.',
   },
+  ...DAILY_CHALLENGE_BANK_EXTRA,
 ];

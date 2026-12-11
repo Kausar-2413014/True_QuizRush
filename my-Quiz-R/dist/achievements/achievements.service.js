@@ -555,6 +555,7 @@ let AchievementsService = class AchievementsService {
                 name: true,
                 role: true,
                 schoolLevel: true,
+                avatarUrl: true,
                 coins: true,
             },
         });
@@ -638,6 +639,7 @@ let AchievementsService = class AchievementsService {
                 username: user.username,
                 role: user.role,
                 schoolLevel: user.schoolLevel,
+                avatarUrl: user.avatarUrl ?? null,
                 coins: user.coins,
                 level,
                 totalXp,

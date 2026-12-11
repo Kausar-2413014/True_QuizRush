@@ -46,10 +46,13 @@ import QuestionEditorCard from './components/QuestionEditorCard';
 
 function createEmptyQuestion(
   type: QuestionType = 'PG',
-  defaultSeconds = 30
+  defaultSeconds = 30,
+  explicitId?: string
 ): QuizQuestion {
   return {
-    id: `q-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    id:
+      explicitId ??
+      `q-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
     type,
     prompt: '',
     options: ['', '', '', ''],
@@ -109,8 +112,8 @@ function CreateQuizBuilderInner() {
   const [bannedPowerUpIds, setBannedPowerUpIds] = useState<string[]>([]);
 
   // Daftar Soal (1 hingga tak terhingga)
-  const [questions, setQuestions] = useState<QuizQuestion[]>([
-    createEmptyQuestion('PG', 30),
+  const [questions, setQuestions] = useState<QuizQuestion[]>(() => [
+    createEmptyQuestion('PG', 30, 'q-initial-1'),
   ]);
 
   // Pengaturan Mini-Game Interaktif (Khusus Quiz Latihan)
@@ -140,7 +143,7 @@ function CreateQuizBuilderInner() {
         if (!active) return;
         setUser(userData);
 
-        if (userData.role !== 'Teacher') {
+        if (userData.role !== 'Teacher' && userData.role !== 'Admin') {
           setQuizMode('Latihan');
         }
       } catch (error) {
@@ -161,7 +164,7 @@ function CreateQuizBuilderInner() {
     return <CreateQuizLoadingFallback />;
   }
 
-  const isTeacher = user.role === 'Teacher';
+  const isTeacher = user.role === 'Teacher' || user.role === 'Admin';
   const isLatihan = quizMode === 'Latihan';
 
   const getSafeDefaultSeconds = () =>

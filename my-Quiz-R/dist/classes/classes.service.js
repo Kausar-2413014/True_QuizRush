@@ -248,6 +248,7 @@ let ClassesService = class ClassesService {
                 ],
             },
             include: {
+                teacher: { select: { avatarUrl: true } },
                 students: { select: { studentUsername: true } },
             },
             orderBy: { createdAt: 'desc' },
@@ -261,6 +262,7 @@ let ClassesService = class ClassesService {
                 code: cls.code,
                 teacherName: cls.teacherName,
                 teacherUsername: cls.teacherUsername,
+                teacherAvatarUrl: cls.teacher?.avatarUrl ?? null,
                 bannerTheme: cls.bannerTheme,
                 students: cls.students.map((s) => s.studentUsername),
                 createdAt: cls.createdAt.toISOString(),
@@ -356,10 +358,16 @@ let ClassesService = class ClassesService {
         const cls = await this.prisma.class.findUnique({
             where: { id: classId },
             include: {
+                teacher: { select: { avatarUrl: true } },
                 students: {
                     include: {
                         student: {
-                            select: { username: true, name: true, schoolLevel: true },
+                            select: {
+                                username: true,
+                                name: true,
+                                schoolLevel: true,
+                                avatarUrl: true,
+                            },
                         },
                     },
                     orderBy: { joinedAt: 'asc' },
@@ -387,6 +395,7 @@ let ClassesService = class ClassesService {
                 code: cls.code,
                 teacherName: cls.teacherName,
                 teacherUsername: cls.teacherUsername,
+                teacherAvatarUrl: cls.teacher?.avatarUrl ?? null,
                 bannerTheme: cls.bannerTheme,
                 students: cls.students.map((s) => s.studentUsername),
                 createdAt: cls.createdAt.toISOString(),
@@ -396,6 +405,7 @@ let ClassesService = class ClassesService {
                 username: s.student.username,
                 name: s.student.name,
                 schoolLevel: s.student.schoolLevel,
+                avatarUrl: s.student.avatarUrl ?? null,
             })),
         };
     }

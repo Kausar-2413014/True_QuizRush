@@ -77,6 +77,6 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|icons/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|css|js|map|woff2?)$).*)',
+    '/((?!_next/static|_next/image|favicon.ico|icons/|avatars/|sounds/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|css|js|map|woff2?|mp3|wav|ogg|m4a)$).*)',
   ],
 };

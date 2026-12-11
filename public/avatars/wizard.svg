@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#2c1d5c"/>
+      <stop offset="100%" stop-color="#10152f"/>
+    </radialGradient>
+  </defs>
+  <rect width="120" height="120" rx="28" fill="url(#bg)"/>
+  <!-- Cloak behind -->
+  <path d="M30 74L24 94H96L90 74Z" fill="#6366f1" stroke="#312e81" stroke-width="2.6" stroke-linejoin="round"/>
+  <!-- Mint wizard bean body -->
+  <path d="M35 60C35 42 46 34 60 34C74 34 85 42 85 60V87C85 95 79 101 73 101C68 101 66 96 64 94H56C54 96 52 101 47 101C41 101 35 95 35 87V60Z" fill="#86efac" stroke="#1e3a2f" stroke-width="3"/>
+  <!-- Starry Wizard Hat -->
+  <path d="M29 52L60 12L91 52C75 46 45 46 29 52Z" fill="#6366f1" stroke="#312e81" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Stars on hat -->
+  <circle cx="58" cy="27" r="2.5" fill="#fde047"/>
+  <circle cx="48" cy="39" r="2.2" fill="#f472b6"/>
+  <circle cx="71" cy="38" r="2.4" fill="#38bdf8"/>
+  <!-- Eyebrows & wise eyes -->
+  <path d="M42 60H53M67 60H78" stroke="#1e3a2f" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="48" cy="64" r="2.6" fill="#1e293b"/>
+  <circle cx="72" cy="64" r="2.6" fill="#1e293b"/>
+  <!-- Fluffy wizard beard -->
+  <path d="M46 69C53 67 67 67 74 69C75 79 68 88 60 91C52 88 45 79 46 69Z" fill="#e2e8f0" stroke="#475569" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- Cloak tie -->
+  <path d="M36 74Q60 83 84 74" stroke="#818cf8" stroke-width="4" stroke-linecap="round"/>
+</svg>

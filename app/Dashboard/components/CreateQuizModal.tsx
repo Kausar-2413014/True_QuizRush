@@ -18,7 +18,7 @@ export default function CreateQuizModal({
   user,
 }: CreateQuizModalProps) {
   const router = useRouter();
-  const isTeacher = user.role === 'Teacher';
+  const isTeacher = user.role === 'Teacher' || user.role === 'Admin';
 
   const [quizType, setQuizType] = useState<'Latihan' | 'Ulangan'>('Latihan');
   const [title, setTitle] = useState<string>('');

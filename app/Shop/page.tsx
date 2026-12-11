@@ -19,6 +19,8 @@ import Background from '@/app/Login/components/Background';
 import DashboardNavbar from '@/app/Dashboard/components/DashboardNavbar';
 import CreateQuizModal from '@/app/Dashboard/components/CreateQuizModal';
 import { UserData } from '@/app/Dashboard/components/UserProfileCard';
+import DeveloperBadge from '@/app/components/DeveloperBadge';
+import UserAvatar from '@/app/components/UserAvatar';
 import {
   SHOP_CATEGORIES,
   ShopCategory,
@@ -200,6 +202,22 @@ export default function ShopPage() {
             </Link>
 
             <div className="flex flex-wrap items-center gap-2.5">
+              <Link
+                href="/Account"
+                title="Pengaturan Akun & Foto Profil"
+                className="inline-flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-xl bg-[#161B33]/90 hover:bg-[#1e2647] border border-cyan-500/35 transition-all"
+              >
+                <UserAvatar
+                  avatarUrl={profile.avatarUrl}
+                  name={profile.name}
+                  size="xs"
+                />
+                <span className="text-xs font-extrabold text-white max-w-36 truncate">
+                  {profile.name}
+                </span>
+                {profile.role === 'Admin' && <DeveloperBadge compact />}
+              </Link>
+
               <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#161B33]/90 border border-purple-500/40 text-xs font-bold text-purple-200">
                 <Backpack className="w-4 h-4 text-purple-300" />
                 <span>Stok Power-Up: {totalStock}</span>

@@ -45,8 +45,11 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.AuthService = void 0;
 const common_1 = require("@nestjs/common");
 const jwt_1 = require("@nestjs/jwt");
+const client_1 = require("@prisma/client");
 const bcrypt = __importStar(require("bcrypt"));
 const crypto = __importStar(require("crypto"));
+const fs = __importStar(require("fs"));
+const path = __importStar(require("path"));
 const prisma_service_1 = require("../prisma/prisma.service");
 let AuthService = class AuthService {
     prisma;
@@ -74,6 +77,11 @@ let AuthService = class AuthService {
         if (!user || !passwordValid) {
             throw new common_1.UnauthorizedException('Username atau Password salah!');
         }
+        if (user.isBanned) {
+            throw new common_1.ForbiddenException(user.banReason
+                ? `Akun Anda diblokir (Banned): ${user.banReason}`
+                : 'Akun Anda sedang diblokir (Banned) oleh Admin Developer.');
+        }
         if (!isBcryptHash) {
             const hashedPassword = await bcrypt.hash(password, 10);
             await this.prisma.user.update({
@@ -93,10 +101,14 @@ let AuthService = class AuthService {
                 username: user.username,
                 role: user.role,
                 schoolLevel: user.schoolLevel,
+                avatarUrl: user.avatarUrl ?? null,
             },
         };
     }
     async signup(signUpDto) {
+        if (signUpDto.role === client_1.Role.Admin) {
+            throw new common_1.ForbiddenException('Akun Admin Developer tidak dapat dibuat melalui registrasi publik.');
+        }
         const cleanUsername = signUpDto.username.trim();
         const cleanEmail = signUpDto.email?.trim() || null;
         const existingUser = await this.prisma.user.findFirst({
@@ -142,6 +154,32 @@ let AuthService = class AuthService {
             },
         };
     }
+    removeUploadedAvatarIfExists(avatarUrl) {
+        if (!avatarUrl || !avatarUrl.startsWith('/uploads/avatars/'))
+            return;
+        const safeName = path.basename(avatarUrl);
+        const fullPath = path.join(process.cwd(), 'uploads', 'avatars', safeName);
+        try {
+            if (fs.existsSync(fullPath) && fs.lstatSync(fullPath).isFile()) {
+                fs.unlinkSync(fullPath);
+            }
+        }
+        catch {
+            // Abaikan jika berkas sudah tidak ada atau terkunci
+        }
+    }
+    normalizeAvatarUrl(avatarUrl) {
+        if (!avatarUrl)
+            return null;
+        const trimmed = avatarUrl.trim();
+        if (!trimmed)
+            return null;
+        if (trimmed.startsWith('/avatars/') ||
+            trimmed.startsWith('/uploads/avatars/')) {
+            return trimmed;
+        }
+        throw new common_1.BadRequestException('Format URL avatar tidak valid.');
+    }
     async getCurrentUser(username) {
         return this.prisma.user.findUnique({
             where: { username },
@@ -150,29 +188,89 @@ let AuthService = class AuthService {
                 username: true,
                 role: true,
                 schoolLevel: true,
+                avatarUrl: true,
                 coins: true,
             },
         });
     }
-    async updateProfile(username, dto) {
+    async getDeveloperProfiles() {
+        const developers = await this.prisma.user.findMany({
+            where: { role: client_1.Role.Admin },
+            select: {
+                username: true,
+                name: true,
+                role: true,
+                avatarUrl: true,
+            },
+            orderBy: { createdAt: 'asc' },
+        });
+        return { developers };
+    }
+    async updateAvatar(username, avatarUrl) {
         const existing = await this.prisma.user.findUnique({
             where: { username },
-            select: { username: true },
+            select: { username: true, avatarUrl: true },
         });
         if (!existing) {
             throw new common_1.NotFoundException('Akun tidak ditemukan');
+        }
+        const normalized = this.normalizeAvatarUrl(avatarUrl);
+        if (existing.avatarUrl &&
+            existing.avatarUrl !== normalized &&
+            existing.avatarUrl.startsWith('/uploads/avatars/')) {
+            this.removeUploadedAvatarIfExists(existing.avatarUrl);
+        }
+        const updatedUser = await this.prisma.user.update({
+            where: { username },
+            data: { avatarUrl: normalized },
+            select: {
+                name: true,
+                username: true,
+                role: true,
+                schoolLevel: true,
+                avatarUrl: true,
+                coins: true,
+            },
+        });
+        return {
+            message: normalized
+                ? 'Foto profil berhasil diperbarui!'
+                : 'Foto profil dikembalikan ke ikon default.',
+            avatarUrl: updatedUser.avatarUrl,
+            user: updatedUser,
+        };
+    }
+    async updateProfile(username, dto) {
+        const existing = await this.prisma.user.findUnique({
+            where: { username },
+            select: { username: true, avatarUrl: true },
+        });
+        if (!existing) {
+            throw new common_1.NotFoundException('Akun tidak ditemukan');
+        }
+        const hasAvatarChange = dto.avatarUrl !== undefined;
+        const normalizedAvatar = hasAvatarChange
+            ? this.normalizeAvatarUrl(dto.avatarUrl)
+            : undefined;
+        if (hasAvatarChange &&
+            existing.avatarUrl &&
+            existing.avatarUrl !== normalizedAvatar &&
+            existing.avatarUrl.startsWith('/uploads/avatars/')) {
+            this.removeUploadedAvatarIfExists(existing.avatarUrl);
         }
         const updatedUser = await this.prisma.user.update({
             where: { username },
             data: {
                 name: dto.name.trim(),
                 schoolLevel: dto.schoolLevel,
+                ...(hasAvatarChange ? { avatarUrl: normalizedAvatar } : {}),
             },
             select: {
                 name: true,
                 username: true,
                 role: true,
                 schoolLevel: true,
+                avatarUrl: true,
                 coins: true,
             },
         });

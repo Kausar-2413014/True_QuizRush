@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#4a1628"/>
+      <stop offset="100%" stop-color="#131630"/>
+    </radialGradient>
+    <linearGradient id="flame" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="45%" stop-color="#fb923c"/>
+      <stop offset="100%" stop-color="#e11d48"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="28" fill="url(#bg)"/>
+  <!-- Floating embers -->
+  <circle cx="34" cy="28" r="3.5" fill="#fb923c"/>
+  <circle cx="88" cy="30" r="4" fill="#fde047"/>
+  <circle cx="79" cy="19" r="2.5" fill="#f43f5e"/>
+  <!-- Flame spirit body -->
+  <path d="M60 15C68 25 65 34 73 35C79 35 81 26 86 30C90 34 86 44 87 58V86C87 95 81 101 74 101C69 101 67 96 65 94H55C53 96 51 101 46 101C39 101 33 95 33 86V58C33 43 38 35 45 31C48 29 50 37 53 35C56 32 53 21 60 15Z" fill="url(#flame)" stroke="#7f1d1d" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Glowing inner aura -->
+  <ellipse cx="60" cy="64" rx="18" ry="20" fill="#fef08a" opacity="0.35"/>
+  <!-- Glowing eyes -->
+  <circle cx="48" cy="61" r="6" fill="#fef9c3"/>
+  <circle cx="72" cy="61" r="6" fill="#fef9c3"/>
+  <circle cx="48" cy="61" r="2.2" fill="#f97316"/>
+  <circle cx="72" cy="61" r="2.2" fill="#f97316"/>
+  <!-- Cute flame smile -->
+  <path d="M55 72Q60 76 65 72" stroke="#7f1d1d" stroke-width="2.6" stroke-linecap="round"/>
+</svg>

@@ -109,15 +109,43 @@ export class ApiClient {
     return this.request('/auth/me');
   }
 
-  async updateProfile(name: string, schoolLevel: string) {
+  async getDevelopers() {
+    return this.request('/auth/developers');
+  }
+
+  async updateProfile(
+    name: string,
+    schoolLevel: string,
+    avatarUrl?: string | null,
+  ) {
+    const payload: Record<string, unknown> = { name, schoolLevel };
+    if (avatarUrl !== undefined) {
+      payload.avatarUrl = avatarUrl;
+    }
     const data = await this.request('/auth/me', {
       method: 'PATCH',
-      body: JSON.stringify({ name, schoolLevel }),
+      body: JSON.stringify(payload),
     });
     if (data?.access_token) {
       this.setToken(data.access_token);
     }
     return data;
+  }
+
+  async updateAvatar(avatarUrl: string | null) {
+    return this.request('/auth/avatar', {
+      method: 'PATCH',
+      body: JSON.stringify({ avatarUrl }),
+    });
+  }
+
+  async uploadAvatar(file: File) {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.request('/auth/avatar/upload', {
+      method: 'POST',
+      body: formData,
+    });
   }
 
   async forgotPassword(identifier: string) {
@@ -419,6 +447,71 @@ export class ApiClient {
     return this.request('/daily-challenge/submit', {
       method: 'POST',
       body: JSON.stringify({ answers }),
+    });
+  }
+
+  // ============================================
+  // ADMIN DEVELOPER ENDPOINTS
+  // ============================================
+
+  async getAdminOverview() {
+    return this.request('/admin/overview');
+  }
+
+  async getAdminUsers(search?: string) {
+    const query = search ? `?search=${encodeURIComponent(search)}` : '';
+    return this.request(`/admin/users${query}`);
+  }
+
+  async inspectAdminUser(username: string) {
+    return this.request(`/admin/users/${encodeURIComponent(username)}`);
+  }
+
+  async toggleAdminUserBan(
+    username: string,
+    isBanned: boolean,
+    banReason?: string,
+  ) {
+    return this.request(`/admin/users/${encodeURIComponent(username)}/ban`, {
+      method: 'PATCH',
+      body: JSON.stringify({ isBanned, banReason }),
+    });
+  }
+
+  async deleteAdminUser(username: string) {
+    return this.request(`/admin/users/${encodeURIComponent(username)}`, {
+      method: 'DELETE',
+    });
+  }
+
+  async getAdminQuizzes(search?: string, mode?: string) {
+    const params = new URLSearchParams();
+    if (search) params.set('search', search);
+    if (mode && mode !== 'ALL') params.set('mode', mode);
+    const qs = params.toString();
+    return this.request(qs ? `/admin/quizzes?${qs}` : '/admin/quizzes');
+  }
+
+  async deleteAdminQuiz(id: string) {
+    return this.request(`/admin/quizzes/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    });
+  }
+
+  async getAdminClasses() {
+    return this.request('/admin/classes');
+  }
+
+  async deleteAdminClass(id: string) {
+    return this.request(`/admin/classes/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    });
+  }
+
+  async resetWebsite(confirmationText: string) {
+    return this.request('/admin/reset-website', {
+      method: 'POST',
+      body: JSON.stringify({ confirmationText }),
     });
   }
 }

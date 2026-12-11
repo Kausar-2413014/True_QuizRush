@@ -1,13 +1,74 @@
-import { Body, Controller, Get, Patch, Post, Request, UseGuards } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Get,
+  Patch,
+  Post,
+  Request,
+  UploadedFile,
+  UseGuards,
+  UseInterceptors,
+} from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import * as fs from 'fs';
+import { diskStorage } from 'multer';
+import * as path from 'path';
 import { AuthService } from './auth.service';
 import {
   ForgotPasswordDto,
   LoginDto,
   ResetPasswordDto,
   SignUpDto,
+  UpdateAvatarDto,
   UpdateProfileDto,
 } from './dto/auth.dto';
 import { JwtAuthGuard } from './jwt-auth.guard';
+
+const ALLOWED_AVATAR_MIME = /^image\/(png|jpe?g|webp|gif)$/i;
+const ALLOWED_AVATAR_EXT = /\.(png|jpe?g|webp|gif)$/i;
+
+const avatarUploadOptions = {
+  storage: diskStorage({
+    destination: (_req, _file, cb) => {
+      const dir = path.join(process.cwd(), 'uploads', 'avatars');
+      if (!fs.existsSync(dir)) {
+        fs.mkdirSync(dir, { recursive: true });
+      }
+      cb(null, dir);
+    },
+    filename: (_req, file, cb) => {
+      const ext = path.extname(file.originalname || '.png').toLowerCase() || '.png';
+      const safeExt = ALLOWED_AVATAR_EXT.test(ext) ? ext : '.png';
+      const safeName = `avatar-${Date.now()}-${Math.random()
+        .toString(36)
+        .slice(2, 8)}${safeExt}`;
+      cb(null, safeName);
+    },
+  }),
+  limits: {
+    fileSize: 5 * 1024 * 1024, // 5 MB
+  },
+  fileFilter: (
+    _req: unknown,
+    file: Express.Multer.File,
+    cb: (error: Error | null, acceptFile: boolean) => void,
+  ) => {
+    if (
+      !ALLOWED_AVATAR_MIME.test(file.mimetype || '') &&
+      !ALLOWED_AVATAR_EXT.test(file.originalname || '')
+    ) {
+      cb(
+        new BadRequestException(
+          'Hanya file gambar (PNG, JPG, JPEG, WEBP, GIF) yang diizinkan untuk foto profil.',
+        ),
+        false,
+      );
+      return;
+    }
+    cb(null, true);
+  },
+};
 
 @Controller('auth')
 export class AuthController {
@@ -29,6 +90,11 @@ export class AuthController {
     return this.authService.getCurrentUser(req.user.username);
   }
 
+  @Get('developers')
+  async getDevelopers() {
+    return this.authService.getDeveloperProfiles();
+  }
+
   @Patch('me')
   @UseGuards(JwtAuthGuard)
   async updateProfile(
@@ -36,6 +102,31 @@ export class AuthController {
     @Body() body: UpdateProfileDto,
   ) {
     return this.authService.updateProfile(req.user.username, body);
+  }
+
+  @Patch('avatar')
+  @UseGuards(JwtAuthGuard)
+  async updateAvatar(
+    @Request() req: { user: { username: string } },
+    @Body() body: UpdateAvatarDto,
+  ) {
+    return this.authService.updateAvatar(req.user.username, body.avatarUrl ?? null);
+  }
+
+  @Post('avatar/upload')
+  @UseGuards(JwtAuthGuard)
+  @UseInterceptors(FileInterceptor('file', avatarUploadOptions))
+  async uploadAvatar(
+    @Request() req: { user: { username: string } },
+    @UploadedFile() file?: Express.Multer.File,
+  ) {
+    if (!file) {
+      throw new BadRequestException('File gambar foto profil wajib dipilih.');
+    }
+    return this.authService.updateAvatar(
+      req.user.username,
+      `/uploads/avatars/${file.filename}`,
+    );
   }
 
   @Post('forgot-password')

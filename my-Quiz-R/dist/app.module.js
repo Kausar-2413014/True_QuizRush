@@ -10,6 +10,7 @@ exports.AppModule = void 0;
 const common_1 = require("@nestjs/common");
 const app_controller_1 = require("./app.controller");
 const achievements_module_1 = require("./achievements/achievements.module");
+const admin_module_1 = require("./admin/admin.module");
 const auth_module_1 = require("./auth/auth.module");
 const classes_module_1 = require("./classes/classes.module");
 const daily_challenge_module_1 = require("./daily-challenge/daily-challenge.module");
@@ -27,6 +28,7 @@ exports.AppModule = AppModule = __decorate([
         imports: [
             prisma_module_1.PrismaModule,
             auth_module_1.AuthModule,
+            admin_module_1.AdminModule,
             quizzes_module_1.QuizzesModule,
             classes_module_1.ClassesModule,
             achievements_module_1.AchievementsModule,

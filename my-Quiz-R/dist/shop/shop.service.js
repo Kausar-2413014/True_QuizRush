@@ -32,6 +32,7 @@ let ShopService = class ShopService {
                 username: true,
                 role: true,
                 schoolLevel: true,
+                avatarUrl: true,
                 coins: true,
             },
         });
@@ -68,6 +69,7 @@ let ShopService = class ShopService {
                 username: user.username,
                 role: user.role,
                 schoolLevel: user.schoolLevel,
+                avatarUrl: user.avatarUrl ?? null,
                 coins: user.coins,
             },
             catalog: shop_catalog_1.SHOP_CATALOG,

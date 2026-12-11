@@ -9,6 +9,7 @@ export interface ClassItem {
   code: string;
   teacherName: string;
   teacherUsername: string;
+  teacherAvatarUrl?: string | null;
   bannerTheme: 'cyan' | 'purple' | 'emerald' | 'amber';
   students: string[];
   createdAt: string;

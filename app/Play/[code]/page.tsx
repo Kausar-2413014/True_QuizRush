@@ -30,6 +30,12 @@ import SpinningWheelModal from './components/SpinningWheelModal';
 import QuizLobbyView from './components/QuizLobbyView';
 import UlanganArenaView from './components/UlanganArenaView';
 import { apiClient } from '@/app/lib/api-client';
+import {
+  playCorrectSound,
+  playWrongSound,
+  preloadQuizSounds,
+  stopAllQuizSounds,
+} from '@/app/lib/quiz-sounds';
 import { ShopItem } from '@/app/Shop/catalog';
 import LatihanArenaView, {
   AnswerFeedbackState,
@@ -579,6 +585,12 @@ function PlayQuizByCodeContent() {
               Math.round(bonusApplies ? earnedPoints * 1.1 : earnedPoints)
             );
 
+        if (forceZero) {
+          playWrongSound();
+        } else if (quiz.mode === 'Ulangan') {
+          playCorrectSound();
+        }
+
         if (
           isClassExamMode &&
           currentUserInfo.role !== 'Teacher' &&
@@ -833,6 +845,7 @@ function PlayQuizByCodeContent() {
       }
       totalPenaltyLostRef.current += penalty;
       setEarnedPoints((prev) => Math.max(0, prev - penalty));
+      playWrongSound();
       showToast(reason, 'danger');
     },
     [
@@ -844,7 +857,9 @@ function PlayQuizByCodeContent() {
   );
 
   useEffect(() => {
+    preloadQuizSounds();
     return () => {
+      stopAllQuizSounds();
       if (slideTimeoutRef.current) {
         clearTimeout(slideTimeoutRef.current);
       }
@@ -898,6 +913,9 @@ function PlayQuizByCodeContent() {
         }
 
         setSecondsLeft(0);
+        if (quiz.mode === 'Latihan') {
+          playWrongSound();
+        }
         if (
           quiz.mode === 'Latihan' &&
           quiz.latihanSettings?.timeMode === 'per_question'
@@ -999,6 +1017,7 @@ function PlayQuizByCodeContent() {
   const currentQ = activeQuestions[currentIdx];
 
   const handleStartQuiz = async () => {
+    preloadQuizSounds();
     hasFinishedSessionRef.current = false;
     quizStartTimeRef.current = Date.now();
     questionShownAtRef.current = Date.now();
@@ -1172,6 +1191,12 @@ function PlayQuizByCodeContent() {
     const { scoreRatio, matchedKeywords, totalKeywords } = evaluation;
     const isCorrect = scoreRatio > 0;
     const isPartial = scoreRatio > 0 && scoreRatio < 1;
+
+    if (isCorrect) {
+      playCorrectSound();
+    } else {
+      playWrongSound();
+    }
 
     if (!isCorrect && secondChanceActive) {
       setSecondChanceActive(false);

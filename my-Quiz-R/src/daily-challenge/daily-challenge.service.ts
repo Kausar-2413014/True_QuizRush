@@ -9,10 +9,13 @@ import {
   DAILY_CHALLENGE_BANK,
   DailyChallengeQuestion,
 } from './daily-challenge.bank';
+import { generateDynamicDailyQuestions } from './daily-challenge.generator';
 import { SubmitDailyChallengeDto } from './dto/daily-challenge.dto';
 
-const DAILY_QUESTION_COUNT = 5;
-const MAX_DAILY_REWARD_COINS = 50;
+const DAILY_QUESTION_COUNT = 10;
+const DYNAMIC_DAILY_COUNT = 3;
+const CURATED_DAILY_COUNT = DAILY_QUESTION_COUNT - DYNAMIC_DAILY_COUNT;
+const MAX_DAILY_REWARD_COINS = 100;
 
 interface PreparedDailyQuestion {
   id: string;
@@ -64,16 +67,50 @@ export class DailyChallengeService {
     };
   }
 
+  private async getRecentlySeenQuestionIds(
+    client: PrismaService | Prisma.TransactionClient,
+    username: string,
+    currentDateKey: string,
+  ): Promise<Set<string>> {
+    const recentAttempts = await client.dailyChallengeAttempt.findMany({
+      where: {
+        username,
+        dateKey: { not: currentDateKey },
+      },
+      orderBy: { completedAt: 'desc' },
+      take: 4,
+      select: { questionIds: true },
+    });
+
+    const seen = new Set<string>();
+    for (const attempt of recentAttempts) {
+      for (const id of attempt.questionIds || []) {
+        seen.add(id);
+      }
+    }
+    return seen;
+  }
+
+  private shuffleWithRng<T>(items: T[], rand: () => number): T[] {
+    const arr = [...items];
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
   private selectDailyQuestions(
     username: string,
     schoolLevel: SchoolLevel,
     dateKey: string,
+    recentlySeenIds: Set<string>,
   ): PreparedDailyQuestion[] {
     const levelPool: DailyChallengeQuestion[] = DAILY_CHALLENGE_BANK.filter(
       (q) => q.schoolLevel === schoolLevel,
     );
     const pool =
-      levelPool.length >= DAILY_QUESTION_COUNT
+      levelPool.length >= CURATED_DAILY_COUNT
         ? [...levelPool]
         : [...DAILY_CHALLENGE_BANK];
 
@@ -81,39 +118,53 @@ export class DailyChallengeService {
       this.hashSeed(`${dateKey}:${schoolLevel}:${username.toLowerCase()}`),
     );
 
-    // Fisher-Yates shuffle deterministik harian
-    for (let i = pool.length - 1; i > 0; i--) {
-      const j = Math.floor(rand() * (i + 1));
-      [pool[i], pool[j]] = [pool[j], pool[i]];
-    }
+    // Prioritaskan soal kurasi yang belum muncul di beberapa hari terakhir agar tidak berulang
+    const unseenCurated = this.shuffleWithRng(
+      pool.filter((q) => !recentlySeenIds.has(q.id)),
+      rand,
+    );
+    const seenCurated = this.shuffleWithRng(
+      pool.filter((q) => recentlySeenIds.has(q.id)),
+      rand,
+    );
 
-    const picked = pool.slice(0, DAILY_QUESTION_COUNT);
+    const pickedCurated = [...unseenCurated, ...seenCurated].slice(
+      0,
+      CURATED_DAILY_COUNT,
+    );
 
-    // Acak urutan opsi A-D secara deterministik per soal
-    return picked.map((q) => {
-      const perm = [0, 1, 2, 3];
-      for (let i = perm.length - 1; i > 0; i--) {
-        const j = Math.floor(rand() * (i + 1));
-        [perm[i], perm[j]] = [perm[j], perm[i]];
-      }
-
+    // Acak urutan opsi A-D secara deterministik per soal kurasi
+    const preparedCurated: PreparedDailyQuestion[] = pickedCurated.map((q) => {
+      const perm = this.shuffleWithRng([0, 1, 2, 3], rand);
       const shuffledOptions = perm.map((oldIdx) => q.options[oldIdx]) as [
         string,
         string,
         string,
         string,
       ];
-      const newCorrectIdx = perm.indexOf(q.correctOptionIndex);
 
       return {
         id: q.id,
         category: q.category,
         prompt: q.prompt,
         options: shuffledOptions,
-        correctOptionIndex: newCorrectIdx,
+        correctOptionIndex: perm.indexOf(q.correctOptionIndex),
         funFact: q.funFact,
       };
     });
+
+    // Gabungkan dengan soal prosedural unik hari ini (selalu angka/kasus baru tiap hari)
+    const dynamicQuestions = generateDynamicDailyQuestions(
+      schoolLevel,
+      dateKey,
+      DYNAMIC_DAILY_COUNT,
+      rand,
+    );
+
+    return this.shuffleWithRng(
+      [...preparedCurated, ...dynamicQuestions],
+      rand,
+    );
   }
 
   async getTodayChallenge(username: string) {
@@ -165,10 +216,17 @@ export class DailyChallengeService {
       };
     }
 
+    const recentlySeenIds = await this.getRecentlySeenQuestionIds(
+      this.prisma,
+      user.username,
+      dateKey,
+    );
+
     const prepared = this.selectDailyQuestions(
       user.username,
       user.schoolLevel,
       dateKey,
+      recentlySeenIds,
     );
 
     return {
@@ -226,10 +284,17 @@ export class DailyChallengeService {
           );
         }
 
+        const recentlySeenIds = await this.getRecentlySeenQuestionIds(
+          tx,
+          user.username,
+          dateKey,
+        );
+
         const prepared = this.selectDailyQuestions(
           user.username,
           user.schoolLevel,
           dateKey,
+          recentlySeenIds,
         );
         const answerByQuestionId = new Map<string, number>();
         for (const ans of dto.answers) {

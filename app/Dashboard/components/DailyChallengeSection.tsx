@@ -22,6 +22,11 @@ import {
   XCircle,
 } from 'lucide-react';
 import { apiClient } from '@/app/lib/api-client';
+import {
+  playCorrectSound,
+  playWrongSound,
+  preloadQuizSounds,
+} from '@/app/lib/quiz-sounds';
 import { formatSchoolLevel } from '@/app/lib/school-level';
 
 interface DailyQuestionItem {
@@ -191,6 +196,7 @@ export default function DailyChallengeSection({
 
   const handleOpenPlay = () => {
     if (!data || data.completedToday || data.questions.length === 0) return;
+    preloadQuizSounds();
     setCurrentIdx(0);
     setSelectedAnswers({});
     setSubmitError(null);
@@ -253,6 +259,13 @@ export default function DailyChallengeSection({
       if (typeof res.newCoins === 'number') {
         onCoinsUpdated?.(res.newCoins);
       }
+      const correct = Number(res?.attempt?.correctCount) || 0;
+      const total = Math.max(1, Number(res?.attempt?.totalQuestions) || 1);
+      if (correct >= Math.ceil(total / 2)) {
+        playCorrectSound();
+      } else {
+        playWrongSound();
+      }
       setModalMode('result');
     } catch (err: unknown) {
       const msg =
@@ -281,7 +294,10 @@ export default function DailyChallengeSection({
           <Target className="w-5 h-5 text-yellow-400" />
           <span>Tantangan Harian</span>
           <span className="px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 text-[11px] font-extrabold">
-            1x Sehari • Maks. +50 Koin
+            1x Sehari •{' '}
+            {data
+              ? `${data.totalQuestions} Soal Acak • Maks. +${data.maxRewardCoins} Koin`
+              : '10 Soal Acak • Maks. +100 Koin'}
           </span>
         </h2>
 
@@ -383,17 +399,17 @@ export default function DailyChallengeSection({
                   TANTANGAN HARI INI • JENJANG {levelLabel.toUpperCase()}
                 </span>
                 <span className="px-2.5 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/35 text-cyan-200 text-[11px] font-bold">
-                  {data.totalQuestions} Soal Acak Seru
+                  {data.totalQuestions} Soal Acak • Berbeda Tiap Hari
                 </span>
               </div>
 
               <div>
                 <h3 className="text-xl md:text-2xl font-black text-white">
-                  Jawab {data.totalQuestions} Soal Acak Asik &amp; Raih Hingga{' '}
+                  Jawab {data.totalQuestions} Soal Acak Harian &amp; Raih Hingga{' '}
                   <span className="text-amber-300">+{data.maxRewardCoins} Koin!</span>
                 </h3>
                 <p className="text-xs sm:text-sm text-gray-300 mt-1 max-w-2xl leading-relaxed">
-                  Benar semua ({data.totalQuestions}/{data.totalQuestions}) dapat{' '}
+                  Setiap hari selalu tersedia {data.totalQuestions} soal acak baru yang berbeda dari hari sebelumnya. Benar semua ({data.totalQuestions}/{data.totalQuestions}) dapat{' '}
                   <strong className="text-amber-300">{data.maxRewardCoins} Koin</strong>{' '}
                   penuh untuk membeli Power-Up di Shop. Jika ada yang salah, hadiah
                   otomatis dihitung sesuai jawaban benar (
@@ -475,7 +491,13 @@ export default function DailyChallengeSection({
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-5 gap-2">
+                  <div
+                    className={`grid gap-1.5 ${
+                      data.questions.length > 5
+                        ? 'grid-cols-5 sm:grid-cols-10'
+                        : 'grid-cols-5'
+                    }`}
+                  >
                     {data.questions.map((q, idx) => {
                       const isCurr = idx === currentIdx;
                       const isPicked = selectedAnswers[q.id] !== undefined;
@@ -484,15 +506,17 @@ export default function DailyChallengeSection({
                           key={q.id}
                           type="button"
                           onClick={() => setCurrentIdx(idx)}
-                          className={`h-2.5 rounded-full transition-all cursor-pointer ${
+                          className={`h-7 rounded-lg text-[11px] font-extrabold transition-all cursor-pointer border ${
                             isCurr
-                              ? 'bg-cyan-400 shadow-[0_0_10px_rgba(34,211,238,0.8)]'
+                              ? 'bg-cyan-400 text-[#071324] border-cyan-200 shadow-[0_0_10px_rgba(34,211,238,0.75)]'
                               : isPicked
-                              ? 'bg-emerald-400/80'
-                              : 'bg-white/15 hover:bg-white/30'
+                              ? 'bg-emerald-500/25 text-emerald-200 border-emerald-400/60'
+                              : 'bg-white/10 text-gray-300 border-white/10 hover:bg-white/20'
                           }`}
                           title={`Soal ${idx + 1}`}
-                        />
+                        >
+                          {idx + 1}
+                        </button>
                       );
                     })}
                   </div>

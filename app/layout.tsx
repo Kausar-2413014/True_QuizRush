@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { PopupProvider } from "./components/PopupProvider";
@@ -19,7 +20,9 @@ export const metadata: Metadata = {
     "Platform pembelajaran gamifikasi, ruang kelas digital, dan evaluasi kuis interaktif untuk jenjang SD, SMP, SMA, Perguruan Tinggi, dan Public.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({
+  children,
+}: Readonly<{ children: ReactNode }>) {
   return (
     <html
       lang="id"

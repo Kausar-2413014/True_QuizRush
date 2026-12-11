@@ -14,7 +14,6 @@ import AchievementProfileCard, {
 } from '@/app/Achievement/components/AchievementProfileCard';
 import ChallengeListCard from '@/app/Achievement/components/ChallengeListCard';
 import BadgeGridCard from '@/app/Achievement/components/BadgeGridCard';
-import RedeemModal from '@/app/Achievement/components/RedeemModal';
 import { usePopup } from '@/app/components/PopupProvider';
 
 export default function AchievementPage() {
@@ -22,11 +21,9 @@ export default function AchievementPage() {
   const [profile, setProfile] = useState<AchievementProfile | null>(null);
   const [challenges, setChallenges] = useState<ChallengeItem[]>([]);
   const [badges, setBadges] = useState<BadgeItem[]>([]);
-  const [redeemedItems, setRedeemedItems] = useState<string[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
 
   const [isQuizModalOpen, setIsQuizModalOpen] = useState<boolean>(false);
-  const [isRedeemOpen, setIsRedeemOpen] = useState<boolean>(false);
 
   const router = useRouter();
   const { showSuccess, showError } = usePopup();
@@ -40,7 +37,6 @@ export default function AchievementPage() {
       setProfile(data.profile);
       setChallenges(data.challenges || []);
       setBadges(data.badges || []);
-      setRedeemedItems(data.redeemedItems || []);
     } catch (error) {
       console.error('Gagal memuat data achievement:', error);
     }
@@ -95,7 +91,9 @@ export default function AchievementPage() {
         <Background />
         <div className="relative z-10 flex flex-col items-center gap-3">
           <Loader2 className="w-10 h-10 text-cyan-400 animate-spin" />
-          <p className="text-sm text-cyan-200 font-medium">Memuat pencapaian...</p>
+          <p className="text-sm text-cyan-200 font-medium">
+            Memuat pencapaian...
+          </p>
         </div>
       </div>
     );
@@ -115,10 +113,7 @@ export default function AchievementPage() {
         <main className="flex-1 w-full max-w-7xl mx-auto px-4 md:px-6 py-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
             <div className="lg:col-span-3">
-              <AchievementProfileCard
-                profile={profile}
-                onOpenRedeem={() => setIsRedeemOpen(true)}
-              />
+              <AchievementProfileCard profile={profile} />
             </div>
 
             <div className="lg:col-span-4">
@@ -135,19 +130,6 @@ export default function AchievementPage() {
           </div>
         </main>
       </div>
-
-      {/* Modal Redeem Koin */}
-      <RedeemModal
-        isOpen={isRedeemOpen}
-        onClose={() => setIsRedeemOpen(false)}
-        coins={profile.coins}
-        role={profile.role}
-        redeemedItems={redeemedItems}
-        onRedeemSuccess={(newCoins, itemId) => {
-          setProfile((prev) => (prev ? { ...prev, coins: newCoins } : prev));
-          setRedeemedItems((prev) => [...prev, itemId]);
-        }}
-      />
 
       {/* Modal Buat Quiz dari Navbar */}
       <CreateQuizModal

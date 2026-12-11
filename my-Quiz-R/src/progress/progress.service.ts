@@ -168,6 +168,7 @@ export class ProgressService {
         username: true,
         role: true,
         schoolLevel: true,
+        avatarUrl: true,
         coins: true,
       },
     });
@@ -649,6 +650,7 @@ export class ProgressService {
         username: user.username,
         role: user.role,
         schoolLevel: user.schoolLevel,
+        avatarUrl: user.avatarUrl ?? null,
         coins: user.coins,
       },
       selectedLevel,

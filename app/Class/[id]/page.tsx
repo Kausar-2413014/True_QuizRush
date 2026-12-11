@@ -38,12 +38,14 @@ import {
 import ClassContentCard from '@/app/Class/components/ClassContentCard';
 import CreateClassContentModal from '@/app/Class/components/CreateClassContentModal';
 import QuizRushPopup from '@/app/components/QuizRushPopup';
+import UserAvatar from '@/app/components/UserAvatar';
 import { usePopup } from '@/app/components/PopupProvider';
 
 interface EnrolledStudent {
   username: string;
   name: string;
   schoolLevel: string;
+  avatarUrl?: string | null;
 }
 
 interface UlanganQuizOption {
@@ -612,9 +614,11 @@ function ClassDetailContent() {
                   <ShieldCheck className="w-5 h-5" /> Pengajar
                 </h2>
                 <div className="mt-4 flex items-center gap-3.5 p-3.5 rounded-2xl bg-[#151c36]/80 border border-cyan-500/20">
-                  <div className="w-10 h-10 rounded-full bg-linear-to-tr from-amber-400 to-orange-500 flex items-center justify-center text-sm font-extrabold text-[#0b1026]">
-                    {classItem.teacherName.charAt(0).toUpperCase()}
-                  </div>
+                  <UserAvatar
+                    avatarUrl={classItem.teacherAvatarUrl}
+                    name={classItem.teacherName}
+                    size="sm"
+                  />
                   <div>
                     <p className="text-sm font-bold text-white">
                       {classItem.teacherName}
@@ -644,9 +648,11 @@ function ClassDetailContent() {
                         className="flex items-center justify-between p-3.5 rounded-2xl bg-[#151c36]/80 border border-white/10"
                       >
                         <div className="flex items-center gap-3.5">
-                          <div className="w-10 h-10 rounded-full bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-sm font-extrabold text-cyan-300">
-                            {student.name.charAt(0).toUpperCase()}
-                          </div>
+                          <UserAvatar
+                            avatarUrl={student.avatarUrl}
+                            name={student.name}
+                            size="sm"
+                          />
                           <div>
                             <p className="text-sm font-bold text-white">
                               {student.name}
