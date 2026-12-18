@@ -8,6 +8,7 @@ import { Prisma, SchoolLevel } from '@prisma/client';
 import * as fs from 'fs';
 import * as path from 'path';
 import { PrismaService } from '../prisma/prisma.service';
+import { toStringArray } from '../prisma/json-array';
 import { ModerationService } from '../moderation/moderation.service';
 import {
   AddClassCommentDto,
@@ -214,7 +215,7 @@ export class ClassesService {
     viewer?: { username: string; isTeacher: boolean },
   ) {
     const { dueDate, dueTime } = this.formatDueDateParts(content.dueDate);
-    const attachments = (content.teacherFiles || []).map((f) =>
+    const attachments = toStringArray(content.teacherFiles).map((f) =>
       this.deserializeAttachment(f),
     );
 
@@ -234,7 +235,7 @@ export class ClassesService {
     const submissions = visibleRawSubmissions.map((sub) => ({
       studentUsername: sub.studentUsername,
       studentName: sub.studentName,
-      files: (sub.files || []).map((f) => this.deserializeAttachment(f)),
+      files: toStringArray(sub.files).map((f) => this.deserializeAttachment(f)),
       note: sub.note ?? undefined,
       submittedAt: sub.submittedAt.toISOString(),
       isLate: Boolean(content.dueDate && sub.submittedAt > content.dueDate),
@@ -732,7 +733,7 @@ export class ClassesService {
       throw new ForbiddenException('Hanya pengajar kelas yang dapat menghapus konten.');
     }
 
-    for (const rawFile of raw.teacherFiles || []) {
+    for (const rawFile of toStringArray(raw.teacherFiles)) {
       const att = this.deserializeAttachment(rawFile);
       if (att.url.startsWith('/uploads/class/')) {
         const fullPath = path.join(UPLOAD_DIR, path.basename(att.url));
@@ -817,7 +818,7 @@ export class ClassesService {
     }
 
     const existingAllowedUrls = new Set(
-      (existingSub?.files || []).map((f) => this.deserializeAttachment(f).url),
+      toStringArray(existingSub?.files).map((f) => this.deserializeAttachment(f).url),
     );
     const sanitizedKeptFiles = keptFiles.filter(
       (f) => f && typeof f.url === 'string' && existingAllowedUrls.has(f.url),

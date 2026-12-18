@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { QuizMode, SchoolLevel } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { toStringArray } from '../prisma/json-array';
 import { RecordProgressDto } from './dto/progress.dto';
 
 @Injectable()
@@ -233,15 +234,17 @@ export class ProgressService {
       create: { username },
     });
 
-    const activeDates = achievement.activeDates.includes(today)
-      ? achievement.activeDates
-      : [...achievement.activeDates, today];
+    const currentActiveDates = toStringArray(achievement.activeDates);
+    const activeDates = currentActiveDates.includes(today)
+      ? currentActiveDates
+      : [...currentActiveDates, today];
 
-    const joinedGameCodes = achievement.joinedGameCodes.includes(quiz.gameCode)
-      ? achievement.joinedGameCodes
-      : [...achievement.joinedGameCodes, quiz.gameCode];
+    const currentJoinedGameCodes = toStringArray(achievement.joinedGameCodes);
+    const joinedGameCodes = currentJoinedGameCodes.includes(quiz.gameCode)
+      ? currentJoinedGameCodes
+      : [...currentJoinedGameCodes, quiz.gameCode];
 
-    const gamesJoined = achievement.joinedGameCodes.includes(quiz.gameCode)
+    const gamesJoined = currentJoinedGameCodes.includes(quiz.gameCode)
       ? achievement.gamesJoined
       : achievement.gamesJoined + 1;
 
@@ -1012,7 +1015,7 @@ export class ProgressService {
       new Date(a.completedAt).toISOString().slice(0, 10),
     );
     const activeDates = Array.from(
-      new Set([...(achievement?.activeDates || []), ...attemptDates]),
+      new Set([...toStringArray(achievement?.activeDates), ...attemptDates]),
     ).sort();
 
     const oneWeekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;

@@ -22,16 +22,28 @@ export class AuthService {
     private readonly jwtService: JwtService,
   ) {}
 
+  private async findUserCaseInsensitive(
+    value: string,
+    fields: Array<'username' | 'email'> = ['username', 'email'],
+  ) {
+    const lower = value.toLowerCase();
+    const users = await this.prisma.user.findMany();
+    return (
+      users.find((u) =>
+        fields.some((f) => {
+          const fieldVal = u[f];
+          return typeof fieldVal === 'string' && fieldVal.toLowerCase() === lower;
+        }),
+      ) ?? null
+    );
+  }
+
   async login(identifier: string, password: string) {
     const cleanIdentifier = identifier.trim();
-    const user = await this.prisma.user.findFirst({
-      where: {
-        OR: [
-          { username: { equals: cleanIdentifier, mode: 'insensitive' } },
-          { email: { equals: cleanIdentifier, mode: 'insensitive' } },
-        ],
-      },
-    });
+    const user = await this.findUserCaseInsensitive(cleanIdentifier, [
+      'username',
+      'email',
+    ]);
 
     const isBcryptHash = /^\$2[aby]\$\d{2}\$/.test(user?.password || '');
     const passwordValid = user
@@ -103,18 +115,18 @@ export class AuthService {
     const cleanUsername = signUpDto.username.trim();
     const cleanEmail = signUpDto.email?.trim() || null;
 
-    const existingUser = await this.prisma.user.findFirst({
-      where: { username: { equals: cleanUsername, mode: 'insensitive' } },
-    });
+    const existingUser = await this.findUserCaseInsensitive(cleanUsername, [
+      'username',
+    ]);
 
     if (existingUser) {
       throw new BadRequestException('Username sudah digunakan!');
     }
 
     if (cleanEmail) {
-      const existingEmail = await this.prisma.user.findFirst({
-        where: { email: { equals: cleanEmail, mode: 'insensitive' } },
-      });
+      const existingEmail = await this.findUserCaseInsensitive(cleanEmail, [
+        'email',
+      ]);
       if (existingEmail) {
         throw new BadRequestException('Email sudah digunakan!');
       }
@@ -319,14 +331,10 @@ export class AuthService {
 
   async forgotPassword(identifier: string) {
     const cleanIdentifier = identifier.trim();
-    const foundUser = await this.prisma.user.findFirst({
-      where: {
-        OR: [
-          { username: { equals: cleanIdentifier, mode: 'insensitive' } },
-          { email: { equals: cleanIdentifier, mode: 'insensitive' } },
-        ],
-      },
-    });
+    const foundUser = await this.findUserCaseInsensitive(cleanIdentifier, [
+      'username',
+      'email',
+    ]);
 
     if (!foundUser) {
       return {

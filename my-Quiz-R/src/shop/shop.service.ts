@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { AchievementsService } from '../achievements/achievements.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { toStringArray } from '../prisma/json-array';
 import { SHOP_CATALOG } from './shop-catalog';
 
 @Injectable()
@@ -125,13 +126,15 @@ export class ShopService {
         [item.id]: (Number(currentInventory[item.id]) || 0) + safeQty,
       };
 
-      const redeemedItems = achievement.redeemedItems.includes(item.id)
-        ? achievement.redeemedItems
-        : [...achievement.redeemedItems, item.id];
+      const existingRedeemed = toStringArray(achievement.redeemedItems);
+      const redeemedItems = existingRedeemed.includes(item.id)
+        ? existingRedeemed
+        : [...existingRedeemed, item.id];
 
-      const activeDates = achievement.activeDates.includes(today)
-        ? achievement.activeDates
-        : [...achievement.activeDates, today];
+      const existingActiveDates = toStringArray(achievement.activeDates);
+      const activeDates = existingActiveDates.includes(today)
+        ? existingActiveDates
+        : [...existingActiveDates, today];
 
       await tx.achievement.update({
         where: { username },

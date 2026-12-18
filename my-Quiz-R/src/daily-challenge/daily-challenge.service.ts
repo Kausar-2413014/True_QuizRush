@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { Prisma, SchoolLevel } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { toStringArray } from '../prisma/json-array';
 import {
   DAILY_CHALLENGE_BANK,
   DailyChallengeQuestion,
@@ -84,7 +85,7 @@ export class DailyChallengeService {
 
     const seen = new Set<string>();
     for (const attempt of recentAttempts) {
-      for (const id of attempt.questionIds || []) {
+      for (const id of toStringArray(attempt.questionIds)) {
         seen.add(id);
       }
     }
@@ -363,10 +364,11 @@ export class DailyChallengeService {
           update: {},
           create: { username },
         });
-        if (!achievement.activeDates.includes(dateKey)) {
+        const currentActiveDates = toStringArray(achievement.activeDates);
+        if (!currentActiveDates.includes(dateKey)) {
           await tx.achievement.update({
             where: { username },
-            data: { activeDates: [...achievement.activeDates, dateKey] },
+            data: { activeDates: [...currentActiveDates, dateKey] },
           });
         }
 

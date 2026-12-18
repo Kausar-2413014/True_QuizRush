@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+my-Quiz-R/node_modules/
+my-Quiz-R/dist/
+my-Quiz-R/pg_export/
+my-Quiz-R/prisma/dev.db.bak
+my-Quiz-R/prisma/migrations_postgres_backup/

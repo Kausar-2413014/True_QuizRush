@@ -40,10 +40,11 @@ export class AdminService implements OnModuleInit {
    * Memastikan 2 akun khusus Admin Developer selalu ada & aktif dengan password terenkripsi bcrypt.
    */
   async ensureDeveloperAdmins() {
+    const existingUsers = await this.prisma.user.findMany();
     for (const adm of SPECIAL_DEVELOPER_ADMINS) {
-      const existing = await this.prisma.user.findFirst({
-        where: { username: { equals: adm.username, mode: 'insensitive' } },
-      });
+      const existing = existingUsers.find(
+        (u) => u.username.toLowerCase() === adm.username.toLowerCase(),
+      );
 
       if (!existing) {
         const hashedPassword = await bcrypt.hash(adm.password, 10);
@@ -156,19 +157,8 @@ export class AdminService implements OnModuleInit {
    * Daftar seluruh akun pengguna — field `password` SELALU disembunyikan demi privasi.
    */
   async listUsers(search?: string) {
-    const clean = search?.trim();
-    const where: Prisma.UserWhereInput = clean
-      ? {
-          OR: [
-            { username: { contains: clean, mode: 'insensitive' } },
-            { name: { contains: clean, mode: 'insensitive' } },
-            { email: { contains: clean, mode: 'insensitive' } },
-          ],
-        }
-      : {};
-
+    const clean = search?.trim().toLowerCase();
     const users = await this.prisma.user.findMany({
-      where,
       select: {
         id: true,
         username: true,
@@ -200,8 +190,17 @@ export class AdminService implements OnModuleInit {
       orderBy: [{ createdAt: 'desc' }],
     });
 
+    const filtered = clean
+      ? users.filter(
+          (u) =>
+            u.username.toLowerCase().includes(clean) ||
+            u.name.toLowerCase().includes(clean) ||
+            (u.email?.toLowerCase().includes(clean) ?? false),
+        )
+      : users;
+
     // Urutkan Admin di posisi teratas agar mudah dikenali
-    const sorted = users.sort((a, b) => {
+    const sorted = filtered.sort((a, b) => {
       if (a.role === Role.Admin && b.role !== Role.Admin) return -1;
       if (a.role !== Role.Admin && b.role === Role.Admin) return 1;
       return b.createdAt.getTime() - a.createdAt.getTime();
@@ -433,16 +432,7 @@ export class AdminService implements OnModuleInit {
     if (mode === QuizMode.Latihan || mode === QuizMode.Ulangan) {
       where.mode = mode;
     }
-    const clean = search?.trim();
-    if (clean) {
-      where.OR = [
-        { title: { contains: clean, mode: 'insensitive' } },
-        { subject: { contains: clean, mode: 'insensitive' } },
-        { gameCode: { contains: clean, mode: 'insensitive' } },
-        { authorName: { contains: clean, mode: 'insensitive' } },
-        { authorUsername: { contains: clean, mode: 'insensitive' } },
-      ];
-    }
+    const clean = search?.trim().toLowerCase();
 
     const quizzes = await this.prisma.quiz.findMany({
       where,
@@ -466,7 +456,18 @@ export class AdminService implements OnModuleInit {
       orderBy: { createdAt: 'desc' },
     });
 
-    return { quizzes };
+    const filteredQuizzes = clean
+      ? quizzes.filter(
+          (q) =>
+            q.title.toLowerCase().includes(clean) ||
+            q.subject.toLowerCase().includes(clean) ||
+            q.gameCode.toLowerCase().includes(clean) ||
+            q.authorName.toLowerCase().includes(clean) ||
+            q.authorUsername.toLowerCase().includes(clean),
+        )
+      : quizzes;
+
+    return { quizzes: filteredQuizzes };
   }
 
   async deleteQuiz(quizId: string) {

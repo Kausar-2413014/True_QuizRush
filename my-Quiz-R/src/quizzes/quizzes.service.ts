@@ -11,6 +11,7 @@ import {
   SchoolLevel,
 } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { toStringArray } from '../prisma/json-array';
 import {
   CreateQuizDto,
   ImportQuestionsDto,
@@ -159,13 +160,6 @@ export class QuizzesService {
   }) {
     const where: Prisma.QuizWhereInput = {};
 
-    if (query?.author) {
-      where.authorUsername = {
-        equals: query.author.trim(),
-        mode: 'insensitive',
-      };
-    }
-
     if (
       query?.schoolLevel &&
       (Object.values(SchoolLevel) as string[]).includes(
@@ -180,18 +174,7 @@ export class QuizzesService {
       where.mode = query.mode as Prisma.EnumQuizModeFilter;
     }
 
-    if (query?.search?.trim()) {
-      const searchTerm = query.search.trim();
-      where.OR = [
-        { title: { contains: searchTerm, mode: 'insensitive' } },
-        { subject: { contains: searchTerm, mode: 'insensitive' } },
-        { gameCode: { contains: searchTerm } },
-        { authorName: { contains: searchTerm, mode: 'insensitive' } },
-        { authorUsername: { contains: searchTerm, mode: 'insensitive' } },
-      ];
-    }
-
-    return this.prisma.quiz.findMany({
+    const quizzes = await this.prisma.quiz.findMany({
       where,
       include: {
         questions: {
@@ -200,6 +183,34 @@ export class QuizzesService {
       },
       orderBy: { createdAt: 'desc' },
     });
+
+    const authorFilter = query?.author?.trim().toLowerCase();
+    const searchFilter = query?.search?.trim().toLowerCase();
+
+    return quizzes
+      .filter((quiz) => {
+        if (authorFilter && quiz.authorUsername.toLowerCase() !== authorFilter) {
+          return false;
+        }
+        if (searchFilter) {
+          const matchesSearch =
+            quiz.title.toLowerCase().includes(searchFilter) ||
+            quiz.subject.toLowerCase().includes(searchFilter) ||
+            quiz.gameCode.toLowerCase().includes(searchFilter) ||
+            quiz.authorName.toLowerCase().includes(searchFilter) ||
+            quiz.authorUsername.toLowerCase().includes(searchFilter);
+          if (!matchesSearch) return false;
+        }
+        return true;
+      })
+      .map((quiz) => ({
+        ...quiz,
+        questions: quiz.questions.map((q) => ({
+          ...q,
+          options: toStringArray(q.options),
+          referenceKeywords: toStringArray(q.referenceKeywords),
+        })),
+      }));
   }
 
   async findByCode(gameCode: string) {
@@ -448,9 +459,9 @@ export class QuizzesService {
         type: q.type,
         prompt: q.prompt,
         ...(q.imageUrl ? { imageUrl: q.imageUrl } : {}),
-        options: q.type === 'PG' ? q.options : ['', '', '', ''],
+        options: q.type === 'PG' ? toStringArray(q.options) : ['', '', '', ''],
         correctOptionIndex: q.type === 'PG' ? (q.correctOptionIndex ?? 0) : 0,
-        referenceKeywords: q.type === 'Esai' ? q.referenceKeywords : [],
+        referenceKeywords: q.type === 'Esai' ? toStringArray(q.referenceKeywords) : [],
         keywordMatchMode: q.type === 'Esai' ? q.keywordMatchMode : 'any',
         essaySampleAnswer:
           q.type === 'Esai' ? q.essaySampleAnswer || '' : undefined,

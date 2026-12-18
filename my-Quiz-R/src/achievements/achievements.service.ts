@@ -1,5 +1,6 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { toStringArray } from '../prisma/json-array';
 
 interface ComputedMetrics {
   teacherClassesCount: number;
@@ -614,11 +615,11 @@ export class AchievementsService {
         teacherTasksExamsCount,
         teacherAnnouncementsCount,
         studentClassesJoined: joinedClassesCount,
-        studentMaterialsRead: record.readMaterialIds.length,
+        studentMaterialsRead: toStringArray(record.readMaterialIds).length,
         quizzesCreated,
         gamesJoined: record.gamesJoined,
         dailyClaims: record.dailyClaims,
-        streakDays: record.activeDates.length,
+        streakDays: toStringArray(record.activeDates).length,
       },
     };
   }
@@ -644,7 +645,7 @@ export class AchievementsService {
     const { challenges, badges, totalXp } = this.evaluateForUser(
       user.role,
       metrics,
-      record.claimedChallengeIds,
+      toStringArray(record.claimedChallengeIds),
       record.extraXp,
     );
 
@@ -712,19 +713,19 @@ export class AchievementsService {
           teacherAnnouncementsCount: allContents.filter((i) => i.type === 'Pengumuman')
             .length,
           studentClassesJoined: joinCountMap.get(u.username) ?? 0,
-          studentMaterialsRead: rec?.readMaterialIds.length ?? 0,
+          studentMaterialsRead: toStringArray(rec?.readMaterialIds).length,
           quizzesCreated: Math.max(
             quizCountMap.get(u.username) ?? 0,
             rec?.quizzesCreated ?? 0,
           ),
           gamesJoined: rec?.gamesJoined ?? 0,
           dailyClaims: rec?.dailyClaims ?? 0,
-          streakDays: rec?.activeDates.length ?? 0,
+          streakDays: toStringArray(rec?.activeDates).length,
         };
         const evalOther = this.evaluateForUser(
           u.role,
           otherMetrics,
-          rec?.claimedChallengeIds ?? [],
+          toStringArray(rec?.claimedChallengeIds),
           rec?.extraXp ?? 0,
         );
         return { username: u.username, xp: evalOther.totalXp };
@@ -771,9 +772,13 @@ export class AchievementsService {
     const record = await this.ensureAchievement(username);
     const today = new Date().toISOString().slice(0, 10);
 
-    const activeDates = record.activeDates.includes(today)
-      ? record.activeDates
-      : [...record.activeDates, today];
+    const currentActiveDates = toStringArray(record.activeDates);
+    const activeDates = currentActiveDates.includes(today)
+      ? currentActiveDates
+      : [...currentActiveDates, today];
+
+    const currentJoinedGameCodes = toStringArray(record.joinedGameCodes);
+    const currentReadMaterialIds = toStringArray(record.readMaterialIds);
 
     const updateData: {
       activeDates: string[];
@@ -788,8 +793,8 @@ export class AchievementsService {
       updateData.quizzesCreated = record.quizzesCreated + 1;
     } else if (event === 'game_joined') {
       if (refId) {
-        if (!record.joinedGameCodes.includes(refId)) {
-          updateData.joinedGameCodes = [...record.joinedGameCodes, refId];
+        if (!currentJoinedGameCodes.includes(refId)) {
+          updateData.joinedGameCodes = [...currentJoinedGameCodes, refId];
           updateData.gamesJoined = record.gamesJoined + 1;
         }
       } else {
@@ -798,8 +803,8 @@ export class AchievementsService {
     } else if (event === 'daily_claimed') {
       updateData.dailyClaims = record.dailyClaims + 1;
     } else if (event === 'material_read' && refId) {
-      if (!record.readMaterialIds.includes(refId)) {
-        updateData.readMaterialIds = [...record.readMaterialIds, refId];
+      if (!currentReadMaterialIds.includes(refId)) {
+        updateData.readMaterialIds = [...currentReadMaterialIds, refId];
       }
     }
 
@@ -822,10 +827,11 @@ export class AchievementsService {
     }
 
     const { record, metrics } = await this.computeMetricsForUser(username);
+    const claimedIds = toStringArray(record.claimedChallengeIds);
     const { challenges } = this.evaluateForUser(
       user.role,
       metrics,
-      record.claimedChallengeIds,
+      claimedIds,
       record.extraXp,
     );
 
@@ -834,7 +840,7 @@ export class AchievementsService {
       throw new NotFoundException('Misi tidak ditemukan untuk peran akun Anda.');
     }
 
-    if (record.claimedChallengeIds.includes(challengeId)) {
+    if (claimedIds.includes(challengeId)) {
       throw new BadRequestException('Hadiah misi sudah diklaim.');
     }
 
@@ -851,14 +857,15 @@ export class AchievementsService {
         select: { claimedChallengeIds: true },
       });
 
-      if (latest?.claimedChallengeIds.includes(challengeId)) {
+      const latestClaimed = toStringArray(latest?.claimedChallengeIds);
+      if (latestClaimed.includes(challengeId)) {
         throw new BadRequestException('Hadiah misi sudah diklaim.');
       }
 
       await tx.achievement.update({
         where: { username },
         data: {
-          claimedChallengeIds: [...(latest?.claimedChallengeIds || []), challengeId],
+          claimedChallengeIds: [...latestClaimed, challengeId],
           extraXp: { increment: xpReward },
         },
       });
@@ -900,7 +907,8 @@ export class AchievementsService {
         create: { username },
       });
 
-      if (record.redeemedItems.includes(itemId)) {
+      const existingRedeemed = toStringArray(record.redeemedItems);
+      if (existingRedeemed.includes(itemId)) {
         throw new BadRequestException('Item ini sudah kamu miliki.');
       }
 
@@ -917,7 +925,7 @@ export class AchievementsService {
       await tx.achievement.update({
         where: { username },
         data: {
-          redeemedItems: [...record.redeemedItems, itemId],
+          redeemedItems: [...existingRedeemed, itemId],
         },
       });
 
@@ -958,9 +966,10 @@ export class AchievementsService {
         select: { coins: true },
       });
 
-      const activeDates = record.activeDates.includes(today)
-        ? record.activeDates
-        : [...record.activeDates, today];
+      const currentActiveDates = toStringArray(record.activeDates);
+      const activeDates = currentActiveDates.includes(today)
+        ? currentActiveDates
+        : [...currentActiveDates, today];
 
       await tx.achievement.update({
         where: { username },
