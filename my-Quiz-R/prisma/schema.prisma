@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
   url      = env("DATABASE_URL")
 }
 
@@ -48,10 +48,10 @@ model User {
   email        String?     @unique
   role         Role
   schoolLevel  SchoolLevel
-  avatarUrl    String?     @db.Text
+  avatarUrl    String?
   coins               Int         @default(0)
   isBanned            Boolean     @default(false)
-  banReason           String?     @db.Text
+  banReason           String?
   bannedAt            DateTime?
   bannedUntil         DateTime?
   vulgarWarningCount  Int         @default(0)
@@ -80,7 +80,7 @@ model User {
 
 model Quiz {
   id              String      @id @default(uuid())
-  gameCode        String      @unique @db.VarChar(6)
+  gameCode        String      @unique
   title           String
   subject         String
   schoolLevel     SchoolLevel
@@ -109,13 +109,13 @@ model QuizQuestion {
   id                  String           @id @default(uuid())
   quizId              String
   type                String           // 'PG' or 'Esai'
-  prompt              String           @db.Text
-  imageUrl            String?          @db.Text
-  options             String[]         // Array of 4 options
+  prompt              String
+  imageUrl            String?
+  options             Json             @default("[]") // Array of 4 options
   correctOptionIndex  Int?
-  referenceKeywords   String[]
+  referenceKeywords   Json             @default("[]")
   keywordMatchMode    KeywordMatchMode @default(any)
-  essaySampleAnswer   String?          @db.Text
+  essaySampleAnswer   String?
   timeLimitSeconds    Int
   basePoints          Int?
   miniGameId          String?
@@ -132,7 +132,7 @@ model QuizQuestion {
 
 model Class {
   id              String         @id @default(uuid())
-  code            String         @unique @db.VarChar(6)
+  code            String         @unique
   name            String
   subject         String
   schoolLevel     SchoolLevel
@@ -167,9 +167,9 @@ model ClassContent {
   classId                 String
   type                    String            // 'Materi', 'Tugas', 'Ulangan', 'Pengumuman'
   title                   String
-  description             String            @db.Text
+  description             String
   linkUrl                 String?
-  teacherFiles            String[]          // File paths
+  teacherFiles            Json              @default("[]") // File paths
   dueDate                 DateTime?
   allowLateSubmission     Boolean           @default(false)
   linkedQuizCode          String?
@@ -190,14 +190,14 @@ model ClassSubmission {
   contentId         String
   studentUsername   String
   studentName       String
-  files             String[] // Uploaded file paths
-  note              String?  @db.Text
+  files             Json     @default("[]") // Uploaded file paths
+  note              String?
   submittedAt       DateTime @default(now())
   status            String   @default("submitted")
   essayAnswers      Json?
   grade             Int?
-  gradeComment      String?  @db.Text
-  privateComment    String?  @db.Text
+  gradeComment      String?
+  privateComment    String?
   privateComments   Json?
   quizCode          String?
   quizTitle         String?
@@ -219,13 +219,13 @@ model Achievement {
   id                   String              @id @default(uuid())
   username             String              @unique
   extraXp              Int                 @default(0)
-  claimedChallengeIds  String[]
-  redeemedItems        String[]
+  claimedChallengeIds  Json                @default("[]")
+  redeemedItems        Json                @default("[]")
   dailyClaims          Int                 @default(0)
   lastDailyClaimDate   String?
-  readMaterialIds      String[]
-  joinedGameCodes      String[]
-  activeDates          String[]
+  readMaterialIds      Json                @default("[]")
+  joinedGameCodes      Json                @default("[]")
+  activeDates          Json                @default("[]")
   quizzesCreated       Int                 @default(0)
   gamesJoined          Int                 @default(0)
   
@@ -248,7 +248,7 @@ model ShopTransaction {
   createdAt         DateTime    @default(now())
 
   achievement       Achievement @relation(fields: [username], references: [username], onDelete: Cascade)
-  user              User        @relation(fields: [username], references: [username], onDelete: Cascade, map: "shop_transactions_user_fkey")
+  user              User        @relation(fields: [username], references: [username], onDelete: Cascade)
 
   @@map("shop_transactions")
 }
@@ -309,7 +309,7 @@ model DailyChallengeAttempt {
   wrongCount     Int
   totalQuestions Int
   rewardCoins    Int
-  questionIds    String[]
+  questionIds    Json        @default("[]")
   review         Json?
   completedAt    DateTime    @default(now())
 
