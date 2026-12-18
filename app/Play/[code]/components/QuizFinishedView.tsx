@@ -264,39 +264,39 @@ export default function QuizFinishedView({
   const wrongPct = Math.round((wrongCount / totalQuestions) * 100);
 
   return (
-    <div className="relative z-10 flex-1 flex items-center justify-center p-4 sm:p-6">
-      <div className="max-w-3xl w-full rounded-3xl bg-[#131033]/95 backdrop-blur-md border-2 border-indigo-400/40 p-6 sm:p-9 space-y-6 shadow-[0_0_50px_rgba(0,195,255,0.16)] animate-popIn">
+    <div className="relative z-10 flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-8">
+      <div className="w-full max-w-7xl flex flex-col justify-between rounded-3xl bg-[#131033]/95 backdrop-blur-md border border-indigo-400/35 p-5 sm:p-6 lg:p-7 gap-5 shadow-[0_0_50px_rgba(0,195,255,0.14)] animate-popIn">
         {/* Header & Rank Badge */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-5 pb-6 border-b border-white/10">
-          <div className="flex items-center gap-5 text-center sm:text-left flex-col sm:flex-row">
+        <div className="shrink-0 flex flex-col sm:flex-row items-center justify-between gap-4 pb-4 border-b border-white/10">
+          <div className="flex items-center gap-4 text-center sm:text-left flex-col sm:flex-row min-w-0">
             <div
-              className={`relative w-24 h-24 rounded-3xl border-2 flex items-center justify-center font-black text-5xl tracking-tighter transition-all duration-700 ${
+              className={`relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border-2 flex items-center justify-center font-black text-3xl sm:text-4xl tracking-tighter shrink-0 transition-all duration-700 ${
                 rank.badgeGradient
               } ${rank.ringColor} ${rank.glowStyle} ${
                 chartAnimated ? 'scale-100 opacity-100' : 'scale-75 opacity-0'
               }`}
             >
               {rank.letter === 'S' && (
-                <Crown className="w-6 h-6 absolute -top-3.5 -right-2.5 text-amber-200 drop-shadow-[0_0_8px_rgba(251,191,36,0.9)] animate-bounce" />
+                <Crown className="w-5 h-5 absolute -top-3 -right-2 text-amber-200 drop-shadow-[0_0_8px_rgba(251,191,36,0.9)] animate-bounce" />
               )}
               <span>{rank.letter}</span>
             </div>
 
-            <div className="space-y-1">
+            <div className="space-y-0.5 min-w-0">
               <span
-                className={`inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-widest ${rank.textColor}`}
+                className={`inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-widest ${rank.textColor}`}
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 {rank.title}
               </span>
-              <h2 className="text-2xl sm:text-3xl font-black text-white">
+              <h2 className="text-xl sm:text-2xl font-black text-white truncate">
                 {quiz.title}
               </h2>
               <p className="text-xs sm:text-sm text-gray-300">{rank.subtitle}</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 border border-white/15 text-[11px] font-bold text-gray-300 shrink-0">
+          <div className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/15 text-xs font-bold text-gray-300 shrink-0">
             <span>Skala Rank:</span>
             <span className="text-rose-400 font-black">D</span>
             <span className="text-gray-500">→</span>
@@ -304,381 +304,351 @@ export default function QuizFinishedView({
           </div>
         </div>
 
-        {/* Konten Utama: Kartu Total Point + Nilai Akhir + Diagram Lingkaran */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch">
-          {/* Kiri (5/12): Total Point & Nilai Akhir */}
-          <div className="md:col-span-5 flex flex-col gap-4 justify-between">
-            <div className="flex-1 p-5 rounded-2xl bg-[#0b0920] border-2 border-amber-400/50 flex items-center justify-between gap-3 shadow-[0_0_24px_rgba(251,191,36,0.12)]">
-              <div className="space-y-1">
+        {/* Konten Utama: Kiri (Ringkasan Hasil Simpel) & Kanan (Leaderboard) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch min-h-0">
+          {/* Kiri (6/12): Statistik Ringkas + Diagram Akurasi */}
+          <div className="lg:col-span-6 flex flex-col gap-4">
+            <div className="grid grid-cols-3 gap-3">
+              <div className="p-3.5 sm:p-4 rounded-2xl bg-[#0b0920]/90 border border-amber-400/40 flex flex-col justify-between gap-2">
                 <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-200/80 flex items-center gap-1.5">
-                  <Trophy className="w-3.5 h-3.5 text-amber-400" />
-                  Total Point
+                  <Trophy className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                  <span className="truncate">Total Point</span>
                 </span>
-                <div className="text-3xl sm:text-4xl font-black text-amber-300 tabular-nums">
+                <div className="text-2xl sm:text-3xl font-black text-amber-300 tabular-nums leading-none">
                   <RollingCounter from={0} to={earnedPoints} duration={1000} />
                 </div>
               </div>
-              <div className="w-11 h-11 rounded-2xl bg-amber-500/15 border border-amber-400/40 flex items-center justify-center text-amber-300 shrink-0">
-                <Trophy className="w-5 h-5" />
-              </div>
-            </div>
 
-            <div className="flex-1 p-5 rounded-2xl bg-[#0b0920] border-2 border-emerald-400/50 flex items-center justify-between gap-3 shadow-[0_0_24px_rgba(16,185,129,0.12)]">
-              <div className="space-y-1">
+              <div className="p-3.5 sm:p-4 rounded-2xl bg-[#0b0920]/90 border border-emerald-400/40 flex flex-col justify-between gap-2">
                 <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-200/80 flex items-center gap-1.5">
-                  <Award className="w-3.5 h-3.5 text-emerald-400" />
-                  Nilai Akhir
+                  <Award className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                  <span className="truncate">Nilai Akhir</span>
                 </span>
-                <div className="text-3xl sm:text-4xl font-black text-emerald-300 tabular-nums">
-                  <RollingCounter
-                    from={0}
-                    to={finalGrade}
-                    suffix="/100"
-                    duration={1000}
-                  />
+                <div className="space-y-1">
+                  <div className="text-2xl sm:text-3xl font-black text-emerald-300 tabular-nums leading-none">
+                    <RollingCounter from={0} to={finalGrade} duration={1000} />
+                    <span className="text-xs sm:text-sm font-bold text-emerald-300/70">/100</span>
+                  </div>
+                  {finalScoreBonus10Applied && (
+                    <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-[10px] font-extrabold text-emerald-200">
+                      <TrendingUp className="w-3 h-3" /> +10%
+                    </span>
+                  )}
                 </div>
-                {finalScoreBonus10Applied && (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/45 text-[10px] font-extrabold text-emerald-200">
-                    <TrendingUp className="w-3 h-3" /> Bonus +10% Skor Akhir Aktif
+              </div>
+
+              <div className="p-3.5 sm:p-4 rounded-2xl bg-[#ffb800]/10 border border-[#ffb800]/45 flex flex-col justify-between gap-2">
+                <div className="flex items-center justify-between gap-1">
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-200/85 flex items-center gap-1.5 min-w-0">
+                    <Coins className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                    <span className="truncate">Koin</span>
                   </span>
-                )}
-              </div>
-              <div className="w-11 h-11 rounded-2xl bg-emerald-500/15 border border-emerald-400/40 flex items-center justify-center text-emerald-300 shrink-0">
-                <Award className="w-5 h-5" />
-              </div>
-            </div>
-
-            <div className="p-4 rounded-2xl bg-[#ffb800]/12 border-2 border-[#ffb800]/45 space-y-2 shadow-[0_0_24px_rgba(255,184,0,0.14)]">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-200/85 flex items-center gap-1.5">
-                  <Coins className="w-3.5 h-3.5 text-amber-400" />
-                  Reward Koin Latihan
-                </span>
-                <div className="flex items-center gap-1.5">
-                  {doubleCoinsApplied && (
-                    <span className="px-2 py-0.5 rounded-full bg-amber-400 text-[#0b1026] text-[10px] font-black">
-                      2x KOIN
-                    </span>
-                  )}
-                  {pointBonusApplied && (
-                    <span className="px-2 py-0.5 rounded-full bg-cyan-400/20 border border-cyan-300/60 text-cyan-200 text-[10px] font-black">
-                      +10% POIN &gt; 3000
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              <div className="text-2xl sm:text-3xl font-black text-[#ffcf40] tabular-nums">
-                +<RollingCounter from={0} to={coinsEarned} suffix=" Koin" duration={1000} />
-              </div>
-
-              <div className="text-[11px] text-amber-100/80 leading-relaxed space-y-0.5">
-                {coinsEarned > 0 ? (
-                  <>
-                    <p>
-                      Dasar Nilai ({Math.round(finalGrade)}/100):{' '}
-                      <strong className="text-white">
-                        +{(baseCoinsEarned || Math.round(finalGrade * 10)).toLocaleString('id-ID')} Koin
-                      </strong>
+                  {(doubleCoinsApplied || pointBonusApplied) && (
+                    <div className="flex items-center gap-1 shrink-0">
                       {doubleCoinsApplied && (
-                        <span className="text-amber-300"> × 2 (Koin Ganda)</span>
+                        <span className="px-1.5 py-0.5 rounded-full bg-amber-400 text-[#0b1026] text-[9px] font-black">
+                          2x
+                        </span>
                       )}
+                      {pointBonusApplied && (
+                        <span className="px-1.5 py-0.5 rounded-full bg-cyan-400/20 border border-cyan-300/50 text-cyan-200 text-[9px] font-black">
+                          +10%
+                        </span>
+                      )}
+                    </div>
+                  )}
+                </div>
+                <div className="space-y-1">
+                  <div className="text-2xl sm:text-3xl font-black text-[#ffcf40] tabular-nums leading-none">
+                    +<RollingCounter from={0} to={coinsEarned} duration={1000} />
+                  </div>
+                  {(doubleCoinsApplied || pointBonusApplied) && (
+                    <p className="text-[10px] text-amber-100/75 truncate">
+                      Dasar +{(baseCoinsEarned || Math.round(finalGrade * 10)).toLocaleString('id-ID')}
+                      {pointBonusApplied ? ` • Bonus +${pointBonusCoins.toLocaleString('id-ID')}` : ''}
                     </p>
-                    {pointBonusApplied && (
-                      <p className="text-cyan-200 font-semibold">
-                        Bonus Poin &gt; 3.000 (+10%): +{pointBonusCoins.toLocaleString('id-ID')} Koin
-                      </p>
-                    )}
-                  </>
-                ) : (
-                  <p className="text-gray-300">
-                    Nilai 0 = 0 Koin. Raih Nilai 100 untuk 1.000 Koin (+10% jika Poin &gt; 3.000)!
-                  </p>
-                )}
+                  )}
+                </div>
               </div>
             </div>
-          </div>
 
-          {/* Kanan (7/12): Diagram Lingkaran Benar / Sebagian / Salah */}
-          <div className="md:col-span-7 p-5 rounded-2xl bg-[#0b0920] border border-indigo-400/30 flex flex-col sm:flex-row items-center justify-between gap-5">
-            <div className="relative w-36 h-36 shrink-0 flex items-center justify-center">
-              <svg
-                viewBox="0 0 132 132"
-                className="w-full h-full -rotate-90 overflow-visible"
-              >
-                {/* Track dasar */}
-                <circle
-                  cx="66"
-                  cy="66"
-                  r={radius}
-                  fill="none"
-                  stroke="rgba(255,255,255,0.08)"
-                  strokeWidth="16"
-                />
-
-                {/* Segmen Benar Penuh */}
-                {fullCorrectCount > 0 && (
+            {/* Diagram Lingkaran Benar / Sebagian / Salah */}
+            <div className="flex-1 p-5 sm:p-6 rounded-2xl bg-[#0b0920]/90 border border-indigo-400/25 flex flex-col sm:flex-row items-center justify-between gap-6">
+              <div className="relative w-32 h-32 sm:w-36 sm:h-36 lg:w-40 lg:h-40 shrink-0 flex items-center justify-center">
+                <svg
+                  viewBox="0 0 132 132"
+                  className="w-full h-full -rotate-90 overflow-visible"
+                >
+                  {/* Track dasar */}
                   <circle
                     cx="66"
                     cy="66"
                     r={radius}
                     fill="none"
-                    stroke="#10b981"
+                    stroke="rgba(255,255,255,0.08)"
                     strokeWidth="16"
-                    strokeLinecap="butt"
-                    strokeDasharray={`${chartAnimated ? correctLen : 0} ${circumference}`}
-                    strokeDashoffset={0}
-                    style={{
-                      transition: 'stroke-dasharray 900ms cubic-bezier(0.22, 1, 0.36, 1)',
-                    }}
                   />
-                )}
 
-                {/* Segmen Sebagian (Kuning) */}
+                  {/* Segmen Benar Penuh */}
+                  {fullCorrectCount > 0 && (
+                    <circle
+                      cx="66"
+                      cy="66"
+                      r={radius}
+                      fill="none"
+                      stroke="#10b981"
+                      strokeWidth="16"
+                      strokeLinecap="butt"
+                      strokeDasharray={`${chartAnimated ? correctLen : 0} ${circumference}`}
+                      strokeDashoffset={0}
+                      style={{
+                        transition: 'stroke-dasharray 900ms cubic-bezier(0.22, 1, 0.36, 1)',
+                      }}
+                    />
+                  )}
+
+                  {/* Segmen Sebagian (Kuning) */}
+                  {partialCount > 0 && (
+                    <circle
+                      cx="66"
+                      cy="66"
+                      r={radius}
+                      fill="none"
+                      stroke="#f59e0b"
+                      strokeWidth="16"
+                      strokeLinecap="butt"
+                      strokeDasharray={`${chartAnimated ? partialLen : 0} ${circumference}`}
+                      strokeDashoffset={-correctLen}
+                      style={{
+                        transition:
+                          'stroke-dasharray 900ms cubic-bezier(0.22, 1, 0.36, 1) 120ms',
+                      }}
+                    />
+                  )}
+
+                  {/* Segmen Salah / Kosong */}
+                  {wrongCount > 0 && (
+                    <circle
+                      cx="66"
+                      cy="66"
+                      r={radius}
+                      fill="none"
+                      stroke="#f43f5e"
+                      strokeWidth="16"
+                      strokeLinecap="butt"
+                      strokeDasharray={`${chartAnimated ? wrongLen : 0} ${circumference}`}
+                      strokeDashoffset={-(correctLen + partialLen)}
+                      style={{
+                        transition:
+                          'stroke-dasharray 900ms cubic-bezier(0.22, 1, 0.36, 1) 240ms',
+                      }}
+                    />
+                  )}
+                </svg>
+
+                <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+                  <span className="text-[10px] font-bold uppercase text-gray-400">
+                    Akurasi
+                  </span>
+                  <span className="text-lg sm:text-xl font-black text-white tabular-nums">
+                    {finalGrade}%
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex-1 w-full space-y-2.5 text-xs sm:text-sm">
+                <p className="text-[11px] font-extrabold uppercase tracking-wider text-gray-400">
+                  Ringkasan Jawaban ({quiz.questions.length} Soal)
+                </p>
+
+                <div className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-emerald-500/10 border border-emerald-400/25">
+                  <span className="inline-flex items-center gap-2 font-bold text-emerald-200">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                    Benar
+                  </span>
+                  <span className="font-black text-emerald-300 tabular-nums">
+                    {fullCorrectCount} ({correctPct}%)
+                  </span>
+                </div>
+
                 {partialCount > 0 && (
-                  <circle
-                    cx="66"
-                    cy="66"
-                    r={radius}
-                    fill="none"
-                    stroke="#f59e0b"
-                    strokeWidth="16"
-                    strokeLinecap="butt"
-                    strokeDasharray={`${chartAnimated ? partialLen : 0} ${circumference}`}
-                    strokeDashoffset={-correctLen}
-                    style={{
-                      transition:
-                        'stroke-dasharray 900ms cubic-bezier(0.22, 1, 0.36, 1) 120ms',
-                    }}
-                  />
+                  <div className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-amber-500/10 border border-amber-400/30">
+                    <span className="inline-flex items-center gap-2 font-bold text-amber-200">
+                      <span className="w-3.5 h-3.5 rounded-full bg-amber-400 inline-block" />
+                      Sebagian
+                    </span>
+                    <span className="font-black text-amber-300 tabular-nums">
+                      {partialCount} ({partialPct}%)
+                    </span>
+                  </div>
                 )}
 
-                {/* Segmen Salah / Kosong */}
-                {wrongCount > 0 && (
-                  <circle
-                    cx="66"
-                    cy="66"
-                    r={radius}
-                    fill="none"
-                    stroke="#f43f5e"
-                    strokeWidth="16"
-                    strokeLinecap="butt"
-                    strokeDasharray={`${chartAnimated ? wrongLen : 0} ${circumference}`}
-                    strokeDashoffset={-(correctLen + partialLen)}
-                    style={{
-                      transition:
-                        'stroke-dasharray 900ms cubic-bezier(0.22, 1, 0.36, 1) 240ms',
-                    }}
-                  />
-                )}
-              </svg>
-
-              <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-                <span className="text-[10px] font-bold uppercase text-gray-400">
-                  Akurasi
-                </span>
-                <span className="text-xl font-black text-white tabular-nums">
-                  {finalGrade}%
-                </span>
-              </div>
-            </div>
-
-            <div className="flex-1 w-full space-y-2.5 text-xs">
-              <p className="text-[11px] font-extrabold uppercase tracking-wider text-gray-400">
-                Diagram Hasil ({quiz.questions.length} Soal)
-              </p>
-
-              <div className="flex items-center justify-between p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-400/30">
-                <span className="inline-flex items-center gap-2 font-bold text-emerald-200">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                  Benar
-                </span>
-                <span className="font-black text-emerald-300 tabular-nums">
-                  {fullCorrectCount} Soal ({correctPct}%)
-                </span>
-              </div>
-
-              {partialCount > 0 && (
-                <div className="flex items-center justify-between p-2.5 rounded-xl bg-amber-500/10 border border-amber-400/35">
-                  <span className="inline-flex items-center gap-2 font-bold text-amber-200">
-                    <span className="w-4 h-4 rounded-full bg-amber-400 inline-block" />
-                    Sebagian
+                <div className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-rose-500/10 border border-rose-400/25">
+                  <span className="inline-flex items-center gap-2 font-bold text-rose-200">
+                    <XCircle className="w-4 h-4 text-rose-400" />
+                    Salah
                   </span>
-                  <span className="font-black text-amber-300 tabular-nums">
-                    {partialCount} Soal ({partialPct}%)
+                  <span className="font-black text-rose-300 tabular-nums">
+                    {wrongCount} ({wrongPct}%)
                   </span>
                 </div>
-              )}
-
-              <div className="flex items-center justify-between p-2.5 rounded-xl bg-rose-500/10 border border-rose-400/30">
-                <span className="inline-flex items-center gap-2 font-bold text-rose-200">
-                  <XCircle className="w-4 h-4 text-rose-400" />
-                  Salah
-                </span>
-                <span className="font-black text-rose-300 tabular-nums">
-                  {wrongCount} Soal ({wrongPct}%)
-                </span>
               </div>
             </div>
           </div>
-        </div>
 
-        {/* LEADERBOARD QUIZ LATIHAN (KHUSUS SUBMIT PERTAMA PER AKUN) */}
-        <div className="rounded-2xl bg-[#0b0920]/95 border border-cyan-500/35 p-5 space-y-4 shadow-[0_0_25px_rgba(34,211,238,0.08)]">
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/10">
-            <div className="space-y-0.5">
-              <h3 className="text-base sm:text-lg font-black text-white flex items-center gap-2">
-                <Trophy className="w-4 h-4 text-amber-400" />
-                <span>Leaderboard Quiz Latihan</span>
-                {leaderboard && (
-                  <span className="px-2 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/35 text-[11px] font-extrabold text-cyan-200 inline-flex items-center gap-1">
-                    <Users className="w-3 h-3" />
-                    {leaderboard.totalParticipants} Akun
-                  </span>
-                )}
-              </h3>
-              <p className="text-[11px] text-gray-400">
-                Peringkat dihitung otomatis dari{' '}
-                <strong className="text-gray-200">submit pertama</strong> masing-masing akun yang telah menyelesaikan kuis ini.
-              </p>
-            </div>
-
-            {onRefreshLeaderboard && leaderboard && (
-              <button
-                type="button"
-                disabled={refreshingLeaderboard}
-                onClick={onRefreshLeaderboard}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-cyan-500/15 border border-white/15 hover:border-cyan-400/40 text-xs font-bold text-cyan-200 transition-all cursor-pointer disabled:opacity-50"
-              >
-                <RefreshCw
-                  className={`w-3.5 h-3.5 ${
-                    refreshingLeaderboard ? 'animate-spin' : ''
-                  }`}
-                />
-                <span>{refreshingLeaderboard ? 'Menyegarkan...' : 'Segarkan'}</span>
-              </button>
-            )}
-          </div>
-
-          {leaderboardLoading ? (
-            <div className="py-8 flex flex-col items-center justify-center gap-2.5 text-cyan-200">
-              <Loader2 className="w-6 h-6 animate-spin" />
-              <span className="text-xs font-semibold">
-                Memuat Leaderboard antar akun...
-              </span>
-            </div>
-          ) : !leaderboard ? (
-            <div className="py-6 text-center text-xs text-gray-400">
-              Data Leaderboard belum tersedia.
-            </div>
-          ) : (
-            <>
-              {enteredLeaderboard ? (
-                <div className="px-4 py-3 rounded-xl bg-emerald-500/15 border border-emerald-400/40 flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-100">
-                  <span className="inline-flex items-center gap-2 font-bold">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                    <span>
-                      Submit Pertama Tercatat! Skor pertamamu resmi masuk Leaderboard di{' '}
-                      <strong className="text-emerald-300">
-                        Peringkat #{leaderboard.currentUserRank ?? '-'}
-                      </strong>{' '}
-                      dari {leaderboard.totalParticipants} akun.
+          {/* Kanan (6/12): LEADERBOARD QUIZ LATIHAN */}
+          <div className="lg:col-span-6 rounded-2xl bg-[#0b0920]/90 border border-cyan-500/30 p-5 flex flex-col gap-3.5 min-h-0 shadow-[0_0_24px_rgba(34,211,238,0.08)]">
+            <div className="shrink-0 flex items-center justify-between gap-2 pb-3 border-b border-white/10">
+              <div className="space-y-0.5 min-w-0">
+                <h3 className="text-base sm:text-lg font-black text-white flex items-center gap-2">
+                  <Trophy className="w-4 h-4 sm:w-5 sm:h-5 text-amber-400 shrink-0" />
+                  <span className="truncate">Leaderboard</span>
+                  {leaderboard && (
+                    <span className="px-2.5 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/35 text-[11px] font-extrabold text-cyan-200 inline-flex items-center gap-1 shrink-0">
+                      <Users className="w-3 h-3" />
+                      {leaderboard.totalParticipants} Akun
                     </span>
-                  </span>
-                  <span className="px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 text-[10px] font-black shrink-0">
-                    SUBMIT #1 RESMI
-                  </span>
-                </div>
-              ) : (
-                <div className="px-4 py-3 rounded-xl bg-amber-500/15 border border-amber-400/45 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-100">
-                  <span className="inline-flex items-center gap-2 font-bold">
-                    <Lock className="w-4 h-4 text-amber-300 shrink-0" />
-                    <span>
-                      Ini adalah <strong className="text-amber-300">percobaan ulang (ke-{attemptNumber || leaderboard.userAttemptCount})</strong>. Hasil pengulangan ini (
-                      {earnedPoints.toLocaleString('id-ID')} Poin • {finalGrade}%) <strong>tidak masuk</strong> dan tidak mengubah Leaderboard — hanya submit pertama yang tercatat.
-                    </span>
-                  </span>
-                  <span className="px-2 py-0.5 rounded-full bg-rose-500/25 border border-rose-400/40 text-rose-200 text-[10px] font-black shrink-0">
-                    TIDAK MASUK LEADERBOARD
-                  </span>
-                </div>
+                  )}
+                </h3>
+                <p className="text-xs text-gray-400">
+                  Berdasarkan submit pertama tiap akun
+                </p>
+              </div>
+
+              {onRefreshLeaderboard && leaderboard && (
+                <button
+                  type="button"
+                  disabled={refreshingLeaderboard}
+                  onClick={onRefreshLeaderboard}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-cyan-500/15 border border-white/15 hover:border-cyan-400/40 text-xs font-bold text-cyan-200 transition-all cursor-pointer disabled:opacity-50 shrink-0"
+                >
+                  <RefreshCw
+                    className={`w-3.5 h-3.5 ${
+                      refreshingLeaderboard ? 'animate-spin' : ''
+                    }`}
+                  />
+                  <span>{refreshingLeaderboard ? 'Memuat...' : 'Segarkan'}</span>
+                </button>
               )}
+            </div>
 
-              {leaderboard.entries.length === 0 ? (
-                <div className="py-6 text-center text-xs text-gray-400">
-                  Belum ada akun yang tercatat di Leaderboard kuis ini.
-                </div>
-              ) : (
-                <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
-                  {leaderboard.entries.map((entry) => {
-                    const isTop1 = entry.rank === 1;
-                    const isTop2 = entry.rank === 2;
-                    const isTop3 = entry.rank === 3;
+            {leaderboardLoading ? (
+              <div className="flex-1 py-8 flex flex-col items-center justify-center gap-2.5 text-cyan-200">
+                <Loader2 className="w-6 h-6 animate-spin" />
+                <span className="text-xs sm:text-sm font-semibold">
+                  Memuat Leaderboard...
+                </span>
+              </div>
+            ) : !leaderboard ? (
+              <div className="flex-1 py-6 flex items-center justify-center text-xs sm:text-sm text-gray-400">
+                Data Leaderboard belum tersedia.
+              </div>
+            ) : (
+              <>
+                {enteredLeaderboard ? (
+                  <div className="shrink-0 px-3.5 py-2.5 rounded-xl bg-emerald-500/12 border border-emerald-400/35 flex items-center justify-between gap-2 text-xs text-emerald-100">
+                    <span className="inline-flex items-center gap-2 font-semibold min-w-0">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                      <span className="truncate">
+                        Masuk di{' '}
+                        <strong className="text-emerald-300">
+                          Peringkat #{leaderboard.currentUserRank ?? '-'}
+                        </strong>{' '}
+                        dari {leaderboard.totalParticipants} akun
+                      </span>
+                    </span>
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 text-[10px] font-black shrink-0">
+                      SUBMIT #1
+                    </span>
+                  </div>
+                ) : (
+                  <div className="shrink-0 px-3.5 py-2.5 rounded-xl bg-amber-500/12 border border-amber-400/35 flex items-center justify-between gap-2 text-xs text-amber-100">
+                    <span className="inline-flex items-center gap-2 font-semibold min-w-0">
+                      <Lock className="w-4 h-4 text-amber-300 shrink-0" />
+                      <span className="truncate">
+                        Percobaan ke-{attemptNumber || leaderboard.userAttemptCount} (hanya submit #1 tercatat)
+                      </span>
+                    </span>
+                    <span className="px-2 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/35 text-rose-200 text-[10px] font-black shrink-0">
+                      ULANG
+                    </span>
+                  </div>
+                )}
 
-                    return (
-                      <div
-                        key={entry.username}
-                        className={`rounded-2xl px-3.5 py-2.5 border flex items-center justify-between gap-3 transition-all ${
-                          entry.isCurrentUser
-                            ? 'bg-cyan-500/15 border-cyan-400/60 shadow-[0_0_16px_rgba(34,211,238,0.18)]'
-                            : isTop1
-                            ? 'bg-amber-500/10 border-amber-400/40'
-                            : 'bg-[#151c36]/80 border-white/10'
-                        }`}
-                      >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <div
-                            className={`w-8 h-8 rounded-xl border flex items-center justify-center text-xs font-black shrink-0 tabular-nums ${
-                              isTop1
-                                ? 'bg-amber-400/25 border-amber-300 text-amber-200'
-                                : isTop2
-                                ? 'bg-slate-300/20 border-slate-300/60 text-slate-200'
-                                : isTop3
-                                ? 'bg-orange-500/20 border-orange-400/50 text-orange-200'
-                                : 'bg-white/5 border-white/15 text-gray-300'
-                            }`}
-                          >
-                            {isTop1 ? (
-                              <Crown className="w-4 h-4 text-amber-300" />
-                            ) : isTop2 || isTop3 ? (
-                              <Medal className="w-4 h-4" />
-                            ) : (
-                              `#${entry.rank}`
-                            )}
-                          </div>
+                {leaderboard.entries.length === 0 ? (
+                  <div className="flex-1 py-6 flex items-center justify-center text-xs sm:text-sm text-gray-400">
+                    Belum ada akun di Leaderboard kuis ini.
+                  </div>
+                ) : (
+                  <div className="flex-1 space-y-2 max-h-[340px] overflow-y-auto pr-1">
+                    {leaderboard.entries.map((entry) => {
+                      const isTop1 = entry.rank === 1;
+                      const isTop2 = entry.rank === 2;
+                      const isTop3 = entry.rank === 3;
 
-                          <UserAvatar
-                            avatarUrl={entry.avatarUrl}
-                            name={entry.name}
-                            size="sm"
-                          />
-
-                          <div className="min-w-0">
-                            <div className="flex flex-wrap items-center gap-1.5">
-                              <p className="text-xs sm:text-sm font-extrabold text-white truncate">
-                                {entry.name}
-                              </p>
-                              {entry.isCurrentUser && (
-                                <span className="px-2 py-0.5 rounded-full bg-cyan-400 text-[#071324] text-[9px] font-black shrink-0">
-                                  Kamu • Submit #1
-                                </span>
+                      return (
+                        <div
+                          key={entry.username}
+                          className={`rounded-xl px-3.5 py-2.5 border flex items-center justify-between gap-3 transition-all ${
+                            entry.isCurrentUser
+                              ? 'bg-cyan-500/15 border-cyan-400/55 shadow-[0_0_14px_rgba(34,211,238,0.14)]'
+                              : isTop1
+                              ? 'bg-amber-500/10 border-amber-400/35'
+                              : 'bg-[#151c36]/80 border-white/10'
+                          }`}
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            <div
+                              className={`w-8 h-8 rounded-lg border flex items-center justify-center text-xs font-black shrink-0 tabular-nums ${
+                                isTop1
+                                  ? 'bg-amber-400/25 border-amber-300 text-amber-200'
+                                  : isTop2
+                                  ? 'bg-slate-300/20 border-slate-300/60 text-slate-200'
+                                  : isTop3
+                                  ? 'bg-orange-500/20 border-orange-400/50 text-orange-200'
+                                  : 'bg-white/5 border-white/15 text-gray-300'
+                              }`}
+                            >
+                              {isTop1 ? (
+                                <Crown className="w-4 h-4 text-amber-300" />
+                              ) : isTop2 || isTop3 ? (
+                                <Medal className="w-4 h-4" />
+                              ) : (
+                                `#${entry.rank}`
                               )}
                             </div>
-                            <p className="text-[10px] text-gray-400 truncate">
-                              @{entry.username} • {entry.role} •{' '}
-                              {formatSchoolLevel(entry.schoolLevel)}
-                            </p>
-                          </div>
-                        </div>
 
-                        <div className="flex items-center gap-3 shrink-0 text-right">
-                          <div>
+                            <UserAvatar
+                              avatarUrl={entry.avatarUrl}
+                              name={entry.name}
+                              size="sm"
+                            />
+
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-1.5">
+                                <p className="text-xs sm:text-sm font-extrabold text-white truncate">
+                                  {entry.name}
+                                </p>
+                                {entry.isCurrentUser && (
+                                  <span className="px-2 py-0.5 rounded-full bg-cyan-400 text-[#071324] text-[9px] font-black shrink-0">
+                                    Kamu
+                                  </span>
+                                )}
+                              </div>
+                              <p className="text-[11px] text-gray-400 truncate">
+                                @{entry.username} • {entry.role} •{' '}
+                                {formatSchoolLevel(entry.schoolLevel)}
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="shrink-0 text-right">
                             <p className="text-xs sm:text-sm font-black text-amber-300 tabular-nums">
                               {entry.earnedPoints.toLocaleString('id-ID')} Poin
                             </p>
-                            <p className="text-[10px] text-gray-400 tabular-nums inline-flex items-center gap-1.5 justify-end">
+                            <p className="text-[11px] text-gray-400 tabular-nums inline-flex items-center gap-1.5 justify-end">
                               <span>
-                                Nilai {entry.score}% ({entry.correctCount}/
+                                {entry.score}% ({entry.correctCount}/
                                 {entry.totalQuestions})
                               </span>
                               {entry.durationSeconds ? (
@@ -690,21 +660,21 @@ export default function QuizFinishedView({
                             </p>
                           </div>
                         </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </>
-          )}
+                      );
+                    })}
+                  </div>
+                )}
+              </>
+            )}
+          </div>
         </div>
 
         {/* Tombol Aksi */}
-        <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+        <div className="shrink-0 flex flex-wrap items-center justify-center gap-3 pt-1">
           <button
             type="button"
             onClick={onPlayAgain}
-            className="px-6 py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white text-xs font-extrabold inline-flex items-center gap-2 transition-colors cursor-pointer"
+            className="px-6 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 transition-colors cursor-pointer"
           >
             <RotateCcw className="w-4 h-4 text-cyan-300" />
             <span>Main Lagi</span>
@@ -713,7 +683,7 @@ export default function QuizFinishedView({
           <button
             type="button"
             onClick={onBack}
-            className="px-7 py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-[#071324] text-xs font-black inline-flex items-center gap-2 transition-colors cursor-pointer"
+            className="px-7 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-[#071324] text-xs sm:text-sm font-black inline-flex items-center gap-2 transition-colors cursor-pointer"
           >
             <Home className="w-4 h-4" />
             <span>Kembali ke Beranda</span>
