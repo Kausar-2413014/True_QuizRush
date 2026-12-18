@@ -57,9 +57,13 @@ let QuizzesService = class QuizzesService {
                 q.keywordMatchMode === client_1.KeywordMatchMode.proportional
                 ? q.keywordMatchMode
                 : client_1.KeywordMatchMode.any;
+            const normalizedImageUrl = typeof q.imageUrl === 'string' && q.imageUrl.trim()
+                ? q.imageUrl.trim()
+                : null;
             return {
                 type: q.type === 'Esai' ? 'Esai' : 'PG',
                 prompt: String(q.prompt || '').trim(),
+                imageUrl: normalizedImageUrl,
                 options,
                 correctOptionIndex,
                 referenceKeywords,
@@ -318,6 +322,7 @@ let QuizzesService = class QuizzesService {
             questions: quiz.questions.map((q) => ({
                 type: q.type,
                 prompt: q.prompt,
+                ...(q.imageUrl ? { imageUrl: q.imageUrl } : {}),
                 options: q.type === 'PG' ? q.options : ['', '', '', ''],
                 correctOptionIndex: q.type === 'PG' ? (q.correctOptionIndex ?? 0) : 0,
                 referenceKeywords: q.type === 'Esai' ? q.referenceKeywords : [],

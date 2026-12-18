@@ -6,6 +6,7 @@ import {
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { PrismaService } from '../prisma/prisma.service';
+import { formatBanUntilIndonesian } from '../moderation/moderation.service';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
@@ -28,6 +29,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
         name: true,
         isBanned: true,
         banReason: true,
+        bannedUntil: true,
       },
     });
 
@@ -36,11 +38,26 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     }
 
     if (user.isBanned) {
-      throw new ForbiddenException(
-        user.banReason
-          ? `Akun Anda diblokir (Banned): ${user.banReason}`
-          : 'Akun Anda sedang diblokir (Banned) oleh Admin Developer.',
-      );
+      if (user.bannedUntil && new Date() >= user.bannedUntil) {
+        await this.prisma.user.update({
+          where: { username: user.username },
+          data: {
+            isBanned: false,
+            banReason: null,
+            bannedAt: null,
+            bannedUntil: null,
+          },
+        });
+      } else {
+        const durationNote = user.bannedUntil
+          ? ` hingga ${formatBanUntilIndonesian(user.bannedUntil)}`
+          : ' secara permanen';
+        throw new ForbiddenException(
+          user.banReason
+            ? `Akun Anda diblokir${durationNote}: ${user.banReason}`
+            : `Akun Anda sedang diblokir${durationNote}.`,
+        );
+      }
     }
 
     return {

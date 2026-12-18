@@ -16,6 +16,7 @@ import {
 import Background from '@/app/Login/components/Background';
 import type {
   ClassContentItem,
+  QuizLatihanLeaderboard,
   StudentSubmission,
 } from '@/app/types/api';
 import {
@@ -290,6 +291,15 @@ function PlayQuizByCodeContent() {
   const [pointBonusCoins, setPointBonusCoins] = useState<number>(0);
   const [pointBonusApplied, setPointBonusApplied] = useState<boolean>(false);
   const [doubleCoinsApplied, setDoubleCoinsApplied] = useState<boolean>(false);
+  const [leaderboardData, setLeaderboardData] =
+    useState<QuizLatihanLeaderboard | null>(null);
+  const [leaderboardAttemptNumber, setLeaderboardAttemptNumber] = useState<
+    number | null
+  >(null);
+  const [enteredLeaderboard, setEnteredLeaderboard] = useState<boolean>(false);
+  const [leaderboardLoading, setLeaderboardLoading] = useState<boolean>(false);
+  const [refreshingLeaderboard, setRefreshingLeaderboard] =
+    useState<boolean>(false);
 
   const [stage, setStage] = useState<'lobby' | 'playing' | 'finished'>('lobby');
   const [currentIdx, setCurrentIdx] = useState<number>(0);
@@ -611,6 +621,10 @@ function PlayQuizByCodeContent() {
           }
         }
 
+        if (quiz.mode === 'Latihan') {
+          setLeaderboardLoading(true);
+        }
+
         try {
           const progressRes = await apiClient.recordProgress({
             quizId: quiz.id,
@@ -636,8 +650,17 @@ function PlayQuizByCodeContent() {
             setPointBonusApplied(Boolean(progressRes.pointBonusApplied));
             setDoubleCoinsApplied(Boolean(progressRes.doubleCoinsApplied));
           }
+          if (typeof progressRes?.attemptNumber === 'number') {
+            setLeaderboardAttemptNumber(progressRes.attemptNumber);
+          }
+          setEnteredLeaderboard(Boolean(progressRes?.enteredLeaderboard));
+          if (progressRes?.leaderboard) {
+            setLeaderboardData(progressRes.leaderboard);
+          }
         } catch (err) {
           console.error('Gagal menyimpan progress quiz:', err);
+        } finally {
+          setLeaderboardLoading(false);
         }
       }
     },
@@ -963,6 +986,29 @@ function PlayQuizByCodeContent() {
     showToast,
   ]);
 
+  const allowedWheelPowerUps = useMemo(
+    () =>
+      ALL_POWERUPS.filter(
+        (p) => !(quiz?.latihanSettings?.bannedPowerUpIds || []).includes(p.id)
+      ),
+    [quiz?.latihanSettings?.bannedPowerUpIds]
+  );
+
+  const handleRefreshLeaderboard = useCallback(async () => {
+    if (!quiz || quiz.mode !== 'Latihan' || refreshingLeaderboard) return;
+    setRefreshingLeaderboard(true);
+    try {
+      const fresh = await apiClient.getQuizLatihanLeaderboard(quiz.gameCode);
+      if (fresh) {
+        setLeaderboardData(fresh);
+      }
+    } catch {
+      // Abaikan jika gagal menyegarkan leaderboard
+    } finally {
+      setRefreshingLeaderboard(false);
+    }
+  }, [quiz, refreshingLeaderboard]);
+
   if (loading || !currentUserInfo) {
     return <PlayQuizLoadingFallback />;
   }
@@ -1068,6 +1114,11 @@ function PlayQuizByCodeContent() {
     setPointBonusCoins(0);
     setPointBonusApplied(false);
     setDoubleCoinsApplied(false);
+    setLeaderboardData(null);
+    setLeaderboardAttemptNumber(null);
+    setEnteredLeaderboard(false);
+    setLeaderboardLoading(false);
+    setRefreshingLeaderboard(false);
     setFullscreenWarningSeconds(null);
     setAntiCheatReason('');
     setCheatViolations(0);
@@ -1955,10 +2006,6 @@ function PlayQuizByCodeContent() {
     return true;
   };
 
-  const allowedWheelPowerUps = ALL_POWERUPS.filter(
-    (p) => !(quiz.latihanSettings?.bannedPowerUpIds || []).includes(p.id)
-  );
-
   const timePercentage = Math.min(
     100,
     Math.max(0, (secondsLeft / Math.max(1, maxSecondsForBar)) * 100)
@@ -2231,6 +2278,12 @@ function PlayQuizByCodeContent() {
           pointBonusCoins={pointBonusCoins}
           pointBonusApplied={pointBonusApplied}
           doubleCoinsApplied={doubleCoinsApplied}
+          leaderboard={leaderboardData}
+          leaderboardLoading={leaderboardLoading}
+          refreshingLeaderboard={refreshingLeaderboard}
+          attemptNumber={leaderboardAttemptNumber}
+          enteredLeaderboard={enteredLeaderboard}
+          onRefreshLeaderboard={handleRefreshLeaderboard}
           onPlayAgain={handleStartQuiz}
           onBack={() =>
             router.push(isClassExamMode ? `/Class/${classId}` : '/Dashboard')

@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -8,9 +9,16 @@ import {
   Post,
   Query,
   Request,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import * as fs from 'fs';
+import { diskStorage } from 'multer';
+import * as path from 'path';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { ModerationService } from '../moderation/moderation.service';
 import {
   CreateQuizDto,
   ImportQuestionsDto,
@@ -18,9 +26,58 @@ import {
 } from './dto/quiz.dto';
 import { AuthUserPayload, QuizzesService } from './quizzes.service';
 
+const ALLOWED_QUESTION_IMAGE_MIME = /^image\/(png|jpe?g|webp|gif)$/i;
+const ALLOWED_QUESTION_IMAGE_EXT = /\.(png|jpe?g|webp|gif)$/i;
+
+const questionImageUploadOptions = {
+  storage: diskStorage({
+    destination: (_req, _file, cb) => {
+      const dir = path.join(process.cwd(), 'uploads', 'quiz-questions');
+      if (!fs.existsSync(dir)) {
+        fs.mkdirSync(dir, { recursive: true });
+      }
+      cb(null, dir);
+    },
+    filename: (_req, file, cb) => {
+      const ext =
+        path.extname(file.originalname || '.png').toLowerCase() || '.png';
+      const safeExt = ALLOWED_QUESTION_IMAGE_EXT.test(ext) ? ext : '.png';
+      const safeName = `qimg-${Date.now()}-${Math.random()
+        .toString(36)
+        .slice(2, 8)}${safeExt}`;
+      cb(null, safeName);
+    },
+  }),
+  limits: {
+    fileSize: 5 * 1024 * 1024, // 5 MB per gambar soal
+  },
+  fileFilter: (
+    _req: unknown,
+    file: Express.Multer.File,
+    cb: (error: Error | null, acceptFile: boolean) => void,
+  ) => {
+    if (
+      !ALLOWED_QUESTION_IMAGE_MIME.test(file.mimetype || '') &&
+      !ALLOWED_QUESTION_IMAGE_EXT.test(file.originalname || '')
+    ) {
+      cb(
+        new BadRequestException(
+          'Hanya file gambar (PNG, JPG, JPEG, WEBP, GIF) yang diizinkan untuk gambar soal.',
+        ),
+        false,
+      );
+      return;
+    }
+    cb(null, true);
+  },
+};
+
 @Controller('quizzes')
 export class QuizzesController {
-  constructor(private readonly quizzesService: QuizzesService) {}
+  constructor(
+    private readonly quizzesService: QuizzesService,
+    private readonly moderationService: ModerationService,
+  ) {}
 
   @Get()
   async findAll(
@@ -54,6 +111,29 @@ export class QuizzesController {
   @Get(':id')
   async findById(@Param('id') id: string) {
     return this.quizzesService.findById(id);
+  }
+
+  @Post('question-image/upload')
+  @UseGuards(JwtAuthGuard)
+  @UseInterceptors(FileInterceptor('file', questionImageUploadOptions))
+  async uploadQuestionImage(
+    @Request() req: { user: AuthUserPayload },
+    @UploadedFile() file?: Express.Multer.File,
+  ) {
+    if (!file) {
+      throw new BadRequestException('File gambar soal wajib dipilih.');
+    }
+
+    await this.moderationService.assertCleanOrPenalize({
+      username: req.user.username,
+      files: [file],
+    });
+
+    return {
+      imageUrl: `/uploads/quiz-questions/${file.filename}`,
+      fileName: file.originalname,
+      size: file.size,
+    };
   }
 
   @Post()

@@ -39,13 +39,23 @@ import {
   Play,
   EyeOff,
   Gamepad2,
+  AlertTriangle,
+  Download,
+  Ban,
 } from 'lucide-react';
 import Background from '@/app/Login/components/Background';
 import DashboardNavbar from '@/app/Dashboard/components/DashboardNavbar';
 import { UserData } from '@/app/Dashboard/components/UserProfileCard';
 import CreateQuizModal from '@/app/Dashboard/components/CreateQuizModal';
 import { ClassItem } from '@/app/types/api';
-import { apiClient } from '@/app/lib/api-client';
+import { apiClient, isModerationError } from '@/app/lib/api-client';
+import {
+  detectSuspiciousVulgarName,
+  formatRiskyFilesList,
+  inspectAttachmentSafety,
+  inspectFileSafety,
+  isSafePreviewImage,
+} from '@/app/lib/file-safety';
 import {
   ClassContentItem,
   ContentType,
@@ -103,10 +113,7 @@ const TYPE_META: Record<
 };
 
 function isImageAttachment(file: AttachmentFile): boolean {
-  return (
-    file.type?.startsWith('image/') ||
-    /\.(jpg|jpeg|png|gif|webp|svg)$/i.test(file.url || '')
-  );
+  return isSafePreviewImage(file);
 }
 
 function formatDueDisplay(dueDate?: string, dueTime?: string): string {
@@ -314,33 +321,115 @@ function ClassContentDetailContent() {
     item.privateComments || []
   ).filter((pc: PrivateComment) => pc.studentUsername === user.username);
 
-  const MAX_STUDENT_FILES = 10;
+  const totalStudentFiles = keptFiles.length + pendingFiles.length;
+
+  const riskyTeacherAttachments = teacherAttachments.filter(
+    (file) => inspectAttachmentSafety(file).isRisky
+  );
+  const vulgarPendingFiles = pendingFiles
+    .filter((file) => Boolean(detectSuspiciousVulgarName(file.name)))
+    .map((file) => file.name);
+  const riskyStudentFiles = [
+    ...keptFiles
+      .filter((file) => inspectAttachmentSafety(file).isRisky)
+      .map((file) => file.name),
+    ...pendingFiles
+      .filter(
+        (file) =>
+          inspectFileSafety(file.name).isRisky &&
+          !detectSuspiciousVulgarName(file.name)
+      )
+      .map((file) => file.name),
+  ];
+
+  const handleModerationFailure = async (
+    error: unknown,
+    fallbackTitle: string,
+    fallbackMessage: string
+  ) => {
+    if (isModerationError(error)) {
+      const mod = error.moderation;
+      if (mod.flaggedFiles && mod.flaggedFiles.length > 0) {
+        const flaggedSet = new Set(mod.flaggedFiles);
+        setPendingFiles((prev) => prev.filter((f) => !flaggedSet.has(f.name)));
+      }
+      if (mod.banned) {
+        await showError(
+          error.message,
+          `Akun Diban Otomatis (${mod.banDurationLabel || 'Diblokir'})`,
+          'Ke Halaman Login'
+        );
+        router.push('/Login');
+        return;
+      }
+      await showWarning(
+        error.message,
+        `Peringatan Konten Vulgar (${mod.warningsInStage}/${mod.stageLimit})`
+      );
+      return;
+    }
+
+    const message = error instanceof Error ? error.message : fallbackMessage;
+    await showError(message, fallbackTitle);
+  };
+
+  const handleOpenAttachment = async (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    file: AttachmentFile
+  ) => {
+    const safety = inspectAttachmentSafety(file);
+    if (!safety.isRisky) return;
+
+    e.preventDefault();
+    const confirmed = await showConfirm({
+      variant: 'warning',
+      title: 'Peringatan Keamanan File',
+      message: `File "${file.name}" (${safety.extension || 'berisiko'}) terdeteksi berpotensi berbahaya. ${safety.warningMessage} Pastikan Anda memercayai pengirim sebelum membuka atau menjalankan file ini. Tetap unduh file?`,
+      confirmText: 'Tetap Unduh',
+      cancelText: 'Batal',
+    });
+    if (!confirmed) return;
+
+    const link = document.createElement('a');
+    link.href = file.url;
+    link.download = file.name;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  };
 
   const handleSelectFiles = (e: ChangeEvent<HTMLInputElement>) => {
     if (!canStudentEditOrSubmit) return;
     const files = Array.from(e.target.files || []);
     if (files.length === 0) return;
 
-    const currentTotal = keptFiles.length + pendingFiles.length;
-    const remainingSlots = MAX_STUDENT_FILES - currentTotal;
-    if (remainingSlots <= 0) {
-      void showWarning(
-        `Maksimal ${MAX_STUDENT_FILES} file lampiran per pengumpulan.`,
-        'Batas File'
-      );
-      e.target.value = '';
-      return;
-    }
+    const newlyVulgar = files.filter((f) =>
+      Boolean(detectSuspiciousVulgarName(f.name))
+    );
+    const newlyRisky = files.filter(
+      (f) => inspectFileSafety(f.name).isRisky && !detectSuspiciousVulgarName(f.name)
+    );
 
-    if (files.length > remainingSlots) {
-      void showWarning(
-        `Batas maksimal adalah ${MAX_STUDENT_FILES} file. Hanya ${remainingSlots} file tambahan yang dimasukkan.`,
-        'Sebagian File Ditambahkan'
-      );
-    }
-
-    setPendingFiles((prev) => [...prev, ...files.slice(0, remainingSlots)]);
+    setPendingFiles((prev) => [...prev, ...files]);
     e.target.value = '';
+
+    if (newlyVulgar.length > 0) {
+      void showWarning(
+        `Judul file mencurigakan/vulgar terdeteksi: ${formatRiskyFilesList(
+          newlyVulgar.map((f) => f.name)
+        )}. File vulgar tidak dapat dikirim — jika tetap mencoba mengirim, file akan diblokir dan memicu peringatan (lebih dari 3x = ban otomatis 1 bulan, 3x lagi = 1 tahun, berikutnya = permanen).`,
+        'Konten Vulgar Dilarang'
+      );
+    } else if (newlyRisky.length > 0) {
+      void showWarning(
+        `File berikut terdeteksi berpotensi berbahaya: ${formatRiskyFilesList(
+          newlyRisky.map((f) => f.name)
+        )}. File tetap dapat dikirim sebagai tugas, namun akan diberi tanda peringatan keamanan untuk guru.`,
+        'Peringatan File Berbahaya'
+      );
+    }
   };
 
   const handleSubmitWork = async () => {
@@ -348,6 +437,19 @@ function ClassContentDetailContent() {
     if (pendingFiles.length === 0 && keptFiles.length === 0) {
       await showWarning('Tambahkan minimal 1 file sebelum mengumpulkan.', 'Lampiran Kosong');
       return;
+    }
+
+    if (riskyStudentFiles.length > 0) {
+      const confirmed = await showConfirm({
+        variant: 'warning',
+        title: 'Tetap Kirim File Berpotensi Berbahaya?',
+        message: `Tugas Anda memuat ${riskyStudentFiles.length} file berisiko (${formatRiskyFilesList(
+          riskyStudentFiles
+        )}). File seperti .exe, .bat, .sh, .sa, .php, atau .html tetap bisa dikirim, tetapi akan ditandai peringatan keamanan. Tetap serahkan tugas?`,
+        confirmText: 'Tetap Kirim',
+        cancelText: 'Periksa Lagi',
+      });
+      if (!confirmed) return;
     }
 
     setSubmittingWork(true);
@@ -366,15 +468,27 @@ function ClassContentDetailContent() {
           (s: StudentSubmission) => s.studentUsername === user.username
         );
         setKeptFiles(updatedSub?.files || []);
-        await showSuccess(data.message || 'Tugas berhasil diserahkan!', 'Tugas Terkirim!');
+        if (data?.hasSecurityWarning) {
+          await showWarning(
+            data.message ||
+              'Tugas berhasil diserahkan dengan peringatan keamanan pada file berisiko.',
+            'Terkirim dengan Peringatan'
+          );
+        } else {
+          await showSuccess(data.message || 'Tugas berhasil diserahkan!', 'Tugas Terkirim!');
+        }
       } else {
         await showError('Gagal mengumpulkan tugas', 'Gagal Mengirim');
       }
     } catch (error: unknown) {
-      console.error('Error submitting work:', error);
-      const message =
-        error instanceof Error ? error.message : 'Gagal mengumpulkan tugas';
-      await showError(message, 'Gagal Mengirim');
+      if (!isModerationError(error)) {
+        console.error('Error submitting work:', error);
+      }
+      await handleModerationFailure(
+        error,
+        'Gagal Mengirim',
+        'Gagal mengumpulkan tugas'
+      );
     } finally {
       setSubmittingWork(false);
     }
@@ -434,10 +548,14 @@ function ClassContentDetailContent() {
         await showError('Gagal mengirim komentar', 'Gagal Mengirim');
       }
     } catch (error: unknown) {
-      console.error('Error sending class comment:', error);
-      const message =
-        error instanceof Error ? error.message : 'Gagal mengirim komentar';
-      await showError(message, 'Gagal Mengirim');
+      if (!isModerationError(error)) {
+        console.error('Error sending class comment:', error);
+      }
+      await handleModerationFailure(
+        error,
+        'Gagal Mengirim',
+        'Gagal mengirim komentar'
+      );
     } finally {
       setSendingClassComment(false);
     }
@@ -466,10 +584,14 @@ function ClassContentDetailContent() {
         await showError('Gagal mengirim komentar pribadi', 'Gagal Mengirim');
       }
     } catch (error: unknown) {
-      console.error('Error sending private comment:', error);
-      const message =
-        error instanceof Error ? error.message : 'Gagal mengirim komentar pribadi';
-      await showError(message, 'Gagal Mengirim');
+      if (!isModerationError(error)) {
+        console.error('Error sending private comment:', error);
+      }
+      await handleModerationFailure(
+        error,
+        'Gagal Mengirim',
+        'Gagal mengirim komentar pribadi'
+      );
     } finally {
       setSendingPrivateComment(false);
     }
@@ -607,28 +729,79 @@ function ClassContentDetailContent() {
                       Lampiran Materi / Soal ({teacherAttachments.length} File)
                     </p>
 
+                    {riskyTeacherAttachments.length > 0 && (
+                      <div className="flex items-start gap-2.5 rounded-2xl border border-amber-400/55 bg-amber-500/12 px-3.5 py-3 text-xs text-amber-200 leading-relaxed">
+                        <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                        <div>
+                          <p className="font-extrabold text-amber-300">
+                            Peringatan Keamanan: {riskyTeacherAttachments.length} lampiran berpotensi berbahaya
+                          </p>
+                          <p className="text-[11px] text-amber-100/85 mt-0.5">
+                            Lampiran bertanda peringatan (.exe, .bat, .sh, .sa, .php, .html, dll.) tetap dapat diunduh, tetapi periksa keamanan file terlebih dahulu sebelum menjalankannya.
+                          </p>
+                        </div>
+                      </div>
+                    )}
+
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      {teacherAttachments.map((file, idx) =>
-                        isImageAttachment(file) ? (
-                          <a
-                            key={`${file.url}-${idx}`}
-                            href={file.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="group relative block overflow-hidden rounded-2xl border border-cyan-500/30 bg-[#0b1026] hover:border-cyan-400 transition-all"
-                          >
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                              src={file.url}
-                              alt={file.name}
-                              className="max-h-60 w-full object-contain transition duration-200 group-hover:scale-[1.02]"
-                            />
-                            <span className="absolute bottom-2 right-2 inline-flex items-center gap-1.5 rounded-xl bg-black/80 backdrop-blur-sm px-3 py-1 text-[11px] font-semibold text-cyan-300 border border-cyan-500/30">
-                              <ZoomIn className="w-3.5 h-3.5" />
-                              {file.name}
-                            </span>
-                          </a>
-                        ) : (
+                      {teacherAttachments.map((file, idx) => {
+                        const safety = inspectAttachmentSafety(file);
+                        if (isImageAttachment(file)) {
+                          return (
+                            <a
+                              key={`${file.url}-${idx}`}
+                              href={file.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="group relative block overflow-hidden rounded-2xl border border-cyan-500/30 bg-[#0b1026] hover:border-cyan-400 transition-all"
+                            >
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={file.url}
+                                alt={file.name}
+                                className="max-h-60 w-full object-contain transition duration-200 group-hover:scale-[1.02]"
+                              />
+                              <span className="absolute bottom-2 right-2 inline-flex items-center gap-1.5 rounded-xl bg-black/80 backdrop-blur-sm px-3 py-1 text-[11px] font-semibold text-cyan-300 border border-cyan-500/30">
+                                <ZoomIn className="w-3.5 h-3.5" />
+                                {file.name}
+                              </span>
+                            </a>
+                          );
+                        }
+
+                        if (safety.isRisky) {
+                          return (
+                            <a
+                              key={`${file.url}-${idx}`}
+                              href={file.url}
+                              download={file.name}
+                              onClick={(e) => void handleOpenAttachment(e, file)}
+                              className="flex flex-col gap-2 px-4 py-3 rounded-2xl bg-amber-950/35 border border-amber-400/60 hover:border-amber-300 hover:bg-amber-500/15 text-xs text-amber-100 transition-all"
+                            >
+                              <div className="flex items-center justify-between gap-2.5">
+                                <div className="flex items-center gap-2.5 min-w-0">
+                                  <div className="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/50 flex items-center justify-center shrink-0">
+                                    <AlertTriangle className="w-4 h-4 text-amber-300" />
+                                  </div>
+                                  <div className="min-w-0">
+                                    <span className="block font-bold text-white truncate">
+                                      {file.name}
+                                    </span>
+                                    <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-amber-500/25 border border-amber-400/50 text-[9px] font-extrabold text-amber-200 uppercase">
+                                      Peringatan Keamanan {safety.extension}
+                                    </span>
+                                  </div>
+                                </div>
+                                <Download className="w-4 h-4 shrink-0 text-amber-300" />
+                              </div>
+                              <p className="text-[11px] text-amber-200/85 leading-snug">
+                                {safety.warningMessage}
+                              </p>
+                            </a>
+                          );
+                        }
+
+                        return (
                           <a
                             key={`${file.url}-${idx}`}
                             href={file.url}
@@ -644,8 +817,8 @@ function ClassContentDetailContent() {
                             </div>
                             <ExternalLink className="w-4 h-4 shrink-0 text-cyan-400" />
                           </a>
-                        )
-                      )}
+                        );
+                      })}
                     </div>
                   </div>
                 )}
@@ -927,42 +1100,89 @@ function ClassContentDetailContent() {
                       </div>
                     )}
 
+                    {vulgarPendingFiles.length > 0 && (
+                      <div className="flex items-start gap-2 rounded-2xl border border-rose-500/65 bg-rose-500/15 p-3 text-[11px] text-rose-200 leading-relaxed">
+                        <Ban className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+                        <div>
+                          <p className="font-extrabold text-rose-300">
+                            Dilarang: {vulgarPendingFiles.length} file terindikasi judul vulgar/mencurigakan
+                          </p>
+                          <p className="text-rose-100/85 mt-0.5">
+                            Foto vulgar, berbikini, minim pakaian, bertelanjang dada, maupun judul file mencurigakan tidak bisa dikirim dan memicu peringatan (&gt;3x = ban 1 bulan, 3x lagi = 1 tahun, berikutnya = ban permanen).
+                          </p>
+                        </div>
+                      </div>
+                    )}
+
+                    {riskyStudentFiles.length > 0 && (
+                      <div className="flex items-start gap-2 rounded-2xl border border-amber-400/55 bg-amber-500/12 p-3 text-[11px] text-amber-200 leading-relaxed">
+                        <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                        <div>
+                          <p className="font-extrabold text-amber-300">
+                            Peringatan: {riskyStudentFiles.length} file berpotensi berbahaya
+                          </p>
+                          <p className="text-amber-100/85 mt-0.5">
+                            File tetap dapat dikirim, tetapi akan ditandai dengan label peringatan keamanan saat diperiksa guru.
+                          </p>
+                        </div>
+                      </div>
+                    )}
+
                     {keptFiles.length > 0 && (
                       <div className="space-y-2">
                         <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">
                           Lampiran Anda ({keptFiles.length} File)
                         </p>
-                        {keptFiles.map((file, idx) => (
-                          <div
-                            key={`${file.url}-${idx}`}
-                            className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-[#0b1026] border border-cyan-500/30 text-xs"
-                          >
-                            <a
-                              href={file.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="flex items-center gap-2 text-cyan-300 hover:underline truncate"
+                        {keptFiles.map((file, idx) => {
+                          const safety = inspectAttachmentSafety(file);
+                          return (
+                            <div
+                              key={`${file.url}-${idx}`}
+                              className={`flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border text-xs ${
+                                safety.isRisky
+                                  ? 'bg-amber-950/30 border-amber-400/55'
+                                  : 'bg-[#0b1026] border-cyan-500/30'
+                              }`}
                             >
-                              <FileText className="w-4 h-4 shrink-0 text-cyan-400" />
-                              <span className="truncate">{file.name}</span>
-                            </a>
-
-                            {canStudentEditOrSubmit && (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setKeptFiles((prev) =>
-                                    prev.filter((_, i) => i !== idx)
-                                  )
-                                }
-                                className="p-1 text-red-400 hover:text-red-300 shrink-0"
-                                title="Hapus file"
+                              <a
+                                href={file.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={(e) => void handleOpenAttachment(e, file)}
+                                className={`flex items-center gap-2 hover:underline truncate min-w-0 ${
+                                  safety.isRisky ? 'text-amber-200' : 'text-cyan-300'
+                                }`}
                               >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </button>
-                            )}
-                          </div>
-                        ))}
+                                {safety.isRisky ? (
+                                  <AlertTriangle className="w-4 h-4 shrink-0 text-amber-400" />
+                                ) : (
+                                  <FileText className="w-4 h-4 shrink-0 text-cyan-400" />
+                                )}
+                                <span className="truncate">{file.name}</span>
+                                {safety.isRisky && (
+                                  <span className="px-1.5 py-0.5 rounded bg-amber-500/25 border border-amber-400/50 text-[9px] font-extrabold text-amber-200 uppercase shrink-0">
+                                    Peringatan {safety.extension}
+                                  </span>
+                                )}
+                              </a>
+
+                              {canStudentEditOrSubmit && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setKeptFiles((prev) =>
+                                      prev.filter((_, i) => i !== idx)
+                                    )
+                                  }
+                                  className="p-1 text-red-400 hover:text-red-300 shrink-0"
+                                  title="Hapus file"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              )}
+                            </div>
+                          );
+                        })}
                       </div>
                     )}
 
@@ -971,27 +1191,55 @@ function ClassContentDetailContent() {
                         <p className="text-[11px] font-bold text-purple-300">
                           File Baru Siap Kirim ({pendingFiles.length}):
                         </p>
-                        {pendingFiles.map((file, idx) => (
-                          <div
-                            key={`${file.name}-${idx}`}
-                            className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-purple-500/15 border border-purple-400/40 text-xs"
-                          >
-                            <span className="truncate text-white">
-                              {file.name}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setPendingFiles((prev) =>
-                                  prev.filter((_, i) => i !== idx)
-                                )
-                              }
-                              className="p-1 text-red-400 hover:text-red-300 shrink-0"
+                        {pendingFiles.map((file, idx) => {
+                          const isVulgar = Boolean(detectSuspiciousVulgarName(file.name));
+                          const safety = inspectFileSafety(file.name);
+                          const isRisky = safety.isRisky && !isVulgar;
+                          return (
+                            <div
+                              key={`${file.name}-${idx}`}
+                              className={`flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-xs ${
+                                isVulgar
+                                  ? 'bg-rose-950/40 border-rose-500/70'
+                                  : isRisky
+                                  ? 'bg-amber-950/35 border-amber-400/60'
+                                  : 'bg-purple-500/15 border-purple-400/40'
+                              }`}
                             >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                        ))}
+                              <div className="flex items-center gap-2 min-w-0">
+                                {isVulgar ? (
+                                  <Ban className="w-3.5 h-3.5 text-rose-400 shrink-0" />
+                                ) : isRisky ? (
+                                  <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                                ) : null}
+                                <span className="truncate text-white">
+                                  {file.name}
+                                </span>
+                                {isVulgar && (
+                                  <span className="px-1.5 py-0.5 rounded bg-rose-500/30 border border-rose-400/60 text-[9px] font-extrabold text-rose-200 uppercase shrink-0">
+                                    Dilarang (Vulgar)
+                                  </span>
+                                )}
+                                {isRisky && (
+                                  <span className="px-1.5 py-0.5 rounded bg-amber-500/25 border border-amber-400/50 text-[9px] font-extrabold text-amber-200 uppercase shrink-0">
+                                    Peringatan {safety.extension}
+                                  </span>
+                                )}
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setPendingFiles((prev) =>
+                                    prev.filter((_, i) => i !== idx)
+                                  )
+                                }
+                                className="p-1 text-red-400 hover:text-red-300 shrink-0"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          );
+                        })}
                       </div>
                     )}
 
@@ -1010,8 +1258,9 @@ function ClassContentDetailContent() {
                           <label className="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-full bg-[#0b1026] hover:bg-cyan-500/15 border border-cyan-400/50 text-cyan-300 text-xs font-extrabold cursor-pointer transition-all shadow-[0_0_15px_rgba(34,211,238,0.12)]">
                             <Plus className="w-4 h-4" />
                             <span>
-                              Tambah file ({keptFiles.length + pendingFiles.length}/
-                              {MAX_STUDENT_FILES})
+                              {totalStudentFiles > 0
+                                ? `Tambah file (${totalStudentFiles} file)`
+                                : 'Tambah file'}
                             </span>
                             <input
                               type="file"
@@ -1033,8 +1282,9 @@ function ClassContentDetailContent() {
                           >
                             <Plus className="w-4 h-4" />
                             <span>
-                              Tambah file ({keptFiles.length + pendingFiles.length}/
-                              {MAX_STUDENT_FILES})
+                              {totalStudentFiles > 0
+                                ? `Tambah file (${totalStudentFiles} file)`
+                                : 'Tambah file'}
                             </span>
                           </button>
                         )}

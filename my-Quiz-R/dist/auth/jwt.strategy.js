@@ -14,6 +14,7 @@ const common_1 = require("@nestjs/common");
 const passport_1 = require("@nestjs/passport");
 const passport_jwt_1 = require("passport-jwt");
 const prisma_service_1 = require("../prisma/prisma.service");
+const moderation_service_1 = require("../moderation/moderation.service");
 let JwtStrategy = class JwtStrategy extends (0, passport_1.PassportStrategy)(passport_jwt_1.Strategy) {
     prisma;
     constructor(prisma) {
@@ -34,15 +35,32 @@ let JwtStrategy = class JwtStrategy extends (0, passport_1.PassportStrategy)(pas
                 name: true,
                 isBanned: true,
                 banReason: true,
+                bannedUntil: true,
             },
         });
         if (!user) {
             throw new common_1.UnauthorizedException('Sesi tidak valid atau akun telah dihapus.');
         }
         if (user.isBanned) {
-            throw new common_1.ForbiddenException(user.banReason
-                ? `Akun Anda diblokir (Banned): ${user.banReason}`
-                : 'Akun Anda sedang diblokir (Banned) oleh Admin Developer.');
+            if (user.bannedUntil && new Date() >= user.bannedUntil) {
+                await this.prisma.user.update({
+                    where: { username: user.username },
+                    data: {
+                        isBanned: false,
+                        banReason: null,
+                        bannedAt: null,
+                        bannedUntil: null,
+                    },
+                });
+            }
+            else {
+                const durationNote = user.bannedUntil
+                    ? ` hingga ${(0, moderation_service_1.formatBanUntilIndonesian)(user.bannedUntil)}`
+                    : ' secara permanen';
+                throw new common_1.ForbiddenException(user.banReason
+                    ? `Akun Anda diblokir${durationNote}: ${user.banReason}`
+                    : `Akun Anda sedang diblokir${durationNote}.`);
+            }
         }
         return {
             username: user.username,

@@ -26,6 +26,17 @@ export class ProgressController {
     return this.progressService.recordProgress(req.user.username, dto);
   }
 
+  @Get('leaderboard/:quizIdOrCode')
+  async getQuizLatihanLeaderboard(
+    @Param('quizIdOrCode') quizIdOrCode: string,
+    @Request() req: { user: { username: string } },
+  ) {
+    return this.progressService.getQuizLatihanLeaderboard(
+      quizIdOrCode,
+      req.user.username,
+    );
+  }
+
   @Get(':username')
   async getProgressHistory(
     @Param('username') username: string,

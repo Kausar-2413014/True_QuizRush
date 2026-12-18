@@ -12,6 +12,7 @@ import * as crypto from 'crypto';
 import * as fs from 'fs';
 import * as path from 'path';
 import { PrismaService } from '../prisma/prisma.service';
+import { formatBanUntilIndonesian } from '../moderation/moderation.service';
 import { SignUpDto, UpdateProfileDto } from './dto/auth.dto';
 
 @Injectable()
@@ -44,11 +45,26 @@ export class AuthService {
     }
 
     if (user.isBanned) {
-      throw new ForbiddenException(
-        user.banReason
-          ? `Akun Anda diblokir (Banned): ${user.banReason}`
-          : 'Akun Anda sedang diblokir (Banned) oleh Admin Developer.',
-      );
+      if (user.bannedUntil && new Date() >= user.bannedUntil) {
+        await this.prisma.user.update({
+          where: { username: user.username },
+          data: {
+            isBanned: false,
+            banReason: null,
+            bannedAt: null,
+            bannedUntil: null,
+          },
+        });
+      } else {
+        const durationNote = user.bannedUntil
+          ? ` hingga ${formatBanUntilIndonesian(user.bannedUntil)}`
+          : ' secara permanen';
+        throw new ForbiddenException(
+          user.banReason
+            ? `Akun Anda diblokir${durationNote}: ${user.banReason}`
+            : `Akun Anda sedang diblokir${durationNote}.`,
+        );
+      }
     }
 
     if (!isBcryptHash) {

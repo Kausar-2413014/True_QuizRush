@@ -54,7 +54,6 @@ const path = __importStar(require("path"));
 const jwt_auth_guard_1 = require("../auth/jwt-auth.guard");
 const classes_service_1 = require("./classes.service");
 const class_dto_1 = require("./dto/class.dto");
-const BLOCKED_UPLOAD_EXTENSIONS = /\.(exe|bat|cmd|com|msi|dll|ps1|sh|vbs|vbe|scr|pif|html|htm|php|jsp|asp|aspx)$/i;
 const classUploadStorage = (0, multer_1.diskStorage)({
     destination: (_req, _file, cb) => {
         const dir = path.join(process.cwd(), 'uploads', 'class');
@@ -71,18 +70,17 @@ const classUploadStorage = (0, multer_1.diskStorage)({
         cb(null, safeName);
     },
 });
-const classUploadOptions = {
+const teacherClassUploadOptions = {
     storage: classUploadStorage,
     limits: {
         fileSize: 15 * 1024 * 1024, // 15 MB per file
-        files: 10,
+        files: 10, // Maksimal 10 file untuk lampiran guru
     },
-    fileFilter: (_req, file, cb) => {
-        if (BLOCKED_UPLOAD_EXTENSIONS.test(file.originalname || '')) {
-            cb(new common_1.BadRequestException(`Tipe file "${path.basename(file.originalname)}" tidak diizinkan demi keamanan.`), false);
-            return;
-        }
-        cb(null, true);
+};
+const studentSubmissionUploadOptions = {
+    storage: classUploadStorage,
+    limits: {
+        fileSize: 15 * 1024 * 1024, // 15 MB per file, tanpa batasan jumlah file untuk siswa
     },
 };
 let ClassesController = class ClassesController {
@@ -164,7 +162,7 @@ __decorate([
 ], ClassesController.prototype, "getClassDetail", null);
 __decorate([
     (0, common_1.Post)(':id/contents'),
-    (0, common_1.UseInterceptors)((0, platform_express_1.FilesInterceptor)('files', 10, classUploadOptions)),
+    (0, common_1.UseInterceptors)((0, platform_express_1.FilesInterceptor)('files', 10, teacherClassUploadOptions)),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Body)()),
     __param(2, (0, common_1.UploadedFiles)()),
@@ -194,7 +192,7 @@ __decorate([
 ], ClassesController.prototype, "deleteContent", null);
 __decorate([
     (0, common_1.Post)(':id/contents/:contentId/submit'),
-    (0, common_1.UseInterceptors)((0, platform_express_1.FilesInterceptor)('files', 10, classUploadOptions)),
+    (0, common_1.UseInterceptors)((0, platform_express_1.FilesInterceptor)('files', undefined, studentSubmissionUploadOptions)),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Param)('contentId')),
     __param(2, (0, common_1.Body)()),

@@ -123,17 +123,17 @@ export function ScoreComparisonBarChart({
         <div className="flex-1 min-h-44 bg-[#0b1026]/65 border border-dashed border-cyan-500/25 rounded-2xl p-6 flex flex-col items-center justify-center text-center">
           <FileQuestion className="w-9 h-9 text-cyan-400/70 mb-2.5" />
           <p className="text-sm font-bold text-white">
-            Belum Ada Riwayat Kuis pada Jenjang Ini
+            Belum Ada Riwayat Kuis Selesai
           </p>
           <p className="text-xs text-gray-400 max-w-sm mt-1">
-            Kerjakan kuis dari guru di kelas atau masukkan kode game untuk mulai
-            merekam grafik kemampuanmu.
+            Kerjakan kuis yang tersedia di Dashboard, Tantangan Harian, atau
+            kuis kelas untuk mulai merekam grafik kemampuanmu.
           </p>
           <Link
-            href="/Class"
+            href="/Dashboard"
             className="mt-4 px-4 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-xs font-bold text-cyan-200 transition-all"
           >
-            Lihat Kelas &amp; Tugas
+            Jelajahi Semua Kuis
           </Link>
         </div>
       ) : (
@@ -221,14 +221,16 @@ const DOT_CLASSES = [
 export function TargetMasteryCard({
   levelLabel,
   masteryPercent,
-  assignedCompleted,
-  assignedTotal,
+  availableCompleted,
+  availableTotal,
+  completionPercent,
   subjectBreakdown,
 }: {
   levelLabel: string;
   masteryPercent: number;
-  assignedCompleted: number;
-  assignedTotal: number;
+  availableCompleted: number;
+  availableTotal: number;
+  completionPercent: number;
   subjectBreakdown: SubjectBreakdownItem[];
 }) {
   const topSubjects = useMemo(
@@ -271,9 +273,9 @@ export function TargetMasteryCard({
             Target &amp; Skor Mata Pelajaran
           </h2>
           <p className="text-xs text-gray-400 mt-0.5">
-            {levelLabel} • Kuis Guru selesai:{' '}
+            {levelLabel} • Kuis tersedia selesai:{' '}
             <span className="text-cyan-300 font-bold">
-              {assignedCompleted}/{assignedTotal}
+              {availableCompleted}/{availableTotal}
             </span>
           </p>
         </div>
@@ -292,7 +294,7 @@ export function TargetMasteryCard({
                 <span>Penguasaan Keseluruhan: {clampedMastery}%</span>
               </div>
               <p className="text-[11px] text-gray-400">
-                Belum ada mata pelajaran tercatat pada jenjang ini.
+                Belum ada mata pelajaran tercatat pada cakupan ini.
               </p>
             </div>
           ) : (
@@ -356,7 +358,7 @@ export function TargetMasteryCard({
               {clampedMastery}%
             </span>
             <span className="text-[8px] font-bold uppercase tracking-wider text-cyan-300 mt-0.5">
-              Target
+              Penguasaan
             </span>
           </div>
         </div>
@@ -367,7 +369,9 @@ export function TargetMasteryCard({
           <BookOpen className="w-3.5 h-3.5 text-purple-300" />
           <span>{subjectBreakdown.length} Mata Pelajaran</span>
         </span>
-        <span className="text-cyan-300 font-bold">Jenjang Terkunci Aktif</span>
+        <span className="text-cyan-300 font-bold">
+          Tuntas {completionPercent}% ({availableCompleted}/{availableTotal})
+        </span>
       </div>
     </div>
   );
@@ -532,6 +536,7 @@ export function SpeedAccuracyTrendCard({
     accuracyPercent: number;
     durationSeconds?: number;
     completedAt: string;
+    isDailyChallenge?: boolean;
   }>;
 }) {
   return (
@@ -560,14 +565,26 @@ export function SpeedAccuracyTrendCard({
         </div>
       ) : (
         <div className="space-y-2 max-h-68 overflow-y-auto pr-1">
-          {attempts.slice(0, 8).map((att) => (
+          {attempts.slice(0, 12).map((att) => (
             <div
               key={att.id}
               className="flex items-center justify-between gap-3 bg-[#0b1026]/85 border border-white/10 rounded-full px-4 py-2.5 hover:border-amber-400/40 transition-colors"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-8 h-8 rounded-full bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-[10px] font-black text-cyan-200 shrink-0">
-                  {att.mode === 'Ulangan' ? 'UL' : 'LT'}
+                <div
+                  className={`w-8 h-8 rounded-full flex items-center justify-center text-[10px] font-black shrink-0 border ${
+                    att.isDailyChallenge
+                      ? 'bg-amber-500/20 border-amber-400/50 text-amber-200'
+                      : att.mode === 'Ulangan'
+                      ? 'bg-purple-500/20 border-purple-400/50 text-purple-200'
+                      : 'bg-cyan-500/20 border-cyan-400/40 text-cyan-200'
+                  }`}
+                >
+                  {att.isDailyChallenge
+                    ? 'HR'
+                    : att.mode === 'Ulangan'
+                    ? 'UL'
+                    : 'LT'}
                 </div>
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-1.5">

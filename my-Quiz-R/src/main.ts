@@ -8,6 +8,7 @@ import * as fs from "fs";
 import * as path from "path";
 
 import { AppModule } from "./app.module";
+import { isRiskyFilename } from "./classes/file-safety";
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
@@ -16,7 +17,23 @@ async function bootstrap() {
   if (!fs.existsSync(uploadsDir)) {
     fs.mkdirSync(uploadsDir, { recursive: true });
   }
-  app.useStaticAssets(uploadsDir, { prefix: "/uploads/" });
+  const classUploadsPrefix = path.resolve(uploadsDir, "class") + path.sep;
+  app.useStaticAssets(uploadsDir, {
+    prefix: "/uploads/",
+    setHeaders: (
+      res: { setHeader: (name: string, value: string) => unknown },
+      filePath: string,
+    ) => {
+      const resolvedPath = path.resolve(filePath);
+      if (resolvedPath.startsWith(classUploadsPrefix) && isRiskyFilename(resolvedPath)) {
+        const downloadName = path.basename(resolvedPath).replace(/["\r\n]/g, "_");
+        res.setHeader("Content-Disposition", `attachment; filename="${downloadName}"`);
+        res.setHeader("X-Content-Type-Options", "nosniff");
+        res.setHeader("Content-Security-Policy", "sandbox");
+        res.setHeader("Content-Type", "application/octet-stream");
+      }
+    },
+  });
 
   const allowedOrigins = Array.from(
     new Set(

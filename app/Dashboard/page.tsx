@@ -28,7 +28,7 @@ import DailyChallengeSection from './components/DailyChallengeSection';
 import QuizCard from './components/QuizCard';
 import DeveloperBadge from '@/app/components/DeveloperBadge';
 import { CreatedQuizRecord } from '@/app/Createquiz/types';
-import { apiClient } from '@/app/lib/api-client';
+import { apiClient, ApiRequestError } from '@/app/lib/api-client';
 import {
   formatSchoolLevel,
   getSchoolLevelSearchKeywords,
@@ -247,8 +247,19 @@ export default function DashboardPage() {
           setRecommendedQuizzes(filtered);
         }
       } catch (error) {
-        console.error('Gagal memuat data dashboard:', error);
-        router.push('/Login');
+        if (
+          error instanceof ApiRequestError &&
+          (error.status === 401 ||
+            error.status === 403 ||
+            error.code === 'NETWORK_ERROR')
+        ) {
+          console.warn('Dashboard dialihkan ke Login:', error.message);
+        } else {
+          console.warn('Gagal memuat data dashboard:', error);
+        }
+        if (active) {
+          router.push('/Login');
+        }
       } finally {
         if (active) setLoading(false);
       }

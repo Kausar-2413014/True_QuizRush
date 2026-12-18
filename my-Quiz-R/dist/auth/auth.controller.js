@@ -52,6 +52,7 @@ const fs = __importStar(require("fs"));
 const multer_1 = require("multer");
 const path = __importStar(require("path"));
 const auth_service_1 = require("./auth.service");
+const moderation_service_1 = require("../moderation/moderation.service");
 const auth_dto_1 = require("./dto/auth.dto");
 const jwt_auth_guard_1 = require("./jwt-auth.guard");
 const ALLOWED_AVATAR_MIME = /^image\/(png|jpe?g|webp|gif)$/i;
@@ -88,8 +89,10 @@ const avatarUploadOptions = {
 };
 let AuthController = class AuthController {
     authService;
-    constructor(authService) {
+    moderationService;
+    constructor(authService, moderationService) {
         this.authService = authService;
+        this.moderationService = moderationService;
     }
     async login(body) {
         return this.authService.login(body.identifier, body.password);
@@ -113,6 +116,10 @@ let AuthController = class AuthController {
         if (!file) {
             throw new common_1.BadRequestException('File gambar foto profil wajib dipilih.');
         }
+        await this.moderationService.assertCleanOrPenalize({
+            username: req.user.username,
+            files: [file],
+        });
         return this.authService.updateAvatar(req.user.username, `/uploads/avatars/${file.filename}`);
     }
     async forgotPassword(body) {
@@ -195,5 +202,6 @@ __decorate([
 ], AuthController.prototype, "resetPassword", null);
 exports.AuthController = AuthController = __decorate([
     (0, common_1.Controller)('auth'),
-    __metadata("design:paramtypes", [auth_service_1.AuthService])
+    __metadata("design:paramtypes", [auth_service_1.AuthService,
+        moderation_service_1.ModerationService])
 ], AuthController);

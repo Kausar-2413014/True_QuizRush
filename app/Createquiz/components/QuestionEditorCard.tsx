@@ -1,19 +1,26 @@
 'use client';
 
-import React, { useState, KeyboardEvent } from 'react';
+import React, { useRef, useState, KeyboardEvent } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   CheckCircle2,
   Circle,
   Copy,
   ListChecks,
   FileText,
+  ImagePlus,
+  Loader2,
   Plus,
   Trash2,
+  Upload,
   X,
   Clock,
   Tag,
   Gamepad2,
 } from 'lucide-react';
+import { apiClient, isModerationError } from '@/app/lib/api-client';
+import { usePopup } from '@/app/components/PopupProvider';
+import QuestionImageViewer from '@/app/components/QuestionImageViewer';
 import {
   ALL_MINIGAMES,
   KeywordMatchMode,
@@ -49,7 +56,73 @@ export default function QuestionEditorCard({
   onDuplicate,
   onDelete,
 }: QuestionEditorCardProps) {
+  const router = useRouter();
+  const { showError, showWarning } = usePopup();
   const [keywordDraft, setKeywordDraft] = useState<string>('');
+  const [uploadingImage, setUploadingImage] = useState<boolean>(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const handleImageSelected = async (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    const validExt = /\.(png|jpe?g|webp|gif)$/i.test(file.name);
+    if (!validExt && !file.type.startsWith('image/')) {
+      await showWarning(
+        'Format file tidak didukung. Pilih gambar PNG, JPG, JPEG, WEBP, atau GIF.',
+        'Format Gambar Tidak Valid'
+      );
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      await showWarning(
+        'Ukuran gambar soal maksimal 5 MB.',
+        'Ukuran File Terlalu Besar'
+      );
+      return;
+    }
+
+    setUploadingImage(true);
+    try {
+      const res = await apiClient.uploadQuizQuestionImage(file);
+      if (res?.imageUrl) {
+        onChange({
+          ...question,
+          imageUrl: String(res.imageUrl),
+        });
+      }
+    } catch (error: unknown) {
+      if (isModerationError(error)) {
+        const mod = error.moderation;
+        if (mod.banned) {
+          await showError(
+            error.message,
+            `Akun Diban Otomatis (${mod.banDurationLabel || 'Diblokir'})`,
+            'Ke Halaman Login'
+          );
+          router.push('/Login');
+        } else {
+          await showWarning(
+            error.message,
+            `Peringatan Konten Vulgar (${mod.warningsInStage}/${mod.stageLimit})`
+          );
+        }
+        return;
+      }
+
+      const msg =
+        error instanceof Error
+          ? error.message
+          : 'Gagal mengunggah gambar soal.';
+      await showError(msg, 'Upload Gambar Gagal');
+    } finally {
+      setUploadingImage(false);
+    }
+  };
 
   const compatibleMiniGames = ALL_MINIGAMES.filter(
     (mg) =>
@@ -239,6 +312,80 @@ export default function QuestionEditorCard({
           }
           className="w-full px-4 py-3 rounded-2xl bg-[#0b1026] border border-cyan-500/30 focus:border-cyan-400 text-sm text-white placeholder-gray-500 focus:outline-none resize-y"
         />
+      </div>
+
+      {/* Lampiran Gambar Soal (Opsional — Latihan & Ulangan) */}
+      <div className="space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-xs font-bold text-gray-300 inline-flex items-center gap-1.5">
+            <ImagePlus className="w-3.5 h-3.5 text-cyan-400" />
+            <span>Gambar Soal (Opsional)</span>
+          </span>
+
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/png,image/jpeg,image/webp,image/gif"
+            onChange={handleImageSelected}
+            className="hidden"
+          />
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={uploadingImage}
+              onClick={() => fileInputRef.current?.click()}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 text-[11px] font-bold transition-all cursor-pointer disabled:opacity-50"
+            >
+              {uploadingImage ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Upload className="w-3.5 h-3.5" />
+              )}
+              <span>
+                {uploadingImage
+                  ? 'Mengunggah...'
+                  : question.imageUrl
+                  ? 'Ganti Gambar'
+                  : 'Tambah Gambar'}
+              </span>
+            </button>
+
+            {question.imageUrl && (
+              <button
+                type="button"
+                onClick={() => onChange({ ...question, imageUrl: null })}
+                title="Hapus gambar soal"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/40 text-rose-200 text-[11px] font-bold transition-all cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+                <span>Hapus</span>
+              </button>
+            )}
+          </div>
+        </div>
+
+        {question.imageUrl ? (
+          <div className="p-3 rounded-2xl bg-[#0b1026]/85 border border-cyan-500/25 flex justify-center">
+            <QuestionImageViewer
+              imageUrl={question.imageUrl}
+              alt={`Gambar Soal #${index + 1}`}
+              compact
+            />
+          </div>
+        ) : (
+          <button
+            type="button"
+            disabled={uploadingImage}
+            onClick={() => fileInputRef.current?.click()}
+            className="w-full py-2.5 px-4 rounded-xl bg-[#0b1026]/55 hover:bg-[#0b1026]/80 border border-dashed border-cyan-500/25 hover:border-cyan-400/50 text-[11px] text-gray-400 hover:text-cyan-200 flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
+          >
+            <ImagePlus className="w-4 h-4 text-cyan-400/80" />
+            <span>
+              Opsional: Klik untuk menyertakan gambar ilustrasi/diagram pada soal ini (PNG, JPG, WEBP, GIF maks. 5 MB)
+            </span>
+          </button>
+        )}
       </div>
 
       {/* Area Jawaban: PG vs Esai */}

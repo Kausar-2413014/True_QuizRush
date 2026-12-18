@@ -21,9 +21,9 @@ export const DEFAULT_AVATAR_PRESETS: AvatarPreset[] = [
   { id: 'alien', label: 'Astronot', url: '/avatars/alien.svg' },
 ];
 
-export function resolveAvatarUrl(avatarUrl?: string | null): string | null {
-  if (!avatarUrl) return null;
-  const trimmed = avatarUrl.trim();
+export function resolveMediaUrl(mediaUrl?: string | null): string | null {
+  if (!mediaUrl) return null;
+  const trimmed = mediaUrl.trim();
   if (!trimmed) return null;
   if (
     trimmed.startsWith('http://') ||
@@ -37,4 +37,8 @@ export function resolveAvatarUrl(avatarUrl?: string | null): string | null {
     return `${API_URL}${trimmed}`;
   }
   return trimmed;
+}
+
+export function resolveAvatarUrl(avatarUrl?: string | null): string | null {
+  return resolveMediaUrl(avatarUrl);
 }

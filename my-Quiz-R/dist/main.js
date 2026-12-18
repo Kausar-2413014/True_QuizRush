@@ -40,13 +40,27 @@ const core_1 = require("@nestjs/core");
 const fs = __importStar(require("fs"));
 const path = __importStar(require("path"));
 const app_module_1 = require("./app.module");
+const file_safety_1 = require("./classes/file-safety");
 async function bootstrap() {
     const app = await core_1.NestFactory.create(app_module_1.AppModule);
     const uploadsDir = path.join(process.cwd(), "uploads");
     if (!fs.existsSync(uploadsDir)) {
         fs.mkdirSync(uploadsDir, { recursive: true });
     }
-    app.useStaticAssets(uploadsDir, { prefix: "/uploads/" });
+    const classUploadsPrefix = path.resolve(uploadsDir, "class") + path.sep;
+    app.useStaticAssets(uploadsDir, {
+        prefix: "/uploads/",
+        setHeaders: (res, filePath) => {
+            const resolvedPath = path.resolve(filePath);
+            if (resolvedPath.startsWith(classUploadsPrefix) && (0, file_safety_1.isRiskyFilename)(resolvedPath)) {
+                const downloadName = path.basename(resolvedPath).replace(/["\r\n]/g, "_");
+                res.setHeader("Content-Disposition", `attachment; filename="${downloadName}"`);
+                res.setHeader("X-Content-Type-Options", "nosniff");
+                res.setHeader("Content-Security-Policy", "sandbox");
+                res.setHeader("Content-Type", "application/octet-stream");
+            }
+        },
+    });
     const allowedOrigins = Array.from(new Set([
         "http://localhost:3000",
         "http://127.0.0.1:3000",

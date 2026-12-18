@@ -40,6 +40,7 @@ import { ShopItem } from '@/app/Shop/catalog';
 import RollingCounter from './RollingCounter';
 import LatihanMiniGameArena from './LatihanMiniGameArena';
 import ShopPowerUpBag from './ShopPowerUpBag';
+import QuestionImageViewer from '@/app/components/QuestionImageViewer';
 
 export interface AudiencePollData {
   options?: number[];
@@ -380,9 +381,25 @@ export default function LatihanArenaView({
               )}
             </div>
 
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-white leading-snug max-w-5xl mx-auto">
+            <h2
+              className={`${
+                currentQ.imageUrl
+                  ? 'text-xl sm:text-2xl md:text-3xl'
+                  : 'text-2xl sm:text-3xl md:text-4xl'
+              } font-extrabold text-white leading-snug max-w-5xl mx-auto`}
+            >
               {currentQ.prompt}
             </h2>
+
+            {currentQ.imageUrl && (
+              <div className="mt-4 flex justify-center w-full">
+                <QuestionImageViewer
+                  imageUrl={currentQ.imageUrl}
+                  alt={`Gambar Soal ${currentIdx + 1}`}
+                  compact={Boolean(activeMiniGameId)}
+                />
+              </div>
+            )}
 
             {hintShown[currentQ.id] && (
               <div className="mt-4 inline-block px-4 py-1.5 rounded-xl bg-cyan-500/15 border border-cyan-400/45 text-xs sm:text-sm text-cyan-200 font-semibold">

@@ -22,13 +22,15 @@ import {
   Link2,
   FileText,
   Trash2,
+  AlertTriangle,
 } from 'lucide-react';
 import Background from '@/app/Login/components/Background';
 import DashboardNavbar from '@/app/Dashboard/components/DashboardNavbar';
 import { UserData } from '@/app/Dashboard/components/UserProfileCard';
 import CreateQuizModal from '@/app/Dashboard/components/CreateQuizModal';
 import { ClassItem } from '@/app/types/api';
-import { apiClient } from '@/app/lib/api-client';
+import { apiClient, isModerationError } from '@/app/lib/api-client';
+import { inspectAttachmentSafety } from '@/app/lib/file-safety';
 import { formatSchoolLevel } from '@/app/lib/school-level';
 import {
   AttachmentFile,
@@ -79,7 +81,7 @@ function ClassDetailContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const classId = params?.id as string;
-  const { showError } = usePopup();
+  const { showError, showWarning } = usePopup();
 
   const [user, setUser] = useState<UserData | null>(null);
   const [classItem, setClassItem] = useState<ClassItem | null>(null);
@@ -225,6 +227,24 @@ function ClassDetailContent() {
       handleItemUpdated(data.item);
       setEditingItem(null);
     } catch (err: unknown) {
+      if (isModerationError(err)) {
+        const mod = err.moderation;
+        if (mod.banned) {
+          await showError(
+            err.message,
+            `Akun Diban Otomatis (${mod.banDurationLabel || 'Diblokir'})`,
+            'Ke Halaman Login'
+          );
+          setEditingItem(null);
+          router.push('/Login');
+          return;
+        }
+        await showWarning(
+          err.message,
+          `Peringatan Konten Vulgar (${mod.warningsInStage}/${mod.stageLimit})`
+        );
+        return;
+      }
       console.error('Gagal memperbarui konten:', err);
       const message =
         err instanceof Error ? err.message : 'Gagal menyimpan perubahan konten.';
@@ -819,28 +839,44 @@ function ClassDetailContent() {
                     Lampiran File Terpasang
                   </label>
                   <div className="space-y-1.5">
-                    {editAttachments.map((att, idx) => (
-                      <div
-                        key={`${att.url}-${idx}`}
-                        className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#0b1026] border border-white/10"
-                      >
-                        <span className="inline-flex items-center gap-1.5 text-gray-200 truncate">
-                          <FileText className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-                          <span className="truncate">{att.name}</span>
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setEditAttachments((prev) =>
-                              prev.filter((_, i) => i !== idx)
-                            )
-                          }
-                          className="text-rose-400 hover:text-rose-300 font-bold inline-flex items-center gap-1 shrink-0 cursor-pointer"
+                    {editAttachments.map((att, idx) => {
+                      const safety = inspectAttachmentSafety(att);
+                      return (
+                        <div
+                          key={`${att.url}-${idx}`}
+                          className={`flex items-center justify-between gap-2 px-3 py-2 rounded-xl border ${
+                            safety.isRisky
+                              ? 'bg-amber-950/30 border-amber-400/55'
+                              : 'bg-[#0b1026] border-white/10'
+                          }`}
                         >
-                          <Trash2 className="w-3 h-3" /> Hapus
-                        </button>
-                      </div>
-                    ))}
+                          <span className="inline-flex items-center gap-1.5 text-gray-200 truncate min-w-0">
+                            {safety.isRisky ? (
+                              <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                            ) : (
+                              <FileText className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                            )}
+                            <span className="truncate">{att.name}</span>
+                            {safety.isRisky && (
+                              <span className="px-1.5 py-0.5 rounded bg-amber-500/25 border border-amber-400/50 text-[9px] font-extrabold text-amber-200 uppercase shrink-0">
+                                Peringatan {safety.extension}
+                              </span>
+                            )}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setEditAttachments((prev) =>
+                                prev.filter((_, i) => i !== idx)
+                              )
+                            }
+                            className="text-rose-400 hover:text-rose-300 font-bold inline-flex items-center gap-1 shrink-0 cursor-pointer"
+                          >
+                            <Trash2 className="w-3 h-3" /> Hapus
+                          </button>
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               )}

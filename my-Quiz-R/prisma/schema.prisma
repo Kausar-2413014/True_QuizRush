@@ -49,11 +49,16 @@ model User {
   role         Role
   schoolLevel  SchoolLevel
   avatarUrl    String?     @db.Text
-  coins        Int         @default(0)
-  isBanned     Boolean     @default(false)
-  banReason    String?     @db.Text
-  bannedAt     DateTime?
-  createdAt    DateTime    @default(now())
+  coins               Int         @default(0)
+  isBanned            Boolean     @default(false)
+  banReason           String?     @db.Text
+  bannedAt            DateTime?
+  bannedUntil         DateTime?
+  vulgarWarningCount  Int         @default(0)
+  vulgarStageWarnings Int         @default(0)
+  vulgarBanStage      Int         @default(0)
+  lastVulgarWarningAt DateTime?
+  createdAt           DateTime    @default(now())
   updatedAt    DateTime    @updatedAt
 
   // Relations
@@ -105,6 +110,7 @@ model QuizQuestion {
   quizId              String
   type                String           // 'PG' or 'Esai'
   prompt              String           @db.Text
+  imageUrl            String?          @db.Text
   options             String[]         // Array of 4 options
   correctOptionIndex  Int?
   referenceKeywords   String[]

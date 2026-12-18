@@ -17,6 +17,7 @@ class QuizQuestionDto {
     id;
     type;
     prompt;
+    imageUrl;
     options;
     correctOptionIndex;
     referenceKeywords;
@@ -41,6 +42,11 @@ __decorate([
     (0, class_validator_1.IsNotEmpty)({ message: 'Pertanyaan (prompt) tidak boleh kosong' }),
     __metadata("design:type", String)
 ], QuizQuestionDto.prototype, "prompt", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", Object)
+], QuizQuestionDto.prototype, "imageUrl", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsArray)(),

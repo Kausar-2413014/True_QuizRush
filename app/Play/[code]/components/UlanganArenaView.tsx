@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { CreatedQuizRecord, QuizQuestion } from '@/app/Createquiz/types';
 import { formatSchoolLevel } from '@/app/lib/school-level';
+import QuestionImageViewer from '@/app/components/QuestionImageViewer';
 
 interface UlanganArenaViewProps {
   quiz: CreatedQuizRecord;
@@ -290,8 +291,19 @@ export default function UlanganArenaView({
             </div>
 
             <div className="flex-1 p-6 sm:p-8 lg:p-10 flex flex-col justify-between gap-6">
-              <div className="text-lg sm:text-xl md:text-2xl font-semibold text-white leading-relaxed whitespace-pre-line select-none">
-                {currentQ.prompt}
+              <div className="space-y-4">
+                <div className="text-lg sm:text-xl md:text-2xl font-semibold text-white leading-relaxed whitespace-pre-line select-none">
+                  {currentQ.prompt}
+                </div>
+
+                {currentQ.imageUrl && (
+                  <div className="flex justify-start">
+                    <QuestionImageViewer
+                      imageUrl={currentQ.imageUrl}
+                      alt={`Gambar Soal ${currentIdx + 1}`}
+                    />
+                  </div>
+                )}
               </div>
 
               {currentQ.type === 'PG' ? (

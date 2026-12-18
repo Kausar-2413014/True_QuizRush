@@ -2,6 +2,45 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
 const SESSION_COOKIE_NAME = 'quizrush_session';
 const BOOT_COOKIE_NAME = 'quizrush_boot';
 
+export interface ModerationErrorPayload {
+  blocked: boolean;
+  reasons: string[];
+  flaggedFiles: string[];
+  banned: boolean;
+  banDurationLabel?: '1 Bulan' | '1 Tahun' | 'Permanen';
+  bannedUntil?: string | null;
+  totalWarnings: number;
+  warningsInStage: number;
+  stageLimit: number;
+  banStage: number;
+  message: string;
+}
+
+export class ApiRequestError extends Error {
+  status: number;
+  code?: string;
+  moderation?: ModerationErrorPayload;
+
+  constructor(
+    message: string,
+    status: number,
+    code?: string,
+    moderation?: ModerationErrorPayload,
+  ) {
+    super(message);
+    this.name = 'ApiRequestError';
+    this.status = status;
+    this.code = code;
+    this.moderation = moderation;
+  }
+}
+
+export function isModerationError(error: unknown): error is ApiRequestError & {
+  moderation: ModerationErrorPayload;
+} {
+  return error instanceof ApiRequestError && Boolean(error.moderation);
+}
+
 function readCookie(name: string): string | null {
   if (typeof document === 'undefined') return null;
   const parts = document.cookie.split(';');
@@ -66,20 +105,57 @@ export class ApiClient {
       headers['Authorization'] = `Bearer ${token}`;
     }
 
-    const response = await fetch(`${API_URL}${endpoint}`, {
-      ...options,
-      headers,
-    });
+    const method = (options.method || 'GET').toUpperCase();
+    const maxAttempts = method === 'GET' ? 2 : 1;
+    let response: Response | null = null;
+    let lastNetworkError: unknown = null;
+
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      try {
+        response = await fetch(`${API_URL}${endpoint}`, {
+          ...options,
+          headers,
+        });
+        lastNetworkError = null;
+        break;
+      } catch (err) {
+        lastNetworkError = err;
+        if (attempt < maxAttempts) {
+          await new Promise((resolve) => setTimeout(resolve, 450));
+        }
+      }
+    }
+
+    if (!response) {
+      throw new ApiRequestError(
+        `Tidak dapat terhubung ke server backend (${API_URL}). Pastikan server backend sedang berjalan.`,
+        0,
+        'NETWORK_ERROR',
+      );
+    }
+
+    if (lastNetworkError) {
+      throw new ApiRequestError(
+        `Koneksi ke server backend (${API_URL}) terputus.`,
+        0,
+        'NETWORK_ERROR',
+      );
+    }
 
     if (!response.ok) {
       if (response.status === 401 && endpoint !== '/auth/login') {
         this.clearToken();
       }
       const error = await response.json().catch(() => ({}));
+      const code = typeof error?.code === 'string' ? error.code : undefined;
+      const moderation = error?.moderation as ModerationErrorPayload | undefined;
+      if (code === 'ACCOUNT_AUTO_BANNED' || moderation?.banned) {
+        this.clearToken();
+      }
       const message = Array.isArray(error.message)
         ? error.message.join(', ')
         : error.message || error.error || 'Request failed';
-      throw new Error(message);
+      throw new ApiRequestError(message, response.status, code, moderation);
     }
 
     return response.json();
@@ -106,6 +182,9 @@ export class ApiClient {
   }
 
   async getCurrentUser() {
+    if (!this.getToken()) {
+      return null;
+    }
     return this.request('/auth/me');
   }
 
@@ -215,6 +294,15 @@ export class ApiClient {
     return this.request(`/quizzes/${encodeURIComponent(id)}/import`, {
       method: 'POST',
       body: JSON.stringify({ questions, replace }),
+    });
+  }
+
+  async uploadQuizQuestionImage(file: File) {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.request('/quizzes/question-image/upload', {
+      method: 'POST',
+      body: formData,
     });
   }
 
@@ -398,6 +486,12 @@ export class ApiClient {
   async getProgressHistory(username: string, level = 'ALL') {
     return this.request(
       `/progress/${encodeURIComponent(username)}?level=${encodeURIComponent(level)}`,
+    );
+  }
+
+  async getQuizLatihanLeaderboard(quizIdOrCode: string) {
+    return this.request(
+      `/progress/leaderboard/${encodeURIComponent(quizIdOrCode)}`,
     );
   }
 

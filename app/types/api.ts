@@ -22,6 +22,8 @@ export interface AttachmentFile {
   url: string;
   type: string;
   size?: number;
+  isRisky?: boolean;
+  warningMessage?: string;
 }
 
 export interface ClassComment {
@@ -150,6 +152,58 @@ export interface QuizAttemptRecord {
   teacherUsername?: string;
   teacherName?: string;
   completedAt: string;
+  isDailyChallenge?: boolean;
+}
+
+export interface AvailableQuizProgressItem {
+  id: string;
+  gameCode: string;
+  title: string;
+  subject: string;
+  schoolLevel: SchoolLevel;
+  mode: 'Latihan' | 'Ulangan';
+  authorName: string;
+  authorRole: string;
+  totalQuestions: number;
+  createdAt: string;
+  status: 'completed' | 'pending';
+  attemptsCount: number;
+  bestScore?: number;
+  lastScore?: number;
+  lastCorrectCount?: number;
+  lastTotalQuestions?: number;
+  lastCompletedAt?: string;
+  isGradePublished: boolean;
+  playUrl: string;
+}
+
+export interface QuizLeaderboardEntry {
+  rank: number;
+  username: string;
+  name: string;
+  role: string;
+  schoolLevel: string;
+  avatarUrl?: string | null;
+  earnedPoints: number;
+  score: number;
+  accuracyPercent: number;
+  correctCount: number;
+  totalQuestions: number;
+  durationSeconds?: number;
+  completedAt: string;
+  isCurrentUser: boolean;
+}
+
+export interface QuizLatihanLeaderboard {
+  quizId: string;
+  gameCode: string;
+  quizTitle: string;
+  subject: string;
+  totalParticipants: number;
+  userAttemptCount: number;
+  currentUserRank: number | null;
+  currentUserEntry: QuizLeaderboardEntry | null;
+  entries: QuizLeaderboardEntry[];
 }
 
 export interface AssignedQuizProgressItem {
@@ -176,4 +230,33 @@ export interface AssignedQuizProgressItem {
   submittedAt?: string;
   isGradePublished: boolean;
   playUrl: string;
+}
+
+export interface QuizLeaderboardEntry {
+  rank: number;
+  username: string;
+  name: string;
+  role: string;
+  schoolLevel: string;
+  avatarUrl?: string | null;
+  earnedPoints: number;
+  score: number;
+  accuracyPercent: number;
+  correctCount: number;
+  totalQuestions: number;
+  durationSeconds?: number;
+  completedAt: string;
+  isCurrentUser: boolean;
+}
+
+export interface QuizLatihanLeaderboard {
+  quizId: string;
+  gameCode: string;
+  quizTitle: string;
+  subject: string;
+  totalParticipants: number;
+  userAttemptCount: number;
+  currentUserRank: number | null;
+  currentUserEntry: QuizLeaderboardEntry | null;
+  entries: QuizLeaderboardEntry[];
 }

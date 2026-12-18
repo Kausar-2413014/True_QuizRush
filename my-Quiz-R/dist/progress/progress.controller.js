@@ -25,6 +25,9 @@ let ProgressController = class ProgressController {
     async recordProgress(req, dto) {
         return this.progressService.recordProgress(req.user.username, dto);
     }
+    async getQuizLatihanLeaderboard(quizIdOrCode, req) {
+        return this.progressService.getQuizLatihanLeaderboard(quizIdOrCode, req.user.username);
+    }
     async getProgressHistory(username, req, level) {
         if (req.user.username !== username) {
             throw new common_1.ForbiddenException('Anda hanya dapat mengakses progres akun sendiri.');
@@ -41,6 +44,14 @@ __decorate([
     __metadata("design:paramtypes", [Object, progress_dto_1.RecordProgressDto]),
     __metadata("design:returntype", Promise)
 ], ProgressController.prototype, "recordProgress", null);
+__decorate([
+    (0, common_1.Get)('leaderboard/:quizIdOrCode'),
+    __param(0, (0, common_1.Param)('quizIdOrCode')),
+    __param(1, (0, common_1.Request)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:returntype", Promise)
+], ProgressController.prototype, "getQuizLatihanLeaderboard", null);
 __decorate([
     (0, common_1.Get)(':username'),
     __param(0, (0, common_1.Param)('username')),

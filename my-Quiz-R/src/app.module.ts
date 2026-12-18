@@ -5,6 +5,7 @@ import { AdminModule } from './admin/admin.module';
 import { AuthModule } from './auth/auth.module';
 import { ClassesModule } from './classes/classes.module';
 import { DailyChallengeModule } from './daily-challenge/daily-challenge.module';
+import { ModerationModule } from './moderation/moderation.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { ProgressModule } from './progress/progress.module';
 import { QuizzesModule } from './quizzes/quizzes.module';
@@ -15,6 +16,7 @@ import { UsersService } from './users.service';
 @Module({
   imports: [
     PrismaModule,
+    ModerationModule,
     AuthModule,
     AdminModule,
     QuizzesModule,

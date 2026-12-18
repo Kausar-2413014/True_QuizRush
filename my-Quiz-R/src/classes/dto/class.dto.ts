@@ -76,7 +76,14 @@ export class UpdateClassContentDto {
 
   @IsOptional()
   @IsArray()
-  attachments?: Array<{ name: string; url: string; type: string; size?: number }>;
+  attachments?: Array<{
+    name: string;
+    url: string;
+    type: string;
+    size?: number;
+    isRisky?: boolean;
+    warningMessage?: string;
+  }>;
 }
 
 export class GradeSubmissionDto {

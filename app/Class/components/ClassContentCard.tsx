@@ -18,12 +18,14 @@ import {
   EyeOff,
   Pencil,
   Trash2,
+  AlertTriangle,
 } from 'lucide-react';
 import {
   ClassContentItem,
   ContentType,
   StudentSubmission,
 } from '@/app/types/api';
+import { inspectAttachmentSafety } from '@/app/lib/file-safety';
 
 interface CurrentUserInfo {
   username: string;
@@ -132,6 +134,9 @@ export default function ClassContentCard({
 
   const dueDisplay = formatDueDisplay(item.dueDate, item.dueTime);
   const commentCount = item.classComments?.length || 0;
+  const hasRiskyAttachments = (item.attachments || []).some(
+    (att) => inspectAttachmentSafety(att).isRisky
+  );
 
   const openDetailPage = () => {
     router.push(`/Class/${effectiveClassId}/item/${item.id}`);
@@ -247,6 +252,16 @@ export default function ClassContentCard({
                     </span>
                   )}
                 </>
+              )}
+
+              {hasRiskyAttachments && (
+                <span
+                  title="Lampiran mengandung file berpotensi berbahaya"
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/20 text-amber-200 border border-amber-400/50"
+                >
+                  <AlertTriangle className="w-3 h-3 text-amber-300" />
+                  Peringatan Lampiran
+                </span>
               )}
 
               {commentCount > 0 && (

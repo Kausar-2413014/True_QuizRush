@@ -28,6 +28,7 @@ export interface QuizQuestion {
   id: string;
   type: QuestionType;
   prompt: string;
+  imageUrl?: string | null;
   options: [string, string, string, string];
   correctOptionIndex: number;
   referenceKeywords: string[];

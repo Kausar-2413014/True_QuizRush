@@ -34,6 +34,8 @@ export interface UserData {
 interface ProgressStatsSnapshot {
   totalXp: number;
   completedCount: number;
+  availableQuizzesCompleted: number;
+  availableQuizzesTotal: number;
   overallAccuracy: number;
   streakDays: number;
 }
@@ -50,6 +52,8 @@ interface UserProfileCardProps {
 const DEFAULT_STATS: ProgressStatsSnapshot = {
   totalXp: 0,
   completedCount: 0,
+  availableQuizzesCompleted: 0,
+  availableQuizzesTotal: 0,
   overallAccuracy: 0,
   streakDays: 0,
 };
@@ -77,10 +81,7 @@ export default function UserProfileCard({
       try {
         const [shopResult, progressResult] = await Promise.allSettled([
           apiClient.getShopData(),
-          apiClient.getProgressHistory(
-            user.username,
-            user.schoolLevel || 'SMP',
-          ),
+          apiClient.getProgressHistory(user.username, 'ALL'),
         ]);
         if (!active) return;
 
@@ -99,6 +100,9 @@ export default function UserProfileCard({
           setStats({
             totalXp: Number(summary.totalXp) || 0,
             completedCount: Number(summary.completedCount) || 0,
+            availableQuizzesCompleted:
+              Number(summary.availableQuizzesCompleted) || 0,
+            availableQuizzesTotal: Number(summary.availableQuizzesTotal) || 0,
             overallAccuracy: Number(summary.overallAccuracy) || 0,
             streakDays: Number(summary.streakDays) || 0,
           });
@@ -275,13 +279,18 @@ export default function UserProfileCard({
                 </span>
               </div>
 
-              <div className="rounded-2xl bg-[#0b1026]/80 border border-emerald-500/30 px-2.5 py-2 flex flex-col justify-center">
+              <div
+                title={`${stats.availableQuizzesCompleted} dari ${stats.availableQuizzesTotal} kuis tersedia selesai (${stats.completedCount} total sesi)`}
+                className="rounded-2xl bg-[#0b1026]/80 border border-emerald-500/30 px-2.5 py-2 flex flex-col justify-center"
+              >
                 <div className="flex items-center gap-1 text-[9px] font-bold text-emerald-300">
                   <CheckCircle2 className="w-3 h-3 shrink-0" />
                   <span className="truncate">Selesai</span>
                 </div>
                 <span className="text-sm font-black text-white tabular-nums leading-tight mt-0.5 truncate">
-                  {stats.completedCount} Kuis
+                  {stats.availableQuizzesTotal > 0
+                    ? `${stats.availableQuizzesCompleted}/${stats.availableQuizzesTotal}`
+                    : `${stats.completedCount} Kuis`}
                 </span>
               </div>
             </div>

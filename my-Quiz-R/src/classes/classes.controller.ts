@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -28,9 +27,6 @@ import {
   UpdateClassContentDto,
 } from './dto/class.dto';
 
-const BLOCKED_UPLOAD_EXTENSIONS =
-  /\.(exe|bat|cmd|com|msi|dll|ps1|sh|vbs|vbe|scr|pif|html|htm|php|jsp|asp|aspx)$/i;
-
 const classUploadStorage = diskStorage({
   destination: (_req, _file, cb) => {
     const dir = path.join(process.cwd(), 'uploads', 'class');
@@ -48,27 +44,18 @@ const classUploadStorage = diskStorage({
   },
 });
 
-const classUploadOptions = {
+const teacherClassUploadOptions = {
   storage: classUploadStorage,
   limits: {
     fileSize: 15 * 1024 * 1024, // 15 MB per file
-    files: 10,
+    files: 10, // Maksimal 10 file untuk lampiran guru
   },
-  fileFilter: (
-    _req: unknown,
-    file: Express.Multer.File,
-    cb: (error: Error | null, acceptFile: boolean) => void,
-  ) => {
-    if (BLOCKED_UPLOAD_EXTENSIONS.test(file.originalname || '')) {
-      cb(
-        new BadRequestException(
-          `Tipe file "${path.basename(file.originalname)}" tidak diizinkan demi keamanan.`,
-        ),
-        false,
-      );
-      return;
-    }
-    cb(null, true);
+};
+
+const studentSubmissionUploadOptions = {
+  storage: classUploadStorage,
+  limits: {
+    fileSize: 15 * 1024 * 1024, // 15 MB per file, tanpa batasan jumlah file untuk siswa
   },
 };
 
@@ -107,7 +94,7 @@ export class ClassesController {
   }
 
   @Post(':id/contents')
-  @UseInterceptors(FilesInterceptor('files', 10, classUploadOptions))
+  @UseInterceptors(FilesInterceptor('files', 10, teacherClassUploadOptions))
   async createContent(
     @Param('id') id: string,
     @Body() body: Record<string, any>,
@@ -137,7 +124,9 @@ export class ClassesController {
   }
 
   @Post(':id/contents/:contentId/submit')
-  @UseInterceptors(FilesInterceptor('files', 10, classUploadOptions))
+  @UseInterceptors(
+    FilesInterceptor('files', undefined, studentSubmissionUploadOptions),
+  )
   async submitAssignment(
     @Param('id') id: string,
     @Param('contentId') contentId: string,

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Check,
@@ -125,18 +125,23 @@ function SpinningWheelModalContent({
     [availablePowerUps]
   );
 
+  const initialCardsRef = useRef(twelveCards);
+  const initialAllowedIdsRef = useRef(allowedIdSet);
+
   useEffect(() => {
-    if (twelveCards.length === 0) return;
+    const cards = initialCardsRef.current;
+    const allowedSet = initialAllowedIdsRef.current;
+    if (cards.length === 0) return;
 
     // Cari indeks kartu yang diizinkan (tidak di-ban pengajar)
-    const eligibleIndices = twelveCards
-      .map((item, idx) => (allowedIdSet.has(item.id) ? idx : -1))
+    const eligibleIndices = cards
+      .map((item, idx) => (allowedSet.has(item.id) ? idx : -1))
       .filter((idx) => idx !== -1);
 
     const pool =
       eligibleIndices.length > 0
         ? eligibleIndices
-        : twelveCards.map((_, idx) => idx);
+        : cards.map((_, idx) => idx);
 
     const finalChosenIdx = pool[Math.floor(Math.random() * pool.length)];
 
@@ -169,7 +174,7 @@ function SpinningWheelModalContent({
       } else {
         setHighlightedIndex(finalChosenIdx);
         setIsSelecting(false);
-        setWonPowerUp(twelveCards[finalChosenIdx]);
+        setWonPowerUp(cards[finalChosenIdx]);
       }
     };
 
@@ -180,7 +185,7 @@ function SpinningWheelModalContent({
       clearTimeout(timerId);
       stopSpinningWheelSound();
     };
-  }, [twelveCards, allowedIdSet]);
+  }, []);
 
   if (twelveCards.length === 0) return null;
 

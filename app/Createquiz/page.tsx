@@ -55,6 +55,7 @@ function createEmptyQuestion(
       `q-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
     type,
     prompt: '',
+    imageUrl: null,
     options: ['', '', '', ''],
     correctOptionIndex: 0,
     referenceKeywords: [],
@@ -236,6 +237,7 @@ function CreateQuizBuilderInner() {
       const isSingleEmptyPlaceholder =
         prev.length === 1 &&
         !prev[0].prompt.trim() &&
+        !prev[0].imageUrl &&
         prev[0].options.every((o) => !o.trim()) &&
         prev[0].referenceKeywords.length === 0;
 
@@ -350,6 +352,7 @@ function CreateQuizBuilderInner() {
 
     const normalizedQuestions: QuizQuestion[] = questions.map((q) => ({
       ...q,
+      imageUrl: q.imageUrl?.trim() || null,
       timeLimitSeconds:
         Number(q.timeLimitSeconds) >= 5
           ? Number(q.timeLimitSeconds)

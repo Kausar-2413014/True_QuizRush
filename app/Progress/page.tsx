@@ -1,18 +1,24 @@
 'use client';
 
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   ArrowUpRight,
   Award,
   CheckCircle2,
+  CircleDashed,
+  Clock,
   Coins,
   Flame,
   GraduationCap,
+  Layers,
   Loader2,
   Lock,
+  Play,
   RefreshCw,
+  RotateCcw,
+  Search,
   TrendingDown,
   TrendingUp,
 } from 'lucide-react';
@@ -24,7 +30,11 @@ import DeveloperBadge from '@/app/components/DeveloperBadge';
 import UserAvatar from '@/app/components/UserAvatar';
 import { apiClient } from '@/app/lib/api-client';
 import { formatSchoolLevel } from '@/app/lib/school-level';
-import { QuizAttemptRecord, SchoolLevel } from '@/app/types/api';
+import {
+  AvailableQuizProgressItem,
+  QuizAttemptRecord,
+  SchoolLevel,
+} from '@/app/types/api';
 import {
   ActivityCalendarCard,
   BentoKpiIllustration,
@@ -40,9 +50,14 @@ interface LevelSummary {
   completedCount: number;
   latihanCount: number;
   ulanganCount: number;
+  dailyChallengeCount?: number;
   assignedTotal: number;
   assignedCompleted: number;
   assignedPending: number;
+  availableQuizzesTotal: number;
+  availableQuizzesCompleted: number;
+  availableQuizzesPending: number;
+  completionPercent: number;
   overallAccuracy: number;
   avgScore: number;
   masteryPercent: number;
@@ -51,7 +66,7 @@ interface LevelSummary {
 
 interface ProgressApiResponse {
   profile: UserData & { coins: number };
-  selectedLevel: SchoolLevel;
+  selectedLevel: 'ALL' | SchoolLevel;
   lockedLevel?: SchoolLevel;
   summary: LevelSummary & {
     totalXp: number;
@@ -59,46 +74,48 @@ interface ProgressApiResponse {
     accuracyDelta: number;
     streakDays: number;
   };
+  allSummary?: LevelSummary;
   levelBreakdown: LevelSummary[];
   subjectBreakdown: SubjectBreakdownItem[];
   sessionChart: SessionChartPoint[];
+  availableQuizzes: AvailableQuizProgressItem[];
   recentAttempts: QuizAttemptRecord[];
   activeDates: string[];
 }
+
+type QuizStatusFilter = 'all' | 'completed' | 'pending';
 
 export default function ProgressPage() {
   const router = useRouter();
 
   const [data, setData] = useState<ProgressApiResponse | null>(null);
+  const [statusFilter, setStatusFilter] = useState<QuizStatusFilter>('all');
+  const [quizSearch, setQuizSearch] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(true);
   const [refreshing, setRefreshing] = useState<boolean>(false);
   const [isQuizModalOpen, setIsQuizModalOpen] = useState<boolean>(false);
 
   const usernameRef = useRef<string | null>(null);
-  const schoolLevelRef = useRef<string | null>(null);
 
   const fetchProgress = useCallback(async () => {
     try {
       let targetUsername = usernameRef.current;
-      let targetLevel = schoolLevelRef.current;
-      if (!targetUsername || !targetLevel) {
+      if (!targetUsername) {
         const currentUser = await apiClient.getCurrentUser();
         if (!currentUser?.username) {
           router.push('/Login');
           return;
         }
         targetUsername = String(currentUser.username);
-        targetLevel = String(currentUser.schoolLevel || 'SD');
         usernameRef.current = targetUsername;
-        schoolLevelRef.current = targetLevel;
       }
       const json: ProgressApiResponse = await apiClient.getProgressHistory(
         targetUsername,
-        targetLevel
+        'ALL'
       );
       setData(json);
     } catch (error) {
-      console.error('Error loading progress:', error);
+      console.warn('Gagal memuat progress:', error);
       router.push('/Login');
     } finally {
       setLoading(false);
@@ -106,31 +123,28 @@ export default function ProgressPage() {
     }
   }, [router]);
 
-  // Muat pertama kali (otomatis terkunci pada jenjang akun)
+  // Muat pertama kali (jenjang tetap terkunci sesuai akun, progres sinkron dengan semua kuis tersedia)
   useEffect(() => {
     let active = true;
     const loadInitialProgress = async () => {
       try {
         let targetUsername = usernameRef.current;
-        let targetLevel = schoolLevelRef.current;
-        if (!targetUsername || !targetLevel) {
+        if (!targetUsername) {
           const currentUser = await apiClient.getCurrentUser();
           if (!currentUser?.username) {
             router.push('/Login');
             return;
           }
           targetUsername = String(currentUser.username);
-          targetLevel = String(currentUser.schoolLevel || 'SD');
           usernameRef.current = targetUsername;
-          schoolLevelRef.current = targetLevel;
         }
         const json: ProgressApiResponse = await apiClient.getProgressHistory(
           targetUsername,
-          targetLevel
+          'ALL'
         );
         if (active) setData(json);
       } catch (error) {
-        console.error('Error loading progress:', error);
+        console.warn('Gagal memuat progress awal:', error);
         router.push('/Login');
       } finally {
         if (active) {
@@ -145,7 +159,7 @@ export default function ProgressPage() {
     };
   }, [router]);
 
-  // Auto-sync setiap kali student kembali dari halaman pengerjaan kuis (/Play)
+  // Auto-sync setiap kali pengguna kembali dari halaman pengerjaan kuis (/Play)
   useEffect(() => {
     const handleFocus = () => {
       setRefreshing(true);
@@ -154,6 +168,45 @@ export default function ProgressPage() {
     window.addEventListener('focus', handleFocus);
     return () => window.removeEventListener('focus', handleFocus);
   }, [fetchProgress]);
+
+  const filteredCatalogQuizzes = useMemo(() => {
+    const list = data?.availableQuizzes || [];
+    const q = quizSearch.trim().toLowerCase();
+
+    return list
+      .filter((item) => {
+        if (statusFilter === 'completed' && item.status !== 'completed') {
+          return false;
+        }
+        if (statusFilter === 'pending' && item.status !== 'pending') {
+          return false;
+        }
+        if (!q) return true;
+        const haystack = [
+          item.title,
+          item.subject,
+          item.gameCode,
+          item.authorName,
+          item.mode,
+          formatSchoolLevel(item.schoolLevel),
+        ]
+          .join(' ')
+          .toLowerCase();
+        return haystack.includes(q);
+      })
+      .sort((a, b) => {
+        if (a.status !== b.status) {
+          return a.status === 'completed' ? -1 : 1;
+        }
+        if (a.status === 'completed' && b.status === 'completed') {
+          return (
+            new Date(b.lastCompletedAt || b.createdAt).getTime() -
+            new Date(a.lastCompletedAt || a.createdAt).getTime()
+          );
+        }
+        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+      });
+  }, [data?.availableQuizzes, statusFilter, quizSearch]);
 
   if (loading || !data) {
     return (
@@ -175,11 +228,12 @@ export default function ProgressPage() {
     levelBreakdown,
     subjectBreakdown,
     sessionChart,
+    availableQuizzes = [],
     recentAttempts,
     activeDates,
   } = data;
 
-  const activeLevelHeading = `Jenjang ${formatSchoolLevel(profile.schoolLevel)}`;
+  const activeScopeHeading = `Jenjang ${formatSchoolLevel(profile.schoolLevel)}`;
 
   return (
     <div className="relative min-h-screen w-full bg-[#0b1026] text-white overflow-x-hidden select-none">
@@ -214,11 +268,13 @@ export default function ProgressPage() {
                   {profile.role === 'Admin' && <DeveloperBadge />}
                 </h1>
                 <p className="text-xs md:text-sm text-gray-400 mt-0.5">
-                  Ringkasan belajar harian {profile.role} •{' '}
+                  Ringkasan belajar {profile.role} •{' '}
                   <span className="text-cyan-300 font-semibold">
-                    {activeLevelHeading}
+                    {activeScopeHeading}
                   </span>{' '}
-                  • Rata-rata skor {summary.avgScore}%
+                  • {summary.availableQuizzesCompleted}/
+                  {summary.availableQuizzesTotal} Kuis Selesai • Rata-rata skor{' '}
+                  {summary.avgScore}%
                 </p>
               </div>
             </div>
@@ -237,7 +293,9 @@ export default function ProgressPage() {
                 <RefreshCw
                   className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`}
                 />
-                <span>{refreshing ? 'Menyinkronkan...' : 'Sinkronkan Nilai'}</span>
+                <span>
+                  {refreshing ? 'Menyinkronkan...' : 'Sinkronkan Nilai'}
+                </span>
               </button>
 
               <Link
@@ -261,7 +319,7 @@ export default function ProgressPage() {
             <div className="flex flex-wrap items-center gap-1.5">
               {levelBreakdown.map((lvl) => {
                 const isOwnLevel = profile.schoolLevel === lvl.level;
-                const isLocked = Boolean(lvl.isLocked ?? !isOwnLevel);
+                const isLocked = !isOwnLevel || Boolean(lvl.isLocked);
 
                 if (isLocked) {
                   return (
@@ -284,8 +342,8 @@ export default function ProgressPage() {
                     className="px-3.5 py-1 rounded-xl text-xs font-bold border inline-flex items-center gap-2 bg-purple-600 text-white border-purple-400 shadow-[0_0_12px_rgba(168,85,247,0.4)]"
                   >
                     <span>Jenjang {formatSchoolLevel(lvl.level)}</span>
-                    <span className="px-1.5 py-0.5 rounded bg-cyan-500/25 text-cyan-200 text-[9px] font-extrabold">
-                      Aktif • {lvl.masteryPercent}%
+                    <span className="px-1.5 py-0.5 rounded bg-cyan-500/25 text-cyan-200 text-[9px] font-extrabold tabular-nums">
+                      Aktif • {summary.masteryPercent}%
                     </span>
                   </div>
                 );
@@ -335,7 +393,7 @@ export default function ProgressPage() {
                   <CheckCircle2 className="w-3.5 h-3.5" />
                 </div>
                 <span className="text-xs font-bold text-cyan-200">
-                  Kuis Selesai &amp; Akurasi
+                  Kuis Tersedia Selesai &amp; Akurasi
                 </span>
               </div>
 
@@ -343,18 +401,25 @@ export default function ProgressPage() {
                 <div>
                   <div className="flex items-baseline gap-2">
                     <p className="text-3xl md:text-4xl font-black text-white leading-none tabular-nums">
-                      {summary.completedCount}
+                      {summary.availableQuizzesCompleted}
+                      <span className="text-xl md:text-2xl text-cyan-300/80">
+                        /{summary.availableQuizzesTotal}
+                      </span>
                     </p>
                     <span className="text-sm font-extrabold text-cyan-300">
                       ({summary.overallAccuracy}%)
                     </span>
                   </div>
-                  <div className="mt-2.5 flex items-center gap-1.5 text-[11px] font-bold">
+                  <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
                     <span className="px-2 py-0.5 rounded-full bg-white/10 text-cyan-200 border border-white/15">
-                      {summary.latihanCount} Latihan
+                      {summary.completedCount} Sesi
                     </span>
                     <span className="text-gray-300">
-                      • {summary.ulanganCount} Ulangan
+                      • {summary.latihanCount} Latihan • {summary.ulanganCount}{' '}
+                      Ulangan
+                      {(summary.dailyChallengeCount || 0) > 0
+                        ? ` • ${summary.dailyChallengeCount} Harian`
+                        : ''}
                     </span>
                   </div>
                 </div>
@@ -425,16 +490,209 @@ export default function ProgressPage() {
           <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
             <div className="lg:col-span-5">
               <TargetMasteryCard
-                levelLabel={activeLevelHeading}
+                levelLabel={activeScopeHeading}
                 masteryPercent={summary.masteryPercent}
-                assignedCompleted={summary.assignedCompleted}
-                assignedTotal={summary.assignedTotal}
+                availableCompleted={summary.availableQuizzesCompleted}
+                availableTotal={summary.availableQuizzesTotal}
+                completionPercent={summary.completionPercent}
                 subjectBreakdown={subjectBreakdown}
               />
             </div>
             <div className="lg:col-span-7">
               <ScoreComparisonBarChart sessions={sessionChart} />
             </div>
+          </section>
+
+          {/* ROW 4: DAFTAR PROGRES SEMUA KUIS TERSEDIA */}
+          <section className="bg-[#151c36]/90 backdrop-blur-md border border-cyan-500/25 rounded-3xl p-5 md:p-6 shadow-[0_0_25px_rgba(0,195,255,0.08)] space-y-4">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div>
+                <h2 className="text-base md:text-lg font-extrabold text-white flex items-center gap-2">
+                  <Layers className="w-4 h-4 text-cyan-400" />
+                  <span>Progres Semua Kuis Tersedia</span>
+                </h2>
+                <p className="text-xs text-gray-400 mt-0.5">
+                  Otomatis tersinkronisasi setiap kali kamu menyelesaikan kuis
+                  apa pun —{' '}
+                  <span className="text-emerald-300 font-bold">
+                    {summary.availableQuizzesCompleted} selesai
+                  </span>{' '}
+                  dari{' '}
+                  <span className="text-white font-bold">
+                    {summary.availableQuizzesTotal} kuis tersedia
+                  </span>{' '}
+                  ({summary.completionPercent}%)
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="relative">
+                  <Search className="w-3.5 h-3.5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={quizSearch}
+                    onChange={(e) => setQuizSearch(e.target.value)}
+                    placeholder="Cari kuis, mapel, kode..."
+                    className="pl-8 pr-3 py-1.5 rounded-xl bg-[#0b1026]/85 border border-white/10 focus:border-cyan-400/60 focus:outline-none text-xs text-white placeholder-gray-500 w-48 sm:w-56"
+                  />
+                </div>
+
+                <div className="inline-flex items-center rounded-xl bg-[#0b1026]/85 border border-white/10 p-0.5 text-[11px] font-bold">
+                  <button
+                    type="button"
+                    onClick={() => setStatusFilter('all')}
+                    className={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${
+                      statusFilter === 'all'
+                        ? 'bg-cyan-500 text-[#071324]'
+                        : 'text-gray-300 hover:text-white'
+                    }`}
+                  >
+                    Semua ({availableQuizzes.length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setStatusFilter('completed')}
+                    className={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${
+                      statusFilter === 'completed'
+                        ? 'bg-emerald-500 text-[#062117]'
+                        : 'text-gray-300 hover:text-white'
+                    }`}
+                  >
+                    Selesai ({summary.availableQuizzesCompleted})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setStatusFilter('pending')}
+                    className={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${
+                      statusFilter === 'pending'
+                        ? 'bg-purple-500 text-white'
+                        : 'text-gray-300 hover:text-white'
+                    }`}
+                  >
+                    Belum ({summary.availableQuizzesPending})
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Progress Bar Keseluruhan Kuis Tersedia */}
+            <div className="space-y-1.5">
+              <div className="w-full h-2.5 rounded-full bg-[#0b1026] border border-white/10 overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-linear-to-r from-cyan-400 via-sky-400 to-emerald-400 transition-all duration-700"
+                  style={{ width: `${summary.completionPercent}%` }}
+                />
+              </div>
+            </div>
+
+            {filteredCatalogQuizzes.length === 0 ? (
+              <div className="bg-[#0b1026]/65 border border-dashed border-cyan-500/25 rounded-2xl p-6 text-center">
+                <p className="text-xs text-gray-400">
+                  Tidak ada kuis yang cocok dengan filter saat ini.
+                </p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[420px] overflow-y-auto pr-1">
+                {filteredCatalogQuizzes.map((quiz) => {
+                  const isDone = quiz.status === 'completed';
+
+                  return (
+                    <div
+                      key={quiz.id}
+                      className={`rounded-2xl border p-3.5 flex items-center justify-between gap-3 transition-all ${
+                        isDone
+                          ? 'bg-emerald-950/20 border-emerald-400/35 hover:border-emerald-400/60'
+                          : 'bg-[#0b1026]/80 border-white/10 hover:border-cyan-400/40'
+                      }`}
+                    >
+                      <div className="flex items-start gap-3 min-w-0">
+                        <div
+                          className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border mt-0.5 ${
+                            isDone
+                              ? 'bg-emerald-500/20 border-emerald-400/45 text-emerald-300'
+                              : 'bg-cyan-500/15 border-cyan-400/30 text-cyan-300'
+                          }`}
+                        >
+                          {isDone ? (
+                            <CheckCircle2 className="w-4 h-4" />
+                          ) : (
+                            <CircleDashed className="w-4 h-4" />
+                          )}
+                        </div>
+
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <p className="text-xs sm:text-sm font-extrabold text-white truncate">
+                              {quiz.title}
+                            </p>
+                            <span className="px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-purple-500/20 text-purple-200 border border-purple-400/30 shrink-0">
+                              {formatSchoolLevel(quiz.schoolLevel)}
+                            </span>
+                            <span
+                              className={`px-1.5 py-0.5 rounded-md text-[9px] font-bold border shrink-0 ${
+                                quiz.mode === 'Ulangan'
+                                  ? 'bg-rose-500/20 text-rose-200 border-rose-400/35'
+                                  : 'bg-cyan-500/15 text-cyan-200 border-cyan-400/30'
+                              }`}
+                            >
+                              {quiz.mode}
+                            </span>
+                          </div>
+
+                          <p className="text-[11px] text-gray-400 truncate mt-0.5">
+                            {quiz.subject} • {quiz.totalQuestions} soal •{' '}
+                            {quiz.authorName} •{' '}
+                            <span className="font-mono text-cyan-300/90">
+                              {quiz.gameCode}
+                            </span>
+                          </p>
+
+                          {isDone && (
+                            <div className="flex flex-wrap items-center gap-2 mt-1.5 text-[10px] font-bold">
+                              {quiz.isGradePublished &&
+                              quiz.bestScore !== undefined ? (
+                                <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/40">
+                                  Skor Terbaik: {quiz.bestScore}%
+                                </span>
+                              ) : (
+                                <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/40">
+                                  Selesai • Nilai Menunggu Rilis
+                                </span>
+                              )}
+                              <span className="text-gray-400 inline-flex items-center gap-1">
+                                <Clock className="w-3 h-3" />
+                                {quiz.attemptsCount}x dikerjakan
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      <Link
+                        href={quiz.playUrl}
+                        className={`px-3 py-1.5 rounded-xl text-[11px] font-extrabold inline-flex items-center gap-1.5 shrink-0 transition-all ${
+                          isDone
+                            ? 'bg-white/10 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-400/35'
+                            : 'bg-cyan-500 hover:bg-cyan-400 text-[#071324] shadow-[0_0_12px_rgba(34,211,238,0.3)]'
+                        }`}
+                      >
+                        {isDone ? (
+                          <>
+                            <RotateCcw className="w-3 h-3" />
+                            <span>Ulangi</span>
+                          </>
+                        ) : (
+                          <>
+                            <Play className="w-3 h-3 fill-current" />
+                            <span>Kerjakan</span>
+                          </>
+                        )}
+                      </Link>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </section>
         </main>
       </div>

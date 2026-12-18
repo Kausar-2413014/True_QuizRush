@@ -34,6 +34,7 @@ import CreateQuizModal from '@/app/Dashboard/components/CreateQuizModal';
 import { UserData } from '@/app/Dashboard/components/UserProfileCard';
 import DeveloperBadge from '@/app/components/DeveloperBadge';
 import UserAvatar from '@/app/components/UserAvatar';
+import QuestionImageViewer from '@/app/components/QuestionImageViewer';
 import { usePopup } from '@/app/components/PopupProvider';
 import { apiClient } from '@/app/lib/api-client';
 import { formatSchoolLevel } from '@/app/lib/school-level';
@@ -74,6 +75,11 @@ interface AdminUserRow {
   isBanned: boolean;
   banReason: string | null;
   bannedAt: string | null;
+  bannedUntil?: string | null;
+  vulgarWarningCount?: number;
+  vulgarStageWarnings?: number;
+  vulgarBanStage?: number;
+  lastVulgarWarningAt?: string | null;
   createdAt: string;
   _count: {
     quizzes: number;
@@ -98,6 +104,11 @@ interface InspectedUserResponse {
     isBanned: boolean;
     banReason: string | null;
     bannedAt: string | null;
+    bannedUntil?: string | null;
+    vulgarWarningCount?: number;
+    vulgarStageWarnings?: number;
+    vulgarBanStage?: number;
+    lastVulgarWarningAt?: string | null;
     createdAt: string;
     updatedAt: string;
     achievements: {
@@ -173,6 +184,7 @@ interface AdminQuizQuestion {
   orderIndex: number;
   type: string;
   prompt: string;
+  imageUrl?: string | null;
   options: string[];
   correctOptionIndex: number;
   referenceKeywords: string[];
@@ -898,8 +910,13 @@ export default function AdminDashboardPage() {
                               <div className="space-y-0.5">
                                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/50 text-rose-300 text-[10px] font-black">
                                   <Ban className="w-3 h-3" />
-                                  BANNED
+                                  {u.bannedUntil ? 'BANNED SEMENTARA' : 'BANNED PERMANEN'}
                                 </span>
+                                {u.bannedUntil && (
+                                  <p className="text-[10px] text-amber-300">
+                                    Hingga {formatShortDate(u.bannedUntil)}
+                                  </p>
+                                )}
                                 {u.banReason && (
                                   <p className="text-[10px] text-rose-300/80 max-w-[180px] truncate">
                                     {u.banReason}
@@ -907,10 +924,17 @@ export default function AdminDashboardPage() {
                                 )}
                               </div>
                             ) : (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-[10px] font-bold">
-                                <CheckCircle2 className="w-3 h-3" />
-                                Aktif
-                              </span>
+                              <div className="space-y-0.5">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-[10px] font-bold">
+                                  <CheckCircle2 className="w-3 h-3" />
+                                  Aktif
+                                </span>
+                                {(u.vulgarWarningCount ?? 0) > 0 && (
+                                  <p className="text-[10px] text-amber-300 font-semibold">
+                                    ⚠ {u.vulgarWarningCount}x Peringatan Vulgar
+                                  </p>
+                                )}
+                              </div>
                             )}
                           </td>
 
@@ -1161,6 +1185,14 @@ export default function AdminDashboardPage() {
                                   <p className="text-xs font-bold text-white leading-relaxed">
                                     {q.prompt}
                                   </p>
+
+                                  {q.imageUrl && (
+                                    <QuestionImageViewer
+                                      imageUrl={q.imageUrl}
+                                      alt={`Gambar Soal #${idx + 1}`}
+                                      compact
+                                    />
+                                  )}
 
                                   {q.type === 'PG' ? (
                                     <div className="space-y-1 pt-1">
@@ -1518,10 +1550,32 @@ export default function AdminDashboardPage() {
                 </div>
 
                 {inspectedUser.user.isBanned && (
-                  <div className="rounded-xl bg-rose-500/15 border border-rose-400/40 p-3 text-xs text-rose-200">
-                    <strong>Alasan Ban:</strong>{' '}
-                    {inspectedUser.user.banReason || '-'} (Sejak{' '}
-                    {formatShortDate(inspectedUser.user.bannedAt)})
+                  <div className="rounded-xl bg-rose-500/15 border border-rose-400/40 p-3 text-xs text-rose-200 space-y-1">
+                    <div>
+                      <strong>Alasan Ban:</strong>{' '}
+                      {inspectedUser.user.banReason || '-'} (Sejak{' '}
+                      {formatShortDate(inspectedUser.user.bannedAt)})
+                    </div>
+                    <div>
+                      <strong>Durasi Ban:</strong>{' '}
+                      {inspectedUser.user.bannedUntil
+                        ? `Hingga ${formatShortDate(inspectedUser.user.bannedUntil)}`
+                        : 'Permanen'}
+                    </div>
+                  </div>
+                )}
+
+                {(inspectedUser.user.vulgarWarningCount ?? 0) > 0 && (
+                  <div className="rounded-xl bg-amber-500/15 border border-amber-400/40 p-3 text-xs text-amber-200">
+                    <strong>Riwayat Moderasi Vulgar:</strong>{' '}
+                    {inspectedUser.user.vulgarWarningCount}x total peringatan • Tahap Ban:{' '}
+                    {inspectedUser.user.vulgarBanStage === 0
+                      ? 'Belum pernah auto-ban'
+                      : inspectedUser.user.vulgarBanStage === 1
+                      ? 'Pernah Ban 1 Bulan'
+                      : inspectedUser.user.vulgarBanStage === 2
+                      ? 'Pernah Ban 1 Tahun'
+                      : 'Ban Permanen'}
                   </div>
                 )}
 

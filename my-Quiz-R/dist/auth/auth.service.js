@@ -51,6 +51,7 @@ const crypto = __importStar(require("crypto"));
 const fs = __importStar(require("fs"));
 const path = __importStar(require("path"));
 const prisma_service_1 = require("../prisma/prisma.service");
+const moderation_service_1 = require("../moderation/moderation.service");
 let AuthService = class AuthService {
     prisma;
     jwtService;
@@ -78,9 +79,25 @@ let AuthService = class AuthService {
             throw new common_1.UnauthorizedException('Username atau Password salah!');
         }
         if (user.isBanned) {
-            throw new common_1.ForbiddenException(user.banReason
-                ? `Akun Anda diblokir (Banned): ${user.banReason}`
-                : 'Akun Anda sedang diblokir (Banned) oleh Admin Developer.');
+            if (user.bannedUntil && new Date() >= user.bannedUntil) {
+                await this.prisma.user.update({
+                    where: { username: user.username },
+                    data: {
+                        isBanned: false,
+                        banReason: null,
+                        bannedAt: null,
+                        bannedUntil: null,
+                    },
+                });
+            }
+            else {
+                const durationNote = user.bannedUntil
+                    ? ` hingga ${(0, moderation_service_1.formatBanUntilIndonesian)(user.bannedUntil)}`
+                    : ' secara permanen';
+                throw new common_1.ForbiddenException(user.banReason
+                    ? `Akun Anda diblokir${durationNote}: ${user.banReason}`
+                    : `Akun Anda sedang diblokir${durationNote}.`);
+            }
         }
         if (!isBcryptHash) {
             const hashedPassword = await bcrypt.hash(password, 10);

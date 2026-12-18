@@ -29,6 +29,10 @@ export class QuizQuestionDto {
   prompt!: string;
 
   @IsOptional()
+  @IsString()
+  imageUrl?: string | null;
+
+  @IsOptional()
   @IsArray()
   @IsString({ each: true })
   options?: string[];

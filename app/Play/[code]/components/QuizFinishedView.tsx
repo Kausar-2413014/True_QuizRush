@@ -5,17 +5,26 @@ import {
   AlertTriangle,
   Award,
   CheckCircle2,
+  Clock,
   Coins,
   Crown,
   EyeOff,
   Home,
+  Loader2,
+  Lock,
+  Medal,
+  RefreshCw,
   RotateCcw,
   Sparkles,
   TrendingUp,
   Trophy,
+  Users,
   XCircle,
 } from 'lucide-react';
 import { CreatedQuizRecord } from '@/app/Createquiz/types';
+import { QuizLatihanLeaderboard } from '@/app/types/api';
+import UserAvatar from '@/app/components/UserAvatar';
+import { formatSchoolLevel } from '@/app/lib/school-level';
 import RollingCounter from './RollingCounter';
 
 interface QuizFinishedViewProps {
@@ -36,6 +45,12 @@ interface QuizFinishedViewProps {
   pointBonusCoins?: number;
   pointBonusApplied?: boolean;
   doubleCoinsApplied?: boolean;
+  leaderboard?: QuizLatihanLeaderboard | null;
+  leaderboardLoading?: boolean;
+  refreshingLeaderboard?: boolean;
+  attemptNumber?: number | null;
+  enteredLeaderboard?: boolean;
+  onRefreshLeaderboard?: () => void;
   onPlayAgain: () => void;
   onBack: () => void;
 }
@@ -129,6 +144,12 @@ export default function QuizFinishedView({
   pointBonusCoins = 0,
   pointBonusApplied = false,
   doubleCoinsApplied = false,
+  leaderboard = null,
+  leaderboardLoading = false,
+  refreshingLeaderboard = false,
+  attemptNumber = null,
+  enteredLeaderboard = false,
+  onRefreshLeaderboard,
   onPlayAgain,
   onBack,
 }: QuizFinishedViewProps) {
@@ -500,6 +521,182 @@ export default function QuizFinishedView({
               </div>
             </div>
           </div>
+        </div>
+
+        {/* LEADERBOARD QUIZ LATIHAN (KHUSUS SUBMIT PERTAMA PER AKUN) */}
+        <div className="rounded-2xl bg-[#0b0920]/95 border border-cyan-500/35 p-5 space-y-4 shadow-[0_0_25px_rgba(34,211,238,0.08)]">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/10">
+            <div className="space-y-0.5">
+              <h3 className="text-base sm:text-lg font-black text-white flex items-center gap-2">
+                <Trophy className="w-4 h-4 text-amber-400" />
+                <span>Leaderboard Quiz Latihan</span>
+                {leaderboard && (
+                  <span className="px-2 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/35 text-[11px] font-extrabold text-cyan-200 inline-flex items-center gap-1">
+                    <Users className="w-3 h-3" />
+                    {leaderboard.totalParticipants} Akun
+                  </span>
+                )}
+              </h3>
+              <p className="text-[11px] text-gray-400">
+                Peringkat dihitung otomatis dari{' '}
+                <strong className="text-gray-200">submit pertama</strong> masing-masing akun yang telah menyelesaikan kuis ini.
+              </p>
+            </div>
+
+            {onRefreshLeaderboard && leaderboard && (
+              <button
+                type="button"
+                disabled={refreshingLeaderboard}
+                onClick={onRefreshLeaderboard}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-cyan-500/15 border border-white/15 hover:border-cyan-400/40 text-xs font-bold text-cyan-200 transition-all cursor-pointer disabled:opacity-50"
+              >
+                <RefreshCw
+                  className={`w-3.5 h-3.5 ${
+                    refreshingLeaderboard ? 'animate-spin' : ''
+                  }`}
+                />
+                <span>{refreshingLeaderboard ? 'Menyegarkan...' : 'Segarkan'}</span>
+              </button>
+            )}
+          </div>
+
+          {leaderboardLoading ? (
+            <div className="py-8 flex flex-col items-center justify-center gap-2.5 text-cyan-200">
+              <Loader2 className="w-6 h-6 animate-spin" />
+              <span className="text-xs font-semibold">
+                Memuat Leaderboard antar akun...
+              </span>
+            </div>
+          ) : !leaderboard ? (
+            <div className="py-6 text-center text-xs text-gray-400">
+              Data Leaderboard belum tersedia.
+            </div>
+          ) : (
+            <>
+              {enteredLeaderboard ? (
+                <div className="px-4 py-3 rounded-xl bg-emerald-500/15 border border-emerald-400/40 flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-100">
+                  <span className="inline-flex items-center gap-2 font-bold">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                    <span>
+                      Submit Pertama Tercatat! Skor pertamamu resmi masuk Leaderboard di{' '}
+                      <strong className="text-emerald-300">
+                        Peringkat #{leaderboard.currentUserRank ?? '-'}
+                      </strong>{' '}
+                      dari {leaderboard.totalParticipants} akun.
+                    </span>
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 text-[10px] font-black shrink-0">
+                    SUBMIT #1 RESMI
+                  </span>
+                </div>
+              ) : (
+                <div className="px-4 py-3 rounded-xl bg-amber-500/15 border border-amber-400/45 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-100">
+                  <span className="inline-flex items-center gap-2 font-bold">
+                    <Lock className="w-4 h-4 text-amber-300 shrink-0" />
+                    <span>
+                      Ini adalah <strong className="text-amber-300">percobaan ulang (ke-{attemptNumber || leaderboard.userAttemptCount})</strong>. Hasil pengulangan ini (
+                      {earnedPoints.toLocaleString('id-ID')} Poin • {finalGrade}%) <strong>tidak masuk</strong> dan tidak mengubah Leaderboard — hanya submit pertama yang tercatat.
+                    </span>
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full bg-rose-500/25 border border-rose-400/40 text-rose-200 text-[10px] font-black shrink-0">
+                    TIDAK MASUK LEADERBOARD
+                  </span>
+                </div>
+              )}
+
+              {leaderboard.entries.length === 0 ? (
+                <div className="py-6 text-center text-xs text-gray-400">
+                  Belum ada akun yang tercatat di Leaderboard kuis ini.
+                </div>
+              ) : (
+                <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
+                  {leaderboard.entries.map((entry) => {
+                    const isTop1 = entry.rank === 1;
+                    const isTop2 = entry.rank === 2;
+                    const isTop3 = entry.rank === 3;
+
+                    return (
+                      <div
+                        key={entry.username}
+                        className={`rounded-2xl px-3.5 py-2.5 border flex items-center justify-between gap-3 transition-all ${
+                          entry.isCurrentUser
+                            ? 'bg-cyan-500/15 border-cyan-400/60 shadow-[0_0_16px_rgba(34,211,238,0.18)]'
+                            : isTop1
+                            ? 'bg-amber-500/10 border-amber-400/40'
+                            : 'bg-[#151c36]/80 border-white/10'
+                        }`}
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div
+                            className={`w-8 h-8 rounded-xl border flex items-center justify-center text-xs font-black shrink-0 tabular-nums ${
+                              isTop1
+                                ? 'bg-amber-400/25 border-amber-300 text-amber-200'
+                                : isTop2
+                                ? 'bg-slate-300/20 border-slate-300/60 text-slate-200'
+                                : isTop3
+                                ? 'bg-orange-500/20 border-orange-400/50 text-orange-200'
+                                : 'bg-white/5 border-white/15 text-gray-300'
+                            }`}
+                          >
+                            {isTop1 ? (
+                              <Crown className="w-4 h-4 text-amber-300" />
+                            ) : isTop2 || isTop3 ? (
+                              <Medal className="w-4 h-4" />
+                            ) : (
+                              `#${entry.rank}`
+                            )}
+                          </div>
+
+                          <UserAvatar
+                            avatarUrl={entry.avatarUrl}
+                            name={entry.name}
+                            size="sm"
+                          />
+
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <p className="text-xs sm:text-sm font-extrabold text-white truncate">
+                                {entry.name}
+                              </p>
+                              {entry.isCurrentUser && (
+                                <span className="px-2 py-0.5 rounded-full bg-cyan-400 text-[#071324] text-[9px] font-black shrink-0">
+                                  Kamu • Submit #1
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-[10px] text-gray-400 truncate">
+                              @{entry.username} • {entry.role} •{' '}
+                              {formatSchoolLevel(entry.schoolLevel)}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-3 shrink-0 text-right">
+                          <div>
+                            <p className="text-xs sm:text-sm font-black text-amber-300 tabular-nums">
+                              {entry.earnedPoints.toLocaleString('id-ID')} Poin
+                            </p>
+                            <p className="text-[10px] text-gray-400 tabular-nums inline-flex items-center gap-1.5 justify-end">
+                              <span>
+                                Nilai {entry.score}% ({entry.correctCount}/
+                                {entry.totalQuestions})
+                              </span>
+                              {entry.durationSeconds ? (
+                                <span className="inline-flex items-center gap-0.5 text-cyan-300">
+                                  <Clock className="w-2.5 h-2.5" />
+                                  {entry.durationSeconds}d
+                                </span>
+                              ) : null}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </>
+          )}
         </div>
 
         {/* Tombol Aksi */}

@@ -15,6 +15,7 @@ import * as fs from 'fs';
 import { diskStorage } from 'multer';
 import * as path from 'path';
 import { AuthService } from './auth.service';
+import { ModerationService } from '../moderation/moderation.service';
 import {
   ForgotPasswordDto,
   LoginDto,
@@ -72,7 +73,10 @@ const avatarUploadOptions = {
 
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(
+    private readonly authService: AuthService,
+    private readonly moderationService: ModerationService,
+  ) {}
 
   @Post('login')
   async login(@Body() body: LoginDto) {
@@ -123,6 +127,10 @@ export class AuthController {
     if (!file) {
       throw new BadRequestException('File gambar foto profil wajib dipilih.');
     }
+    await this.moderationService.assertCleanOrPenalize({
+      username: req.user.username,
+      files: [file],
+    });
     return this.authService.updateAvatar(
       req.user.username,
       `/uploads/avatars/${file.filename}`,

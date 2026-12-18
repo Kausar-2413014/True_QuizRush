@@ -71,6 +71,7 @@ export class AdminService implements OnModuleInit {
           updateData.isBanned = false;
           updateData.banReason = null;
           updateData.bannedAt = null;
+          updateData.bannedUntil = null;
         }
         if (!isValidPassword) {
           updateData.password = await bcrypt.hash(adm.password, 10);
@@ -180,6 +181,11 @@ export class AdminService implements OnModuleInit {
         isBanned: true,
         banReason: true,
         bannedAt: true,
+        bannedUntil: true,
+        vulgarWarningCount: true,
+        vulgarStageWarnings: true,
+        vulgarBanStage: true,
+        lastVulgarWarningAt: true,
         createdAt: true,
         _count: {
           select: {
@@ -222,6 +228,11 @@ export class AdminService implements OnModuleInit {
         isBanned: true,
         banReason: true,
         bannedAt: true,
+        bannedUntil: true,
+        vulgarWarningCount: true,
+        vulgarStageWarnings: true,
+        vulgarBanStage: true,
+        lastVulgarWarningAt: true,
         createdAt: true,
         updatedAt: true,
         achievements: {
@@ -359,6 +370,7 @@ export class AdminService implements OnModuleInit {
           ? dto.banReason?.trim() || 'Melanggar ketentuan platform QuizRush.'
           : null,
         bannedAt: dto.isBanned ? new Date() : null,
+        bannedUntil: null,
       },
       select: {
         id: true,
@@ -368,6 +380,9 @@ export class AdminService implements OnModuleInit {
         isBanned: true,
         banReason: true,
         bannedAt: true,
+        bannedUntil: true,
+        vulgarWarningCount: true,
+        vulgarBanStage: true,
       },
     });
 
@@ -555,7 +570,17 @@ export class AdminService implements OnModuleInit {
       // Reset statistik & koin akun Admin ke kondisi awal bersih
       await tx.user.updateMany({
         where: { role: Role.Admin },
-        data: { coins: 0, isBanned: false, banReason: null, bannedAt: null },
+        data: {
+          coins: 0,
+          isBanned: false,
+          banReason: null,
+          bannedAt: null,
+          bannedUntil: null,
+          vulgarWarningCount: 0,
+          vulgarStageWarnings: 0,
+          vulgarBanStage: 0,
+          lastVulgarWarningAt: null,
+        },
       });
       await tx.achievement.updateMany({
         where: { user: { role: Role.Admin } },

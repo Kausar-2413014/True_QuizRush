@@ -8,6 +8,7 @@ import { Prisma, SchoolLevel } from '@prisma/client';
 import * as fs from 'fs';
 import * as path from 'path';
 import { PrismaService } from '../prisma/prisma.service';
+import { ModerationService } from '../moderation/moderation.service';
 import {
   AddClassCommentDto,
   CreateClassDto,
@@ -16,6 +17,7 @@ import {
   SubmitQuizUlanganDto,
   UpdateClassContentDto,
 } from './dto/class.dto';
+import { inspectFileSafety } from './file-safety';
 
 export interface ClassCommentRecord {
   id: string;
@@ -47,6 +49,8 @@ export interface AttachmentFile {
   url: string;
   type: string;
   size?: number;
+  isRisky?: boolean;
+  warningMessage?: string;
 }
 
 const MAX_FILES = 10;
@@ -54,7 +58,10 @@ const UPLOAD_DIR = path.join(process.cwd(), 'uploads', 'class');
 
 @Injectable()
 export class ClassesService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly moderationService: ModerationService,
+  ) {}
 
   private ensureUploadDir() {
     if (!fs.existsSync(UPLOAD_DIR)) {
@@ -82,39 +89,67 @@ export class ClassesService {
     return code;
   }
 
+  private normalizeAttachment(att: AttachmentFile): AttachmentFile {
+    const name = att.name || path.basename(att.url || '') || 'file';
+    const safety = inspectFileSafety(name || att.url || '');
+    return {
+      name,
+      url: att.url || '',
+      type: att.type || 'application/octet-stream',
+      size: att.size,
+      ...(safety.isRisky
+        ? { isRisky: true, warningMessage: safety.warningMessage }
+        : {}),
+    };
+  }
+
   private serializeAttachment(att: AttachmentFile): string {
-    return JSON.stringify(att);
+    return JSON.stringify(this.normalizeAttachment(att));
   }
 
   private deserializeAttachment(raw: string): AttachmentFile {
     if (raw.startsWith('{')) {
       try {
         const parsed = JSON.parse(raw) as AttachmentFile;
-        return {
+        return this.normalizeAttachment({
           name: parsed.name || 'file',
           url: parsed.url || '',
           type: parsed.type || 'application/octet-stream',
           size: parsed.size,
-        };
+        });
       } catch {
         // Fallback to URL string
       }
     }
 
-    return {
+    return this.normalizeAttachment({
       name: path.basename(raw) || 'file',
       url: raw,
       type: 'application/octet-stream',
-    };
+    });
   }
 
   private mapFilesToAttachments(files: Express.Multer.File[]): AttachmentFile[] {
-    return (files || []).map((file) => ({
-      name: file.originalname,
-      url: `/uploads/class/${file.filename}`,
-      type: file.mimetype || 'application/octet-stream',
-      size: file.size,
-    }));
+    return (files || []).map((file) =>
+      this.normalizeAttachment({
+        name: file.originalname,
+        url: `/uploads/class/${file.filename}`,
+        type: file.mimetype || 'application/octet-stream',
+        size: file.size,
+      }),
+    );
+  }
+
+  private collectFileWarnings(attachments: AttachmentFile[]): string[] {
+    return attachments
+      .filter((att) => att.isRisky)
+      .map(
+        (att) =>
+          `${att.name}: ${
+            att.warningMessage ||
+            'File ini termasuk tipe berpotensi berbahaya. Pastikan sumbernya tepercaya.'
+          }`,
+      );
   }
 
   private parseDueDate(dueDate?: string, dueTime?: string): Date | null {
@@ -489,6 +524,7 @@ export class ClassesService {
     const { isTeacher } = await this.assertClassMember(classId, user.username);
 
     if ((files?.length || 0) > MAX_FILES) {
+      this.moderationService.cleanupUploadedFiles(files);
       throw new BadRequestException(`Maksimal ${MAX_FILES} file lampiran.`);
     }
 
@@ -497,6 +533,7 @@ export class ClassesService {
     const type = allowedTypes.includes(rawType) ? rawType : 'Materi';
 
     if (!isTeacher && type !== 'Pengumuman') {
+      this.moderationService.cleanupUploadedFiles(files);
       throw new ForbiddenException(
         'Hanya pengajar kelas yang dapat membuat Materi, Tugas, atau Ulangan.',
       );
@@ -505,11 +542,22 @@ export class ClassesService {
     const rawTitle = String(body.title || '').trim();
     const title = type === 'Pengumuman' ? 'Pengumuman' : rawTitle;
     if (!title) {
+      this.moderationService.cleanupUploadedFiles(files);
       throw new BadRequestException('Judul konten tidak boleh kosong.');
     }
 
     const description = String(body.description || '').trim();
     const linkUrl = String(body.linkUrl || '').trim() || null;
+
+    await this.moderationService.assertCleanOrPenalize({
+      username: user.username,
+      texts: [
+        { label: 'Judul konten', value: rawTitle },
+        { label: 'Deskripsi konten', value: description },
+        { label: 'Tautan lampiran', value: linkUrl },
+      ],
+      files,
+    });
     const dueDate =
       type === 'Tugas' || type === 'Ulangan'
         ? this.parseDueDate(body.dueDate, body.dueTime)
@@ -537,9 +585,11 @@ export class ClassesService {
           'true'
         : false;
 
-    const teacherFiles = this.mapFilesToAttachments(files).map((att) =>
+    const mappedAttachments = this.mapFilesToAttachments(files);
+    const teacherFiles = mappedAttachments.map((att) =>
       this.serializeAttachment(att),
     );
+    const warnings = this.collectFileWarnings(mappedAttachments);
 
     const created = await this.prisma.classContent.create({
       data: {
@@ -562,7 +612,12 @@ export class ClassesService {
     });
 
     return {
-      message: `${type} berhasil diposting!`,
+      message:
+        warnings.length > 0
+          ? `${type} berhasil diposting dengan peringatan keamanan (${warnings.length} file berpotensi berbahaya).`
+          : `${type} berhasil diposting!`,
+      hasSecurityWarning: warnings.length > 0,
+      warnings,
       item: this.formatContent(created, { username: user.username, isTeacher }),
     };
   }
@@ -578,6 +633,19 @@ export class ClassesService {
     if (raw.class.teacherUsername !== user.username) {
       throw new ForbiddenException('Hanya pengajar kelas yang dapat mengubah konten.');
     }
+
+    await this.moderationService.assertCleanOrPenalize({
+      username: user.username,
+      texts: [
+        { label: 'Judul konten', value: dto.title },
+        { label: 'Deskripsi konten', value: dto.description },
+        { label: 'Tautan lampiran', value: dto.linkUrl },
+        ...(dto.attachments || []).map((att) => ({
+          label: 'Nama lampiran',
+          value: att.name,
+        })),
+      ],
+    });
 
     const updateData: Prisma.ClassContentUpdateInput = {};
 
@@ -696,6 +764,7 @@ export class ClassesService {
     this.ensureUploadDir();
     const { isTeacher } = await this.assertClassMember(classId, user.username);
     if (isTeacher) {
+      this.moderationService.cleanupUploadedFiles(files);
       throw new ForbiddenException('Pengajar tidak dapat mengumpulkan tugas di kelas sendiri.');
     }
 
@@ -707,6 +776,7 @@ export class ClassesService {
     );
 
     if (existingSub && existingSub.status === 'accepted') {
+      this.moderationService.cleanupUploadedFiles(files);
       throw new BadRequestException(
         'Tugas ini sudah diterima dan dinilai oleh pengajar.',
       );
@@ -715,12 +785,24 @@ export class ClassesService {
     let isLate = false;
     if (raw.dueDate && new Date() > raw.dueDate) {
       if (!raw.allowLateSubmission) {
+        this.moderationService.cleanupUploadedFiles(files);
         throw new BadRequestException(
           'Tenggat waktu sudah lewat dan pengumpulan terlambat ditutup oleh pengajar.',
         );
       }
       isLate = true;
     }
+
+    await this.moderationService.assertCleanOrPenalize({
+      username: user.username,
+      texts: [
+        {
+          label: 'Catatan pengumpulan',
+          value: typeof body.note === 'string' ? body.note : undefined,
+        },
+      ],
+      files,
+    });
 
     let keptFiles: AttachmentFile[] = [];
     if (typeof body.keepFiles === 'string' && body.keepFiles.trim() !== '') {
@@ -742,16 +824,16 @@ export class ClassesService {
     );
 
     const newlyUploaded = this.mapFilesToAttachments(files);
-    const finalFiles = [...sanitizedKeptFiles, ...newlyUploaded];
+    const normalizedKept = sanitizedKeptFiles.map((f) =>
+      this.normalizeAttachment(f),
+    );
+    const finalFiles = [...normalizedKept, ...newlyUploaded];
+    const warnings = this.collectFileWarnings(finalFiles);
 
     if (finalFiles.length === 0) {
       throw new BadRequestException(
         'Tambahkan minimal 1 file sebelum mengumpulkan.',
       );
-    }
-
-    if (finalFiles.length > MAX_FILES) {
-      throw new BadRequestException(`Maksimal ${MAX_FILES} file pengumpulan.`);
     }
 
     let essayAnswers: Prisma.InputJsonValue | undefined;
@@ -803,10 +885,16 @@ export class ClassesService {
     });
 
     const { formatted } = await this.getFormattedContentById(classId, contentId, viewer);
+    const baseMessage = isLate
+      ? 'Tugas berhasil diserahkan (Terlambat).'
+      : 'Tugas berhasil diserahkan!';
     return {
-      message: isLate
-        ? 'Tugas berhasil diserahkan (Terlambat).'
-        : 'Tugas berhasil diserahkan!',
+      message:
+        warnings.length > 0
+          ? `${baseMessage} Perhatian: ${warnings.length} file ditandai dengan peringatan keamanan.`
+          : baseMessage,
+      hasSecurityWarning: warnings.length > 0,
+      warnings,
       item: formatted,
     };
   }
@@ -1009,6 +1097,10 @@ export class ClassesService {
     const senderName = dbSender?.name || user.name;
 
     const cleanMessage = dto.message.trim();
+    await this.moderationService.assertCleanOrPenalize({
+      username: user.username,
+      texts: [{ label: 'Komentar pribadi', value: cleanMessage }],
+    });
     const newComment: PrivateCommentRecord = {
       id: `pc_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
       studentUsername: dto.studentUsername,
@@ -1098,12 +1190,18 @@ export class ClassesService {
       ? (raw.classComments as unknown as ClassCommentRecord[])
       : [];
 
+    const cleanCommentMessage = dto.message.trim();
+    await this.moderationService.assertCleanOrPenalize({
+      username: user.username,
+      texts: [{ label: 'Komentar kelas', value: cleanCommentMessage }],
+    });
+
     const newComment: ClassCommentRecord = {
       id: `cc_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
       authorUsername: user.username,
       authorName,
       authorRole: user.role,
-      message: dto.message.trim(),
+      message: cleanCommentMessage,
       createdAt: new Date().toISOString(),
     };
 

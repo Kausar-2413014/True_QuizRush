@@ -14,6 +14,7 @@ const admin_module_1 = require("./admin/admin.module");
 const auth_module_1 = require("./auth/auth.module");
 const classes_module_1 = require("./classes/classes.module");
 const daily_challenge_module_1 = require("./daily-challenge/daily-challenge.module");
+const moderation_module_1 = require("./moderation/moderation.module");
 const prisma_module_1 = require("./prisma/prisma.module");
 const progress_module_1 = require("./progress/progress.module");
 const quizzes_module_1 = require("./quizzes/quizzes.module");
@@ -27,6 +28,7 @@ exports.AppModule = AppModule = __decorate([
     (0, common_1.Module)({
         imports: [
             prisma_module_1.PrismaModule,
+            moderation_module_1.ModerationModule,
             auth_module_1.AuthModule,
             admin_module_1.AdminModule,
             quizzes_module_1.QuizzesModule,

@@ -10,6 +10,7 @@ export interface QuizRushSpecialFile {
   questions: Array<{
     type: QuestionType;
     prompt: string;
+    imageUrl?: string | null;
     options?: [string, string, string, string];
     correctOptionIndex?: number;
     referenceKeywords?: string[];
@@ -58,6 +59,7 @@ export function exportQuestionsToQrQuiz(
     questions: questions.map((q) => ({
       type: q.type,
       prompt: q.prompt,
+      ...(q.imageUrl ? { imageUrl: q.imageUrl } : {}),
       options: q.type === 'PG' ? q.options : ['', '', '', ''],
       correctOptionIndex: q.type === 'PG' ? q.correctOptionIndex : 0,
       referenceKeywords: q.type === 'Esai' ? q.referenceKeywords : [],
@@ -143,6 +145,7 @@ export function exportQuestionsToCsv(
     'Contoh Jawaban Esai',
     'Waktu Detik',
     'Mini-Game ID (auto/none/id)',
+    'Gambar URL (Opsional)',
   ];
 
   const optionLetters = ['A', 'B', 'C', 'D'] as const;
@@ -160,6 +163,7 @@ export function exportQuestionsToCsv(
     q.type === 'Esai' ? q.essaySampleAnswer || '' : '',
     String(q.timeLimitSeconds || 30),
     q.miniGameId || 'auto',
+    q.imageUrl || '',
   ]);
 
   const csvLines = [headers, ...rows].map((row) =>
@@ -310,10 +314,16 @@ function normalizeQuestionItem(
       ? raw.miniGameId.trim()
       : 'auto';
 
+  const imageUrl =
+    typeof raw.imageUrl === 'string' && raw.imageUrl.trim()
+      ? raw.imageUrl.trim()
+      : null;
+
   return {
     id: generateQuestionId(idx),
     type,
     prompt,
+    imageUrl,
     options,
     correctOptionIndex,
     referenceKeywords,
@@ -406,11 +416,13 @@ export async function parseImportedQuizFile(
       const sampleAns = (cols[9] || '').trim();
       const timeSec = Math.max(5, Number(cols[10]) || defaultSeconds);
       const miniGameId = (cols[11] || 'auto').trim() || 'auto';
+      const imageUrl = (cols[12] || '').trim() || null;
 
       normalized.push({
         id: generateQuestionId(i),
         type: isEssay ? 'Esai' : 'PG',
         prompt,
+        imageUrl,
         options: [
           cols[2] || '',
           cols[3] || '',

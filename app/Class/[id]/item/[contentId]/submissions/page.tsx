@@ -22,6 +22,8 @@ import {
   Eye,
   EyeOff,
   FileCheck2,
+  AlertTriangle,
+  Download,
 } from 'lucide-react';
 import Background from '@/app/Login/components/Background';
 import DashboardNavbar from '@/app/Dashboard/components/DashboardNavbar';
@@ -29,6 +31,10 @@ import { UserData } from '@/app/Dashboard/components/UserProfileCard';
 import CreateQuizModal from '@/app/Dashboard/components/CreateQuizModal';
 import { ClassItem } from '@/app/types/api';
 import { apiClient } from '@/app/lib/api-client';
+import {
+  inspectAttachmentSafety,
+  isSafePreviewImage,
+} from '@/app/lib/file-safety';
 import { formatSchoolLevel } from '@/app/lib/school-level';
 import {
   AttachmentFile,
@@ -59,10 +65,7 @@ type FilterStatus =
   | 'missing';
 
 function isImageAttachment(file: AttachmentFile): boolean {
-  return (
-    file.type?.startsWith('image/') ||
-    /\.(jpg|jpeg|png|gif|webp|svg)$/i.test(file.url || '')
-  );
+  return isSafePreviewImage(file);
 }
 
 function formatDueDisplay(dueDate?: string, dueTime?: string): string {
@@ -95,7 +98,7 @@ function SubmissionsLoadingFallback() {
 function TaskSubmissionsContent() {
   const params = useParams();
   const router = useRouter();
-  const { showSuccess, showError, showWarning } = usePopup();
+  const { showSuccess, showError, showWarning, showConfirm } = usePopup();
   const classId = String(params?.id || '');
   const contentId = String(params?.contentId || '');
 
@@ -287,6 +290,33 @@ function TaskSubmissionsContent() {
     } finally {
       setTogglingPublish(false);
     }
+  };
+
+  const handleOpenSubmissionFile = async (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    file: AttachmentFile
+  ) => {
+    const safety = inspectAttachmentSafety(file);
+    if (!safety.isRisky) return;
+
+    e.preventDefault();
+    const confirmed = await showConfirm({
+      variant: 'warning',
+      title: 'Peringatan Keamanan File Siswa',
+      message: `File "${file.name}" (${safety.extension || 'berisiko'}) termasuk file yang berpotensi berbahaya. ${safety.warningMessage} Pastikan keamanan file sebelum membukanya. Tetap unduh file ini?`,
+      confirmText: 'Tetap Unduh',
+      cancelText: 'Batal',
+    });
+    if (!confirmed) return;
+
+    const link = document.createElement('a');
+    link.href = file.url;
+    link.download = file.name;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
   };
 
   const handleGradeStudent = async (sub: StudentSubmission) => {
@@ -844,53 +874,111 @@ function TaskSubmissionsContent() {
                           )}
 
                           {/* Lampiran File (Jika ada) */}
-                          {sub.files.length > 0 && (
-                            <div className="space-y-2.5">
-                              <p className="text-xs font-extrabold text-cyan-300 uppercase tracking-wider">
-                                File Lampiran Siswa ({sub.files.length} File)
-                              </p>
-                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                {sub.files.map((file, idx) =>
-                                  isImageAttachment(file) ? (
-                                    <a
-                                      key={`${file.url}-${idx}`}
-                                      href={file.url}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="group relative block overflow-hidden rounded-2xl border border-cyan-500/30 bg-[#0b1026] hover:border-cyan-400 transition-all"
-                                    >
-                                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                                      <img
-                                        src={file.url}
-                                        alt={file.name}
-                                        className="max-h-52 w-full object-contain transition duration-200 group-hover:scale-[1.02]"
-                                      />
-                                      <span className="absolute bottom-2 right-2 inline-flex items-center gap-1.5 rounded-xl bg-black/80 backdrop-blur-sm px-2.5 py-1 text-[11px] font-semibold text-cyan-300 border border-cyan-500/30">
-                                        <ZoomIn className="w-3.5 h-3.5" />
-                                        {file.name}
-                                      </span>
-                                    </a>
-                                  ) : (
-                                    <a
-                                      key={`${file.url}-${idx}`}
-                                      href={file.url}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="flex items-center justify-between gap-2.5 px-4 py-3 rounded-2xl bg-[#0b1026] border border-cyan-500/30 hover:border-cyan-400 hover:bg-cyan-500/10 text-xs text-cyan-200 font-semibold transition-all"
-                                    >
-                                      <div className="flex items-center gap-2 min-w-0">
-                                        <FileText className="w-4 h-4 shrink-0 text-cyan-400" />
-                                        <span className="truncate">
-                                          {file.name}
-                                        </span>
-                                      </div>
-                                      <ExternalLink className="w-3.5 h-3.5 shrink-0 text-cyan-400" />
-                                    </a>
-                                  )
+                          {sub.files.length > 0 && (() => {
+                            const riskyCount = sub.files.filter(
+                              (file) => inspectAttachmentSafety(file).isRisky
+                            ).length;
+
+                            return (
+                              <div className="space-y-2.5">
+                                <p className="text-xs font-extrabold text-cyan-300 uppercase tracking-wider">
+                                  File Lampiran Siswa ({sub.files.length} File)
+                                </p>
+
+                                {riskyCount > 0 && (
+                                  <div className="flex items-start gap-2.5 rounded-2xl border border-amber-400/55 bg-amber-500/12 px-3.5 py-3 text-xs text-amber-200 leading-relaxed">
+                                    <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                                    <div>
+                                      <p className="font-extrabold text-amber-300">
+                                        Peringatan Keamanan: Siswa mengirimkan {riskyCount} file berpotensi berbahaya
+                                      </p>
+                                      <p className="text-[11px] text-amber-100/85 mt-0.5">
+                                        File bertipe eksekusi/skrip/kode web (.exe, .bat, .sh, .sa, .php, .html, dll.) tetap bisa diunduh secara aman, tetapi periksa isinya sebelum dijalankan.
+                                      </p>
+                                    </div>
+                                  </div>
                                 )}
+
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                  {sub.files.map((file, idx) => {
+                                    const safety = inspectAttachmentSafety(file);
+                                    if (isImageAttachment(file)) {
+                                      return (
+                                        <a
+                                          key={`${file.url}-${idx}`}
+                                          href={file.url}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          className="group relative block overflow-hidden rounded-2xl border border-cyan-500/30 bg-[#0b1026] hover:border-cyan-400 transition-all"
+                                        >
+                                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                                          <img
+                                            src={file.url}
+                                            alt={file.name}
+                                            className="max-h-52 w-full object-contain transition duration-200 group-hover:scale-[1.02]"
+                                          />
+                                          <span className="absolute bottom-2 right-2 inline-flex items-center gap-1.5 rounded-xl bg-black/80 backdrop-blur-sm px-2.5 py-1 text-[11px] font-semibold text-cyan-300 border border-cyan-500/30">
+                                            <ZoomIn className="w-3.5 h-3.5" />
+                                            {file.name}
+                                          </span>
+                                        </a>
+                                      );
+                                    }
+
+                                    if (safety.isRisky) {
+                                      return (
+                                        <a
+                                          key={`${file.url}-${idx}`}
+                                          href={file.url}
+                                          download={file.name}
+                                          onClick={(e) =>
+                                            void handleOpenSubmissionFile(e, file)
+                                          }
+                                          className="flex flex-col gap-2 px-4 py-3 rounded-2xl bg-amber-950/35 border border-amber-400/60 hover:border-amber-300 hover:bg-amber-500/15 text-xs text-amber-100 transition-all"
+                                        >
+                                          <div className="flex items-center justify-between gap-2">
+                                            <div className="flex items-center gap-2 min-w-0">
+                                              <AlertTriangle className="w-4 h-4 shrink-0 text-amber-300" />
+                                              <span className="font-bold text-white truncate">
+                                                {file.name}
+                                              </span>
+                                            </div>
+                                            <Download className="w-3.5 h-3.5 shrink-0 text-amber-300" />
+                                          </div>
+                                          <div className="flex flex-wrap items-center gap-1.5">
+                                            <span className="px-1.5 py-0.5 rounded bg-amber-500/25 border border-amber-400/50 text-[9px] font-extrabold text-amber-200 uppercase">
+                                              Peringatan {safety.extension}
+                                            </span>
+                                            <span className="text-[10px] text-amber-200/85">
+                                              {safety.categoryLabel}
+                                            </span>
+                                          </div>
+                                        </a>
+                                      );
+                                    }
+
+                                    return (
+                                      <a
+                                        key={`${file.url}-${idx}`}
+                                        href={file.url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="flex items-center justify-between gap-2.5 px-4 py-3 rounded-2xl bg-[#0b1026] border border-cyan-500/30 hover:border-cyan-400 hover:bg-cyan-500/10 text-xs text-cyan-200 font-semibold transition-all"
+                                      >
+                                        <div className="flex items-center gap-2 min-w-0">
+                                          <FileText className="w-4 h-4 shrink-0 text-cyan-400" />
+                                          <span className="truncate">
+                                            {file.name}
+                                          </span>
+                                        </div>
+                                        <ExternalLink className="w-3.5 h-3.5 shrink-0 text-cyan-400" />
+                                      </a>
+                                    );
+                                  })}
+                                </div>
                               </div>
-                            </div>
-                          )}
+                            );
+                          })()}
 
                           {/* Form Penilaian / Penyesuaian Nilai */}
                           {sub.status === 'accepted' ? (

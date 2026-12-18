@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef, FormEvent, ChangeEvent } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   X,
   BookOpen,
@@ -17,16 +18,26 @@ import {
   ShieldAlert,
   Sparkles,
   Eye,
+  AlertTriangle,
+  Ban,
 } from 'lucide-react';
 import { ContentType, ClassContentItem } from '@/app/types/api';
 import { usePopup } from '@/app/components/PopupProvider';
-import { apiClient } from '@/app/lib/api-client';
+import { apiClient, isModerationError } from '@/app/lib/api-client';
+import {
+  detectSuspiciousVulgarName,
+  formatRiskyFilesList,
+  inspectFileSafety,
+  type FileSafetyInfo,
+} from '@/app/lib/file-safety';
 
 const MAX_TEACHER_FILES = 10;
 
 interface SelectedFileItem {
   file: File;
   previewUrl: string | null;
+  safety: FileSafetyInfo;
+  vulgarMatch: string | null;
 }
 
 interface UlanganQuizOption {
@@ -61,7 +72,8 @@ export default function CreateClassContentModal({
   onClose,
   onCreated,
 }: CreateClassContentModalProps) {
-  const { showWarning, showError } = usePopup();
+  const router = useRouter();
+  const { showWarning, showError, showConfirm } = usePopup();
   const [typeOverride, setTypeOverride] = useState<ContentType | null>(null);
   const type: ContentType = isTeacher ? (typeOverride ?? initialType) : 'Pengumuman';
   const [title, setTitle] = useState<string>('');
@@ -172,15 +184,40 @@ export default function CreateClassContentModal({
       );
     }
 
-    const acceptedFiles = filesArray.slice(0, remainingSlots).map((file) => ({
-      file,
-      previewUrl: file.type.startsWith('image/')
-        ? URL.createObjectURL(file)
-        : null,
-    }));
+    const acceptedFiles = filesArray.slice(0, remainingSlots).map((file) => {
+      const safety = inspectFileSafety(file.name);
+      const vulgarMatch = detectSuspiciousVulgarName(file.name);
+      return {
+        file,
+        safety,
+        vulgarMatch,
+        previewUrl:
+          !safety.isRisky && !vulgarMatch && file.type.startsWith('image/')
+            ? URL.createObjectURL(file)
+            : null,
+      };
+    });
 
+    const newlyVulgarFiles = acceptedFiles.filter((item) => Boolean(item.vulgarMatch));
+    const newlyRiskyFiles = acceptedFiles.filter(
+      (item) => item.safety.isRisky && !item.vulgarMatch
+    );
     setSelectedFiles((prev) => [...prev, ...acceptedFiles]);
     e.target.value = '';
+
+    if (newlyVulgarFiles.length > 0) {
+      const vulgarNames = newlyVulgarFiles.map((item) => item.file.name);
+      void showWarning(
+        `Judul file mencurigakan/vulgar terdeteksi: ${formatRiskyFilesList(vulgarNames)}. File vulgar dilarang dikirim — jika tetap dikirim akan diblokir dan memicu peringatan (lebih dari 3x = ban otomatis 1 bulan, 3x lagi = 1 tahun, berikutnya = ban permanen).`,
+        'Konten Vulgar Dilarang'
+      );
+    } else if (newlyRiskyFiles.length > 0) {
+      const riskyNames = newlyRiskyFiles.map((item) => item.file.name);
+      void showWarning(
+        `File berikut terdeteksi berpotensi berbahaya: ${formatRiskyFilesList(riskyNames)}. File ini tetap dapat diposting sebagai lampiran kelas, namun akan diberi tanda peringatan keamanan untuk semua anggota kelas.`,
+        'Peringatan File Berbahaya'
+      );
+    }
   };
 
   const handleRemoveFile = (indexToRemove: number) => {
@@ -212,13 +249,32 @@ export default function CreateClassContentModal({
     }
   };
 
+  const vulgarSelectedFiles = selectedFiles.filter((item) =>
+    Boolean(item.vulgarMatch)
+  );
+  const riskySelectedFiles = selectedFiles.filter(
+    (item) => item.safety.isRisky && !item.vulgarMatch
+  );
+
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const finalType: ContentType = isTeacher ? type : 'Pengumuman';
+
+    if (riskySelectedFiles.length > 0) {
+      const riskyNames = riskySelectedFiles.map((item) => item.file.name);
+      const confirmed = await showConfirm({
+        variant: 'warning',
+        title: 'Tetap Posting File Berpotensi Berbahaya?',
+        message: `Lampiran Anda memuat ${riskySelectedFiles.length} file berisiko (${formatRiskyFilesList(riskyNames)}). File seperti .exe, .bat, .sh, .sa, .php, atau .html tetap bisa diposting, tetapi akan ditandai peringatan keamanan. Lanjutkan posting ${finalType}?`,
+        confirmText: 'Tetap Posting',
+        cancelText: 'Periksa Lagi',
+      });
+      if (!confirmed) return;
+    }
+
     setSubmitting(true);
 
     try {
-      const finalType: ContentType = isTeacher ? type : 'Pengumuman';
-
       const formData = new FormData();
       formData.append('type', finalType);
       formData.append('title', title);
@@ -270,7 +326,44 @@ export default function CreateClassContentModal({
       clearAllFiles();
       onCreated(data.item);
       onClose();
+
+      if (data?.hasSecurityWarning) {
+        void showWarning(
+          data.message ||
+            `${finalType} berhasil diposting dengan peringatan keamanan pada lampiran berisiko.`,
+          'Diposting dengan Peringatan'
+        );
+      }
     } catch (error: unknown) {
+      if (isModerationError(error)) {
+        const mod = error.moderation;
+        if (mod.flaggedFiles && mod.flaggedFiles.length > 0) {
+          const flaggedSet = new Set(mod.flaggedFiles);
+          setSelectedFiles((prev) => {
+            prev.forEach((item) => {
+              if (flaggedSet.has(item.file.name) && item.previewUrl) {
+                URL.revokeObjectURL(item.previewUrl);
+              }
+            });
+            return prev.filter((item) => !flaggedSet.has(item.file.name));
+          });
+        }
+        if (mod.banned) {
+          await showError(
+            error.message,
+            `Akun Diban Otomatis (${mod.banDurationLabel || 'Diblokir'})`,
+            'Ke Halaman Login'
+          );
+          onClose();
+          router.push('/Login');
+          return;
+        }
+        await showWarning(
+          error.message,
+          `Peringatan Konten Vulgar (${mod.warningsInStage}/${mod.stageLimit})`
+        );
+        return;
+      }
       console.error('Error creating class content:', error);
       const message =
         error instanceof Error ? error.message : 'Gagal menyimpan konten';
@@ -533,46 +626,109 @@ export default function CreateClassContentModal({
               </label>
             )}
 
+            {vulgarSelectedFiles.length > 0 && (
+              <div className="mt-2.5 flex items-start gap-2.5 rounded-xl border border-rose-500/65 bg-rose-500/15 p-3 text-[11px] text-rose-200 leading-relaxed">
+                <Ban className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-extrabold text-rose-300">
+                    Konten Vulgar Dilarang: {vulgarSelectedFiles.length} file terindikasi judul mencurigakan/vulgar
+                  </p>
+                  <p className="text-rose-100/85 mt-0.5">
+                    Hapus file tersebut sebelum memposting. Mengirim foto vulgar/telanjang, berbikini, minim pakaian, bertelanjang dada, atau file berjudul mencurigakan akan ditolak dan dikenai peringatan hingga auto-ban (&gt;3x = 1 bulan, 3x lagi = 1 tahun, berikutnya = permanen).
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {riskySelectedFiles.length > 0 && (
+              <div className="mt-2.5 flex items-start gap-2.5 rounded-xl border border-amber-400/55 bg-amber-500/12 p-3 text-[11px] text-amber-200 leading-relaxed">
+                <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-extrabold text-amber-300">
+                    Peringatan Keamanan: {riskySelectedFiles.length} file berpotensi berbahaya terdeteksi
+                  </p>
+                  <p className="text-amber-100/85 mt-0.5">
+                    File tipe eksekusi/skrip/kode web (.exe, .bat, .sh, .sa, .php, .html, dll.) tetap bisa diposting, tetapi akan ditandai peringatan keamanan dan diunduh secara aman.
+                  </p>
+                </div>
+              </div>
+            )}
+
             {selectedFiles.length > 0 && (
               <div className="mt-2.5 space-y-2 max-h-48 overflow-y-auto pr-1">
-                {selectedFiles.map((item, idx) => (
-                  <div
-                    key={`${item.file.name}-${idx}`}
-                    className="flex items-center justify-between gap-2.5 rounded-xl border border-cyan-500/25 bg-[#0b1026] p-2.5"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      {item.previewUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={item.previewUrl}
-                          alt={item.file.name}
-                          className="w-10 h-10 rounded-lg object-cover border border-white/10 shrink-0"
-                        />
-                      ) : (
-                        <div className="w-10 h-10 rounded-lg bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center shrink-0">
-                          <FileText className="w-5 h-5 text-cyan-300" />
-                        </div>
-                      )}
-
-                      <div className="min-w-0">
-                        <p className="text-xs font-semibold text-white truncate">
-                          {item.file.name}
-                        </p>
-                        <p className="text-[10px] text-gray-400">
-                          {(item.file.size / 1024).toFixed(1)} KB
-                        </p>
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveFile(idx)}
-                      className="p-1.5 rounded-lg text-red-400 hover:bg-red-500/15 hover:text-red-300 shrink-0"
+                {selectedFiles.map((item, idx) => {
+                  const isVulgar = Boolean(item.vulgarMatch);
+                  const isRisky = item.safety.isRisky && !isVulgar;
+                  return (
+                    <div
+                      key={`${item.file.name}-${idx}`}
+                      className={`flex items-center justify-between gap-2.5 rounded-xl border p-2.5 ${
+                        isVulgar
+                          ? 'border-rose-500/70 bg-rose-950/35'
+                          : isRisky
+                          ? 'border-amber-400/60 bg-amber-950/30'
+                          : 'border-cyan-500/25 bg-[#0b1026]'
+                      }`}
                     >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
-                ))}
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        {item.previewUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={item.previewUrl}
+                            alt={item.file.name}
+                            className="w-10 h-10 rounded-lg object-cover border border-white/10 shrink-0"
+                          />
+                        ) : isVulgar ? (
+                          <div className="w-10 h-10 rounded-lg bg-rose-500/25 border border-rose-400/55 flex items-center justify-center shrink-0">
+                            <Ban className="w-5 h-5 text-rose-300" />
+                          </div>
+                        ) : isRisky ? (
+                          <div className="w-10 h-10 rounded-lg bg-amber-500/20 border border-amber-400/45 flex items-center justify-center shrink-0">
+                            <AlertTriangle className="w-5 h-5 text-amber-300" />
+                          </div>
+                        ) : (
+                          <div className="w-10 h-10 rounded-lg bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center shrink-0">
+                            <FileText className="w-5 h-5 text-cyan-300" />
+                          </div>
+                        )}
+
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <p className="text-xs font-semibold text-white truncate">
+                              {item.file.name}
+                            </p>
+                            {isVulgar && (
+                              <span className="px-1.5 py-0.5 rounded-md bg-rose-500/30 border border-rose-400/60 text-[9px] font-extrabold text-rose-200 uppercase shrink-0">
+                                Dilarang (Vulgar)
+                              </span>
+                            )}
+                            {isRisky && (
+                              <span className="px-1.5 py-0.5 rounded-md bg-amber-500/25 border border-amber-400/50 text-[9px] font-extrabold text-amber-200 uppercase shrink-0">
+                                Peringatan {item.safety.extension}
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-[10px] text-gray-400">
+                            {(item.file.size / 1024).toFixed(1)} KB
+                            {isVulgar
+                              ? ' • Judul mencurigakan/vulgar (akan ditolak)'
+                              : isRisky
+                              ? ` • ${item.safety.categoryLabel}`
+                              : ''}
+                          </p>
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveFile(idx)}
+                        className="p-1.5 rounded-lg text-red-400 hover:bg-red-500/15 hover:text-red-300 shrink-0"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>
