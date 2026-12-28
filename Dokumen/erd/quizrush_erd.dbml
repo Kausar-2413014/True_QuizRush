@@ -1,0 +1,221 @@
+// QuizRush ERD (DBML) — Siap diimpor ke https://dbdiagram.io
+// Versi 2.1.0 · Sumber: my-app/my-Quiz-R/prisma/schema.prisma
+
+Enum Role {
+  Teacher
+  Student
+  Admin
+}
+
+Enum SchoolLevel {
+  SD
+  SMP
+  SMA
+  PERGURUAN_TINGGI
+  PUBLIC
+}
+
+Enum QuizMode {
+  Latihan
+  Ulangan
+}
+
+Enum KeywordMatchMode {
+  any
+  all
+  proportional
+}
+
+Table users {
+  id varchar [pk]
+  username varchar [unique, not null]
+  password varchar [not null]
+  name varchar [not null]
+  email varchar [unique]
+  role Role [not null]
+  schoolLevel SchoolLevel [not null]
+  avatarUrl varchar
+  coins int [default: 0]
+  isBanned boolean [default: false]
+  banReason varchar
+  bannedAt datetime
+  bannedUntil datetime
+  vulgarWarningCount int [default: 0]
+  vulgarStageWarnings int [default: 0]
+  vulgarBanStage int [default: 0]
+  lastVulgarWarningAt datetime
+  createdAt datetime
+  updatedAt datetime
+}
+
+Table quizzes {
+  id varchar [pk]
+  gameCode varchar [unique, not null]
+  title varchar [not null]
+  subject varchar [not null]
+  schoolLevel SchoolLevel [not null]
+  mode QuizMode [not null]
+  authorUsername varchar [not null, ref: > users.username]
+  authorName varchar [not null]
+  authorRole Role [not null]
+  latihanSettings json
+  ulanganSettings json
+  createdAt datetime
+  updatedAt datetime
+}
+
+Table quiz_questions {
+  id varchar [pk]
+  quizId varchar [not null, ref: > quizzes.id]
+  type varchar [not null]
+  prompt text [not null]
+  imageUrl varchar
+  options json
+  correctOptionIndex int
+  referenceKeywords json
+  keywordMatchMode KeywordMatchMode [default: 'any']
+  essaySampleAnswer text
+  timeLimitSeconds int [not null]
+  basePoints int
+  miniGameId varchar
+  orderIndex int [not null]
+}
+
+Table classes {
+  id varchar [pk]
+  code varchar [unique, not null]
+  name varchar [not null]
+  subject varchar [not null]
+  schoolLevel SchoolLevel [not null]
+  teacherUsername varchar [not null, ref: > users.username]
+  teacherName varchar [not null]
+  bannerTheme varchar [not null]
+  createdAt datetime
+  updatedAt datetime
+}
+
+Table class_students {
+  id varchar [pk]
+  classId varchar [not null, ref: > classes.id]
+  studentUsername varchar [not null, ref: > users.username]
+  joinedAt datetime
+
+  indexes {
+    (classId, studentUsername) [unique]
+  }
+}
+
+Table class_contents {
+  id varchar [pk]
+  classId varchar [not null, ref: > classes.id]
+  type varchar [not null]
+  title varchar [not null]
+  description text [not null]
+  linkUrl varchar
+  teacherFiles json
+  dueDate datetime
+  allowLateSubmission boolean [default: false]
+  linkedQuizCode varchar [ref: > quizzes.gameCode]
+  publishGradeImmediately boolean [default: false]
+  classComments json
+  createdAt datetime
+  updatedAt datetime
+}
+
+Table class_submissions {
+  id varchar [pk]
+  contentId varchar [not null, ref: > class_contents.id]
+  studentUsername varchar [not null, ref: > users.username]
+  studentName varchar [not null]
+  files json
+  note text
+  submittedAt datetime
+  status varchar [default: 'submitted']
+  essayAnswers json
+  grade int
+  gradeComment text
+  privateComment text
+  privateComments json
+  quizCode varchar
+  quizTitle varchar
+  correctCount int
+  totalQuestions int
+
+  indexes {
+    (contentId, studentUsername) [unique]
+  }
+}
+
+Table achievements {
+  id varchar [pk]
+  username varchar [unique, not null, ref: - users.username]
+  extraXp int [default: 0]
+  claimedChallengeIds json
+  redeemedItems json
+  dailyClaims int [default: 0]
+  lastDailyClaimDate varchar
+  readMaterialIds json
+  joinedGameCodes json
+  activeDates json
+  quizzesCreated int [default: 0]
+  gamesJoined int [default: 0]
+  shopInventory json
+}
+
+Table shop_transactions {
+  id varchar [pk]
+  username varchar [not null, ref: > users.username]
+  itemId varchar [not null]
+  itemName varchar [not null]
+  quantity int [not null]
+  totalCost int [not null]
+  transactionType varchar [not null]
+  createdAt datetime
+}
+
+Table progress_records {
+  id varchar [pk]
+  username varchar [not null, ref: > users.username]
+  quizId varchar [not null, ref: > quizzes.id]
+  gameCode varchar [not null]
+  quizTitle varchar [not null]
+  subject varchar [not null]
+  quizSchoolLevel SchoolLevel [not null]
+  mode QuizMode [not null]
+  correctCount int [not null]
+  totalQuestions int [not null]
+  score int [not null]
+  earnedPoints int [not null]
+  durationSeconds int
+  classId varchar
+  contentId varchar
+  createdAt datetime
+}
+
+Table password_reset_tokens {
+  id varchar [pk]
+  username varchar [not null]
+  token varchar [unique, not null]
+  expiresAt datetime [not null]
+  createdAt datetime
+}
+
+Table daily_challenge_attempts {
+  id varchar [pk]
+  username varchar [not null, ref: > users.username]
+  dateKey varchar [not null]
+  schoolLevel SchoolLevel [not null]
+  correctCount int [not null]
+  wrongCount int [not null]
+  totalQuestions int [not null]
+  rewardCoins int [not null]
+  questionIds json
+  review json
+  completedAt datetime
+
+  indexes {
+    (username, dateKey) [unique]
+  }
+}
+
+Ref: shop_transactions.username > achievements.username

@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+  xmlns:modeler="http://camunda.org/schema/modeler/1.0"
+  id="Definitions_ArenaUlangan"
+  targetNamespace="http://quizrush.local/bpmn/ArenaUlangan"
+  exporter="QuizRush Living PRD Generator"
+  exporterVersion="2.1.0"
+  modeler:executionPlatform="Camunda Platform"
+  modeler:executionPlatformVersion="7.22.0">
+  <bpmn:collaboration id="Collaboration_ArenaUlangan">
+    <bpmn:participant id="Participant_ArenaUlangan" name="QuizRush — 2.4 Arena Quiz Ulangan, Fullscreen Anti-Cheat &amp; Penyembunyian Bot Rushi" processRef="Process_ArenaUlangan" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_ArenaUlangan" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_ArenaUlangan">
+      <bpmn:lane id="Lane_ExamStudent" name="Siswa (Peserta Ujian)">
+        <bpmn:flowNodeRef>Start_Ul</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_DoExam</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Ul</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Proctor" name="Proctor CBT &amp; Kontrol Bot Rushi">
+        <bpmn:flowNodeRef>Gw_Once</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Locked</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_HideOwl</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gw_Cheat</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gw_Limit</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Disq</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ShowOwl</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_ExamBE" name="Backend NestJS (Classes &amp; Progress)">
+        <bpmn:flowNodeRef>Task_SubmitExam</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_Ul" name="Buka Quiz Ulangan">
+      <bpmn:outgoing>U1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:exclusiveGateway id="Gw_Once" name="Sudah Submit 1x?">
+      <bpmn:incoming>U1</bpmn:incoming>
+      <bpmn:outgoing>U2</bpmn:outgoing>
+      <bpmn:outgoing>U3</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="End_Locked" name="Akses Terkunci">
+      <bpmn:incoming>U2</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="Task_HideOwl" name="Masuk Fullscreen &amp; Sembunyikan Bot Rushi">
+      <bpmn:incoming>U3</bpmn:incoming>
+      <bpmn:outgoing>U4</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="Task_DoExam" name="Kerjakan Soal CBT &amp; Tandai Ragu-ragu">
+      <bpmn:incoming>U4</bpmn:incoming>
+      <bpmn:incoming>U7</bpmn:incoming>
+      <bpmn:outgoing>U5</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gw_Cheat" name="Pelanggaran FS/Tab?">
+      <bpmn:incoming>U5</bpmn:incoming>
+      <bpmn:outgoing>U6</bpmn:outgoing>
+      <bpmn:outgoing>U10</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="Gw_Limit" name="&gt;=3x atau &gt;5s?">
+      <bpmn:incoming>U6</bpmn:incoming>
+      <bpmn:outgoing>U7</bpmn:outgoing>
+      <bpmn:outgoing>U8</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_Disq" name="Diskualifikasi Nilai = 0">
+      <bpmn:incoming>U8</bpmn:incoming>
+      <bpmn:outgoing>U9</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_SubmitExam" name="POST submit-quiz &amp; POST /progress">
+      <bpmn:incoming>U9</bpmn:incoming>
+      <bpmn:incoming>U10</bpmn:incoming>
+      <bpmn:outgoing>U11</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_ShowOwl" name="Keluar FS &amp; Munculkan Kembali Bot Rushi">
+      <bpmn:incoming>U11</bpmn:incoming>
+      <bpmn:outgoing>U12</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="End_Ul" name="Ujian Tercatat">
+      <bpmn:incoming>U12</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="U1" sourceRef="Start_Ul" targetRef="Gw_Once" />
+    <bpmn:sequenceFlow id="U2" name="Ya" sourceRef="Gw_Once" targetRef="End_Locked" />
+    <bpmn:sequenceFlow id="U3" name="Belum" sourceRef="Gw_Once" targetRef="Task_HideOwl" />
+    <bpmn:sequenceFlow id="U4" sourceRef="Task_HideOwl" targetRef="Task_DoExam" />
+    <bpmn:sequenceFlow id="U5" sourceRef="Task_DoExam" targetRef="Gw_Cheat" />
+    <bpmn:sequenceFlow id="U6" name="Ya" sourceRef="Gw_Cheat" targetRef="Gw_Limit" />
+    <bpmn:sequenceFlow id="U7" name="Peringatan 5s" sourceRef="Gw_Limit" targetRef="Task_DoExam" />
+    <bpmn:sequenceFlow id="U8" name="Ya" sourceRef="Gw_Limit" targetRef="Task_Disq" />
+    <bpmn:sequenceFlow id="U9" sourceRef="Task_Disq" targetRef="Task_SubmitExam" />
+    <bpmn:sequenceFlow id="U10" name="Aman / Kumpul" sourceRef="Gw_Cheat" targetRef="Task_SubmitExam" />
+    <bpmn:sequenceFlow id="U11" sourceRef="Task_SubmitExam" targetRef="Task_ShowOwl" />
+    <bpmn:sequenceFlow id="U12" sourceRef="Task_ShowOwl" targetRef="End_Ul" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_ArenaUlangan">
+    <bpmndi:BPMNPlane id="BPMNPlane_ArenaUlangan" bpmnElement="Collaboration_ArenaUlangan">
+      <bpmndi:BPMNShape id="Participant_ArenaUlangan_di" bpmnElement="Participant_ArenaUlangan" isHorizontal="true">
+        <dc:Bounds x="160" y="80" width="2150" height="570" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_ExamStudent_di" bpmnElement="Lane_ExamStudent" isHorizontal="true">
+        <dc:Bounds x="190" y="80" width="2120" height="190" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Proctor_di" bpmnElement="Lane_Proctor" isHorizontal="true">
+        <dc:Bounds x="190" y="270" width="2120" height="190" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_ExamBE_di" bpmnElement="Lane_ExamBE" isHorizontal="true">
+        <dc:Bounds x="190" y="460" width="2120" height="190" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Ul_di" bpmnElement="Start_Ul">
+        <dc:Bounds x="322" y="157" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="292" y="199" width="96" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_Once_di" bpmnElement="Gw_Once" isMarkerVisible="true">
+        <dc:Bounds x="515" y="340" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="492" y="396" width="96" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Locked_di" bpmnElement="End_Locked">
+        <dc:Bounds x="522" y="391" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="492" y="433" width="96" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_HideOwl_di" bpmnElement="Task_HideOwl">
+        <dc:Bounds x="670" y="329" width="140" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_DoExam_di" bpmnElement="Task_DoExam">
+        <dc:Bounds x="870" y="139" width="140" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_Cheat_di" bpmnElement="Gw_Cheat" isMarkerVisible="true">
+        <dc:Bounds x="1115" y="340" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1092" y="396" width="96" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_Limit_di" bpmnElement="Gw_Limit" isMarkerVisible="true">
+        <dc:Bounds x="1315" y="340" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1292" y="396" width="96" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Disq_di" bpmnElement="Task_Disq">
+        <dc:Bounds x="1470" y="360" width="140" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SubmitExam_di" bpmnElement="Task_SubmitExam">
+        <dc:Bounds x="1670" y="519" width="140" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ShowOwl_di" bpmnElement="Task_ShowOwl">
+        <dc:Bounds x="1870" y="329" width="140" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Ul_di" bpmnElement="End_Ul">
+        <dc:Bounds x="2122" y="157" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2092" y="199" width="96" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="U1_di" bpmnElement="U1">
+        <di:waypoint x="358" y="175" />
+        <di:waypoint x="437" y="175" />
+        <di:waypoint x="437" y="365" />
+        <di:waypoint x="515" y="365" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="U2_di" bpmnElement="U2">
+        <di:waypoint x="540" y="390" />
+        <di:waypoint x="540" y="391" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="508" y="373" width="64" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="U3_di" bpmnElement="U3">
+        <di:waypoint x="565" y="365" />
+        <di:waypoint x="670" y="365" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="586" y="347" width="64" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="U4_di" bpmnElement="U4">
+        <di:waypoint x="810" y="365" />
+        <di:waypoint x="840" y="365" />
+        <di:waypoint x="840" y="175" />
+        <di:waypoint x="870" y="175" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="U5_di" bpmnElement="U5">
+        <di:waypoint x="1010" y="175" />
+        <di:waypoint x="1063" y="175" />
+        <di:waypoint x="1063" y="365" />
+        <di:waypoint x="1115" y="365" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="U6_di" bpmnElement="U6">
+        <di:waypoint x="1165" y="365" />
+        <di:waypoint x="1315" y="365" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1208" y="347" width="64" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="U7_di" bpmnElement="U7">
+        <di:waypoint x="1340" y="340" />
+        <di:waypoint x="1340" y="113" />
+        <di:waypoint x="940" y="113" />
+        <di:waypoint x="940" y="139" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1108" y="95" width="64" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="U8_di" bpmnElement="U8">
+        <di:waypoint x="1365" y="365" />
+        <di:waypoint x="1418" y="365" />
+        <di:waypoint x="1418" y="395.6" />
+        <di:waypoint x="1470" y="395.6" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1386" y="362" width="64" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="U9_di" bpmnElement="U9">
+        <di:waypoint x="1610" y="395.6" />
+        <di:waypoint x="1640" y="395.6" />
+        <di:waypoint x="1640" y="555" />
+        <di:waypoint x="1670" y="555" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="U10_di" bpmnElement="U10">
+        <di:waypoint x="1165" y="365" />
+        <di:waypoint x="1418" y="365" />
+        <di:waypoint x="1418" y="555" />
+        <di:waypoint x="1670" y="555" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1386" y="442" width="64" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="U11_di" bpmnElement="U11">
+        <di:waypoint x="1810" y="555" />
+        <di:waypoint x="1840" y="555" />
+        <di:waypoint x="1840" y="365" />
+        <di:waypoint x="1870" y="365" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="U12_di" bpmnElement="U12">
+        <di:waypoint x="2010" y="365" />
+        <di:waypoint x="2066" y="365" />
+        <di:waypoint x="2066" y="175" />
+        <di:waypoint x="2122" y="175" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

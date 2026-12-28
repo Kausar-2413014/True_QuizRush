@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+  xmlns:modeler="http://camunda.org/schema/modeler/1.0"
+  id="Definitions_QuizStudio"
+  targetNamespace="http://quizrush.local/bpmn/QuizStudio"
+  exporter="QuizRush Living PRD Generator"
+  exporterVersion="2.1.0"
+  modeler:executionPlatform="Camunda Platform"
+  modeler:executionPlatformVersion="7.22.0">
+  <bpmn:collaboration id="Collaboration_QuizStudio">
+    <bpmn:participant id="Participant_QuizStudio" name="QuizRush — 2.2 Penyusunan Quiz Studio &amp; Pencarian Global" processRef="Process_QuizStudio" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_QuizStudio" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_QuizStudio">
+      <bpmn:lane id="Lane_Author" name="Pembuat Quiz (Teacher / Student / Admin)">
+        <bpmn:flowNodeRef>Start_Studio</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Compose</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_SaveClick</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_FindPlay</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Studio</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_QuizBE" name="Backend NestJS (Quizzes &amp; Moderation)">
+        <bpmn:flowNodeRef>Task_ModCheck</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gw_StudioValid</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Reject</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ForceMode</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_GenCode</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_Studio" name="Buka /Createquiz">
+      <bpmn:outgoing>Q1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_Compose" name="Susun PG/Esai, Gambar, Mini-Game atau Impor File">
+      <bpmn:incoming>Q1</bpmn:incoming>
+      <bpmn:incoming>Q6</bpmn:incoming>
+      <bpmn:outgoing>Q2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_SaveClick" name="Klik Simpan Quiz">
+      <bpmn:incoming>Q2</bpmn:incoming>
+      <bpmn:outgoing>Q3</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Task_ModCheck" name="Moderasi Konten &amp; Validasi DTO">
+      <bpmn:incoming>Q3</bpmn:incoming>
+      <bpmn:outgoing>Q4</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gw_StudioValid" name="Lolos Validasi?">
+      <bpmn:incoming>Q4</bpmn:incoming>
+      <bpmn:outgoing>Q5</bpmn:outgoing>
+      <bpmn:outgoing>Q7</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_Reject" name="Tolak 400 / 403 Warning">
+      <bpmn:incoming>Q5</bpmn:incoming>
+      <bpmn:outgoing>Q6</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_ForceMode" name="Paksa Latihan bila Student">
+      <bpmn:incoming>Q7</bpmn:incoming>
+      <bpmn:outgoing>Q8</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_GenCode" name="Generate GameCode 6 Digit &amp; Simpan DB">
+      <bpmn:incoming>Q8</bpmn:incoming>
+      <bpmn:outgoing>Q9</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="Task_FindPlay" name="Cari di Navbar / Shortcut Rushi -&gt; /Play">
+      <bpmn:incoming>Q9</bpmn:incoming>
+      <bpmn:outgoing>Q10</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="End_Studio" name="Quiz Siap">
+      <bpmn:incoming>Q10</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Q1" sourceRef="Start_Studio" targetRef="Task_Compose" />
+    <bpmn:sequenceFlow id="Q2" sourceRef="Task_Compose" targetRef="Task_SaveClick" />
+    <bpmn:sequenceFlow id="Q3" sourceRef="Task_SaveClick" targetRef="Task_ModCheck" />
+    <bpmn:sequenceFlow id="Q4" sourceRef="Task_ModCheck" targetRef="Gw_StudioValid" />
+    <bpmn:sequenceFlow id="Q5" name="Tidak" sourceRef="Gw_StudioValid" targetRef="Task_Reject" />
+    <bpmn:sequenceFlow id="Q6" sourceRef="Task_Reject" targetRef="Task_Compose" />
+    <bpmn:sequenceFlow id="Q7" name="Ya" sourceRef="Gw_StudioValid" targetRef="Task_ForceMode" />
+    <bpmn:sequenceFlow id="Q8" sourceRef="Task_ForceMode" targetRef="Task_GenCode" />
+    <bpmn:sequenceFlow id="Q9" sourceRef="Task_GenCode" targetRef="Task_FindPlay" />
+    <bpmn:sequenceFlow id="Q10" sourceRef="Task_FindPlay" targetRef="End_Studio" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_QuizStudio">
+    <bpmndi:BPMNPlane id="BPMNPlane_QuizStudio" bpmnElement="Collaboration_QuizStudio">
+      <bpmndi:BPMNShape id="Participant_QuizStudio_di" bpmnElement="Participant_QuizStudio" isHorizontal="true">
+        <dc:Bounds x="160" y="80" width="1950" height="380" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Author_di" bpmnElement="Lane_Author" isHorizontal="true">
+        <dc:Bounds x="190" y="80" width="1920" height="190" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_QuizBE_di" bpmnElement="Lane_QuizBE" isHorizontal="true">
+        <dc:Bounds x="190" y="270" width="1920" height="190" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Studio_di" bpmnElement="Start_Studio">
+        <dc:Bounds x="322" y="157" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="292" y="199" width="96" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Compose_di" bpmnElement="Task_Compose">
+        <dc:Bounds x="470" y="139" width="140" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SaveClick_di" bpmnElement="Task_SaveClick">
+        <dc:Bounds x="670" y="139" width="140" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ModCheck_di" bpmnElement="Task_ModCheck">
+        <dc:Bounds x="870" y="329" width="140" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_StudioValid_di" bpmnElement="Gw_StudioValid" isMarkerVisible="true">
+        <dc:Bounds x="1115" y="340" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1092" y="396" width="96" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Reject_di" bpmnElement="Task_Reject">
+        <dc:Bounds x="1070" y="378" width="140" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ForceMode_di" bpmnElement="Task_ForceMode">
+        <dc:Bounds x="1270" y="329" width="140" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_GenCode_di" bpmnElement="Task_GenCode">
+        <dc:Bounds x="1470" y="329" width="140" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_FindPlay_di" bpmnElement="Task_FindPlay">
+        <dc:Bounds x="1670" y="139" width="140" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Studio_di" bpmnElement="End_Studio">
+        <dc:Bounds x="1922" y="157" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1892" y="199" width="96" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Q1_di" bpmnElement="Q1">
+        <di:waypoint x="358" y="175" />
+        <di:waypoint x="470" y="175" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Q2_di" bpmnElement="Q2">
+        <di:waypoint x="610" y="175" />
+        <di:waypoint x="670" y="175" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Q3_di" bpmnElement="Q3">
+        <di:waypoint x="810" y="175" />
+        <di:waypoint x="840" y="175" />
+        <di:waypoint x="840" y="365" />
+        <di:waypoint x="870" y="365" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Q4_di" bpmnElement="Q4">
+        <di:waypoint x="1010" y="365" />
+        <di:waypoint x="1115" y="365" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Q5_di" bpmnElement="Q5">
+        <di:waypoint x="1140" y="390" />
+        <di:waypoint x="1140" y="378" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1108" y="366" width="64" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Q6_di" bpmnElement="Q6">
+        <di:waypoint x="1140" y="450" />
+        <di:waypoint x="1140" y="478" />
+        <di:waypoint x="540" y="478" />
+        <di:waypoint x="540" y="211" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Q7_di" bpmnElement="Q7">
+        <di:waypoint x="1165" y="365" />
+        <di:waypoint x="1270" y="365" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1186" y="347" width="64" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Q8_di" bpmnElement="Q8">
+        <di:waypoint x="1410" y="365" />
+        <di:waypoint x="1470" y="365" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Q9_di" bpmnElement="Q9">
+        <di:waypoint x="1610" y="365" />
+        <di:waypoint x="1640" y="365" />
+        <di:waypoint x="1640" y="175" />
+        <di:waypoint x="1670" y="175" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Q10_di" bpmnElement="Q10">
+        <di:waypoint x="1810" y="175" />
+        <di:waypoint x="1922" y="175" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

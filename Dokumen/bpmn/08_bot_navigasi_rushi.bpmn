@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+  xmlns:modeler="http://camunda.org/schema/modeler/1.0"
+  id="Definitions_BotRushi"
+  targetNamespace="http://quizrush.local/bpmn/BotRushi"
+  exporter="QuizRush Living PRD Generator"
+  exporterVersion="2.1.0"
+  modeler:executionPlatform="Camunda Platform"
+  modeler:executionPlatformVersion="7.22.0">
+  <bpmn:collaboration id="Collaboration_BotRushi">
+    <bpmn:participant id="Participant_BotRushi" name="QuizRush — 2.8 Bot Navigasi Burung Hantu (Rushi): Siklus Hidup, Shortcut &amp; Reaksi" processRef="Process_BotRushi" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_BotRushi" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_BotRushi">
+      <bpmn:lane id="Lane_RushiUser" name="Pengguna Aplikasi">
+        <bpmn:flowNodeRef>Task_Shortcut</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Owl</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_RushiBot" name="OwlBotContext &amp; QuizRushOwlBot (Pojok Kiri Bawah)">
+        <bpmn:flowNodeRef>Start_Owl</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gw_AuthOwl</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gw_ExamOwl</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Hidden</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_RenderOwl</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gw_Trigger</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_React</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_RoutePush</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_Owl" name="Pindah Rute / Event">
+      <bpmn:outgoing>O1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:exclusiveGateway id="Gw_AuthOwl" name="Sudah Login?">
+      <bpmn:incoming>O1</bpmn:incoming>
+      <bpmn:outgoing>O2</bpmn:outgoing>
+      <bpmn:outgoing>O3</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="Gw_ExamOwl" name="Sedang Quiz Ulangan?">
+      <bpmn:incoming>O3</bpmn:incoming>
+      <bpmn:outgoing>O4</bpmn:outgoing>
+      <bpmn:outgoing>O5</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="End_Hidden" name="Bot Disembunyikan">
+      <bpmn:incoming>O2</bpmn:incoming>
+      <bpmn:incoming>O4</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="Task_RenderOwl" name="Tampilkan Maskot Rushi Tanpa Kotak (80-96px)">
+      <bpmn:incoming>O5</bpmn:incoming>
+      <bpmn:outgoing>O6</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gw_Trigger" name="Jenis Interaksi?">
+      <bpmn:incoming>O6</bpmn:incoming>
+      <bpmn:outgoing>O7</bpmn:outgoing>
+      <bpmn:outgoing>O8</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_React" name="Tampil Ekspresi &amp; Komentar Benar/Salah/Nilai">
+      <bpmn:incoming>O7</bpmn:incoming>
+      <bpmn:outgoing>O10</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="Task_Shortcut" name="Klik Maskot -&gt; Pilih Menu / Kode Kuis 6 Digit">
+      <bpmn:incoming>O8</bpmn:incoming>
+      <bpmn:outgoing>O9</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Task_RoutePush" name="Navigasi router.push() &amp; Tutup Panel">
+      <bpmn:incoming>O9</bpmn:incoming>
+      <bpmn:outgoing>O11</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="End_Owl" name="Aksi Selesai">
+      <bpmn:incoming>O10</bpmn:incoming>
+      <bpmn:incoming>O11</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="O1" sourceRef="Start_Owl" targetRef="Gw_AuthOwl" />
+    <bpmn:sequenceFlow id="O2" name="Tidak" sourceRef="Gw_AuthOwl" targetRef="End_Hidden" />
+    <bpmn:sequenceFlow id="O3" name="Ya" sourceRef="Gw_AuthOwl" targetRef="Gw_ExamOwl" />
+    <bpmn:sequenceFlow id="O4" name="Ya" sourceRef="Gw_ExamOwl" targetRef="End_Hidden" />
+    <bpmn:sequenceFlow id="O5" name="Tidak" sourceRef="Gw_ExamOwl" targetRef="Task_RenderOwl" />
+    <bpmn:sequenceFlow id="O6" sourceRef="Task_RenderOwl" targetRef="Gw_Trigger" />
+    <bpmn:sequenceFlow id="O7" name="Event Quiz" sourceRef="Gw_Trigger" targetRef="Task_React" />
+    <bpmn:sequenceFlow id="O8" name="Klik Shortcut" sourceRef="Gw_Trigger" targetRef="Task_Shortcut" />
+    <bpmn:sequenceFlow id="O9" sourceRef="Task_Shortcut" targetRef="Task_RoutePush" />
+    <bpmn:sequenceFlow id="O10" sourceRef="Task_React" targetRef="End_Owl" />
+    <bpmn:sequenceFlow id="O11" sourceRef="Task_RoutePush" targetRef="End_Owl" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_BotRushi">
+    <bpmndi:BPMNPlane id="BPMNPlane_BotRushi" bpmnElement="Collaboration_BotRushi">
+      <bpmndi:BPMNShape id="Participant_BotRushi_di" bpmnElement="Participant_BotRushi" isHorizontal="true">
+        <dc:Bounds x="160" y="80" width="1750" height="380" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_RushiUser_di" bpmnElement="Lane_RushiUser" isHorizontal="true">
+        <dc:Bounds x="190" y="80" width="1720" height="190" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_RushiBot_di" bpmnElement="Lane_RushiBot" isHorizontal="true">
+        <dc:Bounds x="190" y="270" width="1720" height="190" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Owl_di" bpmnElement="Start_Owl">
+        <dc:Bounds x="322" y="347" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="292" y="389" width="96" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_AuthOwl_di" bpmnElement="Gw_AuthOwl" isMarkerVisible="true">
+        <dc:Bounds x="515" y="340" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="492" y="396" width="96" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_ExamOwl_di" bpmnElement="Gw_ExamOwl" isMarkerVisible="true">
+        <dc:Bounds x="715" y="340" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="692" y="396" width="96" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Hidden_di" bpmnElement="End_Hidden">
+        <dc:Bounds x="722" y="393" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="692" y="435" width="96" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RenderOwl_di" bpmnElement="Task_RenderOwl">
+        <dc:Bounds x="870" y="329" width="140" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_Trigger_di" bpmnElement="Gw_Trigger" isMarkerVisible="true">
+        <dc:Bounds x="1115" y="340" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1092" y="396" width="96" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_React_di" bpmnElement="Task_React">
+        <dc:Bounds x="1270" y="329" width="140" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Shortcut_di" bpmnElement="Task_Shortcut">
+        <dc:Bounds x="1270" y="139" width="140" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RoutePush_di" bpmnElement="Task_RoutePush">
+        <dc:Bounds x="1470" y="329" width="140" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Owl_di" bpmnElement="End_Owl">
+        <dc:Bounds x="1722" y="157" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1692" y="199" width="96" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="O1_di" bpmnElement="O1">
+        <di:waypoint x="358" y="365" />
+        <di:waypoint x="515" y="365" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="O2_di" bpmnElement="O2">
+        <di:waypoint x="565" y="365" />
+        <di:waypoint x="644" y="365" />
+        <di:waypoint x="644" y="411.24" />
+        <di:waypoint x="722" y="411.24" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="612" y="370" width="64" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="O3_di" bpmnElement="O3">
+        <di:waypoint x="565" y="365" />
+        <di:waypoint x="715" y="365" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="608" y="347" width="64" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="O4_di" bpmnElement="O4">
+        <di:waypoint x="740" y="390" />
+        <di:waypoint x="740" y="393" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="708" y="374" width="64" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="O5_di" bpmnElement="O5">
+        <di:waypoint x="765" y="365" />
+        <di:waypoint x="870" y="365" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="786" y="347" width="64" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="O6_di" bpmnElement="O6">
+        <di:waypoint x="1010" y="365" />
+        <di:waypoint x="1115" y="365" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="O7_di" bpmnElement="O7">
+        <di:waypoint x="1165" y="365" />
+        <di:waypoint x="1270" y="365" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1186" y="347" width="64" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="O8_di" bpmnElement="O8">
+        <di:waypoint x="1165" y="365" />
+        <di:waypoint x="1218" y="365" />
+        <di:waypoint x="1218" y="175" />
+        <di:waypoint x="1270" y="175" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1186" y="252" width="64" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="O9_di" bpmnElement="O9">
+        <di:waypoint x="1410" y="175" />
+        <di:waypoint x="1440" y="175" />
+        <di:waypoint x="1440" y="365" />
+        <di:waypoint x="1470" y="365" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="O10_di" bpmnElement="O10">
+        <di:waypoint x="1410" y="365" />
+        <di:waypoint x="1566" y="365" />
+        <di:waypoint x="1566" y="175" />
+        <di:waypoint x="1722" y="175" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="O11_di" bpmnElement="O11">
+        <di:waypoint x="1610" y="365" />
+        <di:waypoint x="1666" y="365" />
+        <di:waypoint x="1666" y="175" />
+        <di:waypoint x="1722" y="175" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

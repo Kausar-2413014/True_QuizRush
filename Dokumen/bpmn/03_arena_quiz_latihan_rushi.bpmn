@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+  xmlns:modeler="http://camunda.org/schema/modeler/1.0"
+  id="Definitions_ArenaLatihan"
+  targetNamespace="http://quizrush.local/bpmn/ArenaLatihan"
+  exporter="QuizRush Living PRD Generator"
+  exporterVersion="2.1.0"
+  modeler:executionPlatform="Camunda Platform"
+  modeler:executionPlatformVersion="7.22.0">
+  <bpmn:collaboration id="Collaboration_ArenaLatihan">
+    <bpmn:participant id="Participant_ArenaLatihan" name="QuizRush — 2.3 Arena Quiz Latihan, Power-Up, Leaderboard &amp; Reaksi Bot Rushi" processRef="Process_ArenaLatihan" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_ArenaLatihan" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_ArenaLatihan">
+      <bpmn:lane id="Lane_Player" name="Pemain (Student / Teacher / Admin)">
+        <bpmn:flowNodeRef>Start_Lat</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Answer</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Wheel</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Lat</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_ArenaRushi" name="Arena Latihan &amp; Bot Burung Hantu Rushi">
+        <bpmn:flowNodeRef>Gw_Correct</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_RushiHappy</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_RushiWrong</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gw_Wheel</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gw_MoreQ</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_FinishView</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_ProgressBE" name="Backend NestJS (ProgressService)">
+        <bpmn:flowNodeRef>Task_SaveProg</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_Lat" name="Masuk Lobby Latihan">
+      <bpmn:outgoing>L1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_Answer" name="Jawab Soal / Mini-Game &amp; Pakai Power-Up">
+      <bpmn:incoming>L1</bpmn:incoming>
+      <bpmn:incoming>L10</bpmn:incoming>
+      <bpmn:outgoing>L2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gw_Correct" name="Jawaban Benar?">
+      <bpmn:incoming>L2</bpmn:incoming>
+      <bpmn:outgoing>L3</bpmn:outgoing>
+      <bpmn:outgoing>L4</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_RushiHappy" name="Rushi Melompat + Komentar Benar/Streak">
+      <bpmn:incoming>L3</bpmn:incoming>
+      <bpmn:outgoing>L5</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_RushiWrong" name="Rushi Empatik + Motivasi / Second Chance">
+      <bpmn:incoming>L4</bpmn:incoming>
+      <bpmn:outgoing>L6</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gw_Wheel" name="Streak 3x / 5 Soal?">
+      <bpmn:incoming>L5</bpmn:incoming>
+      <bpmn:incoming>L6</bpmn:incoming>
+      <bpmn:outgoing>L7</bpmn:outgoing>
+      <bpmn:outgoing>L9</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_Wheel" name="Spinning Wheel 5 Detik (12 Power-Up)">
+      <bpmn:incoming>L7</bpmn:incoming>
+      <bpmn:outgoing>L8</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gw_MoreQ" name="Ada Soal Lagi?">
+      <bpmn:incoming>L8</bpmn:incoming>
+      <bpmn:incoming>L9</bpmn:incoming>
+      <bpmn:outgoing>L10</bpmn:outgoing>
+      <bpmn:outgoing>L11</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_SaveProg" name="POST /progress, Koin &amp; Leaderboard #1">
+      <bpmn:incoming>L11</bpmn:incoming>
+      <bpmn:outgoing>L12</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_FinishView" name="Hasil Rank D-S + Komentar Nilai Akhir Rushi">
+      <bpmn:incoming>L12</bpmn:incoming>
+      <bpmn:outgoing>L13</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="End_Lat" name="Latihan Selesai">
+      <bpmn:incoming>L13</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="L1" sourceRef="Start_Lat" targetRef="Task_Answer" />
+    <bpmn:sequenceFlow id="L2" sourceRef="Task_Answer" targetRef="Gw_Correct" />
+    <bpmn:sequenceFlow id="L3" name="Ya / Sebagian" sourceRef="Gw_Correct" targetRef="Task_RushiHappy" />
+    <bpmn:sequenceFlow id="L4" name="Salah" sourceRef="Gw_Correct" targetRef="Task_RushiWrong" />
+    <bpmn:sequenceFlow id="L5" sourceRef="Task_RushiHappy" targetRef="Gw_Wheel" />
+    <bpmn:sequenceFlow id="L6" sourceRef="Task_RushiWrong" targetRef="Gw_Wheel" />
+    <bpmn:sequenceFlow id="L7" name="Ya" sourceRef="Gw_Wheel" targetRef="Task_Wheel" />
+    <bpmn:sequenceFlow id="L8" sourceRef="Task_Wheel" targetRef="Gw_MoreQ" />
+    <bpmn:sequenceFlow id="L9" name="Tidak" sourceRef="Gw_Wheel" targetRef="Gw_MoreQ" />
+    <bpmn:sequenceFlow id="L10" name="Ya" sourceRef="Gw_MoreQ" targetRef="Task_Answer" />
+    <bpmn:sequenceFlow id="L11" name="Selesai" sourceRef="Gw_MoreQ" targetRef="Task_SaveProg" />
+    <bpmn:sequenceFlow id="L12" sourceRef="Task_SaveProg" targetRef="Task_FinishView" />
+    <bpmn:sequenceFlow id="L13" sourceRef="Task_FinishView" targetRef="End_Lat" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_ArenaLatihan">
+    <bpmndi:BPMNPlane id="BPMNPlane_ArenaLatihan" bpmnElement="Collaboration_ArenaLatihan">
+      <bpmndi:BPMNShape id="Participant_ArenaLatihan_di" bpmnElement="Participant_ArenaLatihan" isHorizontal="true">
+        <dc:Bounds x="160" y="80" width="2150" height="570" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Player_di" bpmnElement="Lane_Player" isHorizontal="true">
+        <dc:Bounds x="190" y="80" width="2120" height="190" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_ArenaRushi_di" bpmnElement="Lane_ArenaRushi" isHorizontal="true">
+        <dc:Bounds x="190" y="270" width="2120" height="190" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_ProgressBE_di" bpmnElement="Lane_ProgressBE" isHorizontal="true">
+        <dc:Bounds x="190" y="460" width="2120" height="190" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Lat_di" bpmnElement="Start_Lat">
+        <dc:Bounds x="322" y="157" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="292" y="199" width="96" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Answer_di" bpmnElement="Task_Answer">
+        <dc:Bounds x="470" y="139" width="140" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_Correct_di" bpmnElement="Gw_Correct" isMarkerVisible="true">
+        <dc:Bounds x="715" y="340" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="692" y="396" width="96" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RushiHappy_di" bpmnElement="Task_RushiHappy">
+        <dc:Bounds x="870" y="305" width="140" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RushiWrong_di" bpmnElement="Task_RushiWrong">
+        <dc:Bounds x="870" y="362" width="140" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_Wheel_di" bpmnElement="Gw_Wheel" isMarkerVisible="true">
+        <dc:Bounds x="1115" y="340" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1092" y="396" width="96" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Wheel_di" bpmnElement="Task_Wheel">
+        <dc:Bounds x="1270" y="139" width="140" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_MoreQ_di" bpmnElement="Gw_MoreQ" isMarkerVisible="true">
+        <dc:Bounds x="1515" y="340" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1492" y="396" width="96" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SaveProg_di" bpmnElement="Task_SaveProg">
+        <dc:Bounds x="1670" y="519" width="140" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_FinishView_di" bpmnElement="Task_FinishView">
+        <dc:Bounds x="1870" y="329" width="140" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Lat_di" bpmnElement="End_Lat">
+        <dc:Bounds x="2122" y="157" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2092" y="199" width="96" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="L1_di" bpmnElement="L1">
+        <di:waypoint x="358" y="175" />
+        <di:waypoint x="470" y="175" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="L2_di" bpmnElement="L2">
+        <di:waypoint x="610" y="175" />
+        <di:waypoint x="663" y="175" />
+        <di:waypoint x="663" y="365" />
+        <di:waypoint x="715" y="365" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="L3_di" bpmnElement="L3">
+        <di:waypoint x="765" y="365" />
+        <di:waypoint x="818" y="365" />
+        <di:waypoint x="818" y="341.2" />
+        <di:waypoint x="870" y="341.2" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="786" y="335" width="64" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="L4_di" bpmnElement="L4">
+        <di:waypoint x="765" y="365" />
+        <di:waypoint x="818" y="365" />
+        <di:waypoint x="818" y="397.64" />
+        <di:waypoint x="870" y="397.64" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="786" y="363" width="64" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="L5_di" bpmnElement="L5">
+        <di:waypoint x="1010" y="341.2" />
+        <di:waypoint x="1063" y="341.2" />
+        <di:waypoint x="1063" y="365" />
+        <di:waypoint x="1115" y="365" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="L6_di" bpmnElement="L6">
+        <di:waypoint x="1010" y="397.64" />
+        <di:waypoint x="1063" y="397.64" />
+        <di:waypoint x="1063" y="365" />
+        <di:waypoint x="1115" y="365" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="L7_di" bpmnElement="L7">
+        <di:waypoint x="1165" y="365" />
+        <di:waypoint x="1218" y="365" />
+        <di:waypoint x="1218" y="175" />
+        <di:waypoint x="1270" y="175" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1186" y="252" width="64" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="L8_di" bpmnElement="L8">
+        <di:waypoint x="1410" y="175" />
+        <di:waypoint x="1463" y="175" />
+        <di:waypoint x="1463" y="365" />
+        <di:waypoint x="1515" y="365" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="L9_di" bpmnElement="L9">
+        <di:waypoint x="1165" y="365" />
+        <di:waypoint x="1515" y="365" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1308" y="347" width="64" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="L10_di" bpmnElement="L10">
+        <di:waypoint x="1540" y="340" />
+        <di:waypoint x="1540" y="113" />
+        <di:waypoint x="540" y="113" />
+        <di:waypoint x="540" y="139" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1008" y="95" width="64" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="L11_di" bpmnElement="L11">
+        <di:waypoint x="1565" y="365" />
+        <di:waypoint x="1618" y="365" />
+        <di:waypoint x="1618" y="555" />
+        <di:waypoint x="1670" y="555" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1586" y="442" width="64" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="L12_di" bpmnElement="L12">
+        <di:waypoint x="1810" y="555" />
+        <di:waypoint x="1840" y="555" />
+        <di:waypoint x="1840" y="365" />
+        <di:waypoint x="1870" y="365" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="L13_di" bpmnElement="L13">
+        <di:waypoint x="2010" y="365" />
+        <di:waypoint x="2066" y="365" />
+        <di:waypoint x="2066" y="175" />
+        <di:waypoint x="2122" y="175" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
