@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { PopupProvider } from "./components/PopupProvider";
+import { OwlBotProvider } from "./components/OwlBotContext";
+import QuizRushOwlBot from "./components/QuizRushOwlBot";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -29,7 +31,14 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <PopupProvider>{children}</PopupProvider>
+        <PopupProvider>
+          <OwlBotProvider>
+            {children}
+            <Suspense fallback={null}>
+              <QuizRushOwlBot />
+            </Suspense>
+          </OwlBotProvider>
+        </PopupProvider>
       </body>
     </html>
   );

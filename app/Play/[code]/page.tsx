@@ -43,6 +43,7 @@ import LatihanArenaView, {
   AudiencePollData,
 } from './components/LatihanArenaView';
 import QuizFinishedView from './components/QuizFinishedView';
+import { useOwlBot } from '@/app/components/OwlBotContext';
 
 function levenshteinDistance(a: string, b: string): number {
   const m = a.length;
@@ -234,6 +235,18 @@ function PlayQuizByCodeContent() {
   const params = useParams();
   const router = useRouter();
   const searchParams = useSearchParams();
+  const {
+    setUlanganPlaying,
+    setLatihanPlaying,
+    clearBubble,
+    updateBubbleSubBadge,
+    notifyQuizStart,
+    notifyAnswerResult,
+    notifySavedAttempt,
+    notifyTimeout,
+    notifyPenalty,
+    notifyQuizFinished,
+  } = useOwlBot();
 
   const code = String(params?.code || '');
   const classId = searchParams.get('classId') || '';
@@ -385,6 +398,21 @@ function PlayQuizByCodeContent() {
     },
     [quiz, activeQuestions]
   );
+
+  useEffect(() => {
+    const ulanganActive = Boolean(
+      quiz && quiz.mode === 'Ulangan' && stage === 'playing'
+    );
+    const latihanActive = Boolean(
+      quiz && quiz.mode === 'Latihan' && stage === 'playing'
+    );
+    setUlanganPlaying(ulanganActive);
+    setLatihanPlaying(latihanActive);
+    return () => {
+      setUlanganPlaying(false);
+      setLatihanPlaying(false);
+    };
+  }, [quiz, stage, setUlanganPlaying, setLatihanPlaying]);
 
   useEffect(() => {
     if (!code) return;
@@ -623,6 +651,31 @@ function PlayQuizByCodeContent() {
 
         if (quiz.mode === 'Latihan') {
           setLeaderboardLoading(true);
+          const fullCorrectTotal = forceZero
+            ? 0
+            : activeQuestions.filter(
+                (_, idx) => getQuestionScoreRatio(idx) === 1
+              ).length;
+          const partialTotal = forceZero
+            ? 0
+            : activeQuestions.filter((_, idx) => {
+                const r = getQuestionScoreRatio(idx);
+                return r > 0 && r < 1;
+              }).length;
+          const wrongTotal = Math.max(
+            0,
+            activeQuestions.length - fullCorrectTotal - partialTotal
+          );
+
+          notifyQuizFinished({
+            quizTitle: quiz.title,
+            finalGrade: gradeScore,
+            earnedPoints: finalPoints,
+            fullCorrectCount: fullCorrectTotal,
+            partialCount: partialTotal,
+            wrongCount: wrongTotal,
+            totalQuestions: activeQuestions.length,
+          });
         }
 
         try {
@@ -649,6 +702,11 @@ function PlayQuizByCodeContent() {
             setPointBonusCoins(Number(progressRes.pointBonusCoins) || 0);
             setPointBonusApplied(Boolean(progressRes.pointBonusApplied));
             setDoubleCoinsApplied(Boolean(progressRes.doubleCoinsApplied));
+            if (quiz.mode === 'Latihan' && progressRes.coinsEarned > 0) {
+              updateBubbleSubBadge(
+                `🪙 +${progressRes.coinsEarned.toLocaleString('id-ID')} Koin • ${correctTotal}/${activeQuestions.length} Benar`
+              );
+            }
           }
           if (typeof progressRes?.attemptNumber === 'number') {
             setLeaderboardAttemptNumber(progressRes.attemptNumber);
@@ -676,6 +734,8 @@ function PlayQuizByCodeContent() {
       finalScoreBonus10,
       essayAnswers,
       getQuestionScoreRatio,
+      notifyQuizFinished,
+      updateBubbleSubBadge,
     ]
   );
 
@@ -870,12 +930,14 @@ function PlayQuizByCodeContent() {
       setEarnedPoints((prev) => Math.max(0, prev - penalty));
       playWrongSound();
       showToast(reason, 'danger');
+      notifyPenalty({ penalty, reason });
     },
     [
       antiDisruptShieldActive,
       antiPenaltyCharges,
       pointShieldCharges,
       showToast,
+      notifyPenalty,
     ]
   );
 
@@ -932,6 +994,7 @@ function PlayQuizByCodeContent() {
           showToast(
             '❤️ Nyawa Ekstra menyelamatkanmu dari waktu habis! (+15 detik)'
           );
+          notifySavedAttempt({ kind: 'timeout_heart' });
           return;
         }
 
@@ -944,6 +1007,7 @@ function PlayQuizByCodeContent() {
           quiz.latihanSettings?.timeMode === 'per_question'
         ) {
           if (currentIdx + 1 < activeQuestions.length) {
+            notifyTimeout({ isLastQuestion: false });
             setSlideState('out');
             if (slideTimeoutRef.current) clearTimeout(slideTimeoutRef.current);
             slideTimeoutRef.current = setTimeout(() => {
@@ -984,6 +1048,8 @@ function PlayQuizByCodeContent() {
     finishQuiz,
     getQuestionDurationSeconds,
     showToast,
+    notifySavedAttempt,
+    notifyTimeout,
   ]);
 
   const allowedWheelPowerUps = useMemo(
@@ -1140,6 +1206,7 @@ function PlayQuizByCodeContent() {
     }
 
     if (!isLatihan) {
+      setUlanganPlaying(true);
       await requestEnterFullscreen();
     }
 
@@ -1183,6 +1250,13 @@ function PlayQuizByCodeContent() {
     }
 
     setStage('playing');
+    if (isLatihan) {
+      notifyQuizStart({
+        quizTitle: quiz.title,
+        subject: quiz.subject,
+        totalQuestions: freshQuestions.length,
+      });
+    }
   };
 
   const isQuestionAnswered = (q: QuizQuestion): boolean => {
@@ -1211,6 +1285,7 @@ function PlayQuizByCodeContent() {
     }
 
     if (slideState === 'out') return;
+    clearBubble();
     if (slideTimeoutRef.current) clearTimeout(slideTimeoutRef.current);
     setSlideState('out');
 
@@ -1251,6 +1326,7 @@ function PlayQuizByCodeContent() {
 
     if (!isCorrect && secondChanceActive) {
       setSecondChanceActive(false);
+      notifySavedAttempt({ kind: 'second_chance' });
 
       if (currentQ.type === 'PG' && selectedOptionIdx !== undefined) {
         setSecondChanceWrongOptions((prev) => {
@@ -1275,6 +1351,7 @@ function PlayQuizByCodeContent() {
 
     if (!isCorrect && extraHearts > 0) {
       setExtraHearts((prev) => Math.max(0, prev - 1));
+      notifySavedAttempt({ kind: 'extra_heart' });
       if (currentQ.type === 'PG' && selectedOptionIdx !== undefined) {
         setSecondChanceWrongOptions((prev) => {
           const existing = prev[currentQ.id] || [];
@@ -1389,6 +1466,21 @@ function PlayQuizByCodeContent() {
       newGrade,
       gradeDelta,
       selectedOptionIndex: selectedOptionIdx,
+    });
+
+    notifyAnswerResult({
+      isCorrect,
+      isPartial,
+      matchedKeywords,
+      totalKeywords,
+      pointsAdded,
+      newPoints,
+      newGrade,
+      streak: nextStreak,
+      prevStreak: correctStreak,
+      answeredFast: answeredUnder5Sec,
+      questionNumber: currentIdx + 1,
+      totalQuestions: activeQuestions.length,
     });
   };
 

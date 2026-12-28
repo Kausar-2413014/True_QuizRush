@@ -28,6 +28,7 @@ import {
   preloadQuizSounds,
 } from '@/app/lib/quiz-sounds';
 import { formatSchoolLevel } from '@/app/lib/school-level';
+import { useOwlBot } from '@/app/components/OwlBotContext';
 
 interface DailyQuestionItem {
   id: string;
@@ -113,6 +114,7 @@ export default function DailyChallengeSection({
   userSchoolLevel,
   onCoinsUpdated,
 }: DailyChallengeSectionProps) {
+  const { sayCustom } = useOwlBot();
   const [data, setData] = useState<DailyChallengeData | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -261,11 +263,30 @@ export default function DailyChallengeSection({
       }
       const correct = Number(res?.attempt?.correctCount) || 0;
       const total = Math.max(1, Number(res?.attempt?.totalQuestions) || 1);
+      const rewardCoins = Number(res?.attempt?.rewardCoins) || 0;
       if (correct >= Math.ceil(total / 2)) {
         playCorrectSound();
       } else {
         playWrongSound();
       }
+      sayCustom({
+        mood:
+          correct === total
+            ? 'celebrate'
+            : correct >= Math.ceil(total / 2)
+            ? 'correct'
+            : 'encourage',
+        title:
+          correct === total
+            ? 'Tantangan Harian Sempurna!'
+            : 'Tantangan Harian Selesai!',
+        text:
+          correct === total
+            ? `Hoot-hoot! Kamu menjawab benar semua ${correct}/${total} soal harian!`
+            : `Kamu menjawab benar ${correct}/${total} soal Tantangan Harian hari ini!`,
+        badge: `+${rewardCoins} Koin`,
+        durationMs: 8500,
+      });
       setModalMode('result');
     } catch (err: unknown) {
       const msg =

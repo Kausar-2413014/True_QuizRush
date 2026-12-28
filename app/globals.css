@@ -97,3 +97,102 @@ body {
 .animate-quizrush-sway {
   animation: quizrushPopupSway 3s ease-in-out infinite;
 }
+
+/* Animasi Bot Burung Hantu QuizRush (Rushi) */
+@keyframes owlFloatIdle {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-3.5px);
+  }
+}
+
+@keyframes owlHappyHop {
+  0% {
+    transform: scale(0.9) translateY(4px);
+  }
+  35% {
+    transform: scale(1.12) translateY(-8px) rotate(-4deg);
+  }
+  65% {
+    transform: scale(1.05) translateY(-3px) rotate(4deg);
+  }
+  100% {
+    transform: scale(1) translateY(0) rotate(0deg);
+  }
+}
+
+@keyframes owlSadWobble {
+  0%, 100% {
+    transform: translateX(0) rotate(0deg);
+  }
+  20% {
+    transform: translateX(-5px) rotate(-6deg);
+  }
+  45% {
+    transform: translateX(5px) rotate(5deg);
+  }
+  70% {
+    transform: translateX(-3px) rotate(-3deg);
+  }
+}
+
+@keyframes owlBubblePopIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.88) translateY(10px);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.02) translateY(-2px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes owlEyeBlink {
+  0%, 92%, 100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.12);
+  }
+}
+
+@keyframes owlSparklePulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.65;
+    transform: scale(1.14);
+  }
+}
+
+.animate-owl-float {
+  animation: owlFloatIdle 3.2s ease-in-out infinite;
+}
+
+.animate-owl-happy-hop {
+  animation: owlHappyHop 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-owl-sad-wobble {
+  animation: owlSadWobble 0.55s ease-in-out;
+}
+
+.animate-owl-bubble-in {
+  animation: owlBubblePopIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-owl-blink {
+  animation: owlEyeBlink 4.6s ease-in-out infinite;
+}
+
+.animate-owl-sparkle {
+  animation: owlSparklePulse 1.4s ease-in-out infinite;
+}

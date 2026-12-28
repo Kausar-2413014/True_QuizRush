@@ -72,6 +72,7 @@ export class ApiClient {
       const bootId = readCookie(BOOT_COOKIE_NAME) || 'active';
       // Session cookie (tanpa Max-Age/Expires): otomatis terhapus saat browser ditutup
       document.cookie = `${SESSION_COOKIE_NAME}=${encodeURIComponent(bootId)}; path=/; SameSite=Lax`;
+      window.dispatchEvent(new Event('quizrush:auth-change'));
     }
   }
 
@@ -81,7 +82,12 @@ export class ApiClient {
       localStorage.removeItem('access_token');
       sessionStorage.removeItem('access_token');
       document.cookie = `${SESSION_COOKIE_NAME}=; path=/; max-age=0; SameSite=Lax`;
+      window.dispatchEvent(new Event('quizrush:auth-change'));
     }
+  }
+
+  hasToken(): boolean {
+    return Boolean(this.getToken());
   }
 
   private getToken(): string | null {
