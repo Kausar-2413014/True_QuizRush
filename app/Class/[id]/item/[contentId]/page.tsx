@@ -83,31 +83,27 @@ const TYPE_META: Record<
   }
 > = {
   Materi: {
-    icon: <BookOpen className="w-6 h-6 text-cyan-300" />,
-    orbStyle:
-      'bg-cyan-500/20 border-2 border-cyan-400/50 shadow-[0_0_20px_rgba(34,211,238,0.3)]',
-    badgeStyle: 'bg-cyan-500/15 text-cyan-300 border-cyan-400/40',
+    icon: <BookOpen className="w-6 h-6 text-[#112A46]" />,
+    orbStyle: 'bg-[#E1E8F0] border-2 border-[#C4D2E1]',
+    badgeStyle: 'bg-[#1B3B5A] text-[#F2F6FB] border-[#557392]',
     label: 'MATERI PEMBELAJARAN',
   },
   Tugas: {
-    icon: <ClipboardList className="w-6 h-6 text-purple-300" />,
-    orbStyle:
-      'bg-purple-500/20 border-2 border-purple-400/50 shadow-[0_0_20px_rgba(168,85,247,0.3)]',
-    badgeStyle: 'bg-purple-500/15 text-purple-300 border-purple-400/40',
+    icon: <ClipboardList className="w-6 h-6 text-[#F2F6FB]" />,
+    orbStyle: 'bg-[#557392] border-2 border-[#34506D]',
+    badgeStyle: 'bg-[#557392] text-[#F2F6FB] border-[#557392]',
     label: 'TUGAS KELAS',
   },
   Ulangan: {
-    icon: <FileCheck2 className="w-6 h-6 text-amber-300" />,
-    orbStyle:
-      'bg-amber-500/20 border-2 border-amber-400/50 shadow-[0_0_20px_rgba(251,191,36,0.3)]',
-    badgeStyle: 'bg-amber-500/15 text-amber-300 border-amber-400/40',
+    icon: <FileCheck2 className="w-6 h-6 text-[#F2F6FB]" />,
+    orbStyle: 'bg-[#112A46] border-2 border-[#112A46]',
+    badgeStyle: 'bg-[#112A46] text-[#F2F6FB] border-[#34506D]',
     label: 'ULANGAN / EVALUASI',
   },
   Pengumuman: {
-    icon: <Megaphone className="w-6 h-6 text-blue-300" />,
-    orbStyle:
-      'bg-blue-500/20 border-2 border-blue-400/50 shadow-[0_0_20px_rgba(59,130,246,0.3)]',
-    badgeStyle: 'bg-blue-500/15 text-blue-300 border-blue-400/40',
+    icon: <Megaphone className="w-6 h-6 text-[#112A46]" />,
+    orbStyle: 'bg-[#E1E8F0] border-2 border-[#C4D2E1]',
+    badgeStyle: 'bg-[#1B3B5A] text-[#E1E8F0] border-[#557392]',
     label: 'PENGUMUMAN',
   },
 };
@@ -138,11 +134,11 @@ interface LegacyClassContentItem extends ClassContentItem {
 
 function DetailLoadingFallback({ label = 'konten' }: { label?: string }) {
   return (
-    <div className="relative min-h-screen w-full bg-[#0b1026] text-white flex flex-col items-center justify-center">
+    <div className="relative min-h-screen w-full bg-[#112A46] text-[#F2F6FB] flex flex-col items-center justify-center">
       <Background />
       <div className="relative z-10 flex flex-col items-center gap-3">
-        <Loader2 className="w-10 h-10 text-cyan-400 animate-spin" />
-        <p className="text-sm text-cyan-200 font-medium tracking-wide">
+        <Loader2 className="w-10 h-10 text-[#C4D2E1] animate-spin" />
+        <p className="text-sm text-[#E1E8F0] font-medium tracking-wide">
           Memuat detail {label}...
         </p>
       </div>
@@ -612,7 +608,7 @@ function ClassContentDetailContent() {
   ).length;
 
   return (
-    <div className="relative min-h-screen w-full bg-[#0b1026] text-white overflow-x-hidden">
+    <div className="relative min-h-screen w-full bg-[#112A46] text-[#F2F6FB] overflow-x-hidden">
       <Background />
 
       <div className="relative z-10 flex flex-col min-h-screen">
@@ -621,8 +617,8 @@ function ClassContentDetailContent() {
           onOpenCreateQuiz={() => setIsQuizModalOpen(true)}
         />
 
-        {/* Sub-Header Navigasi Cyber HUD */}
-        <div className="bg-[#101733]/90 backdrop-blur-md border-b border-cyan-500/25 px-4 py-3">
+        {/* Sub-Header Navigasi */}
+        <div className="bg-[#0A1B2E]/95 backdrop-blur-md border-b border-[#34506D] px-4 py-3">
           <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <button
@@ -634,23 +630,23 @@ function ClassContentDetailContent() {
                     }`
                   )
                 }
-                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-400/35 text-cyan-300 text-xs font-bold transition-all"
+                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#1B3B5A] hover:bg-[#34506D] border border-[#557392] text-[#F2F6FB] text-xs font-bold transition-colors cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4" />
                 <span>Kembali ke Kelas</span>
               </button>
 
-              <div className="hidden sm:flex items-center gap-2 text-xs text-gray-400 truncate">
-                <span className="text-gray-300 font-semibold truncate max-w-44">
+              <div className="hidden sm:flex items-center gap-2 text-xs text-[#C4D2E1] truncate">
+                <span className="text-[#F2F6FB] font-semibold truncate max-w-44">
                   {classItem.name}
                 </span>
-                <span className="text-cyan-500">/</span>
-                <span className="text-cyan-300 font-bold">{item.type}</span>
+                <span className="text-[#7A8CA6]">/</span>
+                <span className="text-[#E1E8F0] font-bold">{item.type}</span>
               </div>
             </div>
 
             <span
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold border tracking-wider ${meta.badgeStyle}`}
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold border tracking-wider ${meta.badgeStyle}`}
             >
               <Sparkles className="w-3.5 h-3.5" />
               {meta.label}
@@ -663,26 +659,23 @@ function ClassContentDetailContent() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
             {/* KOLOM KIRI (8/12): DETAIL TUGAS + LAMPIRAN + KOMENTAR KELAS */}
             <div className="lg:col-span-8 space-y-6">
-              <div className="relative rounded-3xl bg-[#151c36]/90 backdrop-blur-md border border-cyan-500/30 p-6 md:p-8 shadow-[0_0_35px_rgba(0,195,255,0.12)] overflow-hidden">
-                <div className="pointer-events-none absolute top-0 left-0 w-16 h-16 border-t-2 border-l-2 border-cyan-400/60 rounded-tl-3xl" />
-                <div className="pointer-events-none absolute bottom-0 right-0 w-16 h-16 border-b-2 border-r-2 border-purple-400/50 rounded-br-3xl" />
-
+              <div className="relative rounded-2xl qr-card p-6 md:p-8 overflow-hidden">
                 <div className="flex items-start gap-4">
                   <div
-                    className={`w-13 h-13 shrink-0 rounded-2xl flex items-center justify-center ${meta.orbStyle}`}
+                    className={`w-13 h-13 shrink-0 rounded-xl flex items-center justify-center ${meta.orbStyle}`}
                   >
                     {meta.icon}
                   </div>
 
                   <div className="flex-1 min-w-0">
-                    <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight bg-linear-to-r from-white via-cyan-100 to-cyan-300 bg-clip-text text-transparent">
+                    <h1 className="font-heading text-2xl md:text-3xl font-bold tracking-tight text-[#0A1B2E]">
                       {item.type === 'Pengumuman'
                         ? `Pengumuman dari ${item.authorName}`
                         : `${item.type.toUpperCase()} - ${item.title}`}
                     </h1>
 
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-gray-400 mt-1.5">
-                      <span className="font-bold text-gray-200 uppercase tracking-wide">
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-[#557392] mt-1.5">
+                      <span className="font-bold text-[#112A46] uppercase tracking-wide">
                         {item.authorName}
                       </span>
                       <span>•</span>
@@ -692,9 +685,9 @@ function ClassContentDetailContent() {
                     {isGradableTask && (
                       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-cyan-300">100 poin</span>
+                          <span className="text-[#112A46] font-mono-num">100 poin</span>
                           {isQuizUlangan && (
-                            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-purple-500/20 text-purple-200 border border-purple-400/40">
+                            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#E1E8F0] text-[#112A46] border border-[#C4D2E1]">
                               Quiz Ulangan • #{item.linkedQuizCode}
                             </span>
                           )}
@@ -702,10 +695,10 @@ function ClassContentDetailContent() {
 
                         <div className="flex flex-wrap items-center gap-2">
                           <span
-                            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#0b1026] border ${
+                            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#E1E8F0] border ${
                               isPastDeadline
-                                ? 'border-red-500/45 text-red-300'
-                                : 'border-emerald-500/45 text-emerald-300'
+                                ? 'border-rose-300 text-rose-800'
+                                : 'border-emerald-300 text-emerald-800'
                             }`}
                           >
                             <Calendar className="w-3.5 h-3.5" />
@@ -717,26 +710,26 @@ function ClassContentDetailContent() {
                   </div>
                 </div>
 
-                <div className="my-5 h-px w-full bg-linear-to-r from-cyan-400/60 via-purple-500/40 to-transparent" />
+                <div className="my-5 h-px w-full bg-[#C4D2E1]" />
 
-                <div className="text-sm md:text-[15px] text-gray-200 leading-relaxed whitespace-pre-line">
+                <div className="text-sm md:text-[15px] text-[#0A1B2E] leading-relaxed whitespace-pre-line">
                   {item.description}
                 </div>
 
                 {teacherAttachments.length > 0 && (
-                  <div className="mt-6 pt-5 border-t border-white/10 space-y-3">
-                    <p className="text-xs font-extrabold text-cyan-300 uppercase tracking-wider">
+                  <div className="mt-6 pt-5 border-t border-[#C4D2E1] space-y-3">
+                    <p className="text-xs font-extrabold text-[#112A46] uppercase tracking-wider">
                       Lampiran Materi / Soal ({teacherAttachments.length} File)
                     </p>
 
                     {riskyTeacherAttachments.length > 0 && (
-                      <div className="flex items-start gap-2.5 rounded-2xl border border-amber-400/55 bg-amber-500/12 px-3.5 py-3 text-xs text-amber-200 leading-relaxed">
-                        <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                      <div className="flex items-start gap-2.5 rounded-2xl border border-amber-300 bg-amber-50 px-3.5 py-3 text-xs text-amber-800 leading-relaxed">
+                        <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
                         <div>
-                          <p className="font-extrabold text-amber-300">
+                          <p className="font-extrabold text-amber-900">
                             Peringatan Keamanan: {riskyTeacherAttachments.length} lampiran berpotensi berbahaya
                           </p>
-                          <p className="text-[11px] text-amber-100/85 mt-0.5">
+                          <p className="text-[11px] text-amber-800 mt-0.5">
                             Lampiran bertanda peringatan (.exe, .bat, .sh, .sa, .php, .html, dll.) tetap dapat diunduh, tetapi periksa keamanan file terlebih dahulu sebelum menjalankannya.
                           </p>
                         </div>
@@ -753,7 +746,7 @@ function ClassContentDetailContent() {
                               href={file.url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="group relative block overflow-hidden rounded-2xl border border-cyan-500/30 bg-[#0b1026] hover:border-cyan-400 transition-all"
+                              className="group relative block overflow-hidden rounded-2xl border border-[#C4D2E1] bg-white hover:border-[#557392] transition-all"
                             >
                               {/* eslint-disable-next-line @next/next/no-img-element */}
                               <img
@@ -761,7 +754,7 @@ function ClassContentDetailContent() {
                                 alt={file.name}
                                 className="max-h-60 w-full object-contain transition duration-200 group-hover:scale-[1.02]"
                               />
-                              <span className="absolute bottom-2 right-2 inline-flex items-center gap-1.5 rounded-xl bg-black/80 backdrop-blur-sm px-3 py-1 text-[11px] font-semibold text-cyan-300 border border-cyan-500/30">
+                              <span className="absolute bottom-2 right-2 inline-flex items-center gap-1.5 rounded-xl bg-[#0A1B2E]/85 backdrop-blur-sm px-3 py-1 text-[11px] font-semibold text-[#F2F6FB] border border-[#557392]">
                                 <ZoomIn className="w-3.5 h-3.5" />
                                 {file.name}
                               </span>
@@ -776,25 +769,25 @@ function ClassContentDetailContent() {
                               href={file.url}
                               download={file.name}
                               onClick={(e) => void handleOpenAttachment(e, file)}
-                              className="flex flex-col gap-2 px-4 py-3 rounded-2xl bg-amber-950/35 border border-amber-400/60 hover:border-amber-300 hover:bg-amber-500/15 text-xs text-amber-100 transition-all"
+                              className="flex flex-col gap-2 px-4 py-3 rounded-2xl bg-amber-50 border border-amber-300 hover:border-amber-400 hover:bg-amber-100/70 text-xs text-amber-900 transition-all"
                             >
                               <div className="flex items-center justify-between gap-2.5">
                                 <div className="flex items-center gap-2.5 min-w-0">
-                                  <div className="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/50 flex items-center justify-center shrink-0">
-                                    <AlertTriangle className="w-4 h-4 text-amber-300" />
+                                  <div className="w-9 h-9 rounded-xl bg-amber-100 border border-amber-300 flex items-center justify-center shrink-0">
+                                    <AlertTriangle className="w-4 h-4 text-amber-700" />
                                   </div>
                                   <div className="min-w-0">
-                                    <span className="block font-bold text-white truncate">
+                                    <span className="block font-bold text-[#0A1B2E] truncate">
                                       {file.name}
                                     </span>
-                                    <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-amber-500/25 border border-amber-400/50 text-[9px] font-extrabold text-amber-200 uppercase">
+                                    <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-amber-100 border border-amber-300 text-[9px] font-extrabold text-amber-900 uppercase">
                                       Peringatan Keamanan {safety.extension}
                                     </span>
                                   </div>
                                 </div>
-                                <Download className="w-4 h-4 shrink-0 text-amber-300" />
+                                <Download className="w-4 h-4 shrink-0 text-amber-700" />
                               </div>
-                              <p className="text-[11px] text-amber-200/85 leading-snug">
+                              <p className="text-[11px] text-amber-800 leading-snug">
                                 {safety.warningMessage}
                               </p>
                             </a>
@@ -807,15 +800,15 @@ function ClassContentDetailContent() {
                             href={file.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-[#0b1026]/90 border border-cyan-500/30 hover:border-cyan-400 hover:bg-cyan-500/10 text-xs text-cyan-200 font-semibold transition-all"
+                            className="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-[#E1E8F0] border border-[#C4D2E1] hover:border-[#557392] hover:bg-white text-xs text-[#0A1B2E] font-semibold transition-all"
                           >
                             <div className="flex items-center gap-2.5 min-w-0">
-                              <div className="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center shrink-0">
-                                <FileText className="w-4 h-4 text-cyan-300" />
+                              <div className="w-9 h-9 rounded-xl bg-white border border-[#C4D2E1] flex items-center justify-center shrink-0">
+                                <FileText className="w-4 h-4 text-[#112A46]" />
                               </div>
                               <span className="truncate">{file.name}</span>
                             </div>
-                            <ExternalLink className="w-4 h-4 shrink-0 text-cyan-400" />
+                            <ExternalLink className="w-4 h-4 shrink-0 text-[#557392]" />
                           </a>
                         );
                       })}
@@ -829,9 +822,9 @@ function ClassContentDetailContent() {
                       href={clickableLink}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-[#0b1026] border border-purple-500/35 hover:border-purple-400 hover:bg-purple-500/10 text-xs text-purple-200 font-semibold transition-all break-all"
+                      className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-[#E1E8F0] border border-[#C4D2E1] hover:border-[#557392] hover:bg-white text-xs text-[#112A46] font-semibold transition-all break-all"
                     >
-                      <Link2 className="w-4 h-4 shrink-0 text-purple-400" />
+                      <Link2 className="w-4 h-4 shrink-0 text-[#557392]" />
                       <span>{clickableLink}</span>
                       <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-80" />
                     </a>
@@ -840,13 +833,13 @@ function ClassContentDetailContent() {
               </div>
 
               {/* Bagian Komentar Kelas */}
-              <div className="rounded-3xl bg-[#151c36]/85 backdrop-blur-md border border-cyan-500/25 p-6 shadow-lg space-y-4">
+              <div className="rounded-3xl qr-card p-6 space-y-4">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-sm font-extrabold text-white flex items-center gap-2">
-                    <Users className="w-4 h-4 text-cyan-400" />
+                  <h2 className="text-sm font-extrabold text-[#0A1B2E] flex items-center gap-2">
+                    <Users className="w-4 h-4 text-[#557392]" />
                     <span>Komentar kelas ({classComments.length})</span>
                   </h2>
-                  <span className="text-[11px] text-gray-400">
+                  <span className="text-[11px] text-[#557392]">
                     Terlihat oleh semua di kelas
                   </span>
                 </div>
@@ -856,28 +849,28 @@ function ClassContentDetailContent() {
                     {classComments.map((comment) => (
                       <div
                         key={comment.id}
-                        className="flex items-start gap-3 p-3.5 rounded-2xl bg-[#0b1026]/80 border border-white/10"
+                        className="flex items-start gap-3 p-3.5 rounded-2xl bg-[#E1E8F0] border border-[#C4D2E1]"
                       >
-                        <div className="w-8 h-8 rounded-full bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-xs font-extrabold text-cyan-300 shrink-0">
+                        <div className="w-8 h-8 rounded-full bg-[#112A46] text-[#F2F6FB] flex items-center justify-center text-xs font-extrabold shrink-0">
                           {comment.authorName.charAt(0).toUpperCase()}
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-xs font-bold text-white">
+                            <span className="text-xs font-bold text-[#0A1B2E]">
                               {comment.authorName}
                             </span>
                             {comment.authorRole === 'Teacher' && (
-                              <span className="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-[10px] font-bold text-amber-300">
+                              <span className="px-2 py-0.5 rounded-full bg-[#112A46] text-[10px] font-bold text-[#F2F6FB]">
                                 Pengajar
                               </span>
                             )}
-                            <span className="text-[10px] text-gray-500">
+                            <span className="text-[10px] text-[#557392]">
                               {new Date(comment.createdAt).toLocaleString(
                                 'id-ID'
                               )}
                             </span>
                           </div>
-                          <p className="text-xs text-gray-200 mt-1 whitespace-pre-line leading-relaxed">
+                          <p className="text-xs text-[#0A1B2E] mt-1 whitespace-pre-line leading-relaxed">
                             {comment.message}
                           </p>
                         </div>
@@ -890,7 +883,7 @@ function ClassContentDetailContent() {
                   onSubmit={handleSendClassComment}
                   className="flex items-center gap-2.5 pt-1"
                 >
-                  <div className="w-9 h-9 rounded-full bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-xs font-extrabold text-cyan-300 shrink-0">
+                  <div className="w-9 h-9 rounded-full bg-[#112A46] text-[#F2F6FB] flex items-center justify-center text-xs font-extrabold shrink-0">
                     {user.name.charAt(0).toUpperCase()}
                   </div>
                   <input
@@ -898,12 +891,12 @@ function ClassContentDetailContent() {
                     value={classCommentInput}
                     onChange={(e) => setClassCommentInput(e.target.value)}
                     placeholder="Tambahkan komentar kelas..."
-                    className="flex-1 px-4 py-2.5 rounded-full bg-[#0b1026] border border-cyan-500/30 focus:border-cyan-400 text-xs text-white placeholder-gray-500 focus:outline-none"
+                    className="flex-1 px-4 py-2.5 rounded-full bg-white border border-[#C4D2E1] focus:border-[#557392] text-xs text-[#0A1B2E] placeholder-[#7A8CA6] focus:outline-none"
                   />
                   <button
                     type="submit"
                     disabled={sendingClassComment || !classCommentInput.trim()}
-                    className="p-2.5 rounded-full bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/50 text-cyan-300 transition-all disabled:opacity-40"
+                    className="p-2.5 rounded-full bg-[#557392] hover:bg-[#34506D] text-[#F2F6FB] transition-all disabled:opacity-40 cursor-pointer"
                     title="Kirim komentar kelas"
                   >
                     {sendingClassComment ? (
@@ -922,25 +915,25 @@ function ClassContentDetailContent() {
               {!isTeacher && isGradableTask && (
                 <>
                   {isQuizUlangan ? (
-                    <div className="relative rounded-3xl bg-[#151c36]/95 backdrop-blur-md border-2 border-purple-500/40 p-6 shadow-[0_0_30px_rgba(168,85,247,0.2)] space-y-4">
+                    <div className="relative rounded-3xl qr-card p-6 space-y-4">
                       <div className="flex items-center justify-between gap-2">
-                        <h2 className="text-lg font-extrabold text-white tracking-tight flex items-center gap-2">
-                          <Gamepad2 className="w-5 h-5 text-purple-300" />
+                        <h2 className="text-lg font-extrabold text-[#0A1B2E] tracking-tight flex items-center gap-2">
+                          <Gamepad2 className="w-5 h-5 text-[#112A46]" />
                           <span>Quiz Ulangan</span>
                         </h2>
 
                         {hasCompletedQuiz ? (
-                          <span className="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[11px] font-extrabold">
+                          <span className="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-300 text-emerald-800 text-[11px] font-extrabold">
                             Selesai
                           </span>
                         ) : isPastDeadline && !item.allowLateSubmission ? (
-                          <span className="px-2.5 py-1 rounded-full bg-red-500/20 border border-red-400/50 text-red-300 text-[11px] font-extrabold">
+                          <span className="px-2.5 py-1 rounded-full bg-rose-50 border border-rose-300 text-rose-800 text-[11px] font-extrabold">
                             Ditutup
                           </span>
                         ) : (
                           <span
                             className={`text-xs font-extrabold ${
-                              isPastDeadline ? 'text-amber-300' : 'text-emerald-400'
+                              isPastDeadline ? 'text-amber-700' : 'text-emerald-700'
                             }`}
                           >
                             {isPastDeadline ? 'Terlambat' : 'Siap Dikerjakan'}
@@ -948,24 +941,24 @@ function ClassContentDetailContent() {
                         )}
                       </div>
 
-                      <div className="p-3.5 rounded-2xl bg-[#0b1026]/90 border border-purple-400/30 space-y-1.5 text-xs">
+                      <div className="p-3.5 rounded-2xl bg-[#E1E8F0] border border-[#C4D2E1] space-y-1.5 text-xs">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-gray-400">Kode Quiz</span>
-                          <span className="font-mono font-extrabold text-purple-200">
+                          <span className="text-[#34506D]">Kode Quiz</span>
+                          <span className="font-mono font-extrabold text-[#112A46]">
                             #{item.linkedQuizCode}
                           </span>
                         </div>
                         {item.linkedQuizTitle && (
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-gray-400">Judul Quiz</span>
-                            <span className="font-bold text-white truncate max-w-44">
+                            <span className="text-[#34506D]">Judul Quiz</span>
+                            <span className="font-bold text-[#0A1B2E] truncate max-w-44">
                               {item.linkedQuizTitle}
                             </span>
                           </div>
                         )}
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-gray-400">Kesempatan</span>
-                          <span className="font-bold text-cyan-300">
+                          <span className="text-[#34506D]">Kesempatan</span>
+                          <span className="font-bold text-[#112A46]">
                             1x Pengerjaan
                           </span>
                         </div>
@@ -974,33 +967,33 @@ function ClassContentDetailContent() {
                       {hasCompletedQuiz && mySubmission ? (
                         <div className="space-y-3">
                           {item.isGradePublished ? (
-                            <div className="p-4 rounded-2xl bg-linear-to-r from-emerald-500/20 via-teal-500/15 to-cyan-500/20 border border-emerald-400/45 space-y-1.5">
+                            <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-300 space-y-1.5">
                               <div className="flex items-center justify-between">
-                                <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-300">
+                                <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-800">
                                   <CheckCircle2 className="w-4 h-4" />
                                   Nilai Ulangan
                                 </span>
-                                <span className="inline-flex items-center gap-1 text-base font-black text-amber-300">
-                                  <Award className="w-4 h-4" />
+                                <span className="inline-flex items-center gap-1 text-base font-black text-[#0A1B2E]">
+                                  <Award className="w-4 h-4 text-amber-600" />
                                   {mySubmission.grade} / 100
                                 </span>
                               </div>
                               {mySubmission.quizResult && (
-                                <p className="text-[11px] text-emerald-100/90">
+                                <p className="text-[11px] text-emerald-800">
                                   Jawaban benar:{' '}
                                   {mySubmission.quizResult.correctCount} /{' '}
                                   {mySubmission.quizResult.totalQuestions} soal
                                 </p>
                               )}
                               {mySubmission.feedback && (
-                                <p className="text-xs text-emerald-100/90 pt-1 border-t border-emerald-400/20">
+                                <p className="text-xs text-emerald-800 pt-1 border-t border-emerald-300">
                                   {mySubmission.feedback}
                                 </p>
                               )}
                             </div>
                           ) : (
-                            <div className="flex items-start gap-2.5 p-3.5 rounded-2xl bg-amber-500/15 border border-amber-400/40 text-xs text-amber-200">
-                              <EyeOff className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
+                            <div className="flex items-start gap-2.5 p-3.5 rounded-2xl bg-amber-50 border border-amber-300 text-xs text-amber-800">
+                              <EyeOff className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
                               <span>
                                 Quiz sudah dikerjakan. Menunggu pengajar
                                 memublikasikan nilai.
@@ -1011,15 +1004,15 @@ function ClassContentDetailContent() {
                           <button
                             type="button"
                             disabled
-                            className="flex items-center justify-center gap-2 w-full py-3 px-4 rounded-full bg-white/5 border border-white/15 text-gray-400 text-xs font-extrabold cursor-not-allowed"
+                            className="flex items-center justify-center gap-2 w-full py-3 px-4 rounded-full bg-[#E1E8F0] border border-[#C4D2E1] text-[#557392] text-xs font-extrabold cursor-not-allowed"
                           >
-                            <Lock className="w-4 h-4 text-amber-400" />
+                            <Lock className="w-4 h-4 text-[#557392]" />
                             <span>Sudah Dikerjakan</span>
                           </button>
                         </div>
                       ) : isPastDeadline && !item.allowLateSubmission ? (
-                        <div className="flex items-start gap-2 p-3.5 rounded-2xl bg-red-500/10 border border-red-500/35 text-xs text-red-200">
-                          <Lock className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+                        <div className="flex items-start gap-2 p-3.5 rounded-2xl bg-rose-50 border border-rose-300 text-xs text-rose-800">
+                          <Lock className="w-4 h-4 text-rose-700 shrink-0 mt-0.5" />
                           <span>
                             Tenggat waktu sudah lewat dan pengumpulan terlambat
                             ditutup oleh pengajar.
@@ -1033,7 +1026,7 @@ function ClassContentDetailContent() {
                               `/Play/${item.linkedQuizCode}?classId=${classId}&contentId=${item.id}`
                             )
                           }
-                          className="flex items-center justify-center gap-2 w-full py-3.5 px-4 rounded-full bg-linear-to-r from-purple-500 via-indigo-600 to-cyan-500 hover:from-purple-400 hover:to-cyan-400 text-white text-xs font-extrabold shadow-[0_0_22px_rgba(168,85,247,0.45)] transition-all active:scale-95 cursor-pointer"
+                          className="flex items-center justify-center gap-2 w-full py-3.5 px-4 rounded-xl bg-[#557392] hover:bg-[#34506D] text-[#F2F6FB] text-xs font-bold transition-colors active:scale-95 cursor-pointer"
                         >
                           <Play className="w-4 h-4" />
                           <span>Masuk & Kerjakan Quiz</span>
@@ -1041,28 +1034,28 @@ function ClassContentDetailContent() {
                       )}
                     </div>
                   ) : (
-                    <div className="relative rounded-3xl bg-[#151c36]/95 backdrop-blur-md border-2 border-cyan-500/35 p-6 shadow-[0_0_30px_rgba(0,195,255,0.18)] space-y-4">
+                    <div className="relative rounded-2xl qr-card p-6 space-y-4">
                     <div className="flex items-center justify-between gap-2">
-                      <h2 className="text-lg font-extrabold text-white tracking-tight">
+                      <h2 className="font-heading text-lg font-bold text-[#0A1B2E] tracking-tight">
                         Tugas Anda
                       </h2>
 
                       {isAcceptedStatus ? (
-                        <span className="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[11px] font-extrabold">
+                        <span className="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-300 text-emerald-800 text-[11px] font-extrabold">
                           Accepted
                         </span>
                       ) : isReturnedStatus ? (
-                        <span className="px-2.5 py-1 rounded-full bg-rose-500/20 border border-rose-400/50 text-rose-300 text-[11px] font-extrabold">
+                        <span className="px-2.5 py-1 rounded-full bg-rose-50 border border-rose-300 text-rose-800 text-[11px] font-extrabold">
                           Returned
                         </span>
                       ) : isSubmittedStatus ? (
-                        <span className="px-2.5 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/50 text-cyan-300 text-[11px] font-extrabold">
+                        <span className="px-2.5 py-1 rounded-full bg-[#112A46] border border-[#112A46] text-[#F2F6FB] text-[11px] font-extrabold">
                           Diserahkan
                         </span>
                       ) : (
                         <span
                           className={`text-xs font-extrabold ${
-                            isPastDeadline ? 'text-red-400' : 'text-emerald-400'
+                            isPastDeadline ? 'text-rose-700' : 'text-emerald-700'
                           }`}
                         >
                           {isPastDeadline ? 'Terlambat' : 'Ditugaskan'}
@@ -1071,19 +1064,19 @@ function ClassContentDetailContent() {
                     </div>
 
                     {isAcceptedStatus && mySubmission && (
-                      <div className="p-4 rounded-2xl bg-linear-to-r from-emerald-500/20 via-teal-500/15 to-cyan-500/20 border border-emerald-400/45 space-y-1.5">
+                      <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-300 space-y-1.5">
                         <div className="flex items-center justify-between">
-                          <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-300">
+                          <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-800">
                             <CheckCircle2 className="w-4 h-4" />
                             Accepted (Diterima)
                           </span>
-                          <span className="inline-flex items-center gap-1 text-base font-black text-amber-300">
-                            <Award className="w-4 h-4" />
+                          <span className="inline-flex items-center gap-1 text-base font-black text-[#0A1B2E]">
+                            <Award className="w-4 h-4 text-amber-600" />
                             {mySubmission.grade} / 100
                           </span>
                         </div>
                         {mySubmission.feedback && (
-                          <p className="text-xs text-emerald-100/90 pt-1 border-t border-emerald-400/20">
+                          <p className="text-xs text-emerald-800 pt-1 border-t border-emerald-300">
                             {mySubmission.feedback}
                           </p>
                         )}
@@ -1091,8 +1084,8 @@ function ClassContentDetailContent() {
                     )}
 
                     {isReturnedStatus && mySubmission && (
-                      <div className="p-3.5 rounded-2xl bg-rose-500/15 border border-rose-400/45 text-xs text-rose-200 space-y-1">
-                        <span className="font-extrabold flex items-center gap-1.5 text-rose-300">
+                      <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-300 text-xs text-rose-800 space-y-1">
+                        <span className="font-extrabold flex items-center gap-1.5 text-rose-900">
                           <RotateCcw className="w-3.5 h-3.5" />
                           Dikembalikan oleh Guru:
                         </span>
@@ -1101,13 +1094,13 @@ function ClassContentDetailContent() {
                     )}
 
                     {vulgarPendingFiles.length > 0 && (
-                      <div className="flex items-start gap-2 rounded-2xl border border-rose-500/65 bg-rose-500/15 p-3 text-[11px] text-rose-200 leading-relaxed">
-                        <Ban className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+                      <div className="flex items-start gap-2 rounded-2xl border border-rose-300 bg-rose-50 p-3 text-[11px] text-rose-800 leading-relaxed">
+                        <Ban className="w-4 h-4 text-rose-700 shrink-0 mt-0.5" />
                         <div>
-                          <p className="font-extrabold text-rose-300">
+                          <p className="font-extrabold text-rose-900">
                             Dilarang: {vulgarPendingFiles.length} file terindikasi judul vulgar/mencurigakan
                           </p>
-                          <p className="text-rose-100/85 mt-0.5">
+                          <p className="text-rose-800 mt-0.5">
                             Foto vulgar, berbikini, minim pakaian, bertelanjang dada, maupun judul file mencurigakan tidak bisa dikirim dan memicu peringatan (&gt;3x = ban 1 bulan, 3x lagi = 1 tahun, berikutnya = ban permanen).
                           </p>
                         </div>
@@ -1115,13 +1108,13 @@ function ClassContentDetailContent() {
                     )}
 
                     {riskyStudentFiles.length > 0 && (
-                      <div className="flex items-start gap-2 rounded-2xl border border-amber-400/55 bg-amber-500/12 p-3 text-[11px] text-amber-200 leading-relaxed">
-                        <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                      <div className="flex items-start gap-2 rounded-2xl border border-amber-300 bg-amber-50 p-3 text-[11px] text-amber-800 leading-relaxed">
+                        <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
                         <div>
-                          <p className="font-extrabold text-amber-300">
+                          <p className="font-extrabold text-amber-900">
                             Peringatan: {riskyStudentFiles.length} file berpotensi berbahaya
                           </p>
-                          <p className="text-amber-100/85 mt-0.5">
+                          <p className="text-amber-800 mt-0.5">
                             File tetap dapat dikirim, tetapi akan ditandai dengan label peringatan keamanan saat diperiksa guru.
                           </p>
                         </div>
@@ -1130,7 +1123,7 @@ function ClassContentDetailContent() {
 
                     {keptFiles.length > 0 && (
                       <div className="space-y-2">
-                        <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">
+                        <p className="text-[11px] font-bold text-[#34506D] uppercase tracking-wider">
                           Lampiran Anda ({keptFiles.length} File)
                         </p>
                         {keptFiles.map((file, idx) => {
@@ -1140,8 +1133,8 @@ function ClassContentDetailContent() {
                               key={`${file.url}-${idx}`}
                               className={`flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border text-xs ${
                                 safety.isRisky
-                                  ? 'bg-amber-950/30 border-amber-400/55'
-                                  : 'bg-[#0b1026] border-cyan-500/30'
+                                  ? 'bg-amber-50 border-amber-300'
+                                  : 'bg-[#E1E8F0] border-[#C4D2E1]'
                               }`}
                             >
                               <a
@@ -1150,17 +1143,17 @@ function ClassContentDetailContent() {
                                 rel="noopener noreferrer"
                                 onClick={(e) => void handleOpenAttachment(e, file)}
                                 className={`flex items-center gap-2 hover:underline truncate min-w-0 ${
-                                  safety.isRisky ? 'text-amber-200' : 'text-cyan-300'
+                                  safety.isRisky ? 'text-amber-900' : 'text-[#112A46]'
                                 }`}
                               >
                                 {safety.isRisky ? (
-                                  <AlertTriangle className="w-4 h-4 shrink-0 text-amber-400" />
+                                  <AlertTriangle className="w-4 h-4 shrink-0 text-amber-700" />
                                 ) : (
-                                  <FileText className="w-4 h-4 shrink-0 text-cyan-400" />
+                                  <FileText className="w-4 h-4 shrink-0 text-[#557392]" />
                                 )}
                                 <span className="truncate">{file.name}</span>
                                 {safety.isRisky && (
-                                  <span className="px-1.5 py-0.5 rounded bg-amber-500/25 border border-amber-400/50 text-[9px] font-extrabold text-amber-200 uppercase shrink-0">
+                                  <span className="px-1.5 py-0.5 rounded bg-amber-100 border border-amber-300 text-[9px] font-extrabold text-amber-900 uppercase shrink-0">
                                     Peringatan {safety.extension}
                                   </span>
                                 )}
@@ -1174,7 +1167,7 @@ function ClassContentDetailContent() {
                                       prev.filter((_, i) => i !== idx)
                                     )
                                   }
-                                  className="p-1 text-red-400 hover:text-red-300 shrink-0"
+                                  className="p-1 text-rose-700 hover:text-rose-900 shrink-0 cursor-pointer"
                                   title="Hapus file"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
@@ -1188,7 +1181,7 @@ function ClassContentDetailContent() {
 
                     {canStudentEditOrSubmit && pendingFiles.length > 0 && (
                       <div className="space-y-2">
-                        <p className="text-[11px] font-bold text-purple-300">
+                        <p className="text-[11px] font-bold text-[#112A46]">
                           File Baru Siap Kirim ({pendingFiles.length}):
                         </p>
                         {pendingFiles.map((file, idx) => {
@@ -1200,28 +1193,28 @@ function ClassContentDetailContent() {
                               key={`${file.name}-${idx}`}
                               className={`flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-xs ${
                                 isVulgar
-                                  ? 'bg-rose-950/40 border-rose-500/70'
+                                  ? 'bg-rose-50 border-rose-300'
                                   : isRisky
-                                  ? 'bg-amber-950/35 border-amber-400/60'
-                                  : 'bg-purple-500/15 border-purple-400/40'
+                                  ? 'bg-amber-50 border-amber-300'
+                                  : 'bg-[#E1E8F0] border-[#C4D2E1]'
                               }`}
                             >
                               <div className="flex items-center gap-2 min-w-0">
                                 {isVulgar ? (
-                                  <Ban className="w-3.5 h-3.5 text-rose-400 shrink-0" />
+                                  <Ban className="w-3.5 h-3.5 text-rose-700 shrink-0" />
                                 ) : isRisky ? (
-                                  <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                                  <AlertTriangle className="w-3.5 h-3.5 text-amber-700 shrink-0" />
                                 ) : null}
-                                <span className="truncate text-white">
+                                <span className="truncate text-[#0A1B2E]">
                                   {file.name}
                                 </span>
                                 {isVulgar && (
-                                  <span className="px-1.5 py-0.5 rounded bg-rose-500/30 border border-rose-400/60 text-[9px] font-extrabold text-rose-200 uppercase shrink-0">
+                                  <span className="px-1.5 py-0.5 rounded bg-rose-100 border border-rose-300 text-[9px] font-extrabold text-rose-800 uppercase shrink-0">
                                     Dilarang (Vulgar)
                                   </span>
                                 )}
                                 {isRisky && (
-                                  <span className="px-1.5 py-0.5 rounded bg-amber-500/25 border border-amber-400/50 text-[9px] font-extrabold text-amber-200 uppercase shrink-0">
+                                  <span className="px-1.5 py-0.5 rounded bg-amber-100 border border-amber-300 text-[9px] font-extrabold text-amber-900 uppercase shrink-0">
                                     Peringatan {safety.extension}
                                   </span>
                                 )}
@@ -1233,7 +1226,7 @@ function ClassContentDetailContent() {
                                     prev.filter((_, i) => i !== idx)
                                   )
                                 }
-                                className="p-1 text-red-400 hover:text-red-300 shrink-0"
+                                className="p-1 text-rose-700 hover:text-rose-900 shrink-0 cursor-pointer"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
@@ -1251,11 +1244,11 @@ function ClassContentDetailContent() {
                           disabled={!canStudentEditOrSubmit}
                           onChange={(e) => setStudentNote(e.target.value)}
                           placeholder="Catatan pengumpulan (opsional)..."
-                          className="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1026] border border-white/15 focus:border-cyan-400 text-xs text-white placeholder-gray-500 focus:outline-none disabled:opacity-45 disabled:cursor-not-allowed"
+                          className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#C4D2E1] focus:border-[#557392] text-xs text-[#0A1B2E] placeholder-[#7A8CA6] focus:outline-none disabled:opacity-45 disabled:cursor-not-allowed"
                         />
 
                         {canStudentEditOrSubmit ? (
-                          <label className="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-full bg-[#0b1026] hover:bg-cyan-500/15 border border-cyan-400/50 text-cyan-300 text-xs font-extrabold cursor-pointer transition-all shadow-[0_0_15px_rgba(34,211,238,0.12)]">
+                          <label className="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-[#E1E8F0] hover:bg-[#C4D2E1] border border-[#C4D2E1] text-[#112A46] text-xs font-bold cursor-pointer transition-colors">
                             <Plus className="w-4 h-4" />
                             <span>
                               {totalStudentFiles > 0
@@ -1278,7 +1271,7 @@ function ClassContentDetailContent() {
                                 ? 'Tekan Batalkan pengiriman terlebih dahulu untuk mengubah file'
                                 : 'Penambahan file tidak tersedia'
                             }
-                            className="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-full bg-[#0b1026]/60 border border-white/15 text-gray-500 text-xs font-extrabold opacity-55 cursor-not-allowed select-none"
+                            className="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-[#E1E8F0] border border-[#C4D2E1] text-[#7A8CA6] text-xs font-bold opacity-60 cursor-not-allowed select-none"
                           >
                             <Plus className="w-4 h-4" />
                             <span>
@@ -1294,7 +1287,7 @@ function ClassContentDetailContent() {
                             type="button"
                             disabled={unsubmittingWork}
                             onClick={handleUnsubmitWork}
-                            className="flex items-center justify-center gap-2 w-full py-3 px-4 rounded-full bg-[#0b1026] hover:bg-rose-500/15 border border-rose-400/55 text-rose-300 text-xs font-extrabold shadow-[0_0_18px_rgba(244,63,94,0.18)] transition-all active:scale-95 disabled:opacity-50"
+                            className="flex items-center justify-center gap-2 w-full py-3 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-800 text-xs font-bold transition-colors active:scale-95 disabled:opacity-50 cursor-pointer"
                           >
                             {unsubmittingWork ? (
                               <Loader2 className="w-4 h-4 animate-spin" />
@@ -1308,7 +1301,7 @@ function ClassContentDetailContent() {
                             type="button"
                             disabled={submittingWork}
                             onClick={handleSubmitWork}
-                            className="flex items-center justify-center gap-2 w-full py-3 px-4 rounded-full bg-linear-to-r from-cyan-500 via-blue-600 to-purple-600 hover:from-cyan-400 hover:to-purple-500 text-white text-xs font-extrabold shadow-[0_0_20px_rgba(0,195,255,0.4)] transition-all active:scale-95 disabled:opacity-50"
+                            className="flex items-center justify-center gap-2 w-full py-3 px-4 rounded-xl bg-[#557392] hover:bg-[#34506D] text-[#F2F6FB] text-xs font-bold transition-colors active:scale-95 disabled:opacity-50 cursor-pointer"
                           >
                             {submittingWork ? (
                               <Loader2 className="w-4 h-4 animate-spin" />
@@ -1322,8 +1315,8 @@ function ClassContentDetailContent() {
                             </span>
                           </button>
                         ) : (
-                          <div className="flex items-start gap-2 p-3 rounded-2xl bg-red-500/10 border border-red-500/35 text-xs text-red-200">
-                            <Lock className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+                          <div className="flex items-start gap-2 p-3 rounded-2xl bg-rose-50 border border-rose-300 text-xs text-rose-800">
+                            <Lock className="w-4 h-4 text-rose-700 shrink-0 mt-0.5" />
                             <span>
                               Tenggat waktu sudah lewat dan pengumpulan terlambat
                               ditutup oleh pengajar.
@@ -1336,13 +1329,13 @@ function ClassContentDetailContent() {
                   )}
 
                   {/* Kartu Komentar Pribadi */}
-                  <div className="rounded-3xl bg-[#151c36]/90 backdrop-blur-md border border-cyan-500/25 p-5 shadow-lg space-y-3.5">
+                  <div className="rounded-2xl qr-card p-5 space-y-3.5">
                     <div className="flex items-center justify-between">
-                      <h3 className="text-xs font-extrabold text-white flex items-center gap-2">
-                        <UserIcon className="w-4 h-4 text-purple-400" />
+                      <h3 className="text-xs font-bold text-[#0A1B2E] flex items-center gap-2">
+                        <UserIcon className="w-4 h-4 text-[#557392]" />
                         <span>Komentar pribadi</span>
                       </h3>
-                      <span className="text-[10px] text-gray-400">
+                      <span className="text-[10px] text-[#557392]">
                         Privat dengan guru
                       </span>
                     </div>
@@ -1354,12 +1347,12 @@ function ClassContentDetailContent() {
                             key={pc.id}
                             className={`p-2.5 rounded-xl text-xs border ${
                               pc.senderRole === 'Teacher'
-                                ? 'bg-purple-500/15 border-purple-400/35 text-purple-100'
-                                : 'bg-[#0b1026] border-cyan-500/25 text-gray-200'
+                                ? 'bg-[#112A46] border-[#112A46] text-[#F2F6FB]'
+                                : 'bg-[#E1E8F0] border-[#C4D2E1] text-[#0A1B2E]'
                             }`}
                           >
-                            <div className="flex items-center justify-between text-[10px] text-gray-400 mb-0.5">
-                              <span className="font-bold text-white">
+                            <div className={`flex items-center justify-between text-[10px] mb-0.5 ${pc.senderRole === 'Teacher' ? 'text-[#C4D2E1]' : 'text-[#557392]'}`}>
+                              <span className={`font-bold ${pc.senderRole === 'Teacher' ? 'text-[#F2F6FB]' : 'text-[#0A1B2E]'}`}>
                                 {pc.senderName}
                               </span>
                               <span>
@@ -1391,14 +1384,14 @@ function ClassContentDetailContent() {
                         value={privateCommentInput}
                         onChange={(e) => setPrivateCommentInput(e.target.value)}
                         placeholder={`Tambahkan komentar untuk ${item.authorName}...`}
-                        className="flex-1 px-3.5 py-2 rounded-full bg-[#0b1026] border border-purple-500/30 focus:border-purple-400 text-xs text-white placeholder-gray-500 focus:outline-none"
+                        className="flex-1 px-3.5 py-2 rounded-full bg-white border border-[#C4D2E1] focus:border-[#557392] text-xs text-[#0A1B2E] placeholder-[#7A8CA6] focus:outline-none"
                       />
                       <button
                         type="submit"
                         disabled={
                           sendingPrivateComment || !privateCommentInput.trim()
                         }
-                        className="p-2 rounded-full bg-purple-500/20 hover:bg-purple-500/35 border border-purple-400/50 text-purple-300 disabled:opacity-40"
+                        className="p-2 rounded-full bg-[#557392] hover:bg-[#34506D] text-[#F2F6FB] disabled:opacity-40 cursor-pointer"
                       >
                         <Send className="w-3.5 h-3.5" />
                       </button>
@@ -1409,59 +1402,59 @@ function ClassContentDetailContent() {
 
               {/* 2. SIDEBAR RINGKAS UNTUK GURU + TOMBOL KE HALAMAN PENGUMPULAN */}
               {isTeacher && isGradableTask && (
-                <div className="rounded-3xl bg-[#151c36]/95 backdrop-blur-md border-2 border-cyan-500/35 p-6 shadow-[0_0_25px_rgba(0,195,255,0.16)] space-y-5">
+                <div className="rounded-2xl qr-card p-6 space-y-5">
                   <div className="flex items-center justify-between">
-                    <h2 className="text-sm font-extrabold text-white flex items-center gap-2">
-                      <ShieldCheck className="w-4 h-4 text-cyan-400" />
+                    <h2 className="font-heading text-sm font-bold text-[#0A1B2E] flex items-center gap-2">
+                      <ShieldCheck className="w-4 h-4 text-[#557392]" />
                       <span>Telemetry Pengumpulan</span>
                     </h2>
                   </div>
 
                   {/* 3 Angka Utama */}
-                  <div className="grid grid-cols-3 gap-2 text-center">
-                    <div className="p-3 rounded-2xl bg-[#0b1026] border border-cyan-500/25">
-                      <span className="block text-2xl font-black text-cyan-300">
+                  <div className="grid grid-cols-3 gap-2 text-center font-mono-num">
+                    <div className="p-3 rounded-xl bg-[#E1E8F0] border border-[#C4D2E1]">
+                      <span className="block text-2xl font-bold text-[#112A46]">
                         {activeSubmissions.length}
                       </span>
-                      <span className="text-[10px] text-gray-400 font-bold">
+                      <span className="text-[10px] text-[#34506D] font-semibold">
                         Diserahkan
                       </span>
                     </div>
-                    <div className="p-3 rounded-2xl bg-[#0b1026] border border-emerald-500/25">
-                      <span className="block text-2xl font-black text-emerald-300">
+                    <div className="p-3 rounded-xl bg-[#E1E8F0] border border-[#C4D2E1]">
+                      <span className="block text-2xl font-bold text-emerald-700">
                         {acceptedCount}
                       </span>
-                      <span className="text-[10px] text-gray-400 font-bold">
+                      <span className="text-[10px] text-[#34506D] font-semibold">
                         Dinilai
                       </span>
                     </div>
-                    <div className="p-3 rounded-2xl bg-[#0b1026] border border-purple-500/25">
-                      <span className="block text-2xl font-black text-purple-300">
+                    <div className="p-3 rounded-xl bg-[#E1E8F0] border border-[#C4D2E1]">
+                      <span className="block text-2xl font-bold text-[#0A1B2E]">
                         {students.length}
                       </span>
-                      <span className="text-[10px] text-gray-400 font-bold">
+                      <span className="text-[10px] text-[#34506D] font-semibold">
                         Total Siswa
                       </span>
                     </div>
                   </div>
 
                   {/* Rincian Status */}
-                  <div className="space-y-2 text-xs bg-[#0b1026]/85 p-3.5 rounded-2xl border border-white/10">
+                  <div className="space-y-2 text-xs bg-[#E1E8F0] p-3.5 rounded-2xl border border-[#C4D2E1]">
                     <div className="flex items-center justify-between">
-                      <span className="text-gray-400">Menunggu Penilaian</span>
-                      <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold text-[11px]">
+                      <span className="text-[#34506D]">Menunggu Penilaian</span>
+                      <span className="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-300 text-amber-800 font-bold text-[11px]">
                         {pendingReviewCount} Siswa
                       </span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-gray-400">Dikembalikan (Returned)</span>
-                      <span className="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 font-bold text-[11px]">
+                      <span className="text-[#34506D]">Dikembalikan (Returned)</span>
+                      <span className="px-2 py-0.5 rounded-full bg-rose-50 border border-rose-300 text-rose-800 font-bold text-[11px]">
                         {returnedCount} Siswa
                       </span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-gray-400">Belum Mengumpulkan</span>
-                      <span className="px-2 py-0.5 rounded-full bg-white/10 text-gray-300 font-bold text-[11px]">
+                      <span className="text-[#34506D]">Belum Mengumpulkan</span>
+                      <span className="px-2 py-0.5 rounded-full bg-white border border-[#C4D2E1] text-[#0A1B2E] font-bold text-[11px]">
                         {Math.max(0, students.length - activeSubmissions.length)}{' '}
                         Siswa
                       </span>
@@ -1474,7 +1467,7 @@ function ClassContentDetailContent() {
                     onClick={() =>
                       router.push(`/Class/${classId}/item/${contentId}/submissions`)
                     }
-                    className="flex items-center justify-center gap-2 w-full py-3.5 px-4 rounded-2xl bg-linear-to-r from-cyan-500 via-blue-600 to-purple-600 hover:from-cyan-400 hover:to-purple-500 text-white text-xs font-extrabold shadow-[0_0_22px_rgba(0,195,255,0.38)] transition-all active:scale-95 cursor-pointer"
+                    className="flex items-center justify-center gap-2 w-full py-3.5 px-4 rounded-xl bg-[#557392] hover:bg-[#34506D] text-[#F2F6FB] text-xs font-bold transition-colors active:scale-95 cursor-pointer"
                   >
                     <FolderCheck className="w-4 h-4" />
                     <span>Lihat Daftar Pengumpulan</span>
@@ -1485,25 +1478,25 @@ function ClassContentDetailContent() {
 
               {/* 3. SIDEBAR UNTUK MATERI / PENGUMUMAN */}
               {!isGradableTask && (
-                <div className="rounded-3xl bg-[#151c36]/90 backdrop-blur-md border border-cyan-500/30 p-6 shadow-lg space-y-4">
-                  <h2 className="text-sm font-extrabold text-cyan-300 uppercase tracking-wider flex items-center gap-2">
-                    <Clock className="w-4 h-4" />
+                <div className="rounded-2xl qr-card p-6 space-y-4">
+                  <h2 className="text-sm font-extrabold text-[#0A1B2E] uppercase tracking-wider flex items-center gap-2">
+                    <Clock className="w-4 h-4 text-[#557392]" />
                     Informasi Konten
                   </h2>
-                  <div className="space-y-2.5 text-xs text-gray-300">
-                    <div className="flex justify-between py-1.5 border-b border-white/10">
-                      <span className="text-gray-400">Kategori</span>
-                      <span className="font-bold text-white">{item.type}</span>
+                  <div className="space-y-2.5 text-xs text-[#34506D]">
+                    <div className="flex justify-between py-1.5 border-b border-[#C4D2E1]">
+                      <span className="text-[#557392]">Kategori</span>
+                      <span className="font-bold text-[#0A1B2E]">{item.type}</span>
                     </div>
-                    <div className="flex justify-between py-1.5 border-b border-white/10">
-                      <span className="text-gray-400">Pengajar</span>
-                      <span className="font-bold text-white">
+                    <div className="flex justify-between py-1.5 border-b border-[#C4D2E1]">
+                      <span className="text-[#557392]">Pengajar</span>
+                      <span className="font-bold text-[#0A1B2E]">
                         {item.authorName}
                       </span>
                     </div>
                     <div className="flex justify-between py-1.5">
-                      <span className="text-gray-400">Total Lampiran</span>
-                      <span className="font-bold text-cyan-300">
+                      <span className="text-[#557392]">Total Lampiran</span>
+                      <span className="font-bold text-[#112A46]">
                         {teacherAttachments.length} File
                       </span>
                     </div>

@@ -3,17 +3,14 @@
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
-  Award,
-  BookOpen,
   Calendar,
   ChevronLeft,
   ChevronRight,
   Clock,
   FileQuestion,
-  Flame,
-  Sparkles,
   TrendingUp,
 } from 'lucide-react';
+import AppIcon from '@/app/components/AppIcon';
 import { formatSchoolLevel, SchoolLevel } from '@/app/lib/school-level';
 
 export interface SessionChartPoint {
@@ -46,46 +43,29 @@ export function BentoKpiIllustration({
 }) {
   if (variant === 'xp') {
     return (
-      <svg viewBox="0 0 80 80" className="w-16 h-16 shrink-0 drop-shadow-[0_6px_14px_rgba(168,85,247,0.35)]" fill="none">
-        <circle cx="40" cy="40" r="30" fill="#4C1D95" fillOpacity="0.65" stroke="#A855F7" strokeOpacity="0.5" strokeWidth="2" />
-        <path
-          d="M40 18 L46 31 L60 33 L50 43 L52 57 L40 50 L28 57 L30 43 L20 33 L34 31 Z"
-          fill="#FBBF24"
-          stroke="#FEF3C7"
-          strokeWidth="1.5"
-        />
-        <circle cx="40" cy="40" r="6" fill="#7C3AED" />
-      </svg>
+      <div className="w-14 h-14 rounded-2xl bg-[#E1E8F0] border border-[#C4D2E1] flex items-center justify-center shrink-0">
+        <AppIcon name="fluent-color:ribbon-star-24" className="w-9 h-9" />
+      </div>
     );
   }
 
   if (variant === 'quiz') {
     return (
-      <svg viewBox="0 0 80 80" className="w-16 h-16 shrink-0 drop-shadow-[0_6px_14px_rgba(34,211,238,0.35)]" fill="none">
-        <rect x="14" y="18" width="52" height="44" rx="12" fill="#0F294A" stroke="#22D3EE" strokeWidth="2" />
-        <path d="M26 36 L35 45 L54 28" stroke="#34D399" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-        <circle cx="58" cy="20" r="7" fill="#FBBF24" />
-      </svg>
+      <div className="w-14 h-14 rounded-2xl bg-[#E1E8F0] border border-[#C4D2E1] flex items-center justify-center shrink-0">
+        <AppIcon name="fluent-color:checkmark-circle-24" className="w-9 h-9" />
+      </div>
     );
   }
 
   return (
-    <svg viewBox="0 0 80 80" className="w-16 h-16 shrink-0 drop-shadow-[0_6px_14px_rgba(249,115,22,0.35)]" fill="none">
-      <circle cx="40" cy="40" r="30" fill="#431407" fillOpacity="0.65" stroke="#FB923C" strokeOpacity="0.5" strokeWidth="2" />
-      <path
-        d="M41 16 C41 16 57 29 57 44 C57 53.4 49.4 61 40 61 C30.6 61 23 53.4 23 44 C23 36 28 30 32 26 C32 32 36 35 36 35 C36 26 41 16 41 16 Z"
-        fill="#FB923C"
-      />
-      <path
-        d="M40 36 C40 36 48 42 48 49 C48 53.4 44.4 57 40 57 C35.6 57 32 53.4 32 49 C32 44 36 40 40 36 Z"
-        fill="#FEF08A"
-      />
-    </svg>
+    <div className="w-14 h-14 rounded-2xl bg-[#E1E8F0] border border-[#C4D2E1] flex items-center justify-center shrink-0">
+      <AppIcon name="fluent-emoji-flat:fire" className="w-9 h-9" />
+    </div>
   );
 }
 
 /**
- * Chart Bento Bawah Kanan: Blok Matriks Skor per Sesi (mengadopsi gaya dot-block matrix "Monthly Revenue" pada template dalam tema Dark Cosmic Neon).
+ * Chart Bento Bawah Kanan: Blok Matriks Skor per Sesi (mengadopsi gaya dot-block matrix "Monthly Revenue" pada template dalam tema Arctic Haze & Blue Slate).
  */
 export function ScoreComparisonBarChart({
   sessions,
@@ -96,42 +76,42 @@ export function ScoreComparisonBarChart({
   const displaySessions = sessions.slice(-12);
 
   return (
-    <div className="bg-[#151c36]/90 backdrop-blur-md border border-cyan-500/25 rounded-3xl p-5 md:p-6 shadow-[0_0_25px_rgba(0,195,255,0.08)] flex flex-col justify-between h-full">
+    <div className="qr-card rounded-2xl p-5 md:p-6 flex flex-col justify-between h-full">
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-4">
         <div>
-          <h2 className="text-base md:text-lg font-extrabold text-white">
+          <h2 className="font-heading text-base md:text-lg font-bold text-[#0A1B2E]">
             Statistik Skor Kuis
           </h2>
-          <p className="text-xs text-gray-400 mt-0.5">
+          <p className="text-xs text-[#34506D] mt-0.5">
             Matriks capaian nilai kuis terbaru dibandingkan rata-rata sebelumnya
           </p>
         </div>
 
-        <div className="flex items-center gap-4 text-xs font-bold shrink-0">
-          <span className="flex items-center gap-1.5 text-cyan-300">
-            <span className="w-2.5 h-2.5 rounded-sm bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.8)]" />
+        <div className="flex items-center gap-4 text-xs font-semibold shrink-0">
+          <span className="flex items-center gap-1.5 text-[#112A46]">
+            <span className="w-2.5 h-2.5 rounded-sm bg-[#112A46]" />
             Skor Sesi
           </span>
-          <span className="flex items-center gap-1.5 text-purple-300">
-            <span className="w-2.5 h-2.5 rounded-sm bg-purple-500/50 border border-purple-400/50" />
+          <span className="flex items-center gap-1.5 text-[#34506D]">
+            <span className="w-2.5 h-2.5 rounded-sm bg-[#C4D2E1] border border-[#7A8CA6]" />
             Rata-rata Lalu
           </span>
         </div>
       </div>
 
       {displaySessions.length === 0 ? (
-        <div className="flex-1 min-h-44 bg-[#0b1026]/65 border border-dashed border-cyan-500/25 rounded-2xl p-6 flex flex-col items-center justify-center text-center">
-          <FileQuestion className="w-9 h-9 text-cyan-400/70 mb-2.5" />
-          <p className="text-sm font-bold text-white">
+        <div className="flex-1 min-h-44 bg-[#E1E8F0] border border-dashed border-[#C4D2E1] rounded-xl p-6 flex flex-col items-center justify-center text-center">
+          <FileQuestion className="w-9 h-9 text-[#557392] mb-2.5" />
+          <p className="text-sm font-bold text-[#0A1B2E]">
             Belum Ada Riwayat Kuis Selesai
           </p>
-          <p className="text-xs text-gray-400 max-w-sm mt-1">
+          <p className="text-xs text-[#34506D] max-w-sm mt-1">
             Kerjakan kuis yang tersedia di Dashboard, Tantangan Harian, atau
             kuis kelas untuk mulai merekam grafik kemampuanmu.
           </p>
           <Link
             href="/Dashboard"
-            className="mt-4 px-4 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-xs font-bold text-cyan-200 transition-all"
+            className="mt-4 px-4 py-2 rounded-xl bg-[#557392] hover:bg-[#34506D] text-xs font-bold text-[#F2F6FB] transition-colors"
           >
             Jelajahi Semua Kuis
           </Link>
@@ -141,7 +121,7 @@ export function ScoreComparisonBarChart({
           <div className="min-w-[440px] space-y-1.5">
             {tiers.map((tier) => (
               <div key={tier} className="flex items-center gap-3">
-                <span className="w-8 text-right text-[10px] font-bold text-gray-400 tabular-nums shrink-0">
+                <span className="font-mono-num w-8 text-right text-[10px] font-bold text-[#557392] shrink-0">
                   {tier}%
                 </span>
                 <div
@@ -161,14 +141,14 @@ export function ScoreComparisonBarChart({
                       <div
                         key={`${pt.id || idx}-${tier}`}
                         title={`${pt.fullTitle} (${formatSchoolLevel(pt.schoolLevel)} • ${pt.mode})\nSkor: ${pt.score}% | Rata-rata sebelumnya: ${pt.previousAvg}%`}
-                        className={`h-7 rounded-lg transition-all flex items-center justify-center text-[9px] font-extrabold ${
+                        className={`h-7 rounded-lg transition-colors flex items-center justify-center font-mono-num text-[9px] font-bold ${
                           isPeakBand
-                            ? 'bg-linear-to-br from-cyan-400 to-blue-600 text-white shadow-[0_0_12px_rgba(34,211,238,0.45)]'
+                            ? 'bg-[#112A46] text-[#F2F6FB]'
                             : isFilled
-                            ? 'bg-purple-500/75 border border-purple-400/40 text-purple-100'
+                            ? 'bg-[#557392] border border-[#34506D] text-[#F2F6FB]'
                             : isPrevMark
-                            ? 'bg-amber-400/20 border border-amber-400/50 text-amber-200'
-                            : 'bg-[#0b1026]/80 border border-white/5 text-transparent'
+                            ? 'bg-[#C4D2E1] border border-[#7A8CA6] text-[#0A1B2E]'
+                            : 'bg-[#E1E8F0] border border-[#C4D2E1] text-transparent'
                         }`}
                       >
                         {isPeakBand ? `${pt.score}%` : ''}
@@ -190,10 +170,10 @@ export function ScoreComparisonBarChart({
               >
                 {displaySessions.map((pt, idx) => (
                   <div key={`lbl-${pt.id || idx}`} className="min-w-0">
-                    <p className="text-[10px] font-bold text-gray-300 truncate">
+                    <p className="text-[10px] font-bold text-[#0A1B2E] truncate">
                       {idx + 1}
                     </p>
-                    <p className="text-[9px] text-gray-500 truncate">
+                    <p className="text-[9px] text-[#557392] truncate">
                       {pt.dateLabel}
                     </p>
                   </div>
@@ -207,12 +187,12 @@ export function ScoreComparisonBarChart({
   );
 }
 
-const RING_COLORS = ['#A855F7', '#F59E0B', '#22D3EE', '#10B981'];
+const RING_COLORS = ['#112A46', '#34506D', '#557392', '#7A8CA6'];
 const DOT_CLASSES = [
-  'bg-purple-400',
-  'bg-amber-400',
-  'bg-cyan-400',
-  'bg-emerald-400',
+  'bg-[#112A46]',
+  'bg-[#34506D]',
+  'bg-[#557392]',
+  'bg-[#7A8CA6]',
 ];
 
 /**
@@ -246,13 +226,13 @@ export function TargetMasteryCard({
         {
           label: levelLabel,
           pct: clampedMastery,
-          color: '#22D3EE',
+          color: '#112A46',
           r: 50,
         },
         {
           label: 'Target',
           pct: Math.max(15, Math.min(100, clampedMastery)),
-          color: '#A855F7',
+          color: '#557392',
           r: 38,
         },
       ];
@@ -266,21 +246,21 @@ export function TargetMasteryCard({
   }, [topSubjects, clampedMastery, levelLabel]);
 
   return (
-    <div className="bg-[#151c36]/90 backdrop-blur-md border border-purple-500/35 rounded-3xl p-5 md:p-6 shadow-[0_0_25px_rgba(139,92,246,0.12)] flex flex-col justify-between h-full">
+    <div className="qr-card rounded-2xl p-5 md:p-6 flex flex-col justify-between h-full">
       <div className="flex items-start justify-between gap-2 mb-3">
         <div>
-          <h2 className="text-base md:text-lg font-extrabold text-white">
+          <h2 className="font-heading text-base md:text-lg font-bold text-[#0A1B2E]">
             Target &amp; Skor Mata Pelajaran
           </h2>
-          <p className="text-xs text-gray-400 mt-0.5">
+          <p className="text-xs text-[#34506D] mt-0.5">
             {levelLabel} • Kuis tersedia selesai:{' '}
-            <span className="text-cyan-300 font-bold">
+            <span className="font-mono-num text-[#112A46] font-bold">
               {availableCompleted}/{availableTotal}
             </span>
           </p>
         </div>
-        <div className="p-2 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-300 shrink-0">
-          <Award className="w-4 h-4" />
+        <div className="p-2 rounded-xl bg-[#E1E8F0] border border-[#C4D2E1] text-[#112A46] shrink-0">
+          <AppIcon name="fluent-color:ribbon-star-24" className="w-4 h-4" />
         </div>
       </div>
 
@@ -289,11 +269,11 @@ export function TargetMasteryCard({
         <div className="w-full sm:flex-1 space-y-2.5">
           {topSubjects.length === 0 ? (
             <div className="space-y-1.5">
-              <div className="flex items-center gap-2 text-xs text-gray-300 font-semibold">
-                <span className="w-2.5 h-2.5 rounded-xs bg-cyan-400" />
+              <div className="flex items-center gap-2 text-xs text-[#0A1B2E] font-semibold">
+                <span className="w-2.5 h-2.5 rounded-xs bg-[#112A46]" />
                 <span>Penguasaan Keseluruhan: {clampedMastery}%</span>
               </div>
-              <p className="text-[11px] text-gray-400">
+              <p className="text-[11px] text-[#557392]">
                 Belum ada mata pelajaran tercatat pada cakupan ini.
               </p>
             </div>
@@ -309,11 +289,11 @@ export function TargetMasteryCard({
                       DOT_CLASSES[idx % DOT_CLASSES.length]
                     }`}
                   />
-                  <span className="font-bold text-gray-200 truncate">
+                  <span className="font-bold text-[#0A1B2E] truncate">
                     {subj.subject}
                   </span>
                 </div>
-                <span className="text-cyan-300 font-extrabold shrink-0 tabular-nums">
+                <span className="text-[#34506D] font-extrabold shrink-0 tabular-nums">
                   {subj.masteryPercent}% ({subj.completedCount}/{subj.totalCount})
                 </span>
               </div>
@@ -334,7 +314,7 @@ export function TargetMasteryCard({
                     cy="66"
                     r={ring.r}
                     fill="transparent"
-                    stroke="#0b1026"
+                    stroke="#E1E8F0"
                     strokeWidth="7"
                   />
                   <circle
@@ -354,22 +334,22 @@ export function TargetMasteryCard({
           </svg>
 
           <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-            <span className="text-lg font-black text-white leading-none">
+            <span className="text-lg font-black text-[#0A1B2E] leading-none">
               {clampedMastery}%
             </span>
-            <span className="text-[8px] font-bold uppercase tracking-wider text-cyan-300 mt-0.5">
+            <span className="text-[8px] font-bold uppercase tracking-wider text-[#557392] mt-0.5">
               Penguasaan
             </span>
           </div>
         </div>
       </div>
 
-      <div className="pt-3 border-t border-white/10 flex items-center justify-between text-[11px] text-gray-400">
+      <div className="pt-3 border-t border-[#C4D2E1] flex items-center justify-between text-[11px] text-[#34506D]">
         <span className="inline-flex items-center gap-1.5">
-          <BookOpen className="w-3.5 h-3.5 text-purple-300" />
+          <AppIcon name="solar:book-2-bold-duotone" className="w-3.5 h-3.5 text-[#557392]" />
           <span>{subjectBreakdown.length} Mata Pelajaran</span>
         </span>
-        <span className="text-cyan-300 font-bold">
+        <span className="font-mono-num text-[#112A46] font-bold">
           Tuntas {completionPercent}% ({availableCompleted}/{availableTotal})
         </span>
       </div>
@@ -378,7 +358,7 @@ export function TargetMasteryCard({
 }
 
 /**
- * Panel Kanan Atas/Tengah: Jadwal & Kalender Aktivitas ("Aktivitas Belajar" menggantikan "Grooming Schedule").
+ * Panel Kanan Atas/Tengah: Jadwal & Kalender Aktivitas ("Aktivitas Belajar").
  */
 export function ActivityCalendarCard({
   activeDates,
@@ -436,19 +416,19 @@ export function ActivityCalendarCard({
   };
 
   return (
-    <div className="bg-[#151c36]/90 backdrop-blur-md border border-cyan-500/25 rounded-3xl p-4 md:p-5 shadow-[0_0_25px_rgba(0,195,255,0.08)] flex flex-col justify-between h-full space-y-3">
+    <div className="qr-card rounded-2xl p-4 md:p-5 flex flex-col justify-between h-full space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-sm font-extrabold text-white flex items-center gap-1.5">
-          <Calendar className="w-4 h-4 text-cyan-400" />
+        <h3 className="font-heading text-sm font-bold text-[#0A1B2E] flex items-center gap-1.5">
+          <Calendar className="w-4 h-4 text-[#557392]" />
           <span>Kalender Aktivitas</span>
         </h3>
 
-        <div className="flex items-center gap-1 text-[11px] font-bold text-cyan-200">
+        <div className="flex items-center gap-1 text-[11px] font-bold text-[#34506D]">
           <button
             type="button"
             onClick={handlePrevMonth}
             aria-label="Bulan sebelumnya"
-            className="p-0.5 rounded hover:bg-white/10 cursor-pointer"
+            className="p-0.5 rounded hover:bg-[#E1E8F0] cursor-pointer"
           >
             <ChevronLeft className="w-3.5 h-3.5" />
           </button>
@@ -457,15 +437,15 @@ export function ActivityCalendarCard({
             type="button"
             onClick={handleNextMonth}
             aria-label="Bulan berikutnya"
-            className="p-0.5 rounded hover:bg-white/10 cursor-pointer"
+            className="p-0.5 rounded hover:bg-[#E1E8F0] cursor-pointer"
           >
             <ChevronRight className="w-3.5 h-3.5" />
           </button>
         </div>
       </div>
 
-      <div className="bg-[#0b1026]/70 border border-white/10 rounded-2xl p-3">
-        <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-gray-400 mb-1.5">
+      <div className="bg-[#E1E8F0] border border-[#C4D2E1] rounded-xl p-3">
+        <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-[#557392] mb-1.5">
           {dayHeaders.map((h, i) => (
             <div key={i}>{h}</div>
           ))}
@@ -481,12 +461,12 @@ export function ActivityCalendarCard({
             return (
               <div
                 key={cell.iso}
-                className={`h-6 rounded-md flex items-center justify-center text-[10px] font-bold transition-all ${
+                className={`h-6 rounded-md flex items-center justify-center font-mono-num text-[10px] font-bold transition-colors ${
                   isActive
-                    ? 'bg-linear-to-br from-cyan-500 to-blue-600 text-white shadow-[0_0_8px_rgba(34,211,238,0.45)]'
+                    ? 'bg-[#112A46] text-[#F2F6FB]'
                     : isToday
-                    ? 'border border-purple-400 text-purple-200 bg-purple-500/20'
-                    : 'text-gray-400'
+                    ? 'border border-[#557392] text-[#0A1B2E] bg-white'
+                    : 'text-[#34506D]'
                 }`}
               >
                 {cell.day}
@@ -496,21 +476,20 @@ export function ActivityCalendarCard({
         </div>
       </div>
 
-      {/* Bottom Featured Dark-Purple Card Strip (seperti card "Pay" ungu di kanan bawah Grooming Schedule) */}
-      <div className="rounded-2xl bg-linear-to-r from-purple-900/90 via-[#1f194d] to-indigo-900/90 border border-purple-400/40 px-3.5 py-2.5 flex items-center justify-between gap-2">
+      <div className="rounded-xl bg-[#E1E8F0] border border-[#C4D2E1] px-3.5 py-2.5 flex items-center justify-between gap-2">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-wider text-purple-200 flex items-center gap-1">
-            <Flame className="w-3 h-3 text-amber-300" />
+          <p className="text-[10px] font-bold uppercase tracking-wider text-[#34506D] flex items-center gap-1">
+            <AppIcon name="fluent-emoji-flat:fire" className="w-3.5 h-3.5" />
             <span>{activeThisMonth} Hari Aktif Bulan Ini</span>
           </p>
-          <p className="text-xs font-extrabold text-white">
+          <p className="font-mono-num text-xs font-bold text-[#0A1B2E]">
             Streak {streakDays} Hari • {coins.toLocaleString('id-ID')} Koin
           </p>
         </div>
 
         <Link
           href="/Shop"
-          className="px-3 py-1.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-[#071324] text-[11px] font-black transition-colors shrink-0"
+          className="px-3 py-1.5 rounded-lg bg-[#557392] hover:bg-[#34506D] text-[#F2F6FB] text-[11px] font-bold transition-colors shrink-0"
         >
           Shop
         </Link>
@@ -540,26 +519,26 @@ export function SpeedAccuracyTrendCard({
   }>;
 }) {
   return (
-    <div className="bg-linear-to-b from-amber-500/15 via-[#171c39] to-[#151c36] border border-amber-400/35 rounded-3xl p-4 md:p-5 shadow-[0_0_25px_rgba(251,191,36,0.08)] flex flex-col justify-between h-full">
+    <div className="qr-card rounded-2xl p-4 md:p-5 flex flex-col justify-between h-full">
       <div className="flex items-center justify-between gap-2 mb-3">
         <div>
-          <h3 className="text-base font-extrabold text-white flex items-center gap-2">
-            <TrendingUp className="w-4 h-4 text-amber-300" />
+          <h3 className="font-heading text-base font-bold text-[#0A1B2E] flex items-center gap-2">
+            <TrendingUp className="w-4 h-4 text-[#557392]" />
             <span>Tren Sesi Terakhir</span>
           </h3>
-          <p className="text-[11px] text-gray-400">
+          <p className="text-[11px] text-[#34506D]">
             Kecepatan &amp; ketepatan pengerjaan
           </p>
         </div>
-        <span className="px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 text-[10px] font-extrabold">
+        <span className="font-mono-num px-2.5 py-0.5 rounded-full bg-[#E1E8F0] border border-[#C4D2E1] text-[#112A46] text-[10px] font-bold">
           {attempts.length} Sesi
         </span>
       </div>
 
       {attempts.length === 0 ? (
-        <div className="flex-1 bg-[#0b1026]/65 border border-dashed border-amber-500/25 rounded-2xl p-6 flex flex-col items-center justify-center text-center">
-          <Sparkles className="w-6 h-6 text-amber-300 mb-2" />
-          <p className="text-xs text-gray-400">
+        <div className="flex-1 bg-[#E1E8F0] border border-dashed border-[#C4D2E1] rounded-xl p-6 flex flex-col items-center justify-center text-center">
+          <AppIcon name="fluent-emoji-flat:sparkles" className="w-6 h-6 mb-2" />
+          <p className="text-xs text-[#34506D]">
             Selesaikan kuis untuk melihat riwayat ketepatan &amp; kecepatanmu.
           </p>
         </div>
@@ -568,16 +547,16 @@ export function SpeedAccuracyTrendCard({
           {attempts.slice(0, 12).map((att) => (
             <div
               key={att.id}
-              className="flex items-center justify-between gap-3 bg-[#0b1026]/85 border border-white/10 rounded-full px-4 py-2.5 hover:border-amber-400/40 transition-colors"
+              className="flex items-center justify-between gap-3 bg-[#E1E8F0] border border-[#C4D2E1] rounded-xl px-4 py-2.5 hover:border-[#557392] transition-colors"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <div
-                  className={`w-8 h-8 rounded-full flex items-center justify-center text-[10px] font-black shrink-0 border ${
+                  className={`w-8 h-8 rounded-lg flex items-center justify-center text-[10px] font-bold shrink-0 border ${
                     att.isDailyChallenge
-                      ? 'bg-amber-500/20 border-amber-400/50 text-amber-200'
+                      ? 'bg-[#112A46] border-[#112A46] text-[#F2F6FB]'
                       : att.mode === 'Ulangan'
-                      ? 'bg-purple-500/20 border-purple-400/50 text-purple-200'
-                      : 'bg-cyan-500/20 border-cyan-400/40 text-cyan-200'
+                      ? 'bg-rose-50 border-rose-300 text-rose-800'
+                      : 'bg-white border-[#C4D2E1] text-[#112A46]'
                   }`}
                 >
                   {att.isDailyChallenge
@@ -588,14 +567,14 @@ export function SpeedAccuracyTrendCard({
                 </div>
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <p className="text-xs font-extrabold text-white truncate">
+                    <p className="text-xs font-bold text-[#0A1B2E] truncate">
                       {att.quizTitle}
                     </p>
-                    <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-purple-500/20 text-purple-200 border border-purple-400/30 shrink-0">
+                    <span className="px-2 py-0.5 rounded-full text-[9px] font-semibold bg-white text-[#34506D] border border-[#C4D2E1] shrink-0">
                       {formatSchoolLevel(att.quizSchoolLevel)}
                     </span>
                   </div>
-                  <p className="text-[10px] text-gray-400 truncate mt-0.5">
+                  <p className="text-[10px] text-[#34506D] truncate mt-0.5">
                     {att.subject} •{' '}
                     {new Date(att.completedAt).toLocaleDateString('id-ID', {
                       day: 'numeric',
@@ -603,7 +582,7 @@ export function SpeedAccuracyTrendCard({
                       year: 'numeric',
                     })}
                     {att.durationSeconds ? (
-                      <span className="inline-flex items-center gap-0.5 ml-1.5 text-cyan-300">
+                      <span className="inline-flex items-center gap-0.5 ml-1.5 text-[#112A46] font-semibold font-mono-num">
                         <Clock className="w-2.5 h-2.5" /> {att.durationSeconds}s
                       </span>
                     ) : null}
@@ -612,16 +591,16 @@ export function SpeedAccuracyTrendCard({
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
-                <span className="hidden sm:inline text-[11px] font-semibold text-gray-300 tabular-nums">
+                <span className="hidden sm:inline text-[11px] font-semibold text-[#34506D] font-mono-num">
                   {att.correctCount}/{att.totalQuestions} benar
                 </span>
                 <span
-                  className={`px-2.5 py-1 rounded-full text-[10px] font-extrabold border ${
+                  className={`font-mono-num px-2.5 py-1 rounded-full text-[10px] font-bold border ${
                     att.accuracyPercent >= 75
-                      ? 'bg-emerald-500/25 text-emerald-200 border-emerald-400/50'
+                      ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
                       : att.accuracyPercent >= 50
-                      ? 'bg-amber-500/25 text-amber-200 border-amber-400/50'
-                      : 'bg-rose-500/25 text-rose-200 border-rose-400/50'
+                      ? 'bg-amber-50 text-amber-800 border-amber-300'
+                      : 'bg-rose-50 text-rose-800 border-rose-300'
                   }`}
                 >
                   {att.accuracyPercent}%

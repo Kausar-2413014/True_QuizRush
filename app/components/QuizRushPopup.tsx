@@ -420,16 +420,16 @@ export default function QuizRushPopup({
   const resolvedCancelText = cancelText ?? 'Batal';
 
   const cardThemeClass = isSuccess
-    ? 'bg-gradient-to-b from-[#132b38] via-[#141d3b] to-[#10162f] border-emerald-400/55 shadow-[0_0_55px_rgba(16,185,129,0.28),0_0_25px_rgba(0,195,255,0.2)]'
+    ? 'bg-[#F2F6FB] border-emerald-400 shadow-2xl shadow-[#0A1B2E]/50'
     : variant === 'warning' || (variant === 'confirm' && !destructive)
-    ? 'bg-gradient-to-b from-[#2b2232] via-[#191a39] to-[#10162f] border-amber-400/55 shadow-[0_0_55px_rgba(251,191,36,0.22),0_0_25px_rgba(168,85,247,0.18)]'
-    : 'bg-gradient-to-b from-[#2e162e] via-[#1c1637] to-[#10162f] border-rose-400/55 shadow-[0_0_55px_rgba(244,63,94,0.28),0_0_25px_rgba(168,85,247,0.18)]';
+    ? 'bg-[#F2F6FB] border-amber-400 shadow-2xl shadow-[#0A1B2E]/50'
+    : 'bg-[#F2F6FB] border-rose-400 shadow-2xl shadow-[#0A1B2E]/50';
 
   const primaryBtnClass = isSuccess
-    ? 'bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 hover:from-emerald-400 hover:via-teal-400 hover:to-cyan-400 text-white shadow-[0_8px_24px_rgba(20,184,166,0.42)]'
+    ? 'bg-[#112A46] hover:bg-[#1B3B5A] text-[#F2F6FB]'
     : variant === 'warning' || (variant === 'confirm' && !destructive)
-    ? 'bg-gradient-to-r from-amber-400 via-orange-400 to-amber-500 hover:from-amber-300 hover:to-orange-400 text-[#0b1026] shadow-[0_8px_24px_rgba(245,158,11,0.38)]'
-    : 'bg-gradient-to-r from-rose-500 via-pink-500 to-orange-500 hover:from-rose-400 hover:via-pink-400 hover:to-orange-400 text-white shadow-[0_8px_24px_rgba(244,63,94,0.42)]';
+    ? 'bg-[#557392] hover:bg-[#34506D] text-[#F2F6FB]'
+    : 'bg-rose-600 hover:bg-rose-700 text-white';
 
   const handleBackdropClick = () => {
     if (loading) return;
@@ -455,11 +455,11 @@ export default function QuizRushPopup({
       aria-modal="true"
       aria-labelledby="quizrush-popup-title"
       onClick={handleBackdropClick}
-      className="fixed inset-0 z-100 flex items-center justify-center p-4 bg-[#060919]/80 backdrop-blur-md"
+      className="fixed inset-0 z-100 flex items-center justify-center p-4 bg-[#0A1B2E]/80 backdrop-blur-md"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`relative w-full max-w-[385px] rounded-[28px] border-2 px-7 pt-6 pb-8 text-center text-white animate-quizrush-popup ${cardThemeClass}`}
+        className={`relative w-full max-w-[385px] rounded-[28px] border-2 px-7 pt-6 pb-8 text-center text-[#0A1B2E] animate-quizrush-popup ${cardThemeClass}`}
       >
         {/* Subtle top-right close button */}
         <button
@@ -467,7 +467,7 @@ export default function QuizRushPopup({
           onClick={handleCancelClick}
           disabled={loading}
           aria-label="Tutup pop-up"
-          className="absolute top-4 right-4 p-2 rounded-full bg-white/5 hover:bg-white/15 text-slate-400 hover:text-white transition-colors disabled:opacity-40 cursor-pointer"
+          className="absolute top-4 right-4 p-2 rounded-full bg-[#E1E8F0] hover:bg-[#C4D2E1] text-[#34506D] hover:text-[#0A1B2E] transition-colors disabled:opacity-40 cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>
@@ -480,13 +480,13 @@ export default function QuizRushPopup({
         {/* Heading */}
         <h2
           id="quizrush-popup-title"
-          className="text-2xl font-extrabold tracking-tight text-white mb-2"
+          className="font-heading text-2xl font-bold tracking-tight text-[#0A1B2E] mb-2"
         >
           {resolvedTitle}
         </h2>
 
         {/* Message */}
-        <p className="text-sm text-slate-300 leading-relaxed max-w-[300px] mx-auto mb-7 whitespace-pre-line">
+        <p className="text-sm text-[#34506D] leading-relaxed max-w-[300px] mx-auto mb-7 whitespace-pre-line">
           {message}
         </p>
 
@@ -497,7 +497,7 @@ export default function QuizRushPopup({
               type="button"
               disabled={loading}
               onClick={handleCancelClick}
-              className="min-w-[120px] px-6 py-3 rounded-full text-sm font-bold text-slate-200 bg-white/10 hover:bg-white/15 border border-white/15 transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
+              className="min-w-[120px] px-6 py-3 rounded-full text-sm font-bold text-[#112A46] bg-[#E1E8F0] hover:bg-[#C4D2E1] border border-[#C4D2E1] transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
             >
               {resolvedCancelText}
             </button>

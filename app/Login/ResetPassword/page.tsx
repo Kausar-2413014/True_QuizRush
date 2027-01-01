@@ -74,21 +74,21 @@ function ResetPasswordForm() {
   }
 
   return (
-    <div className="relative min-h-screen w-full bg-[#0b1026] flex items-center justify-center p-4 overflow-hidden select-none">
+    <div className="relative min-h-screen w-full bg-[#112A46] flex items-center justify-center p-4 overflow-hidden select-none">
       
       {/* Background Decor */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-20 left-10 w-72 h-72 bg-cyan-500/20 rounded-full blur-[120px]"></div>
-        <div className="absolute bottom-20 right-10 w-80 h-80 bg-blue-500/20 rounded-full blur-[120px]"></div>
+        <div className="absolute top-20 left-10 w-72 h-72 bg-[#557392]/25 rounded-full blur-[120px]"></div>
+        <div className="absolute bottom-20 right-10 w-80 h-80 bg-[#1B3B5A]/45 rounded-full blur-[120px]"></div>
       </div>
 
-      {/* Main Card */}
-      <div className="relative w-full max-w-sm bg-white rounded-3xl px-8 pt-16 pb-10 shadow-[0_0_35px_rgba(0,195,255,0.9),0_0_15px_rgba(0,140,255,0.7)] border-2 border-cyan-400 z-10">
+      {/* Main Card (Arctic Haze) */}
+      <div className="relative w-full max-w-sm bg-[#F2F6FB] rounded-3xl px-8 pt-16 pb-10 shadow-2xl shadow-[#0A1B2E]/55 border border-[#C4D2E1] z-10">
         
         {/* Header */}
         <div className="text-center mb-6">
-          <h2 className="text-2xl font-bold text-gray-900 tracking-tight">Reset Password</h2>
-          <p className="text-xs text-gray-500 font-medium mt-2">
+          <h2 className="font-heading text-2xl font-bold text-[#0A1B2E]">Reset Password</h2>
+          <p className="text-xs text-[#557392] font-medium mt-2">
             Masukkan password baru Anda
           </p>
         </div>
@@ -96,7 +96,7 @@ function ResetPasswordForm() {
         {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="relative flex items-center">
-            <Lock className="absolute left-4 w-5 h-5 text-white/90 z-10 pointer-events-none" />
+            <Lock className="absolute left-4 w-5 h-5 text-[#F2F6FB]/90 z-10 pointer-events-none" />
             <input
               type={showPassword ? 'text' : 'password'}
               value={newPassword}
@@ -104,19 +104,19 @@ function ResetPasswordForm() {
               placeholder="Password Baru"
               required
               disabled={isLoading}
-              className="w-full pl-12 pr-12 py-3.5 bg-[#3b73c4] text-white placeholder-blue-100/70 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-cyan-300 shadow-inner transition-all disabled:opacity-50"
+              className="w-full pl-12 pr-12 py-3.5 bg-[#557392] text-[#F2F6FB] placeholder-[#E1E8F0]/80 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#112A46] transition-colors disabled:opacity-50"
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-4 text-white/80 hover:text-white z-10"
+              className="absolute right-4 text-[#F2F6FB]/80 hover:text-white z-10 cursor-pointer"
             >
               {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
             </button>
           </div>
 
           <div className="relative flex items-center">
-            <Lock className="absolute left-4 w-5 h-5 text-white/90 z-10 pointer-events-none" />
+            <Lock className="absolute left-4 w-5 h-5 text-[#F2F6FB]/90 z-10 pointer-events-none" />
             <input
               type={showPassword ? 'text' : 'password'}
               value={confirmPassword}
@@ -124,28 +124,28 @@ function ResetPasswordForm() {
               placeholder="Konfirmasi Password Baru"
               required
               disabled={isLoading}
-              className="w-full pl-12 pr-4 py-3.5 bg-[#3b73c4] text-white placeholder-blue-100/70 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-cyan-300 shadow-inner transition-all disabled:opacity-50"
+              className="w-full pl-12 pr-4 py-3.5 bg-[#557392] text-[#F2F6FB] placeholder-[#E1E8F0]/80 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#112A46] transition-colors disabled:opacity-50"
             />
           </div>
 
-          <div className="text-xs text-gray-600 mt-2">
+          <div className="text-xs text-[#34506D] mt-2">
             * Password minimal 6 karakter
           </div>
 
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full py-3.5 bg-[#0084ff] hover:bg-[#0073e6] active:scale-[0.98] text-white font-bold rounded-xl shadow-md transition-all duration-200 mt-2 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full py-3.5 bg-[#112A46] hover:bg-[#1B3B5A] active:scale-[0.99] text-[#F2F6FB] font-bold rounded-xl shadow-sm transition-all duration-150 mt-2 text-sm disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
           >
             {isLoading ? 'Mereset Password...' : 'Reset Password'}
           </button>
         </form>
 
-        <div className="text-center mt-6 text-xs text-gray-600 font-medium">
+        <div className="text-center mt-6 text-xs text-[#34506D] font-medium">
           Kembali ke{' '}
           <button 
             onClick={() => router.push('/Login')} 
-            className="font-bold text-gray-900 hover:underline"
+            className="font-bold text-[#0A1B2E] hover:underline cursor-pointer"
           >
             Login
           </button>
@@ -158,8 +158,8 @@ function ResetPasswordForm() {
 export default function ResetPasswordPage() {
   return (
     <Suspense fallback={
-      <div className="relative min-h-screen w-full bg-[#0b1026] flex items-center justify-center">
-        <div className="text-white text-center">
+      <div className="relative min-h-screen w-full bg-[#112A46] flex items-center justify-center">
+        <div className="text-[#F2F6FB] text-center">
           <p className="text-lg">Loading...</p>
         </div>
       </div>

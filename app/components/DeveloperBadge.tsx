@@ -17,9 +17,9 @@ export default function DeveloperBadge({
   return (
     <span
       title="Admin Developer QuizRush"
-      className={`inline-flex items-center gap-1 rounded-full bg-linear-to-r from-cyan-500/20 via-blue-500/20 to-purple-500/25 border border-cyan-400/60 text-cyan-200 shadow-[0_0_12px_rgba(34,211,238,0.35)] align-middle select-none ${
+      className={`inline-flex items-center gap-1 rounded-full bg-[#112A46] border border-[#557392] text-[#F2F6FB] align-middle select-none ${
         compact ? 'px-1.5 py-0.5 text-[9px]' : 'px-2.5 py-0.5 text-[10px]'
-      } font-black tracking-wider uppercase ${className}`}
+      } font-bold tracking-wider uppercase ${className}`}
     >
       <svg
         viewBox="0 0 24 24"
@@ -28,13 +28,13 @@ export default function DeveloperBadge({
       >
         <path
           d="M12 2L20 6.5V17.5L12 22L4 17.5V6.5L12 2Z"
-          fill="#0B1026"
-          stroke="#22D3EE"
+          fill="#112A46"
+          stroke="#C4D2E1"
           strokeWidth="2"
         />
         <path
           d="M9.5 9L6.8 12L9.5 15M14.5 9L17.2 12L14.5 15M12.8 8.2L11.2 15.8"
-          stroke="#38BDF8"
+          stroke="#F2F6FB"
           strokeWidth="1.9"
           strokeLinecap="round"
           strokeLinejoin="round"

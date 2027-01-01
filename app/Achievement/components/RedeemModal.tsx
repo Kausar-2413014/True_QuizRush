@@ -71,24 +71,24 @@ export default function RedeemModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-      <div className="relative w-full max-w-md bg-[#151c36] border-2 border-amber-400/40 rounded-3xl p-6 text-white shadow-[0_0_35px_rgba(251,191,36,0.25)]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0A1B2E]/75 backdrop-blur-sm">
+      <div className="relative w-full max-w-md bg-[#F2F6FB] border border-[#C4D2E1] rounded-3xl p-6 text-[#0A1B2E] shadow-2xl shadow-[#0A1B2E]/50">
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-5 right-5 p-2 rounded-full bg-white/5 hover:bg-white/15 text-gray-400 hover:text-white"
+          className="absolute top-5 right-5 p-2 rounded-full bg-[#E1E8F0] hover:bg-[#C4D2E1] text-[#34506D] hover:text-[#0A1B2E] cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>
 
         <div className="flex items-center gap-2.5 mb-2">
-          <Gift className="w-6 h-6 text-amber-400" />
-          <h2 className="text-xl font-extrabold">Tukar Saldo Koin</h2>
+          <Gift className="w-6 h-6 text-[#112A46]" />
+          <h2 className="text-xl font-extrabold text-[#0A1B2E]">Tukar Saldo Koin</h2>
         </div>
 
-        <p className="text-xs text-gray-400 mb-4">
+        <p className="text-xs text-[#34506D] mb-4">
           Saldo Koin kamu saat ini:{' '}
-          <span className="font-extrabold text-amber-300">{coins} Koin</span>
+          <span className="font-extrabold text-amber-700">{coins} Koin</span>
         </p>
 
         <div className="space-y-3">
@@ -99,18 +99,18 @@ export default function RedeemModal({
             return (
               <div
                 key={item.id}
-                className="p-4 rounded-2xl bg-[#0b1026]/90 border border-cyan-500/20 flex items-center justify-between gap-3"
+                className="p-4 rounded-2xl bg-[#E1E8F0] border border-[#C4D2E1] flex items-center justify-between gap-3"
               >
                 <div>
-                  <span className="inline-block px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 text-[10px] font-bold mb-1">
+                  <span className="inline-block px-2 py-0.5 rounded bg-white border border-[#C4D2E1] text-[#112A46] text-[10px] font-bold mb-1">
                     {item.tag}
                   </span>
-                  <h3 className="text-sm font-bold text-white">{item.name}</h3>
-                  <p className="text-[11px] text-gray-400 mt-0.5">{item.description}</p>
+                  <h3 className="text-sm font-bold text-[#0A1B2E]">{item.name}</h3>
+                  <p className="text-[11px] text-[#34506D] mt-0.5">{item.description}</p>
                 </div>
 
                 {owned ? (
-                  <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-300 text-xs font-bold shrink-0">
+                  <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-800 text-xs font-bold shrink-0">
                     <Check className="w-3.5 h-3.5" /> Dimiliki
                   </span>
                 ) : (
@@ -118,7 +118,7 @@ export default function RedeemModal({
                     type="button"
                     disabled={!canAfford || loadingId === item.id}
                     onClick={() => handleRedeem(item)}
-                    className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-linear-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-[#0b1026] text-xs font-extrabold shrink-0 disabled:opacity-40 transition-all"
+                    className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-[#557392] hover:bg-[#34506D] text-[#F2F6FB] text-xs font-extrabold shrink-0 disabled:opacity-40 transition-all cursor-pointer"
                   >
                     <CircleDollarSign className="w-3.5 h-3.5" />
                     <span>{item.cost}</span>

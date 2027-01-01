@@ -83,11 +83,11 @@ function checkDeadlinePassed(dueDate?: string, dueTime?: string): boolean {
 
 function SubmissionsLoadingFallback() {
   return (
-    <div className="relative min-h-screen w-full bg-[#0b1026] text-white flex flex-col items-center justify-center">
+    <div className="relative min-h-screen w-full bg-[#112A46] text-[#F2F6FB] flex flex-col items-center justify-center">
       <Background />
       <div className="relative z-10 flex flex-col items-center gap-3">
-        <Loader2 className="w-10 h-10 text-cyan-400 animate-spin" />
-        <p className="text-sm text-cyan-200 font-medium tracking-wide">
+        <Loader2 className="w-10 h-10 text-[#C4D2E1] animate-spin" />
+        <p className="text-sm text-[#E1E8F0] font-medium tracking-wide">
           Memuat daftar pengumpulan siswa...
         </p>
       </div>
@@ -435,7 +435,7 @@ function TaskSubmissionsContent() {
   };
 
   return (
-    <div className="relative min-h-screen w-full bg-[#0b1026] text-white overflow-x-hidden">
+    <div className="relative min-h-screen w-full bg-[#112A46] text-[#F2F6FB] overflow-x-hidden">
       <Background />
 
       <div className="relative z-10 flex flex-col min-h-screen">
@@ -445,7 +445,7 @@ function TaskSubmissionsContent() {
         />
 
         {/* Sub-Header Navigasi */}
-        <div className="bg-[#101733]/90 backdrop-blur-md border-b border-cyan-500/25 px-4 py-3">
+        <div className="bg-[#0A1B2E]/95 backdrop-blur-md border-b border-[#34506D] px-4 py-3">
           <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <button
@@ -453,32 +453,32 @@ function TaskSubmissionsContent() {
                 onClick={() =>
                   router.push(`/Class/${classId}/item/${contentId}`)
                 }
-                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-400/35 text-cyan-300 text-xs font-bold transition-all cursor-pointer"
+                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#1B3B5A] hover:bg-[#34506D] border border-[#557392] text-[#F2F6FB] text-xs font-bold transition-all cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4" />
                 <span>Kembali ke Detail {item.type}</span>
               </button>
 
-              <div className="hidden md:flex items-center gap-2 text-xs text-gray-400 truncate">
-                <span className="text-gray-300 font-semibold truncate max-w-44">
+              <div className="hidden md:flex items-center gap-2 text-xs text-[#C4D2E1] truncate">
+                <span className="text-[#E1E8F0] font-semibold truncate max-w-44">
                   {classItem.name}
                 </span>
-                <span className="text-cyan-500">/</span>
-                <span className="text-white font-bold truncate max-w-60">
+                <span className="text-[#7A8CA6]">/</span>
+                <span className="text-[#F2F6FB] font-bold truncate max-w-60">
                   {item.title}
                 </span>
-                <span className="text-cyan-500">/</span>
-                <span className="text-cyan-300 font-bold">Penilaian</span>
+                <span className="text-[#7A8CA6]">/</span>
+                <span className="text-[#C4D2E1] font-bold">Penilaian</span>
               </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
               {item.dueDate && (
                 <span
-                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0b1026] border text-[11px] font-bold ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1B3B5A] border text-[11px] font-bold ${
                     isPastDeadline
-                      ? 'border-red-500/45 text-red-300'
-                      : 'border-emerald-500/45 text-emerald-300'
+                      ? 'border-rose-400 text-rose-200'
+                      : 'border-emerald-400 text-emerald-200'
                   }`}
                 >
                   <Calendar className="w-3.5 h-3.5" />
@@ -512,7 +512,7 @@ function TaskSubmissionsContent() {
                 </button>
               )}
 
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold border bg-purple-500/15 text-purple-300 border-purple-400/40">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold border bg-[#1B3B5A] text-[#E1E8F0] border-[#557392]">
                 <Sparkles className="w-3.5 h-3.5" />
                 PENILAIAN SISWA
               </span>
@@ -526,15 +526,15 @@ function TaskSubmissionsContent() {
             <div
               className={`rounded-2xl px-5 py-3.5 border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
                 item.isGradePublished
-                  ? 'bg-emerald-950/50 border-emerald-400/40 text-emerald-200'
-                  : 'bg-amber-950/50 border-amber-400/40 text-amber-200'
+                  ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
+                  : 'bg-amber-50 border-amber-300 text-amber-900'
               }`}
             >
               <div className="flex items-center gap-2.5 text-xs">
                 {item.isGradePublished ? (
-                  <Eye className="w-4 h-4 text-emerald-400 shrink-0" />
+                  <Eye className="w-4 h-4 text-emerald-700 shrink-0" />
                 ) : (
-                  <EyeOff className="w-4 h-4 text-amber-400 shrink-0" />
+                  <EyeOff className="w-4 h-4 text-amber-700 shrink-0" />
                 )}
                 <span>
                   {item.isGradePublished
@@ -547,10 +547,10 @@ function TaskSubmissionsContent() {
                 type="button"
                 disabled={togglingPublish}
                 onClick={handleTogglePublishGrades}
-                className={`px-4 py-2 rounded-xl text-xs font-black shrink-0 cursor-pointer ${
+                className={`px-4 py-2 rounded-xl text-xs font-bold shrink-0 cursor-pointer ${
                   item.isGradePublished
-                    ? 'bg-white/10 hover:bg-white/20 text-white'
-                    : 'bg-emerald-500 hover:bg-emerald-400 text-[#071324]'
+                    ? 'bg-[#112A46] hover:bg-[#1B3B5A] text-[#F2F6FB]'
+                    : 'bg-emerald-700 hover:bg-emerald-800 text-white'
                 }`}
               >
                 {item.isGradePublished
@@ -561,61 +561,61 @@ function TaskSubmissionsContent() {
           )}
 
           {/* Header & Ringkasan Statistik */}
-          <div className="rounded-3xl bg-[#151c36]/90 backdrop-blur-md border border-cyan-500/30 p-5 md:p-6 shadow-[0_0_30px_rgba(0,195,255,0.12)] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div className="rounded-2xl qr-card p-5 md:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div>
               <div className="flex items-center gap-2">
-                <p className="text-[11px] font-extrabold text-cyan-400 uppercase tracking-wider">
+                <p className="text-[11px] font-bold text-[#557392] uppercase tracking-wider">
                   Daftar Pengumpulan • {item.type}
                 </p>
                 {isQuizUlangan && (
-                  <span className="px-2 py-0.5 rounded-full bg-purple-500/20 border border-purple-400/40 text-purple-200 text-[10px] font-bold">
+                  <span className="px-2 py-0.5 rounded-full bg-[#E1E8F0] border border-[#C4D2E1] text-[#112A46] text-[10px] font-bold">
                     Quiz #{item.linkedQuizCode} (1x Percobaan)
                   </span>
                 )}
               </div>
-              <h1 className="text-xl md:text-2xl font-extrabold text-white mt-0.5">
+              <h1 className="font-heading text-xl md:text-2xl font-bold text-[#0A1B2E] mt-0.5">
                 {item.title}
               </h1>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-center">
-              <div className="px-3.5 py-2.5 rounded-2xl bg-[#0b1026] border border-cyan-500/25">
-                <span className="block text-xl font-black text-cyan-300">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-center font-mono-num">
+              <div className="px-3.5 py-2.5 rounded-xl bg-[#E1E8F0] border border-[#C4D2E1]">
+                <span className="block text-xl font-bold text-[#112A46]">
                   {submittedCount}
                 </span>
-                <span className="text-[10px] text-gray-400 font-bold">
+                <span className="text-[10px] text-[#34506D] font-semibold">
                   Sudah Kumpul
                 </span>
               </div>
-              <div className="px-3.5 py-2.5 rounded-2xl bg-[#0b1026] border border-amber-500/25">
-                <span className="block text-xl font-black text-amber-300">
+              <div className="px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-300">
+                <span className="block text-xl font-bold text-amber-800">
                   {pendingCount}
                 </span>
-                <span className="text-[10px] text-gray-400 font-bold">
+                <span className="text-[10px] text-amber-800 font-semibold">
                   Perlu Dinilai
                 </span>
               </div>
-              <div className="px-3.5 py-2.5 rounded-2xl bg-[#0b1026] border border-emerald-500/25">
-                <span className="block text-xl font-black text-emerald-300">
+              <div className="px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-300">
+                <span className="block text-xl font-bold text-emerald-800">
                   {acceptedCount}
                 </span>
-                <span className="text-[10px] text-gray-400 font-bold">
+                <span className="text-[10px] text-emerald-800 font-semibold">
                   Accepted
                 </span>
               </div>
-              <div className="px-3.5 py-2.5 rounded-2xl bg-[#0b1026] border border-rose-500/25">
-                <span className="block text-xl font-black text-rose-300">
+              <div className="px-3.5 py-2.5 rounded-xl bg-rose-50 border border-rose-300">
+                <span className="block text-xl font-bold text-rose-800">
                   {returnedCount}
                 </span>
-                <span className="text-[10px] text-gray-400 font-bold">
+                <span className="text-[10px] text-rose-800 font-semibold">
                   Returned
                 </span>
               </div>
-              <div className="px-3.5 py-2.5 rounded-2xl bg-[#0b1026] border border-white/15 col-span-2 sm:col-span-1">
-                <span className="block text-xl font-black text-gray-300">
+              <div className="px-3.5 py-2.5 rounded-xl bg-[#E1E8F0] border border-[#C4D2E1] col-span-2 sm:col-span-1">
+                <span className="block text-xl font-bold text-[#34506D]">
                   {missingCount}
                 </span>
-                <span className="text-[10px] text-gray-400 font-bold">
+                <span className="text-[10px] text-[#34506D] font-semibold">
                   Belum Kumpul
                 </span>
               </div>
@@ -625,22 +625,22 @@ function TaskSubmissionsContent() {
           {/* Layout Master-Detail */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* PANEL KIRI: DERETAN SISWA & STATUS */}
-            <div className="lg:col-span-5 rounded-3xl bg-[#151c36]/95 backdrop-blur-md border border-cyan-500/30 p-5 space-y-4 shadow-lg">
+            <div className="lg:col-span-5 rounded-2xl qr-card p-5 space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="text-sm font-extrabold text-white flex items-center gap-2">
-                  <Users className="w-4 h-4 text-cyan-400" />
+                <h2 className="text-sm font-extrabold text-[#0A1B2E] flex items-center gap-2">
+                  <Users className="w-4 h-4 text-[#557392]" />
                   <span>Daftar Siswa ({allStudentRows.length})</span>
                 </h2>
               </div>
 
               <div className="relative">
-                <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-[#557392] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Cari nama atau username siswa..."
-                  className="w-full pl-9 pr-4 py-2.5 rounded-xl bg-[#0b1026] border border-cyan-500/25 focus:border-cyan-400 text-xs text-white placeholder-gray-500 focus:outline-none"
+                  className="w-full pl-9 pr-4 py-2.5 rounded-xl bg-white border border-[#C4D2E1] focus:border-[#557392] text-xs text-[#0A1B2E] placeholder-[#7A8CA6] focus:outline-none"
                 />
               </div>
 
@@ -664,8 +664,8 @@ function TaskSubmissionsContent() {
                     onClick={() => setFilterStatus(tab.id)}
                     className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-all cursor-pointer ${
                       filterStatus === tab.id
-                        ? 'bg-cyan-500/25 border-cyan-400 text-cyan-200'
-                        : 'bg-[#0b1026] border-white/10 text-gray-400 hover:text-white'
+                        ? 'bg-[#112A46] border-[#112A46] text-[#F2F6FB]'
+                        : 'bg-[#E1E8F0] border-[#C4D2E1] text-[#34506D] hover:text-[#0A1B2E]'
                     }`}
                   >
                     {tab.label}
@@ -687,26 +687,26 @@ function TaskSubmissionsContent() {
                         onClick={() => setSelectedUsername(row.username)}
                         className={`w-full text-left p-3.5 rounded-2xl border transition-all flex items-center justify-between gap-3 cursor-pointer ${
                           isSelected
-                            ? 'bg-cyan-500/15 border-cyan-400 shadow-[0_0_18px_rgba(34,211,238,0.18)]'
-                            : 'bg-[#0b1026]/85 border-white/10 hover:border-cyan-500/40'
+                            ? 'bg-white border-[#112A46] ring-2 ring-[#557392]/30 shadow-sm'
+                            : 'bg-[#E1E8F0] border-[#C4D2E1] hover:border-[#557392]'
                         }`}
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <div
                             className={`w-9 h-9 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0 border ${
                               sub
-                                ? 'bg-cyan-500/20 border-cyan-400/50 text-cyan-200'
-                                : 'bg-white/5 border-white/15 text-gray-400'
+                                ? 'bg-[#112A46] border-[#112A46] text-[#F2F6FB]'
+                                : 'bg-white border-[#C4D2E1] text-[#557392]'
                             }`}
                           >
                             {row.name.charAt(0).toUpperCase()}
                           </div>
 
                           <div className="min-w-0">
-                            <p className="text-xs font-extrabold text-white truncate">
+                            <p className="text-xs font-extrabold text-[#0A1B2E] truncate">
                               {row.name}
                             </p>
-                            <p className="text-[11px] text-gray-400 truncate">
+                            <p className="text-[11px] text-[#34506D] truncate">
                               {sub
                                 ? sub.quizResult
                                   ? `Benar ${sub.quizResult.correctCount}/${sub.quizResult.totalQuestions} soal`
@@ -725,19 +725,19 @@ function TaskSubmissionsContent() {
 
                         <div className="shrink-0">
                           {sub?.status === 'accepted' ? (
-                            <span className="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/45 text-emerald-300 text-[10px] font-extrabold">
+                            <span className="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-300 text-emerald-800 text-[10px] font-extrabold">
                               {sub.grade}/100
                             </span>
                           ) : sub?.status === 'returned' ? (
-                            <span className="px-2.5 py-1 rounded-full bg-rose-500/20 border border-rose-400/45 text-rose-300 text-[10px] font-extrabold">
+                            <span className="px-2.5 py-1 rounded-full bg-rose-50 border border-rose-300 text-rose-800 text-[10px] font-extrabold">
                               Returned
                             </span>
                           ) : sub?.status === 'submitted' ? (
-                            <span className="px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/45 text-amber-300 text-[10px] font-extrabold">
+                            <span className="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-300 text-amber-800 text-[10px] font-extrabold">
                               Baru
                             </span>
                           ) : (
-                            <span className="px-2.5 py-1 rounded-full bg-white/5 border border-white/15 text-gray-400 text-[10px] font-bold">
+                            <span className="px-2.5 py-1 rounded-full bg-white border border-[#C4D2E1] text-[#557392] text-[10px] font-bold">
                               Belum
                             </span>
                           )}
@@ -746,7 +746,7 @@ function TaskSubmissionsContent() {
                     );
                   })
                 ) : (
-                  <div className="py-10 text-center text-xs text-gray-400 border border-dashed border-white/15 rounded-2xl">
+                  <div className="py-10 text-center text-xs text-[#34506D] border border-dashed border-[#C4D2E1] rounded-2xl">
                     Tidak ada siswa yang cocok dengan filter ini.
                   </div>
                 )}
@@ -767,17 +767,17 @@ function TaskSubmissionsContent() {
                     replyInputs[activeStudentRow.username] || '';
 
                   return (
-                    <div className="rounded-3xl bg-[#151c36]/95 backdrop-blur-md border-2 border-purple-500/35 p-6 md:p-7 shadow-[0_0_30px_rgba(168,85,247,0.14)] space-y-6">
-                      <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-white/10">
+                    <div className="rounded-3xl qr-card p-6 md:p-7 space-y-6">
+                      <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[#C4D2E1]">
                         <div className="flex items-center gap-3.5">
-                          <div className="w-12 h-12 rounded-2xl bg-purple-500/20 border border-purple-400/45 flex items-center justify-center text-base font-black text-purple-200">
+                          <div className="w-12 h-12 rounded-2xl bg-[#112A46] text-[#F2F6FB] flex items-center justify-center text-base font-black">
                             {activeStudentRow.name.charAt(0).toUpperCase()}
                           </div>
                           <div>
-                            <h3 className="text-lg font-extrabold text-white">
+                            <h3 className="text-lg font-extrabold text-[#0A1B2E]">
                               {activeStudentRow.name}
                             </h3>
-                            <p className="text-xs text-gray-400">
+                            <p className="text-xs text-[#34506D]">
                               @{activeStudentRow.username} • Jenjang{' '}
                               {formatSchoolLevel(activeStudentRow.schoolLevel)}
                             </p>
@@ -787,39 +787,39 @@ function TaskSubmissionsContent() {
                         {sub ? (
                           <div className="text-right">
                             {sub.status === 'accepted' ? (
-                              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/45 text-emerald-300 text-xs font-extrabold">
+                              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-300 text-emerald-800 text-xs font-extrabold">
                                 <Award className="w-3.5 h-3.5" />
                                 Dinilai • {sub.grade}/100
                               </span>
                             ) : sub.status === 'returned' ? (
-                              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/45 text-rose-300 text-xs font-extrabold">
+                              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-50 border border-rose-300 text-rose-800 text-xs font-extrabold">
                                 <RotateCcw className="w-3.5 h-3.5" />
                                 Returned
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/45 text-amber-300 text-xs font-extrabold">
+                              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-300 text-amber-800 text-xs font-extrabold">
                                 <ShieldCheck className="w-3.5 h-3.5" />
                                 Menunggu Penilaian
                               </span>
                             )}
-                            <p className="text-[11px] text-gray-400 mt-1">
+                            <p className="text-[11px] text-[#34506D] mt-1">
                               Dikirim:{' '}
                               {new Date(sub.submittedAt).toLocaleString(
                                 'id-ID'
                               )}{' '}
                               {sub.isLate ? (
-                                <span className="text-red-400 font-bold">
+                                <span className="text-rose-700 font-bold">
                                   • Terlambat
                                 </span>
                               ) : (
-                                <span className="text-emerald-400 font-bold">
+                                <span className="text-emerald-700 font-bold">
                                   • Tepat Waktu
                                 </span>
                               )}
                             </p>
                           </div>
                         ) : (
-                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 border border-white/15 text-gray-400 text-xs font-bold">
+                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E1E8F0] border border-[#C4D2E1] text-[#34506D] text-xs font-bold">
                             <Clock className="w-3.5 h-3.5" />
                             Belum Mengerjakan
                           </span>
@@ -830,33 +830,33 @@ function TaskSubmissionsContent() {
                         <>
                           {/* KARTU HASIL QUIZ ULANGAN OTOMATIS */}
                           {sub.quizResult && (
-                            <div className="p-4 rounded-2xl bg-purple-950/45 border border-purple-400/40 space-y-3">
+                            <div className="p-4 rounded-2xl bg-[#E1E8F0] border border-[#C4D2E1] space-y-3">
                               <div className="flex items-center justify-between">
-                                <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-purple-200">
-                                  <FileCheck2 className="w-4 h-4 text-purple-300" />
+                                <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#112A46]">
+                                  <FileCheck2 className="w-4 h-4 text-[#557392]" />
                                   Hasil Quiz Ulangan Otomatis (#
                                   {sub.quizResult.quizCode})
                                 </span>
-                                <span className="text-lg font-black text-amber-300">
+                                <span className="text-lg font-black text-[#0A1B2E]">
                                   {sub.grade} / 100
                                 </span>
                               </div>
 
                               <div className="grid grid-cols-2 gap-2.5 text-xs">
-                                <div className="p-3 rounded-xl bg-[#0b1026] border border-white/10">
-                                  <span className="text-gray-400 block">
+                                <div className="p-3 rounded-xl bg-white border border-[#C4D2E1]">
+                                  <span className="text-[#557392] block">
                                     Jawaban Benar
                                   </span>
-                                  <span className="text-sm font-black text-emerald-300">
+                                  <span className="text-sm font-black text-emerald-700">
                                     {sub.quizResult.correctCount} dari{' '}
                                     {sub.quizResult.totalQuestions} Soal
                                   </span>
                                 </div>
-                                <div className="p-3 rounded-xl bg-[#0b1026] border border-white/10">
-                                  <span className="text-gray-400 block">
+                                <div className="p-3 rounded-xl bg-white border border-[#C4D2E1]">
+                                  <span className="text-[#557392] block">
                                     Status Percobaan
                                   </span>
-                                  <span className="text-sm font-black text-cyan-300">
+                                  <span className="text-sm font-black text-[#112A46]">
                                     Selesai (1 / 1x)
                                   </span>
                                 </div>
@@ -865,8 +865,8 @@ function TaskSubmissionsContent() {
                           )}
 
                           {sub.note && !sub.quizResult && (
-                            <div className="p-3.5 rounded-2xl bg-[#0b1026] border border-white/10 text-xs text-gray-200">
-                              <span className="font-bold text-cyan-300 block mb-1">
+                            <div className="p-3.5 rounded-2xl bg-[#E1E8F0] border border-[#C4D2E1] text-xs text-[#0A1B2E]">
+                              <span className="font-bold text-[#112A46] block mb-1">
                                 Catatan Siswa:
                               </span>
                               {sub.note}
@@ -881,18 +881,18 @@ function TaskSubmissionsContent() {
 
                             return (
                               <div className="space-y-2.5">
-                                <p className="text-xs font-extrabold text-cyan-300 uppercase tracking-wider">
+                                <p className="text-xs font-extrabold text-[#112A46] uppercase tracking-wider">
                                   File Lampiran Siswa ({sub.files.length} File)
                                 </p>
 
                                 {riskyCount > 0 && (
-                                  <div className="flex items-start gap-2.5 rounded-2xl border border-amber-400/55 bg-amber-500/12 px-3.5 py-3 text-xs text-amber-200 leading-relaxed">
-                                    <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                                  <div className="flex items-start gap-2.5 rounded-2xl border border-amber-300 bg-amber-50 px-3.5 py-3 text-xs text-amber-800 leading-relaxed">
+                                    <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
                                     <div>
-                                      <p className="font-extrabold text-amber-300">
+                                      <p className="font-extrabold text-amber-900">
                                         Peringatan Keamanan: Siswa mengirimkan {riskyCount} file berpotensi berbahaya
                                       </p>
-                                      <p className="text-[11px] text-amber-100/85 mt-0.5">
+                                      <p className="text-[11px] text-amber-800 mt-0.5">
                                         File bertipe eksekusi/skrip/kode web (.exe, .bat, .sh, .sa, .php, .html, dll.) tetap bisa diunduh secara aman, tetapi periksa isinya sebelum dijalankan.
                                       </p>
                                     </div>
@@ -909,7 +909,7 @@ function TaskSubmissionsContent() {
                                           href={file.url}
                                           target="_blank"
                                           rel="noopener noreferrer"
-                                          className="group relative block overflow-hidden rounded-2xl border border-cyan-500/30 bg-[#0b1026] hover:border-cyan-400 transition-all"
+                                          className="group relative block overflow-hidden rounded-2xl border border-[#C4D2E1] bg-white hover:border-[#557392] transition-all"
                                         >
                                           {/* eslint-disable-next-line @next/next/no-img-element */}
                                           <img
@@ -917,7 +917,7 @@ function TaskSubmissionsContent() {
                                             alt={file.name}
                                             className="max-h-52 w-full object-contain transition duration-200 group-hover:scale-[1.02]"
                                           />
-                                          <span className="absolute bottom-2 right-2 inline-flex items-center gap-1.5 rounded-xl bg-black/80 backdrop-blur-sm px-2.5 py-1 text-[11px] font-semibold text-cyan-300 border border-cyan-500/30">
+                                          <span className="absolute bottom-2 right-2 inline-flex items-center gap-1.5 rounded-xl bg-[#0A1B2E]/85 backdrop-blur-sm px-2.5 py-1 text-[11px] font-semibold text-[#F2F6FB] border border-[#557392]">
                                             <ZoomIn className="w-3.5 h-3.5" />
                                             {file.name}
                                           </span>
@@ -934,22 +934,22 @@ function TaskSubmissionsContent() {
                                           onClick={(e) =>
                                             void handleOpenSubmissionFile(e, file)
                                           }
-                                          className="flex flex-col gap-2 px-4 py-3 rounded-2xl bg-amber-950/35 border border-amber-400/60 hover:border-amber-300 hover:bg-amber-500/15 text-xs text-amber-100 transition-all"
+                                          className="flex flex-col gap-2 px-4 py-3 rounded-2xl bg-amber-50 border border-amber-300 hover:border-amber-400 hover:bg-amber-100/70 text-xs text-amber-900 transition-all"
                                         >
                                           <div className="flex items-center justify-between gap-2">
                                             <div className="flex items-center gap-2 min-w-0">
-                                              <AlertTriangle className="w-4 h-4 shrink-0 text-amber-300" />
-                                              <span className="font-bold text-white truncate">
+                                              <AlertTriangle className="w-4 h-4 shrink-0 text-amber-700" />
+                                              <span className="font-bold text-[#0A1B2E] truncate">
                                                 {file.name}
                                               </span>
                                             </div>
-                                            <Download className="w-3.5 h-3.5 shrink-0 text-amber-300" />
+                                            <Download className="w-3.5 h-3.5 shrink-0 text-amber-700" />
                                           </div>
                                           <div className="flex flex-wrap items-center gap-1.5">
-                                            <span className="px-1.5 py-0.5 rounded bg-amber-500/25 border border-amber-400/50 text-[9px] font-extrabold text-amber-200 uppercase">
+                                            <span className="px-1.5 py-0.5 rounded bg-amber-100 border border-amber-300 text-[9px] font-extrabold text-amber-900 uppercase">
                                               Peringatan {safety.extension}
                                             </span>
-                                            <span className="text-[10px] text-amber-200/85">
+                                            <span className="text-[10px] text-amber-800">
                                               {safety.categoryLabel}
                                             </span>
                                           </div>
@@ -963,15 +963,15 @@ function TaskSubmissionsContent() {
                                         href={file.url}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="flex items-center justify-between gap-2.5 px-4 py-3 rounded-2xl bg-[#0b1026] border border-cyan-500/30 hover:border-cyan-400 hover:bg-cyan-500/10 text-xs text-cyan-200 font-semibold transition-all"
+                                        className="flex items-center justify-between gap-2.5 px-4 py-3 rounded-2xl bg-[#E1E8F0] border border-[#C4D2E1] hover:border-[#557392] hover:bg-white text-xs text-[#0A1B2E] font-semibold transition-all"
                                       >
                                         <div className="flex items-center gap-2 min-w-0">
-                                          <FileText className="w-4 h-4 shrink-0 text-cyan-400" />
+                                          <FileText className="w-4 h-4 shrink-0 text-[#557392]" />
                                           <span className="truncate">
                                             {file.name}
                                           </span>
                                         </div>
-                                        <ExternalLink className="w-3.5 h-3.5 shrink-0 text-cyan-400" />
+                                        <ExternalLink className="w-3.5 h-3.5 shrink-0 text-[#557392]" />
                                       </a>
                                     );
                                   })}
@@ -982,20 +982,20 @@ function TaskSubmissionsContent() {
 
                           {/* Form Penilaian / Penyesuaian Nilai */}
                           {sub.status === 'accepted' ? (
-                            <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-400/35 space-y-2">
+                            <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-300 space-y-2">
                               <div className="flex items-center justify-between gap-2">
-                                <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-300">
+                                <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-800">
                                   <CheckCircle2 className="w-4 h-4" />
                                   Nilai Tercatat di Penilaian Pengajar
                                 </span>
-                                <span className="inline-flex items-center gap-1 text-sm font-black text-amber-300">
-                                  <Award className="w-4 h-4" />
+                                <span className="inline-flex items-center gap-1 text-sm font-black text-[#0A1B2E]">
+                                  <Award className="w-4 h-4 text-amber-600" />
                                   {sub.grade} / 100
                                 </span>
                               </div>
                               {sub.feedback && (
-                                <p className="text-xs text-emerald-100/90 pt-2 border-t border-emerald-400/20">
-                                  <strong className="text-emerald-300">
+                                <p className="text-xs text-emerald-800 pt-2 border-t border-emerald-300">
+                                  <strong className="text-emerald-900">
                                     Catatan Guru:
                                   </strong>{' '}
                                   {sub.feedback}
@@ -1003,14 +1003,14 @@ function TaskSubmissionsContent() {
                               )}
                             </div>
                           ) : sub.status === 'returned' ? (
-                            <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-400/35 space-y-2">
-                              <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-rose-300">
+                            <div className="p-4 rounded-2xl bg-rose-50 border border-rose-300 space-y-2">
+                              <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-rose-800">
                                 <RotateCcw className="w-4 h-4" />
                                 Tugas Dikembalikan (Menunggu Revisi Siswa)
                               </span>
                               {sub.feedback && (
-                                <p className="text-xs text-rose-100/90 pt-2 border-t border-rose-400/20">
-                                  <strong className="text-rose-300">
+                                <p className="text-xs text-rose-800 pt-2 border-t border-rose-300">
+                                  <strong className="text-rose-900">
                                     Alasan Pengembalian:
                                   </strong>{' '}
                                   {sub.feedback}
@@ -1027,8 +1027,8 @@ function TaskSubmissionsContent() {
                                 processingStudent === sub.studentUsername;
 
                               return (
-                                <div className="p-4 rounded-2xl bg-[#0b1026]/90 border border-cyan-500/25 space-y-3">
-                                  <p className="text-xs font-extrabold text-white">
+                                <div className="p-4 rounded-2xl bg-[#E1E8F0] border border-[#C4D2E1] space-y-3">
+                                  <p className="text-xs font-extrabold text-[#0A1B2E]">
                                     Penilaian & Evaluasi Guru
                                   </p>
 
@@ -1045,7 +1045,7 @@ function TaskSubmissionsContent() {
                                           [sub.studentUsername]: e.target.value,
                                         }))
                                       }
-                                      className="sm:w-32 px-3.5 py-2.5 rounded-xl bg-[#151c36] border border-cyan-500/30 text-xs text-white focus:outline-none focus:border-cyan-400"
+                                      className="sm:w-32 px-3.5 py-2.5 rounded-xl bg-white border border-[#C4D2E1] text-xs text-[#0A1B2E] focus:outline-none focus:border-[#557392]"
                                     />
                                     <input
                                       type="text"
@@ -1057,7 +1057,7 @@ function TaskSubmissionsContent() {
                                           [sub.studentUsername]: e.target.value,
                                         }))
                                       }
-                                      className="flex-1 px-3.5 py-2.5 rounded-xl bg-[#151c36] border border-cyan-500/30 text-xs text-white focus:outline-none focus:border-cyan-400"
+                                      className="flex-1 px-3.5 py-2.5 rounded-xl bg-white border border-[#C4D2E1] text-xs text-[#0A1B2E] focus:outline-none focus:border-[#557392]"
                                     />
                                   </div>
 
@@ -1066,7 +1066,7 @@ function TaskSubmissionsContent() {
                                       type="button"
                                       disabled={isBusy}
                                       onClick={() => handleReturnStudent(sub)}
-                                      className="inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/50 text-rose-200 text-xs font-bold disabled:opacity-50 cursor-pointer"
+                                      className="inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-800 text-xs font-bold disabled:opacity-50 cursor-pointer"
                                     >
                                       <RotateCcw className="w-3.5 h-3.5" />
                                       <span>Kembalikan (Returned)</span>
@@ -1075,7 +1075,7 @@ function TaskSubmissionsContent() {
                                       type="button"
                                       disabled={isBusy}
                                       onClick={() => handleGradeStudent(sub)}
-                                      className="inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-linear-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white text-xs font-extrabold disabled:opacity-50 cursor-pointer"
+                                      className="inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-[#557392] hover:bg-[#34506D] text-[#F2F6FB] text-xs font-extrabold disabled:opacity-50 cursor-pointer"
                                     >
                                       <CheckCircle2 className="w-3.5 h-3.5" />
                                       <span>Terima & Nilai</span>
@@ -1087,13 +1087,13 @@ function TaskSubmissionsContent() {
                           )}
                         </>
                       ) : (
-                        <div className="rounded-2xl bg-[#0b1026]/80 border border-dashed border-white/15 p-8 text-center space-y-1.5">
-                          <p className="text-sm font-bold text-gray-300">
+                        <div className="rounded-2xl bg-[#E1E8F0] border border-dashed border-[#C4D2E1] p-8 text-center space-y-1.5">
+                          <p className="text-sm font-bold text-[#0A1B2E]">
                             {isQuizUlangan
                               ? 'Siswa ini belum mengerjakan ulangan'
                               : `Siswa ini belum mengumpulkan ${item.type.toLowerCase()}`}
                           </p>
-                          <p className="text-xs text-gray-500">
+                          <p className="text-xs text-[#34506D]">
                             {isQuizUlangan
                               ? 'Nilai akan masuk ke panel ini secara otomatis begitu siswa selesai mengerjakan.'
                               : 'Pengumpulan file siswa akan tampil di panel ini setelah siswa menyerahkan pekerjaannya.'}
@@ -1102,9 +1102,9 @@ function TaskSubmissionsContent() {
                       )}
 
                       {/* Thread Komentar Pribadi */}
-                      <div className="pt-4 border-t border-white/10 space-y-3">
-                        <span className="text-xs font-extrabold text-purple-300 flex items-center gap-1.5">
-                          <MessageSquare className="w-3.5 h-3.5" />
+                      <div className="pt-4 border-t border-[#C4D2E1] space-y-3">
+                        <span className="text-xs font-extrabold text-[#112A46] flex items-center gap-1.5">
+                          <MessageSquare className="w-3.5 h-3.5 text-[#557392]" />
                           Komentar Pribadi dengan {activeStudentRow.name} (
                           {studentPrivateThread.length})
                         </span>
@@ -1116,12 +1116,12 @@ function TaskSubmissionsContent() {
                                 key={pc.id}
                                 className={`px-3.5 py-2.5 rounded-xl text-xs border ${
                                   pc.senderRole === 'Teacher'
-                                    ? 'bg-purple-500/15 border-purple-400/35 text-purple-100'
-                                    : 'bg-[#0b1026] border-cyan-500/25 text-gray-200'
+                                    ? 'bg-[#112A46] border-[#112A46] text-[#F2F6FB]'
+                                    : 'bg-[#E1E8F0] border-[#C4D2E1] text-[#0A1B2E]'
                                 }`}
                               >
-                                <div className="flex items-center justify-between text-[10px] text-gray-400 mb-0.5">
-                                  <span className="font-bold text-white">
+                                <div className={`flex items-center justify-between text-[10px] mb-0.5 ${pc.senderRole === 'Teacher' ? 'text-[#C4D2E1]' : 'text-[#557392]'}`}>
+                                  <span className={`font-bold ${pc.senderRole === 'Teacher' ? 'text-[#F2F6FB]' : 'text-[#0A1B2E]'}`}>
                                     {pc.senderName}
                                   </span>
                                   <span>
@@ -1164,12 +1164,12 @@ function TaskSubmissionsContent() {
                               }))
                             }
                             placeholder={`Kirim komentar pribadi ke ${activeStudentRow.name}...`}
-                            className="flex-1 px-4 py-2.5 rounded-full bg-[#0b1026] border border-purple-500/30 focus:border-purple-400 text-xs text-white placeholder-gray-500 focus:outline-none"
+                            className="flex-1 px-4 py-2.5 rounded-full bg-white border border-[#C4D2E1] focus:border-[#557392] text-xs text-[#0A1B2E] placeholder-[#7A8CA6] focus:outline-none"
                           />
                           <button
                             type="submit"
                             disabled={sendingPrivateComment || !replyVal.trim()}
-                            className="p-2.5 rounded-full bg-purple-500/25 hover:bg-purple-500/40 border border-purple-400/50 text-purple-200 disabled:opacity-40 cursor-pointer"
+                            className="p-2.5 rounded-full bg-[#557392] hover:bg-[#34506D] text-[#F2F6FB] disabled:opacity-40 cursor-pointer"
                           >
                             <Send className="w-3.5 h-3.5" />
                           </button>
@@ -1179,7 +1179,7 @@ function TaskSubmissionsContent() {
                   );
                 })()
               ) : (
-                <div className="rounded-3xl bg-[#151c36]/80 border border-dashed border-cyan-500/30 p-12 text-center text-xs text-gray-400">
+                <div className="rounded-3xl qr-card border-dashed p-12 text-center text-xs text-[#34506D]">
                   Belum ada siswa yang terdaftar di kelas ini.
                 </div>
               )}

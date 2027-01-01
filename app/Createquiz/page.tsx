@@ -69,11 +69,11 @@ function createEmptyQuestion(
 
 function CreateQuizLoadingFallback() {
   return (
-    <div className="relative min-h-screen w-full bg-[#0b1026] text-white flex flex-col items-center justify-center">
+    <div className="relative min-h-screen w-full bg-[#112A46] text-[#F2F6FB] flex flex-col items-center justify-center">
       <Background />
       <div className="relative z-10 flex flex-col items-center gap-3">
-        <Loader2 className="w-10 h-10 text-cyan-400 animate-spin" />
-        <p className="text-sm text-cyan-200 font-medium tracking-wide">
+        <Loader2 className="w-10 h-10 text-[#C4D2E1] animate-spin" />
+        <p className="text-sm text-[#E1E8F0] font-medium tracking-wide">
           Menyiapkan studio pembuatan Quiz...
         </p>
       </div>
@@ -426,7 +426,7 @@ function CreateQuizBuilderInner() {
   };
 
   return (
-    <div className="relative min-h-screen w-full bg-[#0b1026] text-white overflow-x-hidden">
+    <div className="relative min-h-screen w-full bg-[#112A46] text-[#F2F6FB] overflow-x-hidden">
       <Background />
 
       <div className="relative z-10 flex flex-col min-h-screen">
@@ -436,23 +436,23 @@ function CreateQuizBuilderInner() {
         />
 
         {/* Sub-Header Studio */}
-        <div className="bg-[#101733]/90 backdrop-blur-md border-b border-cyan-500/25 px-4 py-3 sticky top-0 z-20">
+        <div className="bg-[#0A1B2E]/95 backdrop-blur-md border-b border-[#34506D] px-4 py-3 sticky top-0 z-20">
           <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <button
                 type="button"
                 onClick={() => router.push('/Dashboard')}
-                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-400/35 text-cyan-300 text-xs font-bold transition-all cursor-pointer"
+                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#1B3B5A] hover:bg-[#34506D] border border-[#557392] text-[#F2F6FB] text-xs font-bold transition-colors cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4" />
                 <span>Dashboard</span>
               </button>
 
               <span
-                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold border ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${
                   isLatihan
-                    ? 'bg-cyan-500/15 border-cyan-400/45 text-cyan-300'
-                    : 'bg-purple-500/20 border-purple-400/50 text-purple-300'
+                    ? 'bg-[#1B3B5A] border-[#557392] text-[#E1E8F0]'
+                    : 'bg-amber-500/20 border-amber-400/50 text-amber-200'
                 }`}
               >
                 {isLatihan ? (
@@ -463,8 +463,8 @@ function CreateQuizBuilderInner() {
                 MODE: QUIZ {quizMode.toUpperCase()}
               </span>
 
-              <span className="hidden sm:inline-block text-xs text-gray-400 font-semibold">
-                Total: <strong className="text-white">{questions.length}</strong>{' '}
+              <span className="hidden sm:inline-block text-xs text-[#C4D2E1] font-semibold font-mono-num">
+                Total: <strong className="text-[#F2F6FB]">{questions.length}</strong>{' '}
                 Soal
               </span>
             </div>
@@ -473,10 +473,10 @@ function CreateQuizBuilderInner() {
               type="button"
               disabled={saving}
               onClick={handleSaveQuiz}
-              className={`inline-flex items-center gap-2 px-5 py-2 rounded-xl text-xs font-extrabold text-white shadow-lg transition-all active:scale-95 disabled:opacity-50 cursor-pointer ${
+              className={`inline-flex items-center gap-2 px-5 py-2 rounded-xl text-xs font-bold transition-colors active:scale-95 disabled:opacity-50 cursor-pointer ${
                 isLatihan
-                  ? 'bg-linear-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 shadow-cyan-500/30'
-                  : 'bg-linear-to-r from-purple-500 to-indigo-600 hover:from-purple-400 hover:to-indigo-500 shadow-purple-500/30'
+                  ? 'bg-[#F2F6FB] hover:bg-[#E1E8F0] text-[#0A1B2E]'
+                  : 'bg-amber-400 hover:bg-amber-300 text-[#0A1B2E]'
               }`}
             >
               {saving ? (
@@ -495,22 +495,22 @@ function CreateQuizBuilderInner() {
             {/* KOLOM KIRI (7/12): IDENTITAS QUIZ & EDITOR SOAL */}
             <div className="lg:col-span-7 space-y-6">
               {/* Kartu Identitas Quiz */}
-              <div className="rounded-3xl bg-[#151c36]/95 backdrop-blur-md border border-cyan-500/30 p-6 shadow-lg space-y-4">
+              <div className="rounded-2xl qr-card p-6 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h1 className="text-lg font-extrabold text-white flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-cyan-400" />
+                  <h1 className="font-heading text-lg font-bold text-[#0A1B2E] flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-[#557392]" />
                     <span>Identitas & Tipe Quiz</span>
                   </h1>
 
                   {isTeacher && (
-                    <div className="inline-flex rounded-xl bg-[#0b1026] p-1 border border-white/10">
+                    <div className="inline-flex rounded-xl bg-[#E1E8F0] p-1 border border-[#C4D2E1]">
                       <button
                         type="button"
                         onClick={() => setQuizMode('Latihan')}
-                        className={`px-3 py-1 rounded-lg text-xs font-extrabold transition-all cursor-pointer ${
+                        className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                           isLatihan
-                            ? 'bg-cyan-500/25 text-cyan-200 border border-cyan-400/40'
-                            : 'text-gray-400 hover:text-white'
+                            ? 'bg-[#112A46] text-[#F2F6FB]'
+                            : 'text-[#34506D] hover:text-[#0A1B2E]'
                         }`}
                       >
                         Quiz Latihan
@@ -518,10 +518,10 @@ function CreateQuizBuilderInner() {
                       <button
                         type="button"
                         onClick={() => setQuizMode('Ulangan')}
-                        className={`px-3 py-1 rounded-lg text-xs font-extrabold transition-all cursor-pointer ${
+                        className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                           !isLatihan
-                            ? 'bg-purple-500/25 text-purple-200 border border-purple-400/40'
-                            : 'text-gray-400 hover:text-white'
+                            ? 'bg-[#557392] text-[#F2F6FB]'
+                            : 'text-[#34506D] hover:text-[#0A1B2E]'
                         }`}
                       >
                         Quiz Ulangan
@@ -532,7 +532,7 @@ function CreateQuizBuilderInner() {
 
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
                   <div className="md:col-span-6">
-                    <label className="block text-[11px] font-bold text-gray-400 mb-1">
+                    <label className="block text-[11px] font-semibold text-[#34506D] mb-1">
                       Judul Quiz
                     </label>
                     <input
@@ -540,12 +540,12 @@ function CreateQuizBuilderInner() {
                       value={title}
                       onChange={(e) => setTitle(e.target.value)}
                       placeholder="Masukkan judul quiz..."
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1026] border border-cyan-500/30 focus:border-cyan-400 text-xs text-white focus:outline-none"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#C4D2E1] focus:border-[#557392] text-xs text-[#0A1B2E] focus:outline-none"
                     />
                   </div>
 
                   <div className="md:col-span-4">
-                    <label className="block text-[11px] font-bold text-gray-400 mb-1">
+                    <label className="block text-[11px] font-semibold text-[#34506D] mb-1">
                       Mata Pelajaran
                     </label>
                     <input
@@ -553,18 +553,18 @@ function CreateQuizBuilderInner() {
                       value={subject}
                       onChange={(e) => setSubject(e.target.value)}
                       placeholder="Contoh: Matematika"
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1026] border border-cyan-500/30 focus:border-cyan-400 text-xs text-white focus:outline-none"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#C4D2E1] focus:border-[#557392] text-xs text-[#0A1B2E] focus:outline-none"
                     />
                   </div>
 
                   <div className="md:col-span-2">
-                    <label className="block text-[11px] font-bold text-gray-400 mb-1">
+                    <label className="block text-[11px] font-semibold text-[#34506D] mb-1">
                       Jenjang
                     </label>
                     <select
                       value={schoolLevel}
                       onChange={(e) => setSchoolLevel(e.target.value)}
-                      className="w-full px-2.5 py-2.5 rounded-xl bg-[#0b1026] border border-cyan-500/30 focus:border-cyan-400 text-xs text-white focus:outline-none"
+                      className="w-full px-2.5 py-2.5 rounded-xl bg-white border border-[#C4D2E1] focus:border-[#557392] text-xs text-[#0A1B2E] focus:outline-none"
                     >
                       {SCHOOL_LEVEL_OPTIONS.map((opt) => (
                         <option key={opt.value} value={opt.value}>
@@ -608,12 +608,12 @@ function CreateQuizBuilderInner() {
               </div>
 
               {/* Toolbar Tambah Soal Tanpa Batas */}
-              <div className="rounded-3xl bg-[#151c36]/85 border-2 border-dashed border-cyan-500/35 p-5 flex flex-wrap items-center justify-between gap-3">
+              <div className="rounded-2xl qr-card border-2 border-dashed p-5 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <p className="text-xs font-extrabold text-white">
+                  <p className="text-xs font-bold text-[#0A1B2E]">
                     Tambah Soal Baru (1 hingga tak terhingga)
                   </p>
-                  <p className="text-[11px] text-gray-400">
+                  <p className="text-[11px] text-[#34506D]">
                     Kombinasikan soal Pilihan Ganda dan Esai dalam satu kuis
                   </p>
                 </div>
@@ -622,7 +622,7 @@ function CreateQuizBuilderInner() {
                   <button
                     type="button"
                     onClick={() => handleAddQuestion('PG')}
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/50 text-cyan-200 text-xs font-extrabold transition-all cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#557392] hover:bg-[#34506D] text-[#F2F6FB] text-xs font-bold transition-colors cursor-pointer"
                   >
                     <Plus className="w-4 h-4" />
                     <ListChecks className="w-3.5 h-3.5" />
@@ -632,7 +632,7 @@ function CreateQuizBuilderInner() {
                   <button
                     type="button"
                     onClick={() => handleAddQuestion('Esai')}
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/50 text-purple-200 text-xs font-extrabold transition-all cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#112A46] hover:bg-[#1B3B5A] text-[#F2F6FB] text-xs font-bold transition-colors cursor-pointer"
                   >
                     <Plus className="w-4 h-4" />
                     <FileText className="w-3.5 h-3.5" />
@@ -647,16 +647,16 @@ function CreateQuizBuilderInner() {
               {isLatihan ? (
                 <>
                   {/* 1. PENGATURAN WAKTU & SKOR QUIZ LATIHAN */}
-                  <div className="rounded-3xl bg-[#151c36]/95 backdrop-blur-md border-2 border-cyan-500/35 p-5 md:p-6 shadow-[0_0_25px_rgba(0,195,255,0.14)] space-y-5">
+                  <div className="rounded-2xl qr-card p-5 md:p-6 space-y-5">
                     <div className="flex items-center justify-between">
-                      <h2 className="text-sm font-extrabold text-white flex items-center gap-2">
-                        <Clock className="w-4 h-4 text-cyan-400" />
+                      <h2 className="text-sm font-extrabold text-[#0A1B2E] flex items-center gap-2">
+                        <Clock className="w-4 h-4 text-[#557392]" />
                         <span>Pengaturan Waktu & Skor (Latihan)</span>
                       </h2>
                     </div>
 
                     <div className="space-y-2.5">
-                      <label className="block text-xs font-bold text-gray-300">
+                      <label className="block text-xs font-bold text-[#34506D]">
                         Mode Batas Waktu Pengerjaan
                       </label>
                       <div className="grid grid-cols-2 gap-2.5">
@@ -665,8 +665,8 @@ function CreateQuizBuilderInner() {
                           onClick={() => setLatihanTimeMode('per_question')}
                           className={`p-3 rounded-2xl border text-left transition-all cursor-pointer ${
                             latihanTimeMode === 'per_question'
-                              ? 'bg-cyan-500/20 border-cyan-400 text-white'
-                              : 'bg-[#0b1026] border-white/10 text-gray-400 hover:text-white'
+                              ? 'bg-[#112A46] border-[#112A46] text-[#F2F6FB]'
+                              : 'bg-[#E1E8F0] border-[#C4D2E1] text-[#34506D] hover:text-[#0A1B2E]'
                           }`}
                         >
                           <span className="block text-xs font-extrabold">
@@ -682,8 +682,8 @@ function CreateQuizBuilderInner() {
                           onClick={() => setLatihanTimeMode('total_quiz')}
                           className={`p-3 rounded-2xl border text-left transition-all cursor-pointer ${
                             latihanTimeMode === 'total_quiz'
-                              ? 'bg-cyan-500/20 border-cyan-400 text-white'
-                              : 'bg-[#0b1026] border-white/10 text-gray-400 hover:text-white'
+                              ? 'bg-[#112A46] border-[#112A46] text-[#F2F6FB]'
+                              : 'bg-[#E1E8F0] border-[#C4D2E1] text-[#34506D] hover:text-[#0A1B2E]'
                           }`}
                         >
                           <span className="block text-xs font-extrabold">
@@ -696,12 +696,12 @@ function CreateQuizBuilderInner() {
                       </div>
 
                       {latihanTimeMode === 'per_question' ? (
-                        <div className="p-3.5 rounded-2xl bg-[#0b1026] border border-cyan-500/25 flex items-center justify-between gap-3">
+                        <div className="p-3.5 rounded-2xl bg-[#E1E8F0] border border-[#C4D2E1] flex items-center justify-between gap-3">
                           <div>
-                            <span className="text-xs font-bold text-white block">
+                            <span className="text-xs font-bold text-[#0A1B2E] block">
                               Default Detik Per Soal
                             </span>
-                            <span className="text-[11px] text-gray-400">
+                            <span className="text-[11px] text-[#34506D]">
                               Bisa diubah khusus di tiap kartu soal
                             </span>
                           </div>
@@ -715,25 +715,25 @@ function CreateQuizBuilderInner() {
                                 handleApplyDefaultQuestionSeconds(e.target.value)
                               }
                               onBlur={handleBlurDefaultQuestionSeconds}
-                              className="w-16 px-2.5 py-1.5 rounded-xl bg-[#151c36] border border-cyan-400/40 text-xs font-extrabold text-cyan-200 text-center focus:outline-none"
+                              className="w-16 px-2.5 py-1.5 rounded-xl bg-white border border-[#C4D2E1] text-xs font-extrabold text-[#112A46] text-center focus:outline-none"
                             />
-                            <span className="text-xs text-gray-400">detik</span>
+                            <span className="text-xs text-[#34506D]">detik</span>
                             <button
                               type="button"
                               onClick={handleBlurDefaultQuestionSeconds}
-                              className="px-2.5 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/50 text-[11px] font-extrabold text-cyan-200 cursor-pointer"
+                              className="px-2.5 py-1.5 rounded-xl bg-[#557392] hover:bg-[#34506D] text-[11px] font-extrabold text-[#F2F6FB] cursor-pointer"
                             >
                               Terapkan
                             </button>
                           </div>
                         </div>
                       ) : (
-                        <div className="p-3.5 rounded-2xl bg-[#0b1026] border border-cyan-500/25 flex items-center justify-between gap-3">
+                        <div className="p-3.5 rounded-2xl bg-[#E1E8F0] border border-[#C4D2E1] flex items-center justify-between gap-3">
                           <div>
-                            <span className="text-xs font-bold text-white block">
+                            <span className="text-xs font-bold text-[#0A1B2E] block">
                               Total Durasi Keseluruhan
                             </span>
-                            <span className="text-[11px] text-gray-400">
+                            <span className="text-[11px] text-[#34506D]">
                               Berlaku untuk seluruh {questions.length} soal
                             </span>
                           </div>
@@ -748,34 +748,34 @@ function CreateQuizBuilderInner() {
                                   Math.max(1, Number(e.target.value) || 15)
                                 )
                               }
-                              className="w-16 px-2.5 py-1.5 rounded-xl bg-[#151c36] border border-cyan-400/40 text-xs font-extrabold text-cyan-200 text-center focus:outline-none"
+                              className="w-16 px-2.5 py-1.5 rounded-xl bg-white border border-[#C4D2E1] text-xs font-extrabold text-[#112A46] text-center focus:outline-none"
                             />
-                            <span className="text-xs text-gray-400">menit</span>
+                            <span className="text-xs text-[#34506D]">menit</span>
                           </div>
                         </div>
                       )}
                     </div>
 
-                    <div className="pt-3 border-t border-white/10 grid grid-cols-2 gap-2.5">
-                      <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-400/35 flex items-center gap-2.5">
-                        <Trophy className="w-4 h-4 text-amber-300 shrink-0" />
+                    <div className="pt-3 border-t border-[#C4D2E1] grid grid-cols-2 gap-2.5">
+                      <div className="p-3 rounded-2xl bg-[#E1E8F0] border border-[#C4D2E1] flex items-center gap-2.5">
+                        <Trophy className="w-4 h-4 text-[#112A46] shrink-0" />
                         <div>
-                          <span className="text-xs font-extrabold text-amber-200 block">
+                          <span className="text-xs font-extrabold text-[#0A1B2E] block">
                             Point Aktif
                           </span>
-                          <span className="text-[10px] text-gray-300">
+                          <span className="text-[10px] text-[#34506D]">
                             Skor kecepatan & combo
                           </span>
                         </div>
                       </div>
 
-                      <div className="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-400/35 flex items-center gap-2.5">
-                        <Award className="w-4 h-4 text-emerald-300 shrink-0" />
+                      <div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-300 flex items-center gap-2.5">
+                        <Award className="w-4 h-4 text-emerald-700 shrink-0" />
                         <div>
-                          <span className="text-xs font-extrabold text-emerald-200 block">
+                          <span className="text-xs font-extrabold text-emerald-900 block">
                             Nilai Aktif
                           </span>
-                          <span className="text-[10px] text-gray-300">
+                          <span className="text-[10px] text-emerald-800">
                             Skala evaluasi 0 - 100
                           </span>
                         </div>
@@ -805,27 +805,27 @@ function CreateQuizBuilderInner() {
                 </>
               ) : (
                 /* PENGATURAN KUSTOM KHUSUS QUIZ ULANGAN */
-                <div className="rounded-3xl bg-[#151c36]/95 backdrop-blur-md border-2 border-purple-500/40 p-5 md:p-6 shadow-[0_0_30px_rgba(168,85,247,0.16)] space-y-5">
+                <div className="rounded-3xl qr-card p-5 md:p-6 space-y-5">
                   <div className="flex items-center justify-between">
-                    <h2 className="text-sm font-extrabold text-white flex items-center gap-2">
-                      <ClipboardCheck className="w-4 h-4 text-purple-400" />
+                    <h2 className="text-sm font-extrabold text-[#0A1B2E] flex items-center gap-2">
+                      <ClipboardCheck className="w-4 h-4 text-[#112A46]" />
                       <span>Pengaturan Resmi Quiz Ulangan</span>
                     </h2>
                   </div>
 
-                  <div className="p-4 rounded-2xl bg-[#0b1026] border border-purple-500/30 space-y-3">
+                  <div className="p-4 rounded-2xl bg-[#E1E8F0] border border-[#C4D2E1] space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-extrabold text-white flex items-center gap-1.5">
-                        <Clock className="w-4 h-4 text-purple-400" />
+                      <span className="text-xs font-extrabold text-[#0A1B2E] flex items-center gap-1.5">
+                        <Clock className="w-4 h-4 text-[#557392]" />
                         Waktu Keseluruhan Ujian
                       </span>
-                      <span className="px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[10px] text-gray-400 font-bold">
+                      <span className="px-2 py-0.5 rounded-full bg-white border border-[#C4D2E1] text-[10px] text-[#34506D] font-bold">
                         Per soal dinonaktifkan
                       </span>
                     </div>
 
                     <div className="flex items-center justify-between gap-3">
-                      <p className="text-[11px] text-gray-400">
+                      <p className="text-[11px] text-[#34506D]">
                         Total waktu pengerjaan seluruh soal hingga selesai:
                       </p>
                       <div className="flex items-center gap-1.5 shrink-0">
@@ -839,26 +839,26 @@ function CreateQuizBuilderInner() {
                               Math.max(5, Number(e.target.value) || 45)
                             )
                           }
-                          className="w-16 px-2.5 py-1.5 rounded-xl bg-[#151c36] border border-purple-400/50 text-xs font-extrabold text-purple-200 text-center focus:outline-none"
+                          className="w-16 px-2.5 py-1.5 rounded-xl bg-white border border-[#C4D2E1] text-xs font-extrabold text-[#112A46] text-center focus:outline-none"
                         />
-                        <span className="text-xs text-gray-400">menit</span>
+                        <span className="text-xs text-[#34506D]">menit</span>
                       </div>
                     </div>
                   </div>
 
                   <div className="space-y-2.5">
-                    <span className="block text-xs font-bold text-gray-300">
+                    <span className="block text-xs font-bold text-[#34506D]">
                       Navigasi Pengerjaan Siswa
                     </span>
 
-                    <label className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-[#0b1026] border border-white/10 cursor-pointer hover:border-purple-400/40">
+                    <label className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-[#E1E8F0] border border-[#C4D2E1] cursor-pointer hover:border-[#557392]">
                       <div className="flex items-center gap-2.5">
-                        <SkipForward className="w-4 h-4 text-cyan-400 shrink-0" />
+                        <SkipForward className="w-4 h-4 text-[#112A46] shrink-0" />
                         <div>
-                          <span className="text-xs font-extrabold text-white block">
+                          <span className="text-xs font-extrabold text-[#0A1B2E] block">
                             Izinkan Melompati Soal
                           </span>
-                          <span className="text-[11px] text-gray-400">
+                          <span className="text-[11px] text-[#34506D]">
                             Siswa bebas berpindah nomor soal sebelum selesai
                           </span>
                         </div>
@@ -867,18 +867,18 @@ function CreateQuizBuilderInner() {
                         type="checkbox"
                         checked={allowSkipQuestion}
                         onChange={(e) => setAllowSkipQuestion(e.target.checked)}
-                        className="w-4 h-4 accent-purple-500"
+                        className="w-4 h-4 accent-[#557392]"
                       />
                     </label>
 
-                    <label className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-[#0b1026] border border-white/10 cursor-pointer hover:border-purple-400/40">
+                    <label className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-[#E1E8F0] border border-[#C4D2E1] cursor-pointer hover:border-[#557392]">
                       <div className="flex items-center gap-2.5">
-                        <Flag className="w-4 h-4 text-amber-400 shrink-0" />
+                        <Flag className="w-4 h-4 text-[#112A46] shrink-0" />
                         <div>
-                          <span className="text-xs font-extrabold text-white block">
+                          <span className="text-xs font-extrabold text-[#0A1B2E] block">
                             Centang Soal Ragu-ragu
                           </span>
-                          <span className="text-[11px] text-gray-400">
+                          <span className="text-[11px] text-[#34506D]">
                             Siswa dapat menandai soal ragu-ragu untuk ditinjau
                             ulang
                           </span>
@@ -888,40 +888,40 @@ function CreateQuizBuilderInner() {
                         type="checkbox"
                         checked={allowDoubtfulMark}
                         onChange={(e) => setAllowDoubtfulMark(e.target.checked)}
-                        className="w-4 h-4 accent-purple-500"
+                        className="w-4 h-4 accent-[#557392]"
                       />
                     </label>
                   </div>
 
                   <div className="grid grid-cols-2 gap-2.5">
-                    <div className="p-3 rounded-2xl bg-rose-500/10 border border-rose-400/30 flex items-center gap-2">
-                      <Zap className="w-4 h-4 text-rose-400 shrink-0" />
+                    <div className="p-3 rounded-2xl bg-rose-50 border border-rose-300 flex items-center gap-2">
+                      <Zap className="w-4 h-4 text-rose-700 shrink-0" />
                       <div>
-                        <span className="text-xs font-extrabold text-rose-200 block">
+                        <span className="text-xs font-extrabold text-rose-900 block">
                           Tanpa Power-Ups & Game
                         </span>
-                        <span className="text-[10px] text-gray-400">
+                        <span className="text-[10px] text-rose-700">
                           Dikunci nonaktif
                         </span>
                       </div>
                     </div>
 
-                    <div className="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-400/35 flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-300 shrink-0" />
+                    <div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-300 flex items-center gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
                       <div>
-                        <span className="text-xs font-extrabold text-emerald-200 block">
+                        <span className="text-xs font-extrabold text-emerald-900 block">
                           Hanya Nilai (0-100)
                         </span>
-                        <span className="text-[10px] text-gray-400">
+                        <span className="text-[10px] text-emerald-700">
                           Tanpa sistem Point
                         </span>
                       </div>
                     </div>
                   </div>
 
-                  <div className="pt-3 border-t border-white/10 space-y-2.5">
-                    <span className="text-xs font-extrabold text-purple-300 flex items-center gap-1.5">
-                      <HelpCircle className="w-3.5 h-3.5" />
+                  <div className="pt-3 border-t border-[#C4D2E1] space-y-2.5">
+                    <span className="text-xs font-extrabold text-[#112A46] flex items-center gap-1.5">
+                      <HelpCircle className="w-3.5 h-3.5 text-[#557392]" />
                       <span>Hak Akses Melihat Nilai Ulangan</span>
                     </span>
 
@@ -933,11 +933,11 @@ function CreateQuizBuilderInner() {
                         }
                         className={`p-3.5 rounded-2xl border text-left flex items-center gap-3 transition-all cursor-pointer ${
                           !allowStudentViewGradeAfterFinish
-                            ? 'bg-purple-500/20 border-purple-400 text-white'
-                            : 'bg-[#0b1026] border-white/10 text-gray-400 hover:text-white'
+                            ? 'bg-[#112A46] border-[#112A46] text-[#F2F6FB]'
+                            : 'bg-[#E1E8F0] border-[#C4D2E1] text-[#34506D] hover:text-[#0A1B2E]'
                         }`}
                       >
-                        <EyeOff className="w-4 h-4 text-purple-300 shrink-0" />
+                        <EyeOff className="w-4 h-4 shrink-0" />
                         <div>
                           <span className="text-xs font-extrabold block">
                             Hanya Pengajar yang Dapat Melihat Nilai
@@ -955,11 +955,11 @@ function CreateQuizBuilderInner() {
                         }
                         className={`p-3.5 rounded-2xl border text-left flex items-center gap-3 transition-all cursor-pointer ${
                           allowStudentViewGradeAfterFinish
-                            ? 'bg-emerald-500/20 border-emerald-400 text-white'
-                            : 'bg-[#0b1026] border-white/10 text-gray-400 hover:text-white'
+                            ? 'bg-[#112A46] border-[#112A46] text-[#F2F6FB]'
+                            : 'bg-[#E1E8F0] border-[#C4D2E1] text-[#34506D] hover:text-[#0A1B2E]'
                         }`}
                       >
-                        <Eye className="w-4 h-4 text-emerald-300 shrink-0" />
+                        <Eye className="w-4 h-4 shrink-0" />
                         <div>
                           <span className="text-xs font-extrabold block">
                             Izinkan Siswa Melihat Nilai Setelah Selesai

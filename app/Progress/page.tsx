@@ -5,23 +5,16 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   ArrowUpRight,
-  Award,
-  CheckCircle2,
   CircleDashed,
   Clock,
-  Coins,
-  Flame,
-  GraduationCap,
-  Layers,
   Loader2,
   Lock,
-  Play,
   RefreshCw,
   RotateCcw,
-  Search,
   TrendingDown,
   TrendingUp,
 } from 'lucide-react';
+import AppIcon from '@/app/components/AppIcon';
 import Background from '@/app/Login/components/Background';
 import DashboardNavbar from '@/app/Dashboard/components/DashboardNavbar';
 import CreateQuizModal from '@/app/Dashboard/components/CreateQuizModal';
@@ -210,11 +203,11 @@ export default function ProgressPage() {
 
   if (loading || !data) {
     return (
-      <div className="relative min-h-screen w-full bg-[#0b1026] text-white flex flex-col items-center justify-center">
+      <div className="relative min-h-screen w-full bg-[#112A46] text-[#F2F6FB] flex flex-col items-center justify-center">
         <Background />
         <div className="relative z-10 flex flex-col items-center gap-3">
-          <Loader2 className="w-10 h-10 text-cyan-400 animate-spin" />
-          <p className="text-sm text-cyan-200 font-medium tracking-wide">
+          <Loader2 className="w-10 h-10 text-[#C4D2E1] animate-spin" />
+          <p className="text-sm text-[#E1E8F0] font-medium tracking-wide">
             Memuat perkembangan belajarmu...
           </p>
         </div>
@@ -236,7 +229,7 @@ export default function ProgressPage() {
   const activeScopeHeading = `Jenjang ${formatSchoolLevel(profile.schoolLevel)}`;
 
   return (
-    <div className="relative min-h-screen w-full bg-[#0b1026] text-white overflow-x-hidden select-none">
+    <div className="relative min-h-screen w-full bg-[#112A46] text-[#F2F6FB] overflow-x-hidden select-none">
       <Background />
 
       <div className="relative z-10 flex flex-col min-h-screen">
@@ -252,7 +245,7 @@ export default function ProgressPage() {
               <Link
                 href="/Account"
                 title="Pengaturan Akun & Foto Profil"
-                className="shrink-0 hover:brightness-110 transition-all"
+                className="shrink-0 hover:brightness-105 transition-all"
               >
                 <UserAvatar
                   avatarUrl={profile.avatarUrl}
@@ -261,20 +254,19 @@ export default function ProgressPage() {
                 />
               </Link>
               <div className="min-w-0">
-                <h1 className="text-2xl md:text-3xl font-black tracking-tight uppercase text-white flex flex-wrap items-center gap-2.5">
-                  <span className="bg-linear-to-r from-cyan-300 via-sky-300 to-purple-300 bg-clip-text text-transparent">
+                <h1 className="font-heading text-2xl md:text-3xl font-bold tracking-tight uppercase text-[#F2F6FB] flex flex-wrap items-center gap-2.5">
+                  <span>
                     MY PROGRESS — {profile.name}
                   </span>
                   {profile.role === 'Admin' && <DeveloperBadge />}
                 </h1>
-                <p className="text-xs md:text-sm text-gray-400 mt-0.5">
+                <p className="text-xs md:text-sm text-[#C4D2E1] mt-0.5">
                   Ringkasan belajar {profile.role} •{' '}
-                  <span className="text-cyan-300 font-semibold">
+                  <span className="text-[#F2F6FB] font-semibold">
                     {activeScopeHeading}
                   </span>{' '}
-                  • {summary.availableQuizzesCompleted}/
-                  {summary.availableQuizzesTotal} Kuis Selesai • Rata-rata skor{' '}
-                  {summary.avgScore}%
+                  • <span className="font-mono-num">{summary.availableQuizzesCompleted}/{summary.availableQuizzesTotal}</span> Kuis Selesai • Rata-rata skor{' '}
+                  <span className="font-mono-num">{summary.avgScore}%</span>
                 </p>
               </div>
             </div>
@@ -288,7 +280,7 @@ export default function ProgressPage() {
                 }}
                 disabled={refreshing}
                 title="Sinkronkan nilai kuis terbaru"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#151c36]/90 hover:bg-[#1d274a] border border-purple-500/40 text-xs font-bold text-purple-200 transition-all cursor-pointer disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#1B3B5A] hover:bg-[#34506D] border border-[#557392] text-xs font-bold text-[#F2F6FB] transition-colors cursor-pointer disabled:opacity-60"
               >
                 <RefreshCw
                   className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`}
@@ -300,9 +292,9 @@ export default function ProgressPage() {
 
               <Link
                 href="/Shop"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#151c36]/90 hover:bg-[#1d274a] border border-amber-400/45 text-xs font-bold text-amber-300 shadow-[0_0_15px_rgba(251,191,36,0.16)] transition-all"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#1B3B5A] hover:bg-[#34506D] border border-[#557392] text-xs font-bold text-amber-300 font-mono-num transition-colors"
               >
-                <Coins className="w-3.5 h-3.5" />
+                <AppIcon name="fluent-color:coin-multiple-24" className="w-4 h-4" />
                 <span>{profile.coins.toLocaleString('id-ID')} Koin</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </Link>
@@ -310,9 +302,9 @@ export default function ProgressPage() {
           </div>
 
           {/* STATUS JENJANG PROGRESS (TERKUNCI SESUAI AKUN) */}
-          <section className="bg-[#151c36]/80 backdrop-blur-md border border-cyan-500/25 rounded-2xl px-4 py-3 flex flex-col md:flex-row md:items-center justify-between gap-2.5">
-            <div className="flex items-center gap-2 text-xs font-bold text-gray-300">
-              <GraduationCap className="w-4 h-4 text-purple-300 shrink-0" />
+          <section className="qr-card rounded-2xl px-4 py-3 flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#34506D]">
+              <AppIcon name="solar:square-academic-cap-bold-duotone" className="w-4 h-4 text-[#112A46]" />
               <span>Progress Jenjang (Terkunci sesuai Akun):</span>
             </div>
 
@@ -328,7 +320,7 @@ export default function ProgressPage() {
                       type="button"
                       disabled
                       title={`Terkunci — Akunmu terdaftar pada Jenjang ${formatSchoolLevel(profile.schoolLevel)}`}
-                      className="px-3 py-1 rounded-xl text-[11px] font-bold border inline-flex items-center gap-1 bg-[#0b1026]/55 text-gray-500 border-white/10 opacity-65 cursor-not-allowed"
+                      className="px-3 py-1 rounded-xl text-[11px] font-semibold border inline-flex items-center gap-1 bg-[#E1E8F0] text-[#7A8CA6] border-[#C4D2E1] opacity-80 cursor-not-allowed"
                     >
                       <Lock className="w-3 h-3 shrink-0" />
                       <span>{formatSchoolLevel(lvl.level)}</span>
@@ -339,10 +331,10 @@ export default function ProgressPage() {
                 return (
                   <div
                     key={lvl.level}
-                    className="px-3.5 py-1 rounded-xl text-xs font-bold border inline-flex items-center gap-2 bg-purple-600 text-white border-purple-400 shadow-[0_0_12px_rgba(168,85,247,0.4)]"
+                    className="px-3.5 py-1 rounded-xl text-xs font-bold border inline-flex items-center gap-2 bg-[#112A46] text-[#F2F6FB] border-[#112A46]"
                   >
                     <span>Jenjang {formatSchoolLevel(lvl.level)}</span>
-                    <span className="px-1.5 py-0.5 rounded bg-cyan-500/25 text-cyan-200 text-[9px] font-extrabold tabular-nums">
+                    <span className="font-mono-num px-1.5 py-0.5 rounded bg-[#557392] text-[#F2F6FB] text-[10px] font-bold">
                       Aktif • {summary.masteryPercent}%
                     </span>
                   </div>
@@ -354,29 +346,27 @@ export default function ProgressPage() {
           {/* ROW 1: 3 LARGE BENTO KPI CARDS */}
           <section className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {/* Bento KPI 1: Total XP Belajar */}
-            <div className="relative overflow-hidden rounded-3xl bg-linear-to-br from-purple-900/55 via-[#181c3f] to-[#151c36] border border-purple-400/40 p-5 shadow-[0_0_24px_rgba(168,85,247,0.14)] flex flex-col justify-between min-h-38">
-              <div className="pointer-events-none absolute -right-10 -bottom-10 w-40 h-40 rounded-full border-24 border-purple-400/10" />
-
+            <div className="relative overflow-hidden rounded-2xl qr-card p-5 flex flex-col justify-between min-h-38">
               <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-purple-500/25 border border-purple-400/45 flex items-center justify-center text-purple-200">
-                  <Award className="w-3.5 h-3.5" />
+                <div className="w-7 h-7 rounded-lg bg-[#E1E8F0] border border-[#C4D2E1] flex items-center justify-center">
+                  <AppIcon name="fluent-color:ribbon-star-24" className="w-4 h-4" />
                 </div>
-                <span className="text-xs font-bold text-purple-200">
+                <span className="text-xs font-semibold text-[#34506D]">
                   Total XP Belajar
                 </span>
               </div>
 
               <div className="relative z-10 flex items-end justify-between gap-3 mt-3">
                 <div>
-                  <p className="text-3xl md:text-4xl font-black text-white leading-none tabular-nums">
+                  <p className="font-mono-num text-3xl md:text-4xl font-bold text-[#0A1B2E] leading-none">
                     {summary.totalXp.toLocaleString('id-ID')}
                   </p>
-                  <div className="mt-2.5 flex items-center gap-1.5 text-[11px] font-bold">
-                    <span className="px-2 py-0.5 rounded-full bg-white/10 text-cyan-200 border border-white/15 inline-flex items-center gap-1">
-                      <TrendingUp className="w-3 h-3 text-emerald-300" />+
+                  <div className="mt-2.5 flex items-center gap-1.5 text-[11px] font-semibold">
+                    <span className="font-mono-num px-2 py-0.5 rounded-full bg-[#E1E8F0] text-[#112A46] border border-[#C4D2E1] inline-flex items-center gap-1">
+                      <TrendingUp className="w-3 h-3 text-emerald-700" />+
                       {summary.weeklyXp} XP
                     </span>
-                    <span className="text-gray-300">minggu ini</span>
+                    <span className="text-[#557392]">minggu ini</span>
                   </div>
                 </div>
 
@@ -385,14 +375,12 @@ export default function ProgressPage() {
             </div>
 
             {/* Bento KPI 2: Kuis Selesai & Akurasi */}
-            <div className="relative overflow-hidden rounded-3xl bg-linear-to-br from-cyan-900/55 via-[#132449] to-[#151c36] border border-cyan-400/45 p-5 shadow-[0_0_24px_rgba(34,211,238,0.16)] flex flex-col justify-between min-h-38">
-              <div className="pointer-events-none absolute -right-10 -bottom-10 w-40 h-40 rounded-full border-24 border-cyan-400/10" />
-
+            <div className="relative overflow-hidden rounded-2xl qr-card p-5 flex flex-col justify-between min-h-38">
               <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-cyan-500/25 border border-cyan-400/45 flex items-center justify-center text-cyan-200">
-                  <CheckCircle2 className="w-3.5 h-3.5" />
+                <div className="w-7 h-7 rounded-lg bg-[#E1E8F0] border border-[#C4D2E1] flex items-center justify-center">
+                  <AppIcon name="fluent-color:checkmark-circle-24" className="w-4 h-4" />
                 </div>
-                <span className="text-xs font-bold text-cyan-200">
+                <span className="text-xs font-semibold text-[#34506D]">
                   Kuis Tersedia Selesai &amp; Akurasi
                 </span>
               </div>
@@ -400,21 +388,21 @@ export default function ProgressPage() {
               <div className="relative z-10 flex items-end justify-between gap-3 mt-3">
                 <div>
                   <div className="flex items-baseline gap-2">
-                    <p className="text-3xl md:text-4xl font-black text-white leading-none tabular-nums">
+                    <p className="font-mono-num text-3xl md:text-4xl font-bold text-[#0A1B2E] leading-none">
                       {summary.availableQuizzesCompleted}
-                      <span className="text-xl md:text-2xl text-cyan-300/80">
+                      <span className="text-xl md:text-2xl text-[#557392]">
                         /{summary.availableQuizzesTotal}
                       </span>
                     </p>
-                    <span className="text-sm font-extrabold text-cyan-300">
+                    <span className="font-mono-num text-sm font-bold text-[#34506D]">
                       ({summary.overallAccuracy}%)
                     </span>
                   </div>
-                  <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
-                    <span className="px-2 py-0.5 rounded-full bg-white/10 text-cyan-200 border border-white/15">
+                  <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
+                    <span className="font-mono-num px-2 py-0.5 rounded-full bg-[#E1E8F0] text-[#112A46] border border-[#C4D2E1]">
                       {summary.completedCount} Sesi
                     </span>
-                    <span className="text-gray-300">
+                    <span className="text-[#557392]">
                       • {summary.latihanCount} Latihan • {summary.ulanganCount}{' '}
                       Ulangan
                       {(summary.dailyChallengeCount || 0) > 0
@@ -429,29 +417,27 @@ export default function ProgressPage() {
             </div>
 
             {/* Bento KPI 3: Streak Harian & Tren */}
-            <div className="relative overflow-hidden rounded-3xl bg-linear-to-br from-amber-900/45 via-[#251b3d] to-[#151c36] border border-amber-400/40 p-5 shadow-[0_0_24px_rgba(251,191,36,0.12)] flex flex-col justify-between min-h-38">
-              <div className="pointer-events-none absolute -right-10 -bottom-10 w-40 h-40 rounded-full border-24 border-amber-400/10" />
-
+            <div className="relative overflow-hidden rounded-2xl qr-card p-5 flex flex-col justify-between min-h-38">
               <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-amber-500/25 border border-amber-400/45 flex items-center justify-center text-amber-200">
-                  <Flame className="w-3.5 h-3.5" />
+                <div className="w-7 h-7 rounded-lg bg-[#E1E8F0] border border-[#C4D2E1] flex items-center justify-center">
+                  <AppIcon name="fluent-emoji-flat:fire" className="w-4 h-4" />
                 </div>
-                <span className="text-xs font-bold text-amber-200">
+                <span className="text-xs font-semibold text-[#34506D]">
                   Streak Harian &amp; Tren
                 </span>
               </div>
 
               <div className="relative z-10 flex items-end justify-between gap-3 mt-3">
                 <div>
-                  <p className="text-3xl md:text-4xl font-black text-white leading-none tabular-nums">
+                  <p className="font-mono-num text-3xl md:text-4xl font-bold text-[#0A1B2E] leading-none">
                     {summary.streakDays} Hari
                   </p>
-                  <div className="mt-2.5 flex items-center gap-1.5 text-[11px] font-bold">
+                  <div className="mt-2.5 flex items-center gap-1.5 text-[11px] font-semibold">
                     <span
-                      className={`px-2 py-0.5 rounded-full bg-white/10 border border-white/15 inline-flex items-center gap-1 ${
+                      className={`font-mono-num px-2 py-0.5 rounded-full bg-[#E1E8F0] border border-[#C4D2E1] inline-flex items-center gap-1 ${
                         summary.accuracyDelta >= 0
-                          ? 'text-emerald-300'
-                          : 'text-rose-300'
+                          ? 'text-emerald-700'
+                          : 'text-rose-700'
                       }`}
                     >
                       {summary.accuracyDelta >= 0 ? (
@@ -463,7 +449,7 @@ export default function ProgressPage() {
                         ? `+${summary.accuracyDelta}%`
                         : `${summary.accuracyDelta}%`}
                     </span>
-                    <span className="text-gray-300">tren akurasi</span>
+                    <span className="text-[#557392]">tren akurasi</span>
                   </div>
                 </div>
 
@@ -504,47 +490,47 @@ export default function ProgressPage() {
           </section>
 
           {/* ROW 4: DAFTAR PROGRES SEMUA KUIS TERSEDIA */}
-          <section className="bg-[#151c36]/90 backdrop-blur-md border border-cyan-500/25 rounded-3xl p-5 md:p-6 shadow-[0_0_25px_rgba(0,195,255,0.08)] space-y-4">
+          <section className="qr-card rounded-2xl p-5 md:p-6 space-y-4">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div>
-                <h2 className="text-base md:text-lg font-extrabold text-white flex items-center gap-2">
-                  <Layers className="w-4 h-4 text-cyan-400" />
+                <h2 className="font-heading text-base md:text-lg font-bold text-[#0A1B2E] flex items-center gap-2">
+                  <AppIcon name="solar:layers-bold-duotone" className="w-4 h-4 text-[#557392]" />
                   <span>Progres Semua Kuis Tersedia</span>
                 </h2>
-                <p className="text-xs text-gray-400 mt-0.5">
+                <p className="text-xs text-[#34506D] mt-0.5">
                   Otomatis tersinkronisasi setiap kali kamu menyelesaikan kuis
                   apa pun —{' '}
-                  <span className="text-emerald-300 font-bold">
+                  <span className="text-emerald-700 font-bold font-mono-num">
                     {summary.availableQuizzesCompleted} selesai
                   </span>{' '}
                   dari{' '}
-                  <span className="text-white font-bold">
+                  <span className="text-[#0A1B2E] font-bold font-mono-num">
                     {summary.availableQuizzesTotal} kuis tersedia
                   </span>{' '}
-                  ({summary.completionPercent}%)
+                  (<span className="font-mono-num">{summary.completionPercent}%</span>)
                 </p>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
                 <div className="relative">
-                  <Search className="w-3.5 h-3.5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <AppIcon name="solar:magnifer-bold-duotone" className="w-4 h-4 text-[#557392] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="text"
                     value={quizSearch}
                     onChange={(e) => setQuizSearch(e.target.value)}
                     placeholder="Cari kuis, mapel, kode..."
-                    className="pl-8 pr-3 py-1.5 rounded-xl bg-[#0b1026]/85 border border-white/10 focus:border-cyan-400/60 focus:outline-none text-xs text-white placeholder-gray-500 w-48 sm:w-56"
+                    className="pl-8 pr-3 py-1.5 rounded-xl bg-white border border-[#C4D2E1] focus:border-[#557392] focus:outline-none text-xs text-[#0A1B2E] placeholder-[#7A8CA6] w-48 sm:w-56"
                   />
                 </div>
 
-                <div className="inline-flex items-center rounded-xl bg-[#0b1026]/85 border border-white/10 p-0.5 text-[11px] font-bold">
+                <div className="inline-flex items-center rounded-xl bg-[#E1E8F0] border border-[#C4D2E1] p-0.5 text-[11px] font-bold">
                   <button
                     type="button"
                     onClick={() => setStatusFilter('all')}
                     className={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${
                       statusFilter === 'all'
-                        ? 'bg-cyan-500 text-[#071324]'
-                        : 'text-gray-300 hover:text-white'
+                        ? 'bg-[#112A46] text-[#F2F6FB]'
+                        : 'text-[#34506D] hover:text-[#0A1B2E]'
                     }`}
                   >
                     Semua ({availableQuizzes.length})
@@ -554,8 +540,8 @@ export default function ProgressPage() {
                     onClick={() => setStatusFilter('completed')}
                     className={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${
                       statusFilter === 'completed'
-                        ? 'bg-emerald-500 text-[#062117]'
-                        : 'text-gray-300 hover:text-white'
+                        ? 'bg-[#557392] text-[#F2F6FB]'
+                        : 'text-[#34506D] hover:text-[#0A1B2E]'
                     }`}
                   >
                     Selesai ({summary.availableQuizzesCompleted})
@@ -565,8 +551,8 @@ export default function ProgressPage() {
                     onClick={() => setStatusFilter('pending')}
                     className={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${
                       statusFilter === 'pending'
-                        ? 'bg-purple-500 text-white'
-                        : 'text-gray-300 hover:text-white'
+                        ? 'bg-[#34506D] text-[#F2F6FB]'
+                        : 'text-[#34506D] hover:text-[#0A1B2E]'
                     }`}
                   >
                     Belum ({summary.availableQuizzesPending})
@@ -577,17 +563,17 @@ export default function ProgressPage() {
 
             {/* Progress Bar Keseluruhan Kuis Tersedia */}
             <div className="space-y-1.5">
-              <div className="w-full h-2.5 rounded-full bg-[#0b1026] border border-white/10 overflow-hidden">
+              <div className="w-full h-2.5 rounded-full bg-[#E1E8F0] border border-[#C4D2E1] overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-linear-to-r from-cyan-400 via-sky-400 to-emerald-400 transition-all duration-700"
+                  className="h-full rounded-full bg-[#557392] transition-all duration-700"
                   style={{ width: `${summary.completionPercent}%` }}
                 />
               </div>
             </div>
 
             {filteredCatalogQuizzes.length === 0 ? (
-              <div className="bg-[#0b1026]/65 border border-dashed border-cyan-500/25 rounded-2xl p-6 text-center">
-                <p className="text-xs text-gray-400">
+              <div className="bg-[#E1E8F0] border border-dashed border-[#C4D2E1] rounded-xl p-6 text-center">
+                <p className="text-xs text-[#34506D]">
                   Tidak ada kuis yang cocok dengan filter saat ini.
                 </p>
               </div>
@@ -599,22 +585,22 @@ export default function ProgressPage() {
                   return (
                     <div
                       key={quiz.id}
-                      className={`rounded-2xl border p-3.5 flex items-center justify-between gap-3 transition-all ${
+                      className={`rounded-xl border p-3.5 flex items-center justify-between gap-3 transition-colors ${
                         isDone
-                          ? 'bg-emerald-950/20 border-emerald-400/35 hover:border-emerald-400/60'
-                          : 'bg-[#0b1026]/80 border-white/10 hover:border-cyan-400/40'
+                          ? 'bg-emerald-50 border-emerald-300 hover:border-emerald-400'
+                          : 'bg-[#E1E8F0] border-[#C4D2E1] hover:border-[#557392]'
                       }`}
                     >
                       <div className="flex items-start gap-3 min-w-0">
                         <div
-                          className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border mt-0.5 ${
+                          className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 border mt-0.5 ${
                             isDone
-                              ? 'bg-emerald-500/20 border-emerald-400/45 text-emerald-300'
-                              : 'bg-cyan-500/15 border-cyan-400/30 text-cyan-300'
+                              ? 'bg-emerald-100 border-emerald-300 text-emerald-700'
+                              : 'bg-white border-[#C4D2E1] text-[#112A46]'
                           }`}
                         >
                           {isDone ? (
-                            <CheckCircle2 className="w-4 h-4" />
+                            <AppIcon name="fluent-color:checkmark-circle-24" className="w-5 h-5" />
                           ) : (
                             <CircleDashed className="w-4 h-4" />
                           )}
@@ -622,27 +608,27 @@ export default function ProgressPage() {
 
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <p className="text-xs sm:text-sm font-extrabold text-white truncate">
+                            <p className="text-xs sm:text-sm font-bold text-[#0A1B2E] truncate">
                               {quiz.title}
                             </p>
-                            <span className="px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-purple-500/20 text-purple-200 border border-purple-400/30 shrink-0">
+                            <span className="px-1.5 py-0.5 rounded-md text-[9px] font-semibold bg-white text-[#34506D] border border-[#C4D2E1] shrink-0">
                               {formatSchoolLevel(quiz.schoolLevel)}
                             </span>
                             <span
-                              className={`px-1.5 py-0.5 rounded-md text-[9px] font-bold border shrink-0 ${
+                              className={`px-1.5 py-0.5 rounded-md text-[9px] font-semibold border shrink-0 ${
                                 quiz.mode === 'Ulangan'
-                                  ? 'bg-rose-500/20 text-rose-200 border-rose-400/35'
-                                  : 'bg-cyan-500/15 text-cyan-200 border-cyan-400/30'
+                                  ? 'bg-rose-50 text-rose-800 border-rose-300'
+                                  : 'bg-[#112A46] text-[#F2F6FB] border-[#112A46]'
                               }`}
                             >
                               {quiz.mode}
                             </span>
                           </div>
 
-                          <p className="text-[11px] text-gray-400 truncate mt-0.5">
+                          <p className="text-[11px] text-[#34506D] truncate mt-0.5">
                             {quiz.subject} • {quiz.totalQuestions} soal •{' '}
                             {quiz.authorName} •{' '}
-                            <span className="font-mono text-cyan-300/90">
+                            <span className="font-mono text-[#112A46] font-semibold">
                               {quiz.gameCode}
                             </span>
                           </p>
@@ -651,15 +637,15 @@ export default function ProgressPage() {
                             <div className="flex flex-wrap items-center gap-2 mt-1.5 text-[10px] font-bold">
                               {quiz.isGradePublished &&
                               quiz.bestScore !== undefined ? (
-                                <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/40">
+                                <span className="font-mono-num px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
                                   Skor Terbaik: {quiz.bestScore}%
                                 </span>
                               ) : (
-                                <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/40">
+                                <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-300">
                                   Selesai • Nilai Menunggu Rilis
                                 </span>
                               )}
-                              <span className="text-gray-400 inline-flex items-center gap-1">
+                              <span className="text-[#557392] inline-flex items-center gap-1 font-mono-num">
                                 <Clock className="w-3 h-3" />
                                 {quiz.attemptsCount}x dikerjakan
                               </span>
@@ -670,10 +656,10 @@ export default function ProgressPage() {
 
                       <Link
                         href={quiz.playUrl}
-                        className={`px-3 py-1.5 rounded-xl text-[11px] font-extrabold inline-flex items-center gap-1.5 shrink-0 transition-all ${
+                        className={`px-3 py-1.5 rounded-xl text-[11px] font-bold inline-flex items-center gap-1.5 shrink-0 transition-colors ${
                           isDone
-                            ? 'bg-white/10 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-400/35'
-                            : 'bg-cyan-500 hover:bg-cyan-400 text-[#071324] shadow-[0_0_12px_rgba(34,211,238,0.3)]'
+                            ? 'bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300'
+                            : 'bg-[#557392] hover:bg-[#34506D] text-[#F2F6FB]'
                         }`}
                       >
                         {isDone ? (
@@ -683,7 +669,7 @@ export default function ProgressPage() {
                           </>
                         ) : (
                           <>
-                            <Play className="w-3 h-3 fill-current" />
+                            <AppIcon name="solar:play-bold-duotone" className="w-3.5 h-3.5" />
                             <span>Kerjakan</span>
                           </>
                         )}

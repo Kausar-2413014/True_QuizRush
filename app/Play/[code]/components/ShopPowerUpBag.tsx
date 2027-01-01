@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { Backpack, Loader2, Sparkles, X } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
+import AppIcon from '@/app/components/AppIcon';
 import {
   SHOP_CATALOG,
   SHOP_CATEGORIES,
@@ -78,22 +79,22 @@ export default function ShopPowerUpBag({
     <div className="relative flex items-end">
       {/* Popover Panel Tas Power-Up Shop */}
       {isOpen && (
-        <div className="fixed sm:absolute bottom-24 sm:bottom-[calc(100%+10px)] right-3 sm:right-0 z-50 w-[calc(100vw-24px)] sm:w-[410px] max-h-[68vh] flex flex-col rounded-2xl bg-[#100d29]/98 backdrop-blur-xl border-2 border-purple-400/55 shadow-[0_0_38px_rgba(168,85,247,0.35)] animate-popIn overflow-hidden">
+        <div className="fixed sm:absolute bottom-24 sm:bottom-[calc(100%+10px)] right-3 sm:right-0 z-50 w-[calc(100vw-24px)] sm:w-[410px] max-h-[68vh] flex flex-col rounded-2xl bg-[#F2F6FB] border border-[#C4D2E1] text-[#0A1B2E] shadow-2xl shadow-black/40 animate-popIn overflow-hidden">
           {/* Header Tas */}
-          <div className="px-4 py-3 border-b border-white/10 bg-linear-to-r from-purple-950/80 via-[#151238] to-cyan-950/60 flex items-center justify-between gap-2 shrink-0">
+          <div className="px-4 py-3 border-b border-[#C4D2E1] bg-[#E1E8F0] flex items-center justify-between gap-2 shrink-0">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded-xl bg-purple-500/25 border border-purple-400/55 flex items-center justify-center text-purple-200 shrink-0">
-                <Backpack className="w-4 h-4" />
+              <div className="w-8 h-8 rounded-xl bg-[#112A46] border border-[#112A46] flex items-center justify-center text-[#F2F6FB] shrink-0">
+                <AppIcon name="fluent-emoji-flat:backpack" className="w-5 h-5" />
               </div>
               <div className="min-w-0">
-                <h3 className="text-xs sm:text-sm font-black text-white flex items-center gap-1.5">
+                <h3 className="font-heading text-xs sm:text-sm font-bold text-[#0A1B2E] flex items-center gap-1.5">
                   <span>Tas Power-Up Shop</span>
-                  <span className="px-1.5 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-400/45 text-[10px] font-extrabold text-cyan-200">
+                  <span className="font-mono-num px-1.5 py-0.5 rounded-full bg-[#112A46]/10 border border-[#C4D2E1] text-[10px] font-bold text-[#112A46]">
                     {totalStock} Stok
                   </span>
                 </h3>
-                <p className="text-[10px] text-gray-300 truncate">
-                  Seluruh Power-Up Shop termasuk item ★ Langka siap dipakai
+                <p className="text-[10px] text-[#34506D] truncate">
+                  Seluruh Power-Up Shop termasuk item Langka siap dipakai
                 </p>
               </div>
             </div>
@@ -102,22 +103,22 @@ export default function ShopPowerUpBag({
               type="button"
               onClick={() => setIsOpen(false)}
               title="Tutup Tas"
-              className="p-1.5 rounded-lg bg-white/5 hover:bg-white/15 text-gray-300 hover:text-white transition-colors cursor-pointer shrink-0"
+              className="p-1.5 rounded-lg bg-[#F2F6FB] hover:bg-[#C4D2E1]/50 text-[#34506D] hover:text-[#0A1B2E] transition-colors cursor-pointer shrink-0"
             >
-              <X className="w-4 h-4" />
+              <AppIcon name="solar:close-circle-bold-duotone" className="w-4 h-4" />
             </button>
           </div>
 
           {/* Filter Kategori di dalam Tas */}
           {ownedItems.length > 0 && (
-            <div className="px-3 py-2 border-b border-white/10 flex items-center gap-1.5 overflow-x-auto shrink-0 cbt-nav-scroll">
+            <div className="px-3 py-2 border-b border-[#C4D2E1] bg-[#F2F6FB] flex items-center gap-1.5 overflow-x-auto shrink-0 cbt-nav-scroll">
               <button
                 type="button"
                 onClick={() => setFilter('all')}
                 className={`px-2.5 py-1 rounded-full text-[10px] font-extrabold border whitespace-nowrap transition-all cursor-pointer ${
                   filter === 'all'
-                    ? 'bg-cyan-500 text-[#071324] border-cyan-300'
-                    : 'bg-white/5 text-gray-300 border-white/10 hover:border-cyan-400/40'
+                    ? 'bg-[#112A46] text-[#F2F6FB] border-[#112A46]'
+                    : 'bg-[#E1E8F0] text-[#34506D] border-[#C4D2E1] hover:border-[#557392]'
                 }`}
               >
                 Semua ({totalStock})
@@ -129,8 +130,8 @@ export default function ShopPowerUpBag({
                   onClick={() => setFilter('rare')}
                   className={`px-2.5 py-1 rounded-full text-[10px] font-extrabold border whitespace-nowrap transition-all cursor-pointer ${
                     filter === 'rare'
-                      ? 'bg-fuchsia-500 text-white border-fuchsia-300'
-                      : 'bg-fuchsia-500/15 text-fuchsia-200 border-fuchsia-400/35 hover:border-fuchsia-400/65'
+                      ? 'bg-[#557392] text-[#F2F6FB] border-[#34506D]'
+                      : 'bg-amber-50 text-amber-800 border-amber-300 hover:border-amber-400'
                   }`}
                 >
                   ★ Langka ({rareStockCount})
@@ -149,8 +150,8 @@ export default function ShopPowerUpBag({
                     onClick={() => setFilter(cat.id)}
                     className={`px-2.5 py-1 rounded-full text-[10px] font-extrabold border whitespace-nowrap transition-all cursor-pointer ${
                       filter === cat.id
-                        ? 'bg-purple-500 text-white border-purple-300'
-                        : 'bg-white/5 text-gray-300 border-white/10 hover:border-purple-400/40'
+                        ? 'bg-[#112A46] text-[#F2F6FB] border-[#112A46]'
+                        : 'bg-[#E1E8F0] text-[#34506D] border-[#C4D2E1] hover:border-[#557392]'
                     }`}
                   >
                     {cat.shortLabel} ({countInCat})
@@ -161,21 +162,21 @@ export default function ShopPowerUpBag({
           )}
 
           {/* Daftar Power-Up di dalam Tas */}
-          <div className="p-3 overflow-y-auto flex-1 space-y-2 cbt-nav-scroll">
+          <div className="p-3 overflow-y-auto flex-1 space-y-2 bg-[#F2F6FB] cbt-nav-scroll">
             {ownedItems.length === 0 ? (
-              <div className="rounded-xl bg-[#09071c]/90 border border-dashed border-purple-400/30 p-6 text-center space-y-2">
-                <Backpack className="w-8 h-8 text-purple-300/60 mx-auto" />
-                <p className="text-xs font-bold text-gray-200">
+              <div className="rounded-xl bg-[#E1E8F0] border border-dashed border-[#7A8CA6] p-6 text-center space-y-2">
+                <AppIcon name="fluent-emoji-flat:backpack" className="w-8 h-8 mx-auto" />
+                <p className="text-xs font-bold text-[#0A1B2E]">
                   Tas Power-Up Shop masih kosong
                 </p>
-                <p className="text-[11px] text-gray-400 leading-relaxed">
+                <p className="text-[11px] text-[#34506D] leading-relaxed">
                   Beli Power-Up biasa maupun Power-Up ★ Langka di halaman{' '}
-                  <strong className="text-cyan-300">Shop</strong> dengan koinmu,
+                  <strong className="text-[#112A46]">Shop</strong> dengan koinmu,
                   lalu gunakan langsung di sini saat bermain Quiz Latihan!
                 </p>
               </div>
             ) : visibleItems.length === 0 ? (
-              <div className="rounded-xl bg-[#09071c]/90 border border-white/10 p-5 text-center text-xs text-gray-400">
+              <div className="rounded-xl bg-[#E1E8F0] border border-[#C4D2E1] p-5 text-center text-xs text-[#34506D]">
                 Tidak ada Power-Up pada kategori ini.
               </div>
             ) : (
@@ -190,10 +191,10 @@ export default function ShopPowerUpBag({
                     type="button"
                     disabled={isBtnDisabled}
                     onClick={() => void handleActivate(item)}
-                    className={`w-full text-left p-2.5 rounded-xl bg-[#151238]/95 border transition-all flex items-center gap-3 group ${
+                    className={`w-full text-left p-2.5 rounded-xl bg-white border transition-all flex items-center gap-3 group ${
                       isBtnDisabled
-                        ? 'opacity-50 cursor-not-allowed border-white/10'
-                        : `${style.border} hover:bg-[#1b1748] cursor-pointer active:scale-[0.99]`
+                        ? 'opacity-50 cursor-not-allowed border-[#C4D2E1]'
+                        : `${style.border} hover:bg-[#E1E8F0]/75 cursor-pointer active:scale-[0.99]`
                     }`}
                   >
                     <div
@@ -208,25 +209,25 @@ export default function ShopPowerUpBag({
 
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="text-xs font-extrabold text-white group-hover:text-cyan-200 truncate">
+                        <span className="text-xs font-extrabold text-[#0A1B2E] group-hover:text-[#112A46] truncate">
                           {item.name}
                         </span>
                         {isRare && (
-                          <span className="px-1.5 py-0.2 rounded-full bg-fuchsia-500/20 border border-fuchsia-400/50 text-[9px] font-black text-fuchsia-200 shrink-0">
+                          <span className="px-1.5 py-0.2 rounded-full bg-amber-50 border border-amber-300 text-[9px] font-black text-amber-800 shrink-0">
                             ★ LANGKA
                           </span>
                         )}
                       </div>
-                      <p className="text-[10px] text-gray-300/85 line-clamp-2 mt-0.5 leading-snug">
+                      <p className="text-[10px] text-[#34506D] line-clamp-2 mt-0.5 leading-snug">
                         {item.description}
                       </p>
                     </div>
 
                     <div className="flex flex-col items-end gap-1 shrink-0">
-                      <span className="px-2 py-0.5 rounded-lg bg-amber-400/20 border border-amber-400/45 text-[10px] font-black text-amber-200 tabular-nums">
+                      <span className="px-2 py-0.5 rounded-lg bg-amber-50 border border-amber-300 text-[10px] font-black text-amber-800 tabular-nums">
                         x{qty}
                       </span>
-                      <span className="text-[9px] font-extrabold uppercase tracking-wider text-cyan-300 group-hover:text-cyan-200">
+                      <span className="text-[9px] font-extrabold uppercase tracking-wider text-[#112A46] group-hover:text-[#557392]">
                         {isBusy ? '...' : 'Pakai'}
                       </span>
                     </div>
@@ -245,18 +246,18 @@ export default function ShopPowerUpBag({
         title={`Tas Power-Up Shop (${totalStock} item tersedia — termasuk item langka)`}
         className={`relative h-[86px] w-[76px] rounded-2xl backdrop-blur-md border-2 flex flex-col items-center justify-center gap-1 transition-all cursor-pointer ${
           isOpen
-            ? 'bg-purple-600/35 border-cyan-300 text-white shadow-[0_0_24px_rgba(34,211,238,0.45)]'
+            ? 'bg-[#F2F6FB] border-[#112A46] text-[#0A1B2E] shadow-lg'
             : totalStock > 0
-            ? 'bg-[#100d29]/95 border-purple-400/65 hover:border-cyan-300 text-purple-100 shadow-[0_0_20px_rgba(168,85,247,0.3)]'
-            : 'bg-[#100d29]/95 border-indigo-400/35 hover:border-purple-400/60 text-gray-300'
+            ? 'bg-[#1B3B5A] border-[#7A8CA6] hover:border-[#F2F6FB] text-[#F2F6FB]'
+            : 'bg-[#1B3B5A]/80 border-[#557392]/60 hover:border-[#A1B2C4] text-[#C4D2E1]'
         }`}
       >
         {/* Badge Jumlah Stok */}
         <span
           className={`absolute -top-2 -right-2 min-w-6 h-6 px-1.5 rounded-full border text-[10px] font-black flex items-center justify-center tabular-nums shadow-md ${
             totalStock > 0
-              ? 'bg-linear-to-r from-amber-400 to-yellow-500 border-amber-200 text-[#0b1026]'
-              : 'bg-[#1a1642] border-white/20 text-gray-400'
+              ? 'bg-amber-400 border-amber-200 text-[#0A1B2E]'
+              : 'bg-[#0A1B2E] border-[#557392] text-[#A1B2C4]'
           }`}
         >
           {totalStock}
@@ -266,21 +267,25 @@ export default function ShopPowerUpBag({
         {rareStockCount > 0 && (
           <span
             title={`${rareStockCount} Power-Up Langka tersedia`}
-            className="absolute -top-2 -left-1.5 w-5 h-5 rounded-full bg-fuchsia-500 border border-fuchsia-200 text-white flex items-center justify-center shadow-[0_0_10px_rgba(217,70,239,0.8)]"
+            className="absolute -top-2 -left-1.5 w-5 h-5 rounded-full bg-[#557392] border border-[#F2F6FB] text-[#F2F6FB] flex items-center justify-center shadow-sm"
           >
-            <Sparkles className="w-3 h-3" />
+            <AppIcon name="fluent-emoji-flat:sparkles" className="w-3 h-3" />
           </span>
         )}
 
-        <Backpack
-          className={`w-6 h-6 ${
-            totalStock > 0 ? 'text-purple-300' : 'text-gray-400'
+        <AppIcon name="fluent-emoji-flat:backpack" className="w-7 h-7" />
+        <span
+          className={`text-[10px] font-black uppercase tracking-wider leading-none ${
+            isOpen ? 'text-[#0A1B2E]' : 'text-[#F2F6FB]'
           }`}
-        />
-        <span className="text-[10px] font-black uppercase tracking-wider text-purple-200 leading-none">
+        >
           Tas
         </span>
-        <span className="text-[9px] font-semibold text-cyan-300/90 leading-none">
+        <span
+          className={`text-[9px] font-semibold leading-none ${
+            isOpen ? 'text-[#557392]' : 'text-[#C4D2E1]'
+          }`}
+        >
           Shop
         </span>
       </button>

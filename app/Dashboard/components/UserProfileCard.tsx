@@ -1,22 +1,9 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import {
-  ArrowRight,
-  Award,
-  CheckCircle2,
-  Coins,
-  Flame,
-  GraduationCap,
-  Layers,
-  Settings,
-  Sparkles,
-  Target,
-  Trophy,
-} from 'lucide-react';
 import { apiClient } from '@/app/lib/api-client';
+import AppIcon from '@/app/components/AppIcon';
 import { usePopup } from '@/app/components/PopupProvider';
 import DeveloperBadge from '@/app/components/DeveloperBadge';
 import UserAvatar from '@/app/components/UserAvatar';
@@ -146,22 +133,22 @@ export default function UserProfileCard({
     <div className="space-y-2.5 flex flex-col">
       {/* Header Judul "Statistik & Profil" -> /Progress */}
       <div className="flex items-center justify-between gap-2 px-1">
-        <h2 className="text-base md:text-lg font-extrabold text-white">
+        <h2 className="font-heading text-base md:text-lg font-bold tracking-tight text-[#F2F6FB]">
           Statistik &amp; Profil
         </h2>
         <button
           type="button"
           onClick={() => router.push('/Progress')}
           title="Lihat halaman My Progress lengkap"
-          className="text-gray-300 hover:text-cyan-300 transition-colors cursor-pointer inline-flex items-center gap-1 text-xs font-bold"
+          className="text-[#C4D2E1] hover:text-[#F2F6FB] transition-colors cursor-pointer inline-flex items-center gap-1 text-xs font-bold"
         >
           <span>Progress</span>
-          <ArrowRight className="w-4 h-4" />
+          <AppIcon name="solar:arrow-right-bold-duotone" className="w-4 h-4" />
         </button>
       </div>
 
-      {/* Main Card — Ukuran Kompak dengan Statistik Mengisi Sisi Kiri & Kanan Cincin */}
-      <div className="bg-linear-to-b from-[#1a2248]/95 via-[#151c36]/95 to-[#11152c]/95 border border-cyan-500/30 rounded-3xl p-4 sm:p-5 shadow-[0_0_28px_rgba(34,211,238,0.12)] flex flex-col justify-between gap-4">
+      {/* Main Card — Arctic Haze Front Layer */}
+      <div className="qr-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4">
         {/* Baris Identitas Atas */}
         <div className="flex items-center justify-between gap-2">
           <div
@@ -175,14 +162,14 @@ export default function UserProfileCard({
             />
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 min-w-0">
-                <p className="text-xs font-extrabold text-white truncate group-hover:text-cyan-300 transition-colors">
+                <p className="text-xs font-bold text-[#0A1B2E] truncate group-hover:text-[#34506D] transition-colors">
                   {user.name}
                 </p>
                 {user.role === 'Admin' && (
                   <DeveloperBadge compact className="shrink-0" />
                 )}
               </div>
-              <p className="text-[10px] text-cyan-300/80 truncate">
+              <p className="text-[10px] text-[#557392] truncate">
                 {user.role} • {formatSchoolLevel(user.schoolLevel)}
               </p>
             </div>
@@ -193,32 +180,26 @@ export default function UserProfileCard({
               type="button"
               onClick={() => router.push('/Achievement')}
               title="Pencapaian & Badge"
-              className="p-1.5 rounded-xl bg-white/5 hover:bg-amber-500/20 border border-white/10 text-amber-300 transition-colors cursor-pointer"
+              className="p-1.5 rounded-xl bg-[#E1E8F0] hover:bg-[#C4D2E1] border border-[#C4D2E1] text-[#34506D] transition-colors cursor-pointer"
             >
-              <Trophy className="w-3.5 h-3.5" />
+              <AppIcon name="fluent-color:trophy-24" className="w-4 h-4" />
             </button>
             <button
               type="button"
               onClick={() => router.push('/Account')}
               title="Pengaturan Akun & Foto Profil"
-              className="p-1.5 rounded-xl bg-white/5 hover:bg-cyan-500/20 border border-white/10 text-gray-300 hover:text-cyan-300 transition-colors cursor-pointer"
+              className="p-1.5 rounded-xl bg-[#E1E8F0] hover:bg-[#C4D2E1] border border-[#C4D2E1] text-[#34506D] transition-colors cursor-pointer"
             >
-              <Settings className="w-3.5 h-3.5" />
+              <AppIcon name="solar:settings-bold-duotone" className="w-4 h-4" />
             </button>
             <button
               type="button"
               onClick={() => router.push('/Shop')}
               title="QuizRush Shop"
               aria-label="QuizRush Shop"
-              className="p-1.5 rounded-xl bg-white/5 hover:bg-cyan-500/20 border border-white/10 cursor-pointer"
+              className="p-1.5 rounded-xl bg-[#E1E8F0] hover:bg-[#C4D2E1] border border-[#C4D2E1] transition-colors cursor-pointer"
             >
-              <Image
-                src="/icons/shopping-bag.png"
-                alt="QuizRush Shop"
-                width={14}
-                height={14}
-                className="w-3.5 h-3.5 object-contain brightness-0 invert opacity-80"
-              />
+              <AppIcon name="fluent-color:coin-multiple-24" className="w-4 h-4" />
             </button>
           </div>
         </div>
@@ -228,22 +209,22 @@ export default function UserProfileCard({
           <div className="w-full grid grid-cols-[1fr_auto_1fr] items-center gap-2.5">
             {/* Sisi Kiri Cincin: Total XP & Streak */}
             <div className="flex flex-col gap-2 min-w-0">
-              <div className="rounded-2xl bg-[#0b1026]/80 border border-purple-500/30 px-2.5 py-2 flex flex-col justify-center">
-                <div className="flex items-center gap-1 text-[9px] font-bold text-purple-300">
-                  <Award className="w-3 h-3 shrink-0" />
+              <div className="rounded-xl bg-[#E1E8F0] border border-[#C4D2E1] px-2.5 py-2 flex flex-col justify-center">
+                <div className="flex items-center gap-1 text-[9px] font-semibold text-[#34506D]">
+                  <AppIcon name="fluent-color:ribbon-star-24" className="w-3.5 h-3.5" />
                   <span className="truncate">Total XP</span>
                 </div>
-                <span className="text-sm font-black text-white tabular-nums leading-tight mt-0.5 truncate">
+                <span className="font-mono-num text-sm font-bold text-[#0A1B2E] leading-tight mt-0.5 truncate">
                   {stats.totalXp.toLocaleString('id-ID')}
                 </span>
               </div>
 
-              <div className="rounded-2xl bg-[#0b1026]/80 border border-amber-500/30 px-2.5 py-2 flex flex-col justify-center">
-                <div className="flex items-center gap-1 text-[9px] font-bold text-amber-300">
-                  <Flame className="w-3 h-3 text-orange-400 shrink-0" />
+              <div className="rounded-xl bg-[#E1E8F0] border border-[#C4D2E1] px-2.5 py-2 flex flex-col justify-center">
+                <div className="flex items-center gap-1 text-[9px] font-semibold text-[#34506D]">
+                  <AppIcon name="fluent-emoji-flat:fire" className="w-3.5 h-3.5" />
                   <span className="truncate">Streak</span>
                 </div>
-                <span className="text-sm font-black text-white tabular-nums leading-tight mt-0.5 truncate">
+                <span className="font-mono-num text-sm font-bold text-[#0A1B2E] leading-tight mt-0.5 truncate">
                   {stats.streakDays} Hari
                 </span>
               </div>
@@ -251,43 +232,43 @@ export default function UserProfileCard({
 
             {/* Tengah: Cincin Saldo Koin Ringkas */}
             <div className="relative w-28 h-28 sm:w-30 sm:h-30 flex items-center justify-center shrink-0">
-              <div className="absolute inset-0.5 rounded-full bg-linear-to-tr from-cyan-500/40 via-purple-500/35 to-amber-400/40 blur-md animate-pulse" />
-              <div className="absolute inset-1 rounded-full bg-linear-to-br from-amber-400 via-cyan-400 to-purple-500 p-1 shadow-[0_0_20px_rgba(34,211,238,0.35)]">
-                <div className="w-full h-full rounded-full bg-[#0e1430] flex flex-col items-center justify-center text-center px-2">
-                  <span className="text-[8px] font-bold uppercase tracking-wider text-gray-400">
+              <div className="w-full h-full rounded-full bg-[#112A46] border-2 border-[#557392] ring-4 ring-[#E1E8F0] flex flex-col items-center justify-center text-center px-2 shadow-inner">
+                <div className="flex items-center gap-1">
+                  <AppIcon name="fluent-color:coin-multiple-24" className="w-3.5 h-3.5" />
+                  <span className="text-[8px] font-semibold uppercase tracking-wider text-[#C4D2E1]">
                     Saldo
                   </span>
-                  <span className="text-xl font-black text-[#ffcf40] tabular-nums leading-tight">
-                    {coins.toLocaleString('id-ID')}
-                  </span>
-                  <span className="text-[9px] font-bold text-amber-300/80">
-                    Koin Shop
-                  </span>
                 </div>
+                <span className="font-mono-num text-xl font-bold text-[#F2F6FB] leading-tight">
+                  {coins.toLocaleString('id-ID')}
+                </span>
+                <span className="text-[9px] font-semibold text-[#A1B2C4]">
+                  Koin Shop
+                </span>
               </div>
             </div>
 
             {/* Sisi Kanan Cincin: Akurasi & Kuis Selesai */}
             <div className="flex flex-col gap-2 min-w-0">
-              <div className="rounded-2xl bg-[#0b1026]/80 border border-cyan-500/30 px-2.5 py-2 flex flex-col justify-center">
-                <div className="flex items-center gap-1 text-[9px] font-bold text-cyan-300">
-                  <Target className="w-3 h-3 shrink-0" />
+              <div className="rounded-xl bg-[#E1E8F0] border border-[#C4D2E1] px-2.5 py-2 flex flex-col justify-center">
+                <div className="flex items-center gap-1 text-[9px] font-semibold text-[#34506D]">
+                  <AppIcon name="fluent-emoji-flat:bullseye" className="w-3.5 h-3.5" />
                   <span className="truncate">Akurasi</span>
                 </div>
-                <span className="text-sm font-black text-white tabular-nums leading-tight mt-0.5 truncate">
+                <span className="font-mono-num text-sm font-bold text-[#0A1B2E] leading-tight mt-0.5 truncate">
                   {stats.overallAccuracy}%
                 </span>
               </div>
 
               <div
                 title={`${stats.availableQuizzesCompleted} dari ${stats.availableQuizzesTotal} kuis tersedia selesai (${stats.completedCount} total sesi)`}
-                className="rounded-2xl bg-[#0b1026]/80 border border-emerald-500/30 px-2.5 py-2 flex flex-col justify-center"
+                className="rounded-xl bg-[#E1E8F0] border border-[#C4D2E1] px-2.5 py-2 flex flex-col justify-center"
               >
-                <div className="flex items-center gap-1 text-[9px] font-bold text-emerald-300">
-                  <CheckCircle2 className="w-3 h-3 shrink-0" />
+                <div className="flex items-center gap-1 text-[9px] font-semibold text-[#34506D]">
+                  <AppIcon name="fluent-color:checkmark-circle-24" className="w-3.5 h-3.5" />
                   <span className="truncate">Selesai</span>
                 </div>
-                <span className="text-sm font-black text-white tabular-nums leading-tight mt-0.5 truncate">
+                <span className="font-mono-num text-sm font-bold text-[#0A1B2E] leading-tight mt-0.5 truncate">
                   {stats.availableQuizzesTotal > 0
                     ? `${stats.availableQuizzesCompleted}/${stats.availableQuizzesTotal}`
                     : `${stats.completedCount} Kuis`}
@@ -301,13 +282,13 @@ export default function UserProfileCard({
             type="button"
             onClick={handleClaimCoins}
             disabled={claimed || claiming}
-            className={`px-4 py-1.5 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 transition-all ${
+            className={`px-4 py-1.5 rounded-full text-xs font-bold inline-flex items-center gap-1.5 transition-colors ${
               claimed
-                ? 'bg-white/5 text-gray-400 border border-white/10 cursor-not-allowed'
-                : 'bg-linear-to-r from-[#ffb800] to-amber-500 hover:brightness-110 text-[#0b1026] shadow-[0_0_16px_rgba(255,184,0,0.4)] active:scale-95 cursor-pointer'
+                ? 'bg-[#E1E8F0] text-[#7A8CA6] border border-[#C4D2E1] cursor-not-allowed'
+                : 'bg-[#557392] hover:bg-[#34506D] text-[#F2F6FB] active:scale-95 cursor-pointer'
             }`}
           >
-            <Coins className="w-3.5 h-3.5" />
+            <AppIcon name="fluent-color:coin-multiple-24" className="w-4 h-4" />
             <span>
               {claiming
                 ? 'Mengklaim...'
@@ -319,39 +300,39 @@ export default function UserProfileCard({
         </div>
 
         {/* 3 Circular Stat Badges di Bawah */}
-        <div className="grid grid-cols-3 gap-2 pt-3 border-t border-white/10 text-center">
+        <div className="grid grid-cols-3 gap-2 pt-3 border-t border-[#E1E8F0] text-center">
           <div className="flex flex-col items-center gap-1">
-            <div className="w-9 h-9 rounded-full bg-cyan-500/20 border border-cyan-400/50 flex items-center justify-center text-cyan-300 shadow-[0_0_12px_rgba(34,211,238,0.2)]">
-              <Layers className="w-4 h-4" />
+            <div className="w-9 h-9 rounded-full bg-[#E1E8F0] border border-[#C4D2E1] flex items-center justify-center text-[#112A46]">
+              <AppIcon name="solar:layers-bold-duotone" className="w-4 h-4" />
             </div>
-            <span className="text-xs font-black text-white tabular-nums">
+            <span className="font-mono-num text-xs font-bold text-[#0A1B2E]">
               {totalQuizzes}
             </span>
-            <span className="text-[9px] text-gray-400 font-semibold">
+            <span className="text-[9px] text-[#557392] font-semibold">
               Total Quiz
             </span>
           </div>
 
           <div className="flex flex-col items-center gap-1">
-            <div className="w-9 h-9 rounded-full bg-amber-500/20 border border-amber-400/50 flex items-center justify-center text-amber-300 shadow-[0_0_12px_rgba(251,191,36,0.2)]">
-              <Sparkles className="w-4 h-4" />
+            <div className="w-9 h-9 rounded-full bg-[#E1E8F0] border border-[#C4D2E1] flex items-center justify-center text-[#34506D]">
+              <AppIcon name="solar:stars-minimalistic-bold-duotone" className="w-4 h-4" />
             </div>
-            <span className="text-xs font-black text-white tabular-nums">
+            <span className="font-mono-num text-xs font-bold text-[#0A1B2E]">
               {recommendedCount}
             </span>
-            <span className="text-[9px] text-gray-400 font-semibold">
+            <span className="text-[9px] text-[#557392] font-semibold">
               Rekomendasi
             </span>
           </div>
 
           <div className="flex flex-col items-center gap-1">
-            <div className="w-9 h-9 rounded-full bg-purple-500/20 border border-purple-400/50 flex items-center justify-center text-purple-300 shadow-[0_0_12px_rgba(168,85,247,0.2)]">
-              <GraduationCap className="w-4 h-4" />
+            <div className="w-9 h-9 rounded-full bg-[#E1E8F0] border border-[#C4D2E1] flex items-center justify-center text-[#112A46]">
+              <AppIcon name="solar:square-academic-cap-bold-duotone" className="w-4 h-4" />
             </div>
-            <span className="text-xs font-black text-white tabular-nums">
+            <span className="font-mono-num text-xs font-bold text-[#0A1B2E]">
               {teacherQuizCount}
             </span>
-            <span className="text-[9px] text-gray-400 font-semibold">
+            <span className="text-[9px] text-[#557392] font-semibold">
               Quiz Guru
             </span>
           </div>

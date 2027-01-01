@@ -9,8 +9,16 @@
     "lint": "eslint"
   },
   "dependencies": {
+<<<<<<< HEAD
     "@hookform/resolvers": "^7.0.36",
     "axios": "^1.23.0",
+=======
+    "@iconify-json/fluent-color": "^1.2.21",
+    "@iconify-json/fluent-emoji-flat": "^1.2.6",
+    "@iconify-json/solar": "^1.2.18",
+    "@iconify-json/tabler": "^1.2.56",
+    "@iconify/react": "^6.0.5",
+>>>>>>> b21b9b5 (KACAU)
     "lucide-react": "^1.72.0",
     "next": "16.4.6",
     "react": "19.3.0",

@@ -52,31 +52,31 @@ const OPTION_LETTERS = ['A', 'B', 'C', 'D'] as const;
 const WIRE_COLORS = [
   {
     letter: 'A',
-    stroke: '#22d3ee',
-    border: 'border-cyan-400/60',
-    bg: 'bg-cyan-500/15 hover:bg-cyan-500/25',
-    badge: 'bg-cyan-500/25 text-cyan-200 border-cyan-400',
+    stroke: '#112A46',
+    border: 'border-[#C4D2E1] hover:border-[#112A46]',
+    bg: 'bg-[#F2F6FB] hover:bg-[#E1E8F0]',
+    badge: 'bg-[#112A46] text-[#F2F6FB] border-[#112A46]',
   },
   {
     letter: 'B',
-    stroke: '#a78bfa',
-    border: 'border-violet-400/60',
-    bg: 'bg-violet-500/15 hover:bg-violet-500/25',
-    badge: 'bg-violet-500/25 text-violet-200 border-violet-400',
+    stroke: '#1B3B5A',
+    border: 'border-[#C4D2E1] hover:border-[#1B3B5A]',
+    bg: 'bg-[#F2F6FB] hover:bg-[#E1E8F0]',
+    badge: 'bg-[#1B3B5A] text-[#F2F6FB] border-[#1B3B5A]',
   },
   {
     letter: 'C',
-    stroke: '#60a5fa',
-    border: 'border-blue-400/60',
-    bg: 'bg-blue-500/15 hover:bg-blue-500/25',
-    badge: 'bg-blue-500/25 text-blue-200 border-blue-400',
+    stroke: '#34506D',
+    border: 'border-[#C4D2E1] hover:border-[#34506D]',
+    bg: 'bg-[#F2F6FB] hover:bg-[#E1E8F0]',
+    badge: 'bg-[#34506D] text-[#F2F6FB] border-[#34506D]',
   },
   {
     letter: 'D',
-    stroke: '#2dd4bf',
-    border: 'border-teal-400/60',
-    bg: 'bg-teal-500/15 hover:bg-teal-500/25',
-    badge: 'bg-teal-500/25 text-teal-200 border-teal-400',
+    stroke: '#557392',
+    border: 'border-[#C4D2E1] hover:border-[#557392]',
+    bg: 'bg-[#F2F6FB] hover:bg-[#E1E8F0]',
+    badge: 'bg-[#557392] text-[#F2F6FB] border-[#557392]',
   },
 ];
 
@@ -261,14 +261,14 @@ function MazeRunnerPg({
   }, [disabled, movePlayer]);
 
   return (
-    <div className="flex-[0.56] w-full rounded-3xl bg-[#131033]/92 border-2 border-cyan-500/35 p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+    <div className="qr-card flex-[0.56] w-full rounded-3xl border-2 border-[#C4D2E1] p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
       <div className="lg:col-span-5 flex flex-col items-center justify-center gap-2.5">
         <div className="flex items-center gap-2 text-xs font-black">
           <span
             className={`px-3 py-1 rounded-full border ${
               hasKey
-                ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
-                : 'bg-amber-500/20 border-amber-400 text-amber-200 animate-pulse'
+                ? 'bg-emerald-50 border-emerald-400 text-emerald-800'
+                : 'bg-amber-50 border-amber-400 text-amber-800 animate-pulse'
             }`}
           >
             {hasKey
@@ -277,7 +277,7 @@ function MazeRunnerPg({
           </span>
         </div>
 
-        <div className="grid grid-cols-7 gap-1.5 p-3 rounded-2xl bg-[#09071c] border border-cyan-500/40">
+        <div className="grid grid-cols-7 gap-1.5 p-3 rounded-2xl bg-[#0A1B2E] border border-[#34506D]">
           {MAZE_GRID.map((row, rIdx) =>
             row.map((cell, cIdx) => {
               const isPlayer = pos.r === rIdx && pos.c === cIdx;
@@ -303,7 +303,7 @@ function MazeRunnerPg({
                 return (
                   <div
                     key={`${rIdx}-${cIdx}`}
-                    className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-indigo-950/90 border border-indigo-500/30"
+                    className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-[#1B3B5A] border border-[#34506D]/60"
                   />
                 );
               }
@@ -316,22 +316,22 @@ function MazeRunnerPg({
                   onClick={() => movePlayer(rIdx - pos.r, cIdx - pos.c)}
                   className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center text-xs font-black transition-all ${
                     isPlayer
-                      ? 'bg-cyan-400 text-[#071324] shadow-[0_0_15px_rgba(34,211,238,0.85)] scale-105'
+                      ? 'bg-[#F2F6FB] text-[#0A1B2E] shadow-md scale-105'
                       : isLaser
-                      ? 'bg-rose-600/80 border border-rose-300 text-white animate-pulse'
+                      ? 'bg-rose-600/90 border border-rose-300 text-white animate-pulse'
                       : isKeyTile
                       ? 'bg-amber-400/25 border-2 border-amber-300 text-amber-200 animate-bounce'
                       : gate
                       ? isEliminated
-                        ? 'bg-white/5 border border-dashed border-white/15 text-gray-600'
+                        ? 'bg-white/5 border border-dashed border-white/15 text-gray-500'
                         : isWrongLocked
                         ? 'bg-rose-950/80 border border-rose-500 text-rose-300'
                         : hasKey
                         ? 'bg-emerald-500/25 border-2 border-emerald-400 text-emerald-200'
-                        : 'bg-white/5 border border-amber-400/40 text-amber-300/60'
+                        : 'bg-white/5 border border-amber-400/40 text-amber-300/70'
                       : isAdjacent
-                      ? 'bg-cyan-500/15 border border-cyan-400/40 hover:bg-cyan-500/30 cursor-pointer'
-                      : 'bg-[#121633] border border-white/5'
+                      ? 'bg-[#557392]/40 border border-[#C4D2E1]/50 hover:bg-[#557392]/70 cursor-pointer'
+                      : 'bg-[#112A46] border border-[#34506D]/35'
                   }`}
                 >
                   {isPlayer ? (
@@ -360,7 +360,7 @@ function MazeRunnerPg({
               type="button"
               disabled={disabled}
               onClick={() => movePlayer(-1, 0)}
-              className="p-1.5 rounded-lg bg-white/10 hover:bg-cyan-500/25 text-cyan-200 cursor-pointer"
+              className="p-1.5 rounded-lg bg-[#112A46] hover:bg-[#1B3B5A] text-[#F2F6FB] cursor-pointer transition-colors"
             >
               <ArrowUp className="w-4 h-4" />
             </button>
@@ -369,7 +369,7 @@ function MazeRunnerPg({
               type="button"
               disabled={disabled}
               onClick={() => movePlayer(0, -1)}
-              className="p-1.5 rounded-lg bg-white/10 hover:bg-cyan-500/25 text-cyan-200 cursor-pointer"
+              className="p-1.5 rounded-lg bg-[#112A46] hover:bg-[#1B3B5A] text-[#F2F6FB] cursor-pointer transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
             </button>
@@ -377,7 +377,7 @@ function MazeRunnerPg({
               type="button"
               disabled={disabled}
               onClick={() => movePlayer(1, 0)}
-              className="p-1.5 rounded-lg bg-white/10 hover:bg-cyan-500/25 text-cyan-200 cursor-pointer"
+              className="p-1.5 rounded-lg bg-[#112A46] hover:bg-[#1B3B5A] text-[#F2F6FB] cursor-pointer transition-colors"
             >
               <ArrowDown className="w-4 h-4" />
             </button>
@@ -385,14 +385,14 @@ function MazeRunnerPg({
               type="button"
               disabled={disabled}
               onClick={() => movePlayer(0, 1)}
-              className="p-1.5 rounded-lg bg-white/10 hover:bg-cyan-500/25 text-cyan-200 cursor-pointer"
+              className="p-1.5 rounded-lg bg-[#112A46] hover:bg-[#1B3B5A] text-[#F2F6FB] cursor-pointer transition-colors"
             >
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
-          <p className="text-[11px] text-gray-300 max-w-44 leading-snug">
-            Ambil <strong>Kunci Emas</strong>, hindari{' '}
-            <strong>Laser Merah (-40 Poin)</strong>, lalu masuk ke gerbang
+          <p className="text-[11px] text-[#34506D] max-w-44 leading-snug">
+            Ambil <strong className="text-[#0A1B2E]">Kunci Emas</strong>, hindari{' '}
+            <strong className="text-rose-700">Laser Merah (-40 Poin)</strong>, lalu masuk ke gerbang
             jawaban!
           </p>
         </div>
@@ -414,18 +414,18 @@ function MazeRunnerPg({
               key={idx}
               className={`p-4 rounded-2xl border-2 flex items-center gap-3 transition-all ${
                 isEliminated
-                  ? 'bg-white/5 border-dashed border-white/10 opacity-40'
+                  ? 'bg-[#E1E8F0]/70 border-dashed border-[#C4D2E1] text-[#7A8CA6] opacity-60'
                   : isWrongLocked || isWrongHighlight
-                  ? 'bg-rose-950/90 border-rose-400 text-rose-100'
+                  ? 'bg-rose-50 border-rose-400 text-rose-900'
                   : isCorrectHighlight
-                  ? 'bg-emerald-950/90 border-emerald-400 text-emerald-100'
-                  : 'bg-[#0b0920] border-indigo-400/30'
+                  ? 'bg-emerald-50 border-emerald-500 text-emerald-900'
+                  : 'bg-[#E1E8F0] border-[#C4D2E1] text-[#0A1B2E]'
               }`}
             >
-              <span className="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-300 font-black text-sm flex items-center justify-center shrink-0">
+              <span className="w-9 h-9 rounded-xl bg-[#112A46] text-[#F2F6FB] font-black text-sm flex items-center justify-center shrink-0">
                 {OPTION_LETTERS[idx]}
               </span>
-              <span className="text-sm sm:text-base font-bold text-white leading-snug">
+              <span className="text-sm sm:text-base font-bold leading-snug">
                 {isEliminated ? 'Dihilangkan (50:50)' : opt}
               </span>
             </div>
@@ -530,17 +530,17 @@ function CutWireBomPg({
 
   return (
     <div
-      className={`flex-[0.56] w-full rounded-3xl bg-[#131033]/92 border-2 p-4 sm:p-6 flex flex-col justify-between gap-4 transition-colors ${
+      className={`qr-card flex-[0.56] w-full rounded-3xl border-2 p-4 sm:p-6 flex flex-col justify-between gap-4 transition-colors ${
         exploded
-          ? 'border-rose-500 shadow-[0_0_30px_rgba(244,63,94,0.35)]'
-          : 'border-rose-500/35'
+          ? 'border-rose-500 ring-2 ring-rose-300'
+          : 'border-[#C4D2E1]'
       }`}
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-[#09071c] border border-rose-500/40">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-[#0A1B2E] border border-[#34506D]">
         <div className="flex items-center gap-2.5">
           <Bomb className="w-5 h-5 text-rose-400 animate-pulse shrink-0" />
           <div>
-            <p className="text-xs sm:text-sm font-black text-rose-200">
+            <p className="text-xs sm:text-sm font-black text-[#F2F6FB]">
               {!isLatchUnlocked
                 ? 'TAHAP 1: Samakan 3 Sakelar Sirkuit untuk membuka penutup kabel!'
                 : 'TAHAP 2: Penutup terbuka! Potong kabel jawaban yang benar!'}
@@ -555,8 +555,8 @@ function CutWireBomPg({
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white/5 border border-white/15">
-            <span className="text-[10px] font-bold text-gray-400 mr-1">
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#112A46] border border-[#557392]">
+            <span className="text-[10px] font-bold text-[#C4D2E1] mr-1">
               KODE: [{targetPattern.map((b) => (b ? 'ON' : 'OFF')).join('-')}]
             </span>
             {([0, 1, 2] as const).map((sIdx) => (
@@ -567,7 +567,7 @@ function CutWireBomPg({
                 onClick={() => toggleSwitch(sIdx)}
                 className={`px-2 py-1 rounded-lg text-[10px] font-black border transition-all cursor-pointer ${
                   switches[sIdx]
-                    ? 'bg-emerald-400 border-emerald-200 text-black'
+                    ? 'bg-emerald-500 border-emerald-300 text-white'
                     : 'bg-rose-950/70 border-rose-500/50 text-rose-200'
                 }`}
               >
@@ -596,20 +596,20 @@ function CutWireBomPg({
             effectiveCutIndex === idx || selectedOptionIndex === idx || isWrongLocked;
           const theme = WIRE_COLORS[idx % 4];
 
-          let containerStyle = `${theme.bg} ${theme.border}`;
+          let containerStyle = `${theme.bg} ${theme.border} text-[#0A1B2E]`;
           if (!isLatchUnlocked && !disabled) {
-            containerStyle = 'bg-[#0b0920] border-white/15 opacity-65';
+            containerStyle = 'bg-[#E1E8F0] border-[#C4D2E1] text-[#34506D] opacity-70';
           } else if (isWrongLocked) {
             containerStyle =
-              'bg-rose-950/90 border-rose-400 text-rose-100 opacity-75';
+              'bg-rose-50 border-rose-400 text-rose-900 opacity-80';
           } else if (disabled) {
             if (idx === question.correctOptionIndex) {
               containerStyle =
-                'bg-emerald-950/90 border-emerald-400 text-emerald-100';
+                'bg-emerald-50 border-emerald-500 text-emerald-900';
             } else if (idx === selectedOptionIndex) {
-              containerStyle = 'bg-rose-950/90 border-rose-400 text-rose-100';
+              containerStyle = 'bg-rose-50 border-rose-500 text-rose-900';
             } else {
-              containerStyle = 'bg-[#0b0920] border-white/10 opacity-40';
+              containerStyle = 'bg-[#E1E8F0] border-[#C4D2E1] text-[#7A8CA6] opacity-50';
             }
           }
 
@@ -617,12 +617,12 @@ function CutWireBomPg({
             return (
               <div
                 key={idx}
-                className="p-4 rounded-2xl border-2 border-dashed border-white/10 bg-white/5 flex items-center justify-between opacity-45"
+                className="p-4 rounded-2xl border-2 border-dashed border-[#C4D2E1] bg-[#E1E8F0] flex items-center justify-between opacity-60"
               >
-                <span className="text-xs font-bold text-gray-500">
+                <span className="text-xs font-bold text-[#557392]">
                   Kabel {theme.letter} — Dihilangkan (50:50)
                 </span>
-                <ShieldX className="w-4 h-4 text-gray-500" />
+                <ShieldX className="w-4 h-4 text-[#7A8CA6]" />
               </div>
             );
           }
@@ -652,9 +652,9 @@ function CutWireBomPg({
                     className="h-2.5 flex-1 rounded-l-full transition-all"
                     style={{ backgroundColor: theme.stroke }}
                   />
-                  <div className="px-2 py-1 rounded-full bg-[#09071c] border border-white/20 text-white">
+                  <div className="px-2 py-1 rounded-full bg-[#0A1B2E] border border-[#34506D] text-[#F2F6FB]">
                     {!isLatchUnlocked && !disabled ? (
-                      <Lock className="w-3.5 h-3.5 text-gray-400" />
+                      <Lock className="w-3.5 h-3.5 text-[#A1B2C4]" />
                     ) : isCut ? (
                       <span className="text-[10px] font-black text-amber-300">
                         ⚡ PUTUS
@@ -673,17 +673,17 @@ function CutWireBomPg({
               </div>
 
               <div className="flex items-center justify-between gap-2">
-                <span className="text-base sm:text-lg font-extrabold text-white leading-snug">
+                <span className="text-base sm:text-lg font-extrabold leading-snug">
                   {opt}
                 </span>
 
                 {disabled && idx === question.correctOptionIndex && (
-                  <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
+                  <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
                 )}
                 {disabled &&
                   idx === selectedOptionIndex &&
                   idx !== question.correctOptionIndex && (
-                    <XCircle className="w-5 h-5 text-rose-400 shrink-0" />
+                    <XCircle className="w-5 h-5 text-rose-600 shrink-0" />
                   )}
               </div>
             </button>
@@ -748,11 +748,11 @@ function PuzzleTilePg({
 
   return (
     <div className="flex-[0.56] w-full flex flex-col gap-3">
-      <div className="px-4 py-2 rounded-2xl bg-[#131033] border border-purple-400/35 flex flex-wrap items-center justify-between gap-2 text-xs text-purple-200 font-bold">
+      <div className="px-4 py-2 rounded-2xl bg-[#0A1B2E] border border-[#34506D] flex flex-wrap items-center justify-between gap-2 text-xs text-[#E1E8F0] font-bold">
         <span className="flex items-center gap-1.5">
           <KeyRound className="w-4 h-4 text-amber-300" />
           Ketuk kartu jawaban 3x untuk memecahkan segel — jangan ketuk kartu
-          yang sedang terkena Kutukan Ungu (-30 Poin)!
+          yang sedang terkena Kutukan Merah (-30 Poin)!
         </span>
       </div>
 
@@ -768,7 +768,7 @@ function PuzzleTilePg({
             return (
               <div
                 key={idx}
-                className="min-h-40 rounded-2xl border-2 border-dashed border-white/10 bg-white/5 flex items-center justify-center text-xs text-gray-500 font-bold"
+                className="min-h-40 rounded-2xl border-2 border-dashed border-[#557392]/60 bg-[#1B3B5A]/45 flex items-center justify-center text-xs text-[#C4D2E1] font-bold"
               >
                 Dihilangkan (50:50)
               </div>
@@ -776,20 +776,20 @@ function PuzzleTilePg({
           }
 
           let cardTheme =
-            'bg-[#131033]/95 border-purple-400/45 hover:border-cyan-400';
+            'bg-[#F2F6FB] border-[#C4D2E1] text-[#0A1B2E] hover:border-[#112A46] hover:bg-[#E1E8F0]';
           if (isCursed) {
             cardTheme =
-              'bg-fuchsia-950/90 border-fuchsia-400 shadow-[0_0_20px_rgba(217,70,239,0.35)]';
+              'bg-rose-50 border-rose-500 text-rose-900 ring-2 ring-rose-300';
           } else if (isWrongLocked) {
-            cardTheme = 'bg-rose-950/90 border-rose-400 text-rose-100 opacity-75';
+            cardTheme = 'bg-rose-50 border-rose-400 text-rose-900 opacity-80';
           } else if (disabled) {
             if (idx === question.correctOptionIndex) {
               cardTheme =
-                'bg-emerald-950/90 border-emerald-400 text-emerald-100';
+                'bg-emerald-50 border-emerald-500 text-emerald-900';
             } else if (idx === selectedOptionIndex) {
-              cardTheme = 'bg-rose-950/90 border-rose-400 text-rose-100';
+              cardTheme = 'bg-rose-50 border-rose-500 text-rose-900';
             } else {
-              cardTheme = 'bg-[#0b0920] border-white/10 opacity-35';
+              cardTheme = 'bg-[#E1E8F0]/60 border-[#C4D2E1] text-[#7A8CA6] opacity-50';
             }
           }
 
@@ -802,7 +802,7 @@ function PuzzleTilePg({
               className={`relative min-h-44 p-5 rounded-2xl border-2 flex flex-col items-center justify-between text-center transition-all active:scale-95 cursor-pointer ${cardTheme}`}
             >
               <div className="w-full flex items-center justify-between">
-                <span className="w-8 h-8 rounded-lg bg-purple-500/20 border border-purple-400/50 text-purple-200 text-xs font-black flex items-center justify-center">
+                <span className="w-8 h-8 rounded-lg bg-[#112A46] text-[#F2F6FB] text-xs font-black flex items-center justify-center">
                   {OPTION_LETTERS[idx]}
                 </span>
 
@@ -814,8 +814,8 @@ function PuzzleTilePg({
                         key={step}
                         className={`w-6 h-6 rounded-md border flex items-center justify-center transition-all ${
                           isUnlocked
-                            ? 'bg-emerald-500/25 border-emerald-400 text-emerald-300'
-                            : 'bg-amber-500/20 border-amber-400/50 text-amber-300'
+                            ? 'bg-emerald-50 border-emerald-400 text-emerald-700'
+                            : 'bg-amber-50 border-amber-300 text-amber-700'
                         }`}
                       >
                         {isUnlocked ? (
@@ -829,15 +829,15 @@ function PuzzleTilePg({
                 </div>
               </div>
 
-              <span className="text-lg sm:text-xl font-extrabold text-white leading-snug my-2">
+              <span className="text-lg sm:text-xl font-extrabold leading-snug my-2">
                 {opt}
               </span>
 
               <span
                 className={`px-3 py-1 rounded-full border text-[11px] font-bold ${
                   isCursed
-                    ? 'bg-fuchsia-500/25 border-fuchsia-300 text-fuchsia-200 animate-pulse'
-                    : 'bg-[#09071c] border-white/15 text-cyan-300'
+                    ? 'bg-rose-600 border-rose-600 text-white animate-pulse'
+                    : 'bg-[#E1E8F0] border-[#C4D2E1] text-[#112A46]'
                 }`}
               >
                 {isCursed
@@ -953,9 +953,9 @@ function SpaceShootPg({
         const y = ((e.clientY - rect.top) / rect.height) * 100;
         setAimPos({ x, y });
       }}
-      className="relative flex-[0.56] min-h-80 sm:min-h-96 w-full rounded-3xl bg-[#09071c] border-2 border-cyan-500/40 overflow-hidden select-none"
+      className="relative flex-[0.56] min-h-80 sm:min-h-96 w-full rounded-3xl bg-[#0A1B2E] border-2 border-[#557392] overflow-hidden select-none shadow-lg"
     >
-      <div className="absolute top-3 left-3 z-20 px-3 py-1 rounded-full bg-[#131033]/90 border border-cyan-400/40 text-[11px] font-bold text-cyan-200 flex items-center gap-1.5">
+      <div className="absolute top-3 left-3 z-20 px-3 py-1 rounded-full bg-[#1B3B5A] border border-[#557392] text-[11px] font-bold text-[#F2F6FB] flex items-center gap-1.5">
         <Crosshair className="w-3.5 h-3.5 text-amber-300" />
         <span>
           Tembak 1x untuk pecahkan Perisai Biru, tembak 2x untuk pilih — hindari
@@ -974,7 +974,7 @@ function SpaceShootPg({
             y1="94"
             x2={aimPos.x}
             y2={aimPos.y}
-            stroke="rgba(34,211,238,0.25)"
+            stroke="rgba(196,210,225,0.35)"
             strokeWidth="0.4"
             strokeDasharray="1.5 1.5"
           />
@@ -997,7 +997,7 @@ function SpaceShootPg({
           type="button"
           onClick={handleHitMine}
           style={{ left: `${mineX}%`, top: `${mineY}%` }}
-          className="absolute -translate-x-1/2 -translate-y-1/2 z-20 px-2.5 py-1.5 rounded-full bg-rose-600/90 border-2 border-rose-300 text-white text-[10px] font-black flex items-center gap-1 shadow-[0_0_15px_rgba(244,63,94,0.8)] cursor-crosshair"
+          className="absolute -translate-x-1/2 -translate-y-1/2 z-20 px-2.5 py-1.5 rounded-full bg-rose-600/95 border-2 border-rose-300 text-white text-[10px] font-black flex items-center gap-1 shadow-md cursor-crosshair"
         >
           <Skull className="w-3.5 h-3.5" />
           <span>MINE</span>
@@ -1015,20 +1015,20 @@ function SpaceShootPg({
         const curY = anchor.y + offsetY;
 
         let asteroidStyle = hasShield
-          ? 'bg-[#102642]/95 border-sky-400 ring-2 ring-sky-400/40'
-          : 'bg-[#151c36]/95 border-amber-400/75 hover:border-amber-300';
+          ? 'bg-[#E1E8F0] border-[#557392] text-[#0A1B2E] ring-2 ring-[#557392]/45'
+          : 'bg-[#F2F6FB] border-[#C4D2E1] text-[#0A1B2E] hover:border-[#F2F6FB]';
 
         if (isWrongLocked) {
           asteroidStyle =
-            'bg-rose-950/95 border-rose-400 text-rose-100 opacity-75';
+            'bg-rose-50 border-rose-400 text-rose-900 opacity-80';
         } else if (disabled) {
           if (idx === question.correctOptionIndex) {
             asteroidStyle =
-              'bg-emerald-950/95 border-emerald-400 text-emerald-100';
+              'bg-emerald-50 border-emerald-500 text-emerald-900';
           } else if (idx === selectedOptionIndex) {
-            asteroidStyle = 'bg-rose-950/95 border-rose-400 text-rose-100';
+            asteroidStyle = 'bg-rose-50 border-rose-500 text-rose-900';
           } else {
-            asteroidStyle = 'bg-white/5 border-white/10 opacity-35';
+            asteroidStyle = 'bg-[#E1E8F0]/50 border-[#C4D2E1]/40 text-[#7A8CA6] opacity-45';
           }
         }
 
@@ -1037,7 +1037,7 @@ function SpaceShootPg({
             <div
               key={idx}
               style={{ left: `${anchor.x}%`, top: `${anchor.y}%` }}
-              className="absolute -translate-x-1/2 -translate-y-1/2 px-3 py-2 rounded-2xl border border-dashed border-white/15 bg-white/5 text-[11px] text-gray-500 font-bold"
+              className="absolute -translate-x-1/2 -translate-y-1/2 px-3 py-2 rounded-2xl border border-dashed border-[#557392]/60 bg-[#1B3B5A]/50 text-[11px] text-[#A1B2C4] font-bold"
             >
               {OPTION_LETTERS[idx]} • Hancur (50:50)
             </div>
@@ -1053,15 +1053,15 @@ function SpaceShootPg({
             style={{ left: `${curX}%`, top: `${curY}%` }}
             className={`absolute -translate-x-1/2 -translate-y-1/2 z-20 max-w-44 sm:max-w-60 px-3.5 py-2.5 rounded-2xl border-2 flex items-center gap-2.5 text-left transition-all cursor-crosshair ${asteroidStyle}`}
           >
-            <span className="w-7 h-7 rounded-full bg-amber-500/25 border border-amber-400 text-amber-200 text-xs font-black flex items-center justify-center shrink-0">
+            <span className="w-7 h-7 rounded-full bg-[#112A46] text-[#F2F6FB] text-xs font-black flex items-center justify-center shrink-0">
               {OPTION_LETTERS[idx]}
             </span>
             <div className="min-w-0">
-              <span className="text-xs sm:text-sm font-extrabold text-white leading-snug line-clamp-2 block">
+              <span className="text-xs sm:text-sm font-extrabold leading-snug line-clamp-2 block">
                 {opt}
               </span>
               {!disabled && !isWrongLocked && (
-                <span className="text-[10px] font-bold text-sky-300">
+                <span className="text-[10px] font-bold text-[#34506D]">
                   {hasShield
                     ? '🛡️ Shield Aktif (1x Tembak)'
                     : '🎯 Terbuka (Siap Tembak)'}
@@ -1072,7 +1072,7 @@ function SpaceShootPg({
         );
       })}
 
-      <div className="absolute bottom-2 left-1/2 -translate-x-1/2 z-20 px-4 py-1.5 rounded-t-2xl bg-cyan-500/25 border-t-2 border-x-2 border-cyan-400 text-cyan-200 text-[11px] font-black tracking-wider">
+      <div className="absolute bottom-2 left-1/2 -translate-x-1/2 z-20 px-4 py-1.5 rounded-t-2xl bg-[#1B3B5A] border-t-2 border-x-2 border-[#557392] text-[#F2F6FB] text-[11px] font-black tracking-wider">
         ▲ LASER TURRET
       </div>
     </div>
@@ -1120,7 +1120,7 @@ function MemoryFlipPg({
 
   return (
     <div className="flex-[0.56] w-full flex flex-col gap-3">
-      <div className="px-4 py-2 rounded-2xl bg-[#131033] border border-cyan-400/35 flex flex-wrap items-center justify-between gap-2 text-xs text-cyan-200 font-bold">
+      <div className="px-4 py-2 rounded-2xl bg-[#0A1B2E] border border-[#34506D] flex flex-wrap items-center justify-between gap-2 text-xs text-[#E1E8F0] font-bold">
         <span>
           {isFlippedHidden && !disabled
             ? '🃏 Kartu tertutup! Klik kartu jawaban yang benar (Intip Ulang = -20 Poin).'
@@ -1149,7 +1149,7 @@ function MemoryFlipPg({
             return (
               <div
                 key={idx}
-                className="min-h-40 rounded-2xl border-2 border-dashed border-white/10 bg-white/5 flex items-center justify-center text-xs text-gray-500 font-bold"
+                className="min-h-40 rounded-2xl border-2 border-dashed border-[#557392]/60 bg-[#1B3B5A]/45 flex items-center justify-center text-xs text-[#C4D2E1] font-bold"
               >
                 Dihilangkan (50:50)
               </div>
@@ -1157,19 +1157,19 @@ function MemoryFlipPg({
           }
 
           let cardClass = showFace
-            ? 'bg-[#131033]/95 border-cyan-400/50'
-            : 'bg-gradient-to-br from-indigo-900 to-[#0d0a2b] border-indigo-400/60 hover:border-amber-300';
+            ? 'bg-[#F2F6FB] border-[#C4D2E1] text-[#0A1B2E]'
+            : 'bg-linear-to-br from-[#1B3B5A] to-[#0A1B2E] border-[#557392] text-[#F2F6FB] hover:border-[#F2F6FB]';
 
           if (isWrongLocked) {
-            cardClass = 'bg-rose-950/90 border-rose-400 text-rose-100 opacity-75';
+            cardClass = 'bg-rose-50 border-rose-400 text-rose-900 opacity-80';
           } else if (disabled) {
             if (idx === question.correctOptionIndex) {
               cardClass =
-                'bg-emerald-950/90 border-emerald-400 text-emerald-100';
+                'bg-emerald-50 border-emerald-500 text-emerald-900';
             } else if (idx === selectedOptionIndex) {
-              cardClass = 'bg-rose-950/90 border-rose-400 text-rose-100';
+              cardClass = 'bg-rose-50 border-rose-500 text-rose-900';
             } else {
-              cardClass = 'bg-[#0b0920] border-white/10 opacity-35';
+              cardClass = 'bg-[#E1E8F0]/60 border-[#C4D2E1] text-[#7A8CA6] opacity-50';
             }
           }
 
@@ -1181,21 +1181,21 @@ function MemoryFlipPg({
               onClick={() => onSelectPgOption(idx)}
               className={`relative min-h-44 p-5 rounded-2xl border-2 flex flex-col items-center justify-center text-center transition-all cursor-pointer ${cardClass}`}
             >
-              <span className="absolute top-3 left-3 w-8 h-8 rounded-lg bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 text-xs font-black flex items-center justify-center">
+              <span className="absolute top-3 left-3 w-8 h-8 rounded-lg bg-[#112A46] border border-[#557392] text-[#F2F6FB] text-xs font-black flex items-center justify-center">
                 {OPTION_LETTERS[idx]}
               </span>
 
               {showFace ? (
-                <span className="text-lg sm:text-xl font-extrabold text-white leading-snug">
+                <span className="text-lg sm:text-xl font-extrabold leading-snug">
                   {opt}
                 </span>
               ) : (
-                <div className="flex flex-col items-center gap-1.5 text-indigo-200">
+                <div className="flex flex-col items-center gap-1.5 text-[#E1E8F0]">
                   <Sparkles className="w-7 h-7 text-amber-300" />
                   <span className="text-xs font-black tracking-wider uppercase">
                     Kartu {OPTION_LETTERS[idx]}
                   </span>
-                  <span className="text-[11px] text-gray-400">
+                  <span className="text-[11px] text-[#A1B2C4]">
                     Klik untuk membuka
                   </span>
                 </div>
@@ -1249,9 +1249,9 @@ function CyberSafeDialPg({
     wrongAttemptOptions.includes(activeDialIdx);
 
   return (
-    <div className="flex-[0.56] w-full rounded-3xl bg-[#131033]/92 border-2 border-amber-400/40 p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+    <div className="qr-card flex-[0.56] w-full rounded-3xl border-2 border-[#C4D2E1] p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
       <div className="lg:col-span-5 flex flex-col items-center justify-center gap-3">
-        <div className="relative w-44 h-44 sm:w-48 sm:h-48 rounded-full bg-[#09071c] border-4 border-amber-400/60 flex items-center justify-center shadow-[0_0_25px_rgba(251,191,36,0.2)]">
+        <div className="relative w-44 h-44 sm:w-48 sm:h-48 rounded-full bg-[#0A1B2E] border-4 border-[#557392] flex items-center justify-center shadow-lg">
           {[
             { idx: 0, pos: 'top-2 left-1/2 -translate-x-1/2' },
             { idx: 1, pos: 'right-2 top-1/2 -translate-y-1/2' },
@@ -1269,12 +1269,12 @@ function CyberSafeDialPg({
                 onClick={() => setDialIdx(idx)}
                 className={`absolute ${pos} w-10 h-10 rounded-full border-2 text-xs font-black flex items-center justify-center transition-all cursor-pointer ${
                   eliminated
-                    ? 'bg-white/5 border-white/10 text-gray-600'
+                    ? 'bg-white/5 border-white/10 text-gray-500'
                     : wrong
                     ? 'bg-rose-950 border-rose-400 text-rose-300'
                     : active
-                    ? 'bg-amber-400 border-white text-black scale-110 shadow-[0_0_14px_rgba(251,191,36,0.9)]'
-                    : 'bg-[#151c36] border-indigo-400/50 text-white hover:border-amber-300'
+                    ? 'bg-amber-400 border-white text-[#0A1B2E] scale-110 shadow-md'
+                    : 'bg-[#1B3B5A] border-[#7A8CA6] text-[#F2F6FB] hover:border-amber-300'
                 }`}
               >
                 {OPTION_LETTERS[idx]}
@@ -1284,7 +1284,7 @@ function CyberSafeDialPg({
 
           <div className="flex flex-col items-center text-center pointer-events-none">
             <Compass className="w-6 h-6 text-amber-300 mb-0.5" />
-            <span className="text-[10px] font-bold text-gray-400 uppercase">
+            <span className="text-[10px] font-bold text-[#A1B2C4] uppercase">
               Sektor Terpilih
             </span>
             <span className="text-2xl font-black text-amber-300">
@@ -1298,7 +1298,7 @@ function CyberSafeDialPg({
             type="button"
             disabled={disabled}
             onClick={() => rotateDial(-1)}
-            className="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-white cursor-pointer"
+            className="px-3 py-2 rounded-xl bg-[#E1E8F0] hover:bg-[#C4D2E1] text-xs font-bold text-[#0A1B2E] cursor-pointer transition-colors"
           >
             ↺ Putar Kiri
           </button>
@@ -1306,7 +1306,7 @@ function CyberSafeDialPg({
             type="button"
             disabled={disabled || isCurrentBlocked}
             onClick={() => onSelectPgOption(activeDialIdx)}
-            className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#071324] text-xs font-black disabled:opacity-40 cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-[#112A46] hover:bg-[#1B3B5A] text-[#F2F6FB] text-xs font-black disabled:opacity-40 cursor-pointer transition-colors"
           >
             UNLOCK [{OPTION_LETTERS[activeDialIdx]}]
           </button>
@@ -1314,7 +1314,7 @@ function CyberSafeDialPg({
             type="button"
             disabled={disabled}
             onClick={() => rotateDial(1)}
-            className="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-white cursor-pointer"
+            className="px-3 py-2 rounded-xl bg-[#E1E8F0] hover:bg-[#C4D2E1] text-xs font-bold text-[#0A1B2E] cursor-pointer transition-colors"
           >
             Putar Kanan ↻
           </button>
@@ -1328,20 +1328,20 @@ function CyberSafeDialPg({
           const isDialed = activeDialIdx === idx && !disabled;
 
           let boxStyle =
-            'bg-[#0b0920] border-indigo-400/30 hover:border-amber-300/60';
+            'bg-[#E1E8F0] border-[#C4D2E1] text-[#0A1B2E] hover:border-[#557392]';
           if (isEliminated) {
-            boxStyle = 'bg-white/5 border-dashed border-white/10 opacity-40';
+            boxStyle = 'bg-[#E1E8F0]/60 border-dashed border-[#C4D2E1] text-[#7A8CA6] opacity-55';
           } else if (isWrongLocked) {
-            boxStyle = 'bg-rose-950/90 border-rose-400 text-rose-100 opacity-75';
+            boxStyle = 'bg-rose-50 border-rose-400 text-rose-900 opacity-80';
           } else if (disabled) {
             if (idx === question.correctOptionIndex) {
-              boxStyle = 'bg-emerald-950/90 border-emerald-400 text-emerald-100';
+              boxStyle = 'bg-emerald-50 border-emerald-500 text-emerald-900';
             } else if (idx === selectedOptionIndex) {
-              boxStyle = 'bg-rose-950/90 border-rose-400 text-rose-100';
+              boxStyle = 'bg-rose-50 border-rose-500 text-rose-900';
             }
           } else if (isDialed) {
             boxStyle =
-              'bg-amber-500/15 border-amber-400 ring-2 ring-amber-400/50';
+              'bg-white border-[#112A46] ring-2 ring-[#557392]/40 text-[#0A1B2E]';
           }
 
           return (
@@ -1355,13 +1355,13 @@ function CyberSafeDialPg({
               <span
                 className={`w-8 h-8 rounded-lg border text-xs font-black flex items-center justify-center shrink-0 ${
                   isDialed
-                    ? 'bg-amber-400 border-white text-black'
-                    : 'bg-amber-500/20 border-amber-400/50 text-amber-300'
+                    ? 'bg-[#112A46] border-[#112A46] text-[#F2F6FB]'
+                    : 'bg-[#F2F6FB] border-[#C4D2E1] text-[#112A46]'
                 }`}
               >
                 {OPTION_LETTERS[idx]}
               </span>
-              <span className="text-sm sm:text-base font-bold text-white leading-snug">
+              <span className="text-sm sm:text-base font-bold leading-snug">
                 {isEliminated ? 'Dihilangkan (50:50)' : opt}
               </span>
             </button>
@@ -1452,9 +1452,9 @@ function AlchemistPotionPg({
   };
 
   return (
-    <div className="flex-[0.56] w-full rounded-3xl bg-[#131033]/92 border-2 border-emerald-400/35 p-4 sm:p-6 flex flex-col justify-between gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-[#09071c] border border-emerald-400/35">
-        <div className="flex items-center gap-2 text-xs font-black text-emerald-200">
+    <div className="qr-card flex-[0.56] w-full rounded-3xl border-2 border-[#C4D2E1] p-4 sm:p-6 flex flex-col justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-[#0A1B2E] border border-[#34506D]">
+        <div className="flex items-center gap-2 text-xs font-black text-[#F2F6FB]">
           <FlaskConical className="w-4 h-4 text-emerald-400" />
           <span>
             Pilih 2 botol elemen sesuai formula jawaban benar (Campuran tidak
@@ -1473,7 +1473,7 @@ function AlchemistPotionPg({
                 onClick={() => handlePickVial(eIdx)}
                 className={`px-3 py-1.5 rounded-xl border-2 text-xs font-black flex items-center gap-1.5 transition-all cursor-pointer ${
                   active
-                    ? 'bg-white text-black border-white scale-105'
+                    ? 'bg-[#F2F6FB] text-[#0A1B2E] border-white scale-105'
                     : el.color
                 }`}
               >
@@ -1495,24 +1495,24 @@ function AlchemistPotionPg({
             return (
               <div
                 key={idx}
-                className="min-h-40 rounded-2xl border-2 border-dashed border-white/10 bg-white/5 flex items-center justify-center text-xs text-gray-500 font-bold"
+                className="min-h-40 rounded-2xl border-2 border-dashed border-[#C4D2E1] bg-[#E1E8F0] flex items-center justify-center text-xs text-[#557392] font-bold"
               >
                 Formula Dihapus (50:50)
               </div>
             );
           }
 
-          let cardClass = 'bg-[#0b0920] border-indigo-400/35';
+          let cardClass = 'bg-[#E1E8F0] border-[#C4D2E1] text-[#0A1B2E]';
           if (isWrongLocked) {
-            cardClass = 'bg-rose-950/90 border-rose-400 text-rose-100 opacity-75';
+            cardClass = 'bg-rose-50 border-rose-400 text-rose-900 opacity-80';
           } else if (disabled) {
             if (idx === question.correctOptionIndex) {
               cardClass =
-                'bg-emerald-950/90 border-emerald-400 text-emerald-100';
+                'bg-emerald-50 border-emerald-500 text-emerald-900';
             } else if (idx === selectedOptionIndex) {
-              cardClass = 'bg-rose-950/90 border-rose-400 text-rose-100';
+              cardClass = 'bg-rose-50 border-rose-500 text-rose-900';
             } else {
-              cardClass = 'opacity-35 border-white/10 bg-[#0b0920]';
+              cardClass = 'opacity-50 border-[#C4D2E1] bg-[#E1E8F0]/60 text-[#7A8CA6]';
             }
           }
 
@@ -1521,16 +1521,16 @@ function AlchemistPotionPg({
               key={idx}
               className={`p-5 rounded-2xl border-2 flex flex-col items-center justify-between text-center ${cardClass}`}
             >
-              <div className="px-3 py-1 rounded-full bg-white/10 border border-white/20 text-xs font-black text-amber-200">
+              <div className="px-3 py-1 rounded-full bg-[#112A46] text-xs font-black text-[#F2F6FB]">
                 Formula {OPTION_LETTERS[idx]}: {ELEMENTS[f1].icon} +{' '}
                 {ELEMENTS[f2].icon}
               </div>
 
-              <span className="text-base sm:text-lg font-extrabold text-white leading-snug my-2">
+              <span className="text-base sm:text-lg font-extrabold leading-snug my-2">
                 {opt}
               </span>
 
-              <span className="text-[11px] font-semibold text-gray-400">
+              <span className="text-[11px] font-semibold text-[#34506D]">
                 {ELEMENTS[f1].label} + {ELEMENTS[f2].label}
               </span>
             </div>
@@ -1618,8 +1618,8 @@ function CyberGateCatcherPg({
   }, [disabled, hiddenOptions, wrongAttemptOptions, onSelectPgOption]);
 
   return (
-    <div className="flex-[0.56] w-full rounded-3xl bg-[#131033]/92 border-2 border-blue-400/40 p-4 sm:p-6 flex flex-col justify-between gap-3">
-      <div className="px-4 py-2 rounded-2xl bg-[#09071c] border border-blue-400/35 text-xs font-bold text-blue-200 flex flex-wrap items-center justify-between gap-2">
+    <div className="qr-card flex-[0.56] w-full rounded-3xl border-2 border-[#C4D2E1] p-4 sm:p-6 flex flex-col justify-between gap-3">
+      <div className="px-4 py-2 rounded-2xl bg-[#0A1B2E] border border-[#34506D] text-xs font-bold text-[#F2F6FB] flex flex-wrap items-center justify-between gap-2">
         <span>
           ⚡ Klik jalur / gunakan Panah Kiri-Kanan + Enter/Spasi untuk menangkap
           kapsul jawaban benar — hindari Virus Merah (-45 Poin)!
@@ -1637,23 +1637,23 @@ function CyberGateCatcherPg({
             return (
               <div
                 key={idx}
-                className="min-h-48 rounded-2xl border-2 border-dashed border-white/10 bg-white/5 flex items-center justify-center text-xs text-gray-500 font-bold"
+                className="min-h-48 rounded-2xl border-2 border-dashed border-[#C4D2E1] bg-[#E1E8F0] flex items-center justify-center text-xs text-[#557392] font-bold"
               >
                 Jalur Kosong (50:50)
               </div>
             );
           }
 
-          let laneStyle = 'bg-[#09071c] border-blue-500/35 hover:border-cyan-300';
+          let laneStyle = 'bg-[#E1E8F0] border-[#C4D2E1] text-[#0A1B2E] hover:border-[#112A46]';
           if (isWrongLocked) {
-            laneStyle = 'bg-rose-950/90 border-rose-400 opacity-75';
+            laneStyle = 'bg-rose-50 border-rose-400 text-rose-900 opacity-80';
           } else if (disabled) {
             if (idx === question.correctOptionIndex) {
-              laneStyle = 'bg-emerald-950/90 border-emerald-400';
+              laneStyle = 'bg-emerald-50 border-emerald-500 text-emerald-900';
             } else if (idx === selectedOptionIndex) {
-              laneStyle = 'bg-rose-950/90 border-rose-400';
+              laneStyle = 'bg-rose-50 border-rose-500 text-rose-900';
             } else {
-              laneStyle = 'bg-[#09071c] border-white/10 opacity-35';
+              laneStyle = 'bg-[#E1E8F0]/60 border-[#C4D2E1] opacity-50';
             }
           }
 
@@ -1669,7 +1669,7 @@ function CyberGateCatcherPg({
               className={`relative min-h-48 p-4 rounded-2xl border-2 flex flex-col items-center justify-between overflow-hidden transition-colors cursor-pointer ${laneStyle}`}
             >
               <div className="w-full flex items-center justify-between">
-                <span className="px-2 py-0.5 rounded bg-blue-500/20 border border-blue-400/40 text-[10px] font-black text-blue-200">
+                <span className="px-2 py-0.5 rounded bg-[#112A46] text-[10px] font-black text-[#F2F6FB]">
                   LANE {OPTION_LETTERS[idx]}
                 </span>
 
@@ -1683,8 +1683,8 @@ function CyberGateCatcherPg({
                 )}
               </div>
 
-              <div className="px-3.5 py-2.5 rounded-2xl bg-linear-to-r from-cyan-500/20 to-indigo-500/25 border border-cyan-300/60 text-center my-2">
-                <span className="text-base sm:text-lg font-extrabold text-white leading-snug">
+              <div className="px-3.5 py-2.5 rounded-2xl bg-[#F2F6FB] border border-[#C4D2E1] text-center my-2 shadow-xs">
+                <span className="text-base sm:text-lg font-extrabold text-[#0A1B2E] leading-snug">
                   {opt}
                 </span>
               </div>
@@ -1692,8 +1692,8 @@ function CyberGateCatcherPg({
               <div
                 className={`w-full py-1 rounded-lg text-[10px] font-black tracking-wider transition-all ${
                   isCatcherHere
-                    ? 'bg-cyan-400 text-[#071324] shadow-[0_0_12px_rgba(34,211,238,0.8)]'
-                    : 'bg-white/5 text-gray-500'
+                    ? 'bg-[#112A46] text-[#F2F6FB]'
+                    : 'bg-white/80 text-[#34506D]'
                 }`}
               >
                 {isCatcherHere ? '▲ CATCHER AKTIF' : 'KLIK TANGKAP'}
@@ -1763,9 +1763,9 @@ function NeonArcheryPg({
   };
 
   return (
-    <div className="flex-[0.56] w-full rounded-3xl bg-[#131033]/92 border-2 border-amber-400/35 p-4 sm:p-6 flex flex-col justify-between gap-4">
-      <div className="px-4 py-2.5 rounded-2xl bg-[#09071c] border border-amber-400/35 flex flex-wrap items-center justify-between gap-3">
-        <span className="flex items-center gap-2 text-xs font-bold text-amber-200">
+    <div className="qr-card flex-[0.56] w-full rounded-3xl border-2 border-[#C4D2E1] p-4 sm:p-6 flex flex-col justify-between gap-4">
+      <div className="px-4 py-2.5 rounded-2xl bg-[#0A1B2E] border border-[#34506D] flex flex-wrap items-center justify-between gap-3">
+        <span className="flex items-center gap-2 text-xs font-bold text-[#F2F6FB]">
           <Target className="w-4 h-4 text-rose-400 shrink-0" />
           <span>
             {effectiveTarget === null
@@ -1778,7 +1778,7 @@ function NeonArcheryPg({
           <div className="flex items-center gap-3">
             <div className="relative w-44 h-4 rounded-full bg-rose-950 border border-white/25 overflow-hidden">
               <div
-                className="absolute top-0 bottom-0 bg-emerald-500/70"
+                className="absolute top-0 bottom-0 bg-emerald-500/75"
                 style={{ left: '32%', width: '36%' }}
               />
               <div
@@ -1790,7 +1790,7 @@ function NeonArcheryPg({
             <button
               type="button"
               onClick={handleReleaseArrow}
-              className="px-4 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-black text-xs font-black cursor-pointer"
+              className="px-4 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#0A1B2E] text-xs font-black cursor-pointer"
             >
               🏹 LEPASKAN PANAH
             </button>
@@ -1808,7 +1808,7 @@ function NeonArcheryPg({
             return (
               <div
                 key={idx}
-                className="min-h-40 rounded-2xl border-2 border-dashed border-white/10 bg-white/5 flex items-center justify-center text-xs text-gray-500 font-bold"
+                className="min-h-40 rounded-2xl border-2 border-dashed border-[#C4D2E1] bg-[#E1E8F0] flex items-center justify-center text-xs text-[#557392] font-bold"
               >
                 Target Hancur (50:50)
               </div>
@@ -1816,19 +1816,19 @@ function NeonArcheryPg({
           }
 
           let boardClass =
-            'bg-[#0b0920] border-indigo-400/40 hover:border-amber-400';
+            'bg-[#E1E8F0] border-[#C4D2E1] text-[#0A1B2E] hover:border-[#112A46]';
           if (isAimed) {
             boardClass =
-              'bg-amber-500/15 border-amber-400 ring-2 ring-amber-400/50';
+              'bg-white border-[#112A46] ring-2 ring-[#557392] text-[#0A1B2E]';
           } else if (isWrongLocked) {
-            boardClass = 'bg-rose-950/90 border-rose-400 opacity-75';
+            boardClass = 'bg-rose-50 border-rose-400 text-rose-900 opacity-80';
           } else if (disabled) {
             if (idx === question.correctOptionIndex) {
-              boardClass = 'bg-emerald-950/90 border-emerald-400';
+              boardClass = 'bg-emerald-50 border-emerald-500 text-emerald-900';
             } else if (idx === selectedOptionIndex) {
-              boardClass = 'bg-rose-950/90 border-rose-400';
+              boardClass = 'bg-rose-50 border-rose-500 text-rose-900';
             } else {
-              boardClass = 'bg-[#0b0920] border-white/10 opacity-35';
+              boardClass = 'bg-[#E1E8F0]/60 border-[#C4D2E1] text-[#7A8CA6] opacity-50';
             }
           }
 
@@ -1840,22 +1840,22 @@ function NeonArcheryPg({
               onClick={() => setSelectedTarget(idx)}
               className={`p-5 rounded-2xl border-2 flex flex-col items-center justify-between text-center transition-all cursor-crosshair ${boardClass}`}
             >
-              <div className="relative w-14 h-14 rounded-full border-4 border-rose-500/80 flex items-center justify-center bg-white/5">
+              <div className="relative w-14 h-14 rounded-full border-4 border-rose-500/85 flex items-center justify-center bg-white">
                 <div className="w-8 h-8 rounded-full border-4 border-amber-400 flex items-center justify-center">
                   <div className="w-3 h-3 rounded-full bg-rose-500" />
                 </div>
                 {isAimed && (
-                  <span className="absolute -top-2 -right-2 px-1.5 py-0.5 rounded bg-amber-400 text-black text-[10px] font-black">
+                  <span className="absolute -top-2 -right-2 px-1.5 py-0.5 rounded bg-[#112A46] text-[#F2F6FB] text-[10px] font-black">
                     🎯 LOCK
                   </span>
                 )}
               </div>
 
-              <span className="text-base sm:text-lg font-extrabold text-white leading-snug my-2">
+              <span className="text-base sm:text-lg font-extrabold leading-snug my-2">
                 {opt}
               </span>
 
-              <span className="px-3 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-[11px] font-black text-amber-200">
+              <span className="px-3 py-0.5 rounded-full bg-[#112A46] text-[11px] font-black text-[#F2F6FB]">
                 Target {OPTION_LETTERS[idx]}
               </span>
             </button>
@@ -1902,17 +1902,17 @@ function VaultCrackerEsai({
   }, [primaryKeyword]);
 
   return (
-    <div className="flex-[0.56] w-full rounded-3xl bg-[#131033]/95 border-2 border-amber-400/45 p-5 sm:p-6 flex flex-col justify-between gap-4">
+    <div className="qr-card flex-[0.56] w-full rounded-3xl border-2 border-[#C4D2E1] p-5 sm:p-6 flex flex-col justify-between gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-amber-300 text-xs sm:text-sm font-black">
-          <Lock className="w-4 h-4" />
+        <div className="flex items-center gap-2 text-[#0A1B2E] text-xs sm:text-sm font-black">
+          <Lock className="w-4 h-4 text-[#557392]" />
           <span>
             VAULT CRACKER: Susun huruf asli kata kunci — hindari simbol jebakan
             (#, @, *) yang memicu alarm (-30 Poin)!
           </span>
         </div>
 
-        <span className="px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-[11px] font-mono font-bold text-amber-200">
+        <span className="px-3 py-1 rounded-full bg-[#E1E8F0] border border-[#C4D2E1] text-[11px] font-mono font-bold text-[#112A46]">
           Kode Acuan: {primaryKeyword.length} Huruf
         </span>
       </div>
@@ -1930,7 +1930,7 @@ function VaultCrackerEsai({
             }
           }}
           placeholder="Susun huruf asli di bawah atau ketik jawaban..."
-          className="flex-1 px-4 py-3.5 rounded-2xl bg-[#09071c] border-2 border-amber-400/50 focus:border-cyan-400 text-lg sm:text-xl font-mono font-black tracking-wider text-amber-200 focus:outline-none"
+          className="flex-1 px-4 py-3.5 rounded-2xl bg-white border-2 border-[#C4D2E1] focus:border-[#557392] text-lg sm:text-xl font-mono font-black tracking-wider text-[#0A1B2E] placeholder:text-[#7A8CA6] focus:outline-none"
         />
 
         {!disabled && (
@@ -1938,14 +1938,14 @@ function VaultCrackerEsai({
             <button
               type="button"
               onClick={() => onChangeEssay(essayValue.slice(0, -1))}
-              className="p-3.5 rounded-2xl bg-white/10 hover:bg-white/20 text-gray-200 cursor-pointer"
+              className="p-3.5 rounded-2xl bg-[#E1E8F0] hover:bg-[#C4D2E1] text-[#0A1B2E] cursor-pointer transition-colors"
             >
               <Delete className="w-5 h-5" />
             </button>
             <button
               type="button"
               onClick={() => onChangeEssay('')}
-              className="p-3.5 rounded-2xl bg-white/10 hover:bg-rose-500/25 text-gray-200 cursor-pointer"
+              className="p-3.5 rounded-2xl bg-[#E1E8F0] hover:bg-rose-100 text-[#0A1B2E] hover:text-rose-700 cursor-pointer transition-colors"
             >
               <RotateCcw className="w-5 h-5" />
             </button>
@@ -1970,7 +1970,7 @@ function VaultCrackerEsai({
                 }
                 onChangeEssay(essayValue + tile.ch);
               }}
-              className="min-w-10 h-10 px-3 rounded-xl bg-amber-500/20 hover:bg-amber-400 hover:text-black border border-amber-400/50 text-amber-100 font-mono font-black text-base transition-all active:scale-90 cursor-pointer disabled:opacity-40"
+              className="min-w-10 h-10 px-3 rounded-xl bg-[#E1E8F0] hover:bg-[#112A46] hover:text-[#F2F6FB] border border-[#C4D2E1] text-[#0A1B2E] font-mono font-black text-base transition-all active:scale-90 cursor-pointer disabled:opacity-40"
             >
               {tile.ch === ' ' ? '␣' : tile.ch.toUpperCase()}
             </button>
@@ -1984,7 +1984,7 @@ function VaultCrackerEsai({
             type="button"
             disabled={!essayValue.trim()}
             onClick={() => onSubmitEssay(essayValue)}
-            className="px-6 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-[#071324] text-sm font-black inline-flex items-center gap-2 disabled:opacity-40 cursor-pointer"
+            className="px-6 py-3 rounded-2xl bg-[#112A46] hover:bg-[#1B3B5A] text-[#F2F6FB] text-sm font-black inline-flex items-center gap-2 disabled:opacity-40 cursor-pointer transition-colors"
           >
             <Unlock className="w-4 h-4" />
             <span>Buka Brankas & Periksa</span>
@@ -2018,17 +2018,17 @@ function BridgeBuilderEsai({
   };
 
   return (
-    <div className="flex-[0.56] w-full rounded-3xl bg-[#131033]/95 border-2 border-cyan-400/45 p-5 sm:p-6 flex flex-col justify-between gap-4">
-      <div className="p-4 rounded-2xl bg-[#09071c] border border-cyan-500/30 flex items-center justify-between gap-2">
+    <div className="qr-card flex-[0.56] w-full rounded-3xl border-2 border-[#C4D2E1] p-5 sm:p-6 flex flex-col justify-between gap-4">
+      <div className="p-4 rounded-2xl bg-[#0A1B2E] border border-[#34506D] flex items-center justify-between gap-2">
         <div className="flex flex-col items-center gap-1 shrink-0">
           <div
-            className={`w-10 h-10 rounded-full bg-cyan-400 text-[#071324] flex items-center justify-center shadow-[0_0_15px_rgba(34,211,238,0.6)] transition-transform duration-300 ${
+            className={`w-10 h-10 rounded-full bg-[#F2F6FB] text-[#0A1B2E] flex items-center justify-center shadow-md transition-transform duration-300 ${
               crossing || disabled ? 'translate-x-28 sm:translate-x-48' : ''
             }`}
           >
             <User className="w-5 h-5" />
           </div>
-          <span className="px-2.5 py-1 rounded-lg bg-indigo-900/80 border border-indigo-400/40 text-[10px] font-black text-indigo-200">
+          <span className="px-2.5 py-1 rounded-lg bg-[#1B3B5A] border border-[#557392] text-[10px] font-black text-[#E1E8F0]">
             START
           </span>
         </div>
@@ -2041,7 +2041,7 @@ function BridgeBuilderEsai({
                 key={seg}
                 className={`h-3 rounded-full transition-all duration-300 ${
                   active
-                    ? 'bg-cyan-400 shadow-[0_0_12px_rgba(34,211,238,0.8)]'
+                    ? 'bg-[#C4D2E1] shadow-sm'
                     : 'bg-white/10 border border-dashed border-white/20'
                 }`}
               />
@@ -2061,12 +2061,12 @@ function BridgeBuilderEsai({
 
       <div className="space-y-2">
         <div className="flex items-center justify-between text-xs">
-          <span className="font-bold text-cyan-200 flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
+          <span className="font-bold text-[#0A1B2E] flex items-center gap-1.5">
+            <Sparkles className="w-3.5 h-3.5 text-[#557392]" />
             Ketik jawaban yang memuat kata kunci acuan untuk menyalakan
             jembatan!
           </span>
-          <span className="text-[11px] text-gray-400">
+          <span className="text-[11px] text-[#34506D] font-semibold">
             Segmen Jembatan: {builtSegments}/5
           </span>
         </div>
@@ -2083,7 +2083,7 @@ function BridgeBuilderEsai({
             }
           }}
           placeholder="Ketik jawaban esai di sini..."
-          className="w-full px-4 py-3.5 rounded-2xl bg-[#09071c] border-2 border-cyan-500/40 focus:border-cyan-400 text-base sm:text-lg text-white focus:outline-none"
+          className="w-full px-4 py-3.5 rounded-2xl bg-white border-2 border-[#C4D2E1] focus:border-[#557392] text-base sm:text-lg text-[#0A1B2E] placeholder:text-[#7A8CA6] focus:outline-none"
         />
       </div>
 
@@ -2093,7 +2093,7 @@ function BridgeBuilderEsai({
             type="button"
             disabled={!essayValue.trim() || crossing}
             onClick={handleCross}
-            className="px-6 py-3 rounded-2xl bg-cyan-400 hover:bg-cyan-300 text-[#071324] text-sm font-black inline-flex items-center gap-2 disabled:opacity-40 cursor-pointer"
+            className="px-6 py-3 rounded-2xl bg-[#112A46] hover:bg-[#1B3B5A] text-[#F2F6FB] text-sm font-black inline-flex items-center gap-2 disabled:opacity-40 cursor-pointer transition-colors"
           >
             <Send className="w-4 h-4" />
             <span>Bangun Jembatan & Seberangi</span>
@@ -2129,10 +2129,10 @@ function CyberWordForgeEsai({
   }, [question.referenceKeywords]);
 
   return (
-    <div className="flex-[0.56] w-full rounded-3xl bg-[#131033]/95 border-2 border-purple-400/45 p-5 sm:p-6 flex flex-col justify-between gap-4">
-      <div className="flex items-center justify-between gap-2 text-xs font-black text-purple-200">
+    <div className="qr-card flex-[0.56] w-full rounded-3xl border-2 border-[#C4D2E1] p-5 sm:p-6 flex flex-col justify-between gap-4">
+      <div className="flex items-center justify-between gap-2 text-xs font-black text-[#0A1B2E]">
         <span className="flex items-center gap-2">
-          <Hammer className="w-4 h-4 text-amber-300" />
+          <Hammer className="w-4 h-4 text-[#557392]" />
           CYBER WORD FORGE: Gabungkan potongan kata atau tempa manual!
         </span>
       </div>
@@ -2150,14 +2150,14 @@ function CyberWordForgeEsai({
             }
           }}
           placeholder="Hasil tempaan kata kunci..."
-          className="flex-1 px-4 py-3.5 rounded-2xl bg-[#09071c] border-2 border-purple-400/50 focus:border-cyan-400 text-lg font-bold text-white focus:outline-none"
+          className="flex-1 px-4 py-3.5 rounded-2xl bg-white border-2 border-[#C4D2E1] focus:border-[#557392] text-lg font-bold text-[#0A1B2E] placeholder:text-[#7A8CA6] focus:outline-none"
         />
 
         {!disabled && (
           <button
             type="button"
             onClick={() => onChangeEssay('')}
-            className="px-3.5 py-3.5 rounded-2xl bg-white/10 hover:bg-rose-500/25 text-xs font-bold text-gray-200 cursor-pointer"
+            className="px-3.5 py-3.5 rounded-2xl bg-[#E1E8F0] hover:bg-rose-100 text-xs font-bold text-[#0A1B2E] hover:text-rose-700 cursor-pointer transition-colors"
           >
             Reset
           </button>
@@ -2172,7 +2172,7 @@ function CyberWordForgeEsai({
               type="button"
               disabled={disabled}
               onClick={() => onChangeEssay(essayValue + chunk)}
-              className="px-3.5 py-2 rounded-xl bg-purple-500/20 hover:bg-purple-400 hover:text-black border border-purple-400/55 text-purple-100 font-mono font-black text-sm transition-all cursor-pointer disabled:opacity-40"
+              className="px-3.5 py-2 rounded-xl bg-[#E1E8F0] hover:bg-[#112A46] hover:text-[#F2F6FB] border border-[#C4D2E1] text-[#0A1B2E] font-mono font-black text-sm transition-all cursor-pointer disabled:opacity-40"
             >
               +{chunk}
             </button>
@@ -2186,7 +2186,7 @@ function CyberWordForgeEsai({
             type="button"
             disabled={!essayValue.trim()}
             onClick={() => onSubmitEssay(essayValue)}
-            className="px-6 py-3 rounded-2xl bg-purple-400 hover:bg-purple-300 text-[#071324] text-sm font-black inline-flex items-center gap-2 disabled:opacity-40 cursor-pointer"
+            className="px-6 py-3 rounded-2xl bg-[#112A46] hover:bg-[#1B3B5A] text-[#F2F6FB] text-sm font-black inline-flex items-center gap-2 disabled:opacity-40 cursor-pointer transition-colors"
           >
             <Hammer className="w-4 h-4" />
             <span>Tempa & Uji Jawaban</span>
@@ -2248,17 +2248,17 @@ function RocketLaunchEsai({
   };
 
   return (
-    <div className="flex-[0.56] w-full rounded-3xl bg-[#131033]/95 border-2 border-orange-400/45 p-5 sm:p-6 flex flex-col justify-between gap-4">
-      <div className="p-4 rounded-2xl bg-[#09071c] border border-orange-400/35 flex flex-wrap items-center justify-between gap-4">
+    <div className="qr-card flex-[0.56] w-full rounded-3xl border-2 border-[#C4D2E1] p-5 sm:p-6 flex flex-col justify-between gap-4">
+      <div className="p-4 rounded-2xl bg-[#0A1B2E] border border-[#34506D] flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-orange-500/20 border border-orange-400 text-orange-300 flex items-center justify-center">
+          <div className="w-11 h-11 rounded-2xl bg-[#1B3B5A] border border-[#557392] text-amber-300 flex items-center justify-center">
             <Rocket className="w-6 h-6" />
           </div>
           <div>
-            <p className="text-xs sm:text-sm font-black text-orange-200">
+            <p className="text-xs sm:text-sm font-black text-[#F2F6FB]">
               ROCKET FUEL IGNITION
             </p>
-            <p className="text-[11px] text-gray-400">
+            <p className="text-[11px] text-[#A1B2C4]">
               Isi bahan bakar lalu luncurkan sebelum jarum masuk Zona Merah
               Overheat (-40 Poin)!
             </p>
@@ -2267,13 +2267,13 @@ function RocketLaunchEsai({
 
         <div className="flex items-center gap-4">
           <div className="w-32 space-y-1">
-            <div className="flex justify-between text-[10px] font-black text-orange-300">
+            <div className="flex justify-between text-[10px] font-black text-[#E1E8F0]">
               <span>FUEL</span>
               <span>{fuelPct}%</span>
             </div>
-            <div className="w-full h-2.5 rounded-full bg-white/10 overflow-hidden">
+            <div className="w-full h-2.5 rounded-full bg-white/15 overflow-hidden">
               <div
-                className="h-full bg-linear-to-r from-amber-400 to-orange-500 transition-all duration-300"
+                className="h-full bg-linear-to-r from-[#C4D2E1] to-[#557392] transition-all duration-300"
                 style={{ width: `${fuelPct}%` }}
               />
             </div>
@@ -2310,7 +2310,7 @@ function RocketLaunchEsai({
           }
         }}
         placeholder="Masukkan bahan bakar kata kunci jawaban..."
-        className="w-full px-4 py-3.5 rounded-2xl bg-[#09071c] border-2 border-orange-400/40 focus:border-cyan-400 text-base sm:text-lg text-white focus:outline-none"
+        className="w-full px-4 py-3.5 rounded-2xl bg-white border-2 border-[#C4D2E1] focus:border-[#557392] text-base sm:text-lg text-[#0A1B2E] placeholder:text-[#7A8CA6] focus:outline-none"
       />
 
       {!disabled && (
@@ -2319,9 +2319,9 @@ function RocketLaunchEsai({
             type="button"
             disabled={!essayValue.trim()}
             onClick={handleLaunch}
-            className="px-6 py-3 rounded-2xl bg-orange-400 hover:bg-orange-300 text-[#071324] text-sm font-black inline-flex items-center gap-2 disabled:opacity-40 cursor-pointer"
+            className="px-6 py-3 rounded-2xl bg-[#112A46] hover:bg-[#1B3B5A] text-[#F2F6FB] text-sm font-black inline-flex items-center gap-2 disabled:opacity-40 cursor-pointer transition-colors"
           >
-            <Flame className="w-4 h-4" />
+            <Flame className="w-4 h-4 text-amber-300" />
             <span>Ignite & Luncurkan</span>
           </button>
         </div>

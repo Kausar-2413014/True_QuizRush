@@ -4,22 +4,11 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Check,
-  Clock,
-  Compass,
-  Crosshair,
-  Crown,
-  Eye,
-  Flame,
-  Lightbulb,
   Lock,
-  Scissors,
-  Shield,
-  Snowflake,
-  Sparkles,
   Volume2,
   VolumeX,
-  Zap,
 } from 'lucide-react';
+import AppIcon from '@/app/components/AppIcon';
 import { ALL_POWERUPS, PowerUpDefinition } from '@/app/Createquiz/types';
 import {
   isQuizSoundMuted,
@@ -40,39 +29,39 @@ function getBuffLogo(pu: PowerUpDefinition) {
   const key = `${pu.id} ${pu.name}`.toLowerCase();
 
   if (key.includes('freeze') || key.includes('beku')) {
-    return <Snowflake className="w-6 h-6 text-sky-300" />;
+    return <AppIcon name="fluent-emoji-flat:snowflake" className="w-6 h-6" />;
   }
   if (key.includes('time') || key.includes('waktu') || key.includes('extra')) {
-    return <Clock className="w-6 h-6 text-cyan-300" />;
+    return <AppIcon name="fluent-color:clock-24" className="w-6 h-6" />;
   }
   if (key.includes('triple') || key.includes('combo')) {
-    return <Flame className="w-6 h-6 text-orange-300" />;
+    return <AppIcon name="fluent-emoji-flat:fire" className="w-6 h-6" />;
   }
   if (key.includes('double') || key.includes('point') || key.includes('poin')) {
-    return <Zap className="w-6 h-6 text-amber-300" />;
+    return <AppIcon name="fluent-emoji-flat:high-voltage" className="w-6 h-6" />;
   }
   if (key.includes('fifty') || key.includes('50') || key.includes('eliminat')) {
-    return <Scissors className="w-6 h-6 text-pink-300" />;
+    return <AppIcon name="fluent-emoji-flat:scissors" className="w-6 h-6" />;
   }
   if (key.includes('shield') || key.includes('perisai')) {
-    return <Shield className="w-6 h-6 text-emerald-300" />;
+    return <AppIcon name="fluent-color:shield-24" className="w-6 h-6" />;
   }
   if (key.includes('sniper') || key.includes('target')) {
-    return <Crosshair className="w-6 h-6 text-rose-300" />;
+    return <AppIcon name="fluent-emoji-flat:bullseye" className="w-6 h-6" />;
   }
   if (key.includes('clue') || key.includes('hint') || key.includes('tactical')) {
-    return <Lightbulb className="w-6 h-6 text-yellow-300" />;
+    return <AppIcon name="fluent-color:lightbulb-24" className="w-6 h-6" />;
   }
   if (key.includes('vision') || key.includes('eye') || key.includes('peek')) {
-    return <Eye className="w-6 h-6 text-indigo-300" />;
+    return <AppIcon name="fluent-emoji-flat:eyes" className="w-6 h-6" />;
   }
   if (key.includes('crown') || key.includes('king') || key.includes('master')) {
-    return <Crown className="w-6 h-6 text-amber-300" />;
+    return <AppIcon name="fluent-emoji-flat:crown" className="w-6 h-6" />;
   }
   if (key.includes('compass') || key.includes('guide')) {
-    return <Compass className="w-6 h-6 text-teal-300" />;
+    return <AppIcon name="solar:compass-bold-duotone" className="w-6 h-6 text-teal-300" />;
   }
-  return <Sparkles className="w-6 h-6 text-purple-300" />;
+  return <AppIcon name="fluent-emoji-flat:sparkles" className="w-6 h-6" />;
 }
 
 export default function SpinningWheelModal({
@@ -208,20 +197,20 @@ function SpinningWheelModalContent({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#080518]/96 backdrop-blur-xl flex flex-col justify-between p-4 sm:p-6 md:p-8 overflow-y-auto">
+    <div className="fixed inset-0 z-50 bg-[#0A1B2E]/95 backdrop-blur-xl flex flex-col justify-between p-4 sm:p-6 md:p-8 overflow-y-auto">
       <div
         className={`w-full max-w-7xl mx-auto flex-1 flex flex-col justify-between gap-4 ${
           isClosingSlide ? 'animate-slideOutLeft' : 'animate-slideInRight'
         }`}
       >
         {/* HEADER ATAS */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#34506D]/50 pb-3">
           <div className="space-y-1">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/40 text-cyan-300 text-xs font-extrabold">
-              <Sparkles className="w-3.5 h-3.5" />
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1B3B5A] border border-[#557392] text-[#E1E8F0] text-xs font-bold">
+              <AppIcon name="fluent-emoji-flat:sparkles" className="w-4 h-4" />
               {triggerReason}
             </span>
-            <h2 className="text-xl sm:text-2xl font-black text-white tracking-wide">
+            <h2 className="font-heading text-xl sm:text-2xl font-bold text-[#F2F6FB] tracking-tight">
               {isSelecting
                 ? 'Sistem Sedang Mengacak 12 Kartu Buff...'
                 : 'Buff Acak Terpilih!'}
@@ -229,19 +218,19 @@ function SpinningWheelModalContent({
           </div>
 
           <div className="flex items-center gap-3">
-            <p className="text-xs text-gray-400">
+            <p className="text-xs text-[#A1B2C4]">
               12 Kartu Buff tersedia • Sistem memilih 1 secara otomatis
             </p>
             <button
               type="button"
               onClick={handleToggleSound}
               title={soundMuted ? 'Aktifkan Suara' : 'Bisukan Suara'}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-bold text-cyan-200 cursor-pointer shrink-0"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#1B3B5A] hover:bg-[#34506D] border border-[#557392]/60 text-xs font-bold text-[#F2F6FB] cursor-pointer shrink-0 transition-colors"
             >
               {soundMuted ? (
                 <VolumeX className="w-3.5 h-3.5 text-rose-300" />
               ) : (
-                <Volume2 className="w-3.5 h-3.5 text-cyan-300" />
+                <Volume2 className="w-3.5 h-3.5 text-[#C4D2E1]" />
               )}
               <span>{soundMuted ? 'Bisukan' : 'Suara'}</span>
             </button>
@@ -262,14 +251,14 @@ function SpinningWheelModalContent({
                 key={`${pu.id}-${idx}`}
                 className={`relative rounded-2xl p-4 border-2 transition-all duration-150 flex flex-col justify-between gap-2.5 ${
                   !isAllowed
-                    ? 'bg-[#0c0a1d]/70 border-white/10 opacity-40'
+                    ? 'bg-[#E1E8F0]/75 border-[#C4D2E1] text-[#34506D] opacity-45'
                     : isWinner
-                    ? 'bg-[#132a3e] border-cyan-300 shadow-[0_0_30px_rgba(34,211,238,0.45)] scale-[1.03] z-10'
+                    ? 'bg-[#F2F6FB] border-[#112A46] ring-2 ring-[#557392]/40 text-[#0A1B2E] scale-[1.03] z-10 shadow-xl'
                     : isHighlighted
-                    ? 'bg-[#1c1a47] border-amber-400 shadow-[0_0_22px_rgba(251,191,36,0.4)] scale-[1.02]'
+                    ? 'bg-[#E1E8F0] border-[#557392] text-[#0A1B2E] scale-[1.02]'
                     : isDimmedOther
-                    ? 'bg-[#100d29]/80 border-white/10 opacity-45'
-                    : 'bg-[#131033]/90 border-indigo-400/25'
+                    ? 'bg-[#E1E8F0]/80 border-[#C4D2E1] text-[#34506D] opacity-55'
+                    : 'bg-[#F2F6FB] border-[#C4D2E1] text-[#0A1B2E]'
                 }`}
               >
                 {/* Badge Terpilih / Terkunci */}
@@ -277,25 +266,25 @@ function SpinningWheelModalContent({
                   <div
                     className={`w-11 h-11 rounded-xl border flex items-center justify-center shrink-0 ${
                       isWinner
-                        ? 'bg-cyan-500/20 border-cyan-300/60'
+                        ? 'bg-[#112A46] border-[#112A46] text-[#F2F6FB]'
                         : isHighlighted
-                        ? 'bg-amber-500/20 border-amber-400/50'
-                        : 'bg-[#0b0920] border-white/10'
+                        ? 'bg-[#557392]/20 border-[#557392] text-[#112A46]'
+                        : 'bg-[#E1E8F0] border-[#C4D2E1]'
                     }`}
                   >
                     {getBuffLogo(pu)}
                   </div>
 
                   {!isAllowed ? (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-500/15 border border-rose-400/30 text-[10px] font-bold text-rose-300">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-50 border border-rose-300 text-[10px] font-bold text-rose-700">
                       <Lock className="w-3 h-3" /> Nonaktif
                     </span>
                   ) : isWinner ? (
-                    <span className="px-2.5 py-0.5 rounded-full bg-cyan-400 text-[#071324] text-[10px] font-black tracking-wide animate-pulse">
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#112A46] text-[#F2F6FB] text-[10px] font-black tracking-wide animate-pulse">
                       TERPILIH
                     </span>
                   ) : (
-                    <span className="text-[11px] font-mono font-bold text-gray-500">
+                    <span className="text-[11px] font-mono font-bold text-[#557392]">
                       #{idx + 1}
                     </span>
                   )}
@@ -303,10 +292,10 @@ function SpinningWheelModalContent({
 
                 {/* Nama & Penjelasan Buff */}
                 <div className="space-y-1">
-                  <h3 className="text-sm sm:text-base font-extrabold text-white leading-tight">
+                  <h3 className="text-sm sm:text-base font-extrabold text-[#0A1B2E] leading-tight">
                     {pu.name}
                   </h3>
-                  <p className="text-xs text-gray-300 leading-relaxed line-clamp-3">
+                  <p className="text-xs text-[#34506D] leading-relaxed line-clamp-3">
                     {pu.description}
                   </p>
                 </div>
@@ -316,26 +305,26 @@ function SpinningWheelModalContent({
         </div>
 
         {/* FOOTER HASIL PILIHAN SISTEM & TOMBOL SIMPAN */}
-        <div className="rounded-2xl bg-[#110e2c] border border-indigo-400/30 p-4 flex flex-col md:flex-row items-center justify-between gap-4">
+        <div className="qr-card rounded-2xl p-4 flex flex-col md:flex-row items-center justify-between gap-4">
           {wonPowerUp ? (
             <>
               <div className="flex items-center gap-3.5 text-left">
-                <div className="w-12 h-12 rounded-xl bg-cyan-500/20 border border-cyan-300/60 flex items-center justify-center shrink-0">
+                <div className="w-12 h-12 rounded-xl bg-[#E1E8F0] border border-[#C4D2E1] flex items-center justify-center shrink-0">
                   {getBuffLogo(wonPowerUp)}
                 </div>
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-base font-black text-cyan-300">
+                    <span className="text-base font-black text-[#0A1B2E]">
                       {wonPowerUp.name}
                     </span>
                     {isInventoryFull && oldestItem && (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-rose-500/20 border border-rose-400/45 text-[11px] font-bold text-rose-200">
-                        <AlertTriangle className="w-3.5 h-3.5 text-rose-400" />
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-rose-50 border border-rose-300 text-[11px] font-bold text-rose-800">
+                        <AlertTriangle className="w-3.5 h-3.5 text-rose-600" />
                         Slot penuh — menggantikan {oldestItem.name}
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-gray-300 mt-0.5">
+                  <p className="text-xs text-[#34506D] mt-0.5">
                     {wonPowerUp.description}
                   </p>
                 </div>
@@ -344,14 +333,14 @@ function SpinningWheelModalContent({
               <button
                 type="button"
                 onClick={handleConfirmClaim}
-                className="w-full md:w-auto px-7 py-3.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-[#071324] font-black text-xs sm:text-sm inline-flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer shrink-0"
+                className="w-full md:w-auto px-7 py-3.5 rounded-xl bg-[#112A46] hover:bg-[#1B3B5A] text-[#F2F6FB] font-black text-xs sm:text-sm inline-flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer shrink-0"
               >
                 <Check className="w-4 h-4" />
                 <span>Simpan ke Inventory & Lanjut Soal</span>
               </button>
             </>
           ) : (
-            <div className="w-full py-2 text-center text-xs sm:text-sm font-bold text-cyan-200 animate-pulse">
+            <div className="w-full py-2 text-center text-xs sm:text-sm font-bold text-[#112A46] animate-pulse">
               Mengacak pilihan dari 12 kartu Buff...
             </div>
           )}

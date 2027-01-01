@@ -1,30 +1,5 @@
 import React from 'react';
-import {
-  Clock,
-  Coins,
-  Crown,
-  Filter,
-  Flame,
-  Gamepad2,
-  Gauge,
-  Heart,
-  Hourglass,
-  KeyRound,
-  Lightbulb,
-  Rocket,
-  RotateCcw,
-  Scissors,
-  Shield,
-  ShieldCheck,
-  Shuffle,
-  SkipForward,
-  Snowflake,
-  Sparkles,
-  SpellCheck2,
-  TrendingUp,
-  Users,
-  Zap,
-} from 'lucide-react';
+import AppIcon, { AppIconName } from '@/app/components/AppIcon';
 import { ShopIconKey } from '../catalog';
 
 export const CARD_ACCENT_STYLES: Record<
@@ -38,77 +13,52 @@ export const CARD_ACCENT_STYLES: Record<
   }
 > = {
   cyan: {
-    border:
-      'border-cyan-500/35 hover:border-cyan-400 hover:shadow-[0_0_24px_rgba(34,211,238,0.22)]',
-    iconGlow: 'drop-shadow-[0_0_12px_rgba(34,211,238,0.75)]',
-    iconColor: 'text-cyan-300',
-    iconHalo: 'bg-cyan-500/15 border-cyan-400/40',
-    headingColor: 'text-cyan-400',
+    border: 'border-[#C4D2E1] hover:border-[#557392]',
+    iconGlow: '',
+    iconColor: 'text-[#112A46]',
+    iconHalo: 'bg-[#E1E8F0] border-[#C4D2E1]',
+    headingColor: 'text-[#F2F6FB]',
   },
   purple: {
-    border:
-      'border-purple-500/35 hover:border-purple-400 hover:shadow-[0_0_24px_rgba(168,85,247,0.25)]',
-    iconGlow: 'drop-shadow-[0_0_12px_rgba(192,132,252,0.8)]',
-    iconColor: 'text-purple-300',
-    iconHalo: 'bg-purple-500/15 border-purple-400/40',
-    headingColor: 'text-purple-300',
+    border: 'border-[#C4D2E1] hover:border-[#34506D]',
+    iconGlow: '',
+    iconColor: 'text-[#34506D]',
+    iconHalo: 'bg-[#E1E8F0] border-[#C4D2E1]',
+    headingColor: 'text-[#C4D2E1]',
   },
+};
+
+const POWERUP_ICON_MAP: Record<ShopIconKey, AppIconName> = {
+  scissors: 'fluent-emoji-flat:scissors',
+  lightbulb: 'fluent-color:lightbulb-24',
+  filter: 'fluent-emoji-flat:magnifying-glass-tilted-right',
+  key: 'fluent-emoji-flat:old-key',
+  users: 'fluent-color:person-starburst-24',
+  spellcheck: 'fluent-color:lightbulb-checkmark-24',
+  clock_plus: 'fluent-color:clock-24',
+  snowflake: 'fluent-emoji-flat:snowflake',
+  skip_forward: 'fluent-emoji-flat:fast-forward-button',
+  shuffle: 'fluent-emoji-flat:shuffle-tracks-button',
+  hourglass: 'fluent-emoji-flat:hourglass-done',
+  coins: 'fluent-color:coin-multiple-24',
+  zap: 'fluent-emoji-flat:high-voltage',
+  trending_up: 'fluent-emoji-flat:chart-increasing',
+  flame: 'fluent-emoji-flat:fire',
+  rocket: 'fluent-emoji-flat:rocket',
+  gauge: 'fluent-emoji-flat:stopwatch',
+  shield: 'fluent-color:shield-24',
+  rotate_ccw: 'fluent-emoji-flat:counterclockwise-arrows-button',
+  shield_check: 'fluent-color:shield-checkmark-24',
+  heart: 'fluent-color:heart-24',
+  gamepad: 'fluent-emoji-flat:video-game',
+  sparkles: 'fluent-emoji-flat:sparkles',
+  crown: 'fluent-emoji-flat:crown',
 };
 
 export function renderPowerUpIcon(
   iconKey: ShopIconKey,
   className = 'w-9 h-9'
 ) {
-  switch (iconKey) {
-    case 'scissors':
-      return <Scissors className={className} />;
-    case 'lightbulb':
-      return <Lightbulb className={className} />;
-    case 'filter':
-      return <Filter className={className} />;
-    case 'key':
-      return <KeyRound className={className} />;
-    case 'users':
-      return <Users className={className} />;
-    case 'spellcheck':
-      return <SpellCheck2 className={className} />;
-    case 'clock_plus':
-      return <Clock className={className} />;
-    case 'snowflake':
-      return <Snowflake className={className} />;
-    case 'skip_forward':
-      return <SkipForward className={className} />;
-    case 'shuffle':
-      return <Shuffle className={className} />;
-    case 'hourglass':
-      return <Hourglass className={className} />;
-    case 'coins':
-      return <Coins className={className} />;
-    case 'zap':
-      return <Zap className={className} />;
-    case 'trending_up':
-      return <TrendingUp className={className} />;
-    case 'flame':
-      return <Flame className={className} />;
-    case 'rocket':
-      return <Rocket className={className} />;
-    case 'gauge':
-      return <Gauge className={className} />;
-    case 'shield':
-      return <Shield className={className} />;
-    case 'rotate_ccw':
-      return <RotateCcw className={className} />;
-    case 'shield_check':
-      return <ShieldCheck className={className} />;
-    case 'heart':
-      return <Heart className={className} />;
-    case 'gamepad':
-      return <Gamepad2 className={className} />;
-    case 'sparkles':
-      return <Sparkles className={className} />;
-    case 'crown':
-      return <Crown className={className} />;
-    default:
-      return <Zap className={className} />;
-  }
+  const iconName = POWERUP_ICON_MAP[iconKey] || 'fluent-emoji-flat:high-voltage';
+  return <AppIcon name={iconName} className={className} />;
 }

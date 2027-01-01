@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Target, CheckCircle2, Sparkles } from 'lucide-react';
+import AppIcon from '@/app/components/AppIcon';
 import { ChallengeItem } from '@/app/types/api';
 
 interface ChallengeListCardProps {
@@ -27,15 +27,15 @@ export default function ChallengeListCard({
   };
 
   return (
-    <div className="bg-[#151c36]/90 backdrop-blur-md border border-cyan-500/30 rounded-3xl p-5 md:p-6 shadow-[0_0_25px_rgba(0,195,255,0.12)] flex flex-col h-full">
+    <div className="qr-card rounded-2xl p-5 md:p-6 flex flex-col h-full">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
-          <Target className="w-5 h-5 text-cyan-400" />
-          <h2 className="text-sm font-extrabold tracking-wider uppercase text-white">
+          <AppIcon name="fluent-emoji-flat:bullseye" className="w-5 h-5" />
+          <h2 className="font-heading text-sm font-bold tracking-wider uppercase text-[#0A1B2E]">
             Misi {role === 'Teacher' ? 'Pengajar' : 'Pelajar'}
           </h2>
         </div>
-        <span className="text-[11px] font-bold text-cyan-300 bg-cyan-500/15 border border-cyan-500/30 px-2.5 py-0.5 rounded-full">
+        <span className="font-mono-num text-[11px] font-bold text-[#112A46] bg-[#E1E8F0] border border-[#C4D2E1] px-2.5 py-0.5 rounded-full">
           {challenges.filter((c) => c.claimed).length}/{challenges.length} Selesai
         </span>
       </div>
@@ -48,55 +48,52 @@ export default function ChallengeListCard({
           return (
             <div
               key={item.id}
-              className={`rounded-2xl p-4 border transition-all ${
+              className={`rounded-xl p-4 border transition-colors ${
                 item.claimed
-                  ? 'bg-[#0b1026]/50 border-emerald-500/25 opacity-75'
+                  ? 'bg-[#E1E8F0]/60 border-emerald-300 opacity-80'
                   : isCompleted
-                  ? 'bg-[#0b1026]/95 border-amber-400/50 shadow-[0_0_15px_rgba(251,191,36,0.15)]'
-                  : 'bg-[#0b1026]/80 border-cyan-500/20 hover:border-cyan-400/45'
+                  ? 'bg-white border-[#557392] shadow-sm'
+                  : 'bg-[#E1E8F0] border-[#C4D2E1] hover:border-[#557392]'
               }`}
             >
               <div className="flex items-start justify-between gap-2 mb-2">
                 <div>
-                  <h3 className="text-sm font-bold text-white leading-snug">{item.title}</h3>
-                  <p className="text-xs text-gray-400">{item.description}</p>
+                  <h3 className="text-sm font-bold text-[#0A1B2E] leading-snug">{item.title}</h3>
+                  <p className="text-xs text-[#34506D]">{item.description}</p>
                 </div>
 
                 {item.claimed && (
-                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-400 bg-emerald-500/15 px-2 py-0.5 rounded-full shrink-0">
-                    <CheckCircle2 className="w-3 h-3" /> Diklaim
+                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-300 px-2 py-0.5 rounded-full shrink-0">
+                    <AppIcon name="fluent-color:checkmark-circle-24" className="w-3.5 h-3.5" /> Diklaim
                   </span>
                 )}
               </div>
 
               {/* Segmented Progress Bar + Pecahan */}
               <div className="flex items-center gap-2.5 my-2.5">
-                <span className="text-xs font-extrabold text-cyan-300 w-9 shrink-0">
+                <span className="font-mono-num text-xs font-bold text-[#112A46] w-9 shrink-0">
                   {percentage}%
                 </span>
 
-                <div className="flex-1 h-3 bg-[#151c36] rounded-md overflow-hidden border border-white/10 p-0.5 relative">
+                <div className="flex-1 h-2.5 bg-white rounded-full overflow-hidden border border-[#C4D2E1] p-0.5 relative">
                   <div
-                    className="h-full rounded-sm transition-all duration-500"
-                    style={{
-                      width: `${percentage}%`,
-                      backgroundImage:
-                        'repeating-linear-gradient(90deg, #22d3ee 0px, #22d3ee 5px, #1e3a8a 5px, #1e3a8a 7px)',
-                    }}
+                    className="h-full rounded-full bg-[#557392] transition-all duration-500"
+                    style={{ width: `${percentage}%` }}
                   />
                 </div>
 
-                <span className="text-xs font-bold text-gray-300 shrink-0">
+                <span className="font-mono-num text-xs font-semibold text-[#34506D] shrink-0">
                   {item.current}/{item.target}
                 </span>
               </div>
 
               {/* Reward XP & Koin + Tombol Klaim */}
               <div className="flex items-center justify-between pt-1">
-                <span className="text-[11px] font-bold text-purple-300 flex items-center gap-1">
-                  <Sparkles className="w-3 h-3 text-cyan-400" />
-                  {item.xpReward} XP <span className="text-gray-500">•</span>{' '}
-                  <span className="text-amber-300">{item.coinReward} Koin</span>
+                <span className="text-[11px] font-bold text-[#112A46] flex items-center gap-1 font-mono-num">
+                  <AppIcon name="fluent-emoji-flat:sparkles" className="w-3.5 h-3.5" />
+                  {item.xpReward} XP <span className="text-[#7A8CA6]">•</span>{' '}
+                  <AppIcon name="fluent-color:coin-multiple-24" className="w-3.5 h-3.5" />
+                  <span className="text-amber-700">{item.coinReward} Koin</span>
                 </span>
 
                 {isCompleted && !item.claimed && (
@@ -104,7 +101,7 @@ export default function ChallengeListCard({
                     type="button"
                     disabled={claimingId === item.id}
                     onClick={() => handleClaim(item)}
-                    className="px-3 py-1 rounded-lg bg-linear-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-[#0b1026] text-[11px] font-extrabold shadow transition-all active:scale-95 disabled:opacity-50"
+                    className="px-3 py-1 rounded-lg bg-[#557392] hover:bg-[#34506D] text-[#F2F6FB] text-[11px] font-bold transition-colors active:scale-95 disabled:opacity-50 cursor-pointer"
                   >
                     {claimingId === item.id ? 'Mengklaim...' : 'Klaim Hadiah'}
                   </button>

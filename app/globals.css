@@ -1,44 +1,136 @@
 @import "tailwindcss";
 
 :root {
-  --background: #0b1026;
-  --foreground: #f8fafc;
-  color-scheme: dark;
+  --qr-deep-navy: #0A1B2E;
+  --qr-midnight: #112A46;
+  --qr-ocean: #1B3B5A;
+  --qr-storm: #34506D;
+  --qr-slate: #557392;
+  --qr-dusk: #7A8CA6;
+  --qr-foggy: #A1B2C4;
+  --qr-cloud: #C4D2E1;
+  --qr-mist: #E1E8F0;
+  --qr-arctic: #F2F6FB;
+
+  --background: #112A46;
+  --foreground: #F2F6FB;
+  --surface: #F2F6FB;
+  --surface-elevated: #FFFFFF;
+  --surface-inset: #E1E8F0;
+  --accent: #557392;
+  color-scheme: light;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-sans);
+  --font-heading: var(--font-heading);
+  --font-mono: var(--font-mono);
 }
 
 html,
 body {
-  background: #0b1026;
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: #112A46;
+  color: #F2F6FB;
+  font-family: var(--font-sans), system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* Custom Dark Cosmic Neon Scrollbar (Chrome, Edge, Safari) */
+.font-heading {
+  font-family: var(--font-heading), var(--font-sans), system-ui, sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.font-mono-num {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Front Layer: Soft Mist-Cloud Surface (tidak terlalu putih di Dark Mode) */
+.qr-card {
+  background-color: #D9E4F0;
+  color: #0A1B2E;
+  border: 1px solid #9EB3CA;
+  box-shadow: 0 14px 34px -10px rgba(10, 27, 46, 0.34);
+}
+
+.qr-hero-slide {
+  background-color: #D9E4F0 !important;
+  color: #0A1B2E;
+}
+
+/* Secondary Inset Well inside Cards */
+.qr-inset {
+  background-color: #C9D7E6;
+  color: #112A46;
+  border: 1px solid #9EB3CA;
+}
+
+/* Redam putih mencolok di dalam Dark Mode menjadi Mist Blue lembut */
+html:not([data-theme="light"]) :is(.qr-card, .qr-hero-slide) :is(
+  [class*="bg-[#F2F6FB]"],
+  [class*="bg-[#FFFFFF]"],
+  .bg-white
+):not([class*="bg-linear"], [class*="bg-linear"] *, .rounded-full.p-2\.5) {
+  background-color: #E3ECF5 !important;
+}
+
+html:not([data-theme="light"]) :is(.qr-card, .qr-hero-slide) [class*="bg-[#E1E8F0]"] {
+  background-color: #C9D7E6 !important;
+}
+
+html:not([data-theme="light"]) nav button[class*="bg-[#F2F6FB]"] {
+  background-color: #DCE6F2 !important;
+}
+
+html:not([data-theme="light"]) nav button[class*="bg-[#F2F6FB]"]:hover {
+  background-color: #C4D2E1 !important;
+}
+
+/* Mid Layer: Blue Slate Feature Surface */
+.qr-card-slate {
+  background: linear-gradient(135deg, #34506D 0%, #557392 100%);
+  color: #F2F6FB;
+  border: 1px solid rgba(225, 232, 240, 0.22);
+  box-shadow: 0 14px 32px -10px rgba(10, 27, 46, 0.35);
+}
+
+/* Primary CTA Button: Blue Slate -> Storm Blue */
+.qr-btn-cyan {
+  background-color: #557392;
+  color: #F2F6FB;
+  transition: background-color 150ms ease, transform 120ms ease, box-shadow 150ms ease;
+}
+
+.qr-btn-cyan:hover:not(:disabled) {
+  background-color: #34506D;
+}
+
+.qr-btn-cyan:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+/* Custom Clean Scrollbar (Midnight Blue + Blue Slate) */
 *::-webkit-scrollbar {
   width: 7px;
   height: 7px;
 }
 
 *::-webkit-scrollbar-track {
-  background: rgba(11, 16, 38, 0.72);
-  border-radius: 9999px;
+  background: #112A46;
 }
 
 *::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, rgba(34, 211, 238, 0.75) 0%, rgba(99, 102, 241, 0.75) 55%, rgba(168, 85, 247, 0.8) 100%);
+  background: #557392;
   border-radius: 9999px;
-  border: 1.5px solid rgba(11, 16, 38, 0.85);
+  border: 1.5px solid #112A46;
 }
 
 *::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, #22d3ee 0%, #3b82f6 55%, #c084fc 100%);
+  background: #7A8CA6;
 }
 
 *::-webkit-scrollbar-corner {
@@ -49,7 +141,7 @@ body {
 @supports (-moz-appearance: none) {
   * {
     scrollbar-width: thin;
-    scrollbar-color: rgba(34, 211, 238, 0.65) rgba(11, 16, 38, 0.75);
+    scrollbar-color: #557392 #112A46;
   }
 }
 
@@ -109,6 +201,7 @@ body {
 }
 
 @keyframes owlHappyHop {
+<<<<<<< HEAD
   0% {
     transform: scale(0.9) translateY(4px);
   }
@@ -120,6 +213,19 @@ body {
   }
   100% {
     transform: scale(1) translateY(0) rotate(0deg);
+=======
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg) scale(1);
+  }
+  25% {
+    transform: translateY(-7px) rotate(-5deg) scale(1.07);
+  }
+  50% {
+    transform: translateY(0px) rotate(0deg) scale(1);
+  }
+  75% {
+    transform: translateY(-6px) rotate(5deg) scale(1.06);
+>>>>>>> b21b9b5 (KACAU)
   }
 }
 
@@ -128,6 +234,7 @@ body {
     transform: translateX(0) rotate(0deg);
   }
   20% {
+<<<<<<< HEAD
     transform: translateX(-5px) rotate(-6deg);
   }
   45% {
@@ -135,6 +242,44 @@ body {
   }
   70% {
     transform: translateX(-3px) rotate(-3deg);
+=======
+    transform: translateX(-4px) rotate(-6deg);
+  }
+  45% {
+    transform: translateX(4px) rotate(5deg);
+  }
+  70% {
+    transform: translateX(-3px) rotate(-4deg);
+  }
+}
+
+@keyframes owlDanceGroove {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg) scale(1);
+  }
+  20% {
+    transform: translateY(-4px) rotate(-7deg) scale(1.04);
+  }
+  40% {
+    transform: translateY(0px) rotate(0deg) scale(0.98);
+  }
+  60% {
+    transform: translateY(-5px) rotate(7deg) scale(1.05);
+  }
+  80% {
+    transform: translateY(-1px) rotate(-3deg) scale(1.01);
+  }
+}
+
+@keyframes owlMusicFloat {
+  0%, 100% {
+    opacity: 0.9;
+    transform: translateY(0px) scale(0.95);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-7px) scale(1.12);
+>>>>>>> b21b9b5 (KACAU)
   }
 }
 
@@ -173,16 +318,62 @@ body {
   }
 }
 
+<<<<<<< HEAD
+=======
+@keyframes owlWingWaveLeft {
+  0%, 100% {
+    transform: rotate(22deg) translate(-2px, -3px);
+  }
+  50% {
+    transform: rotate(36deg) translate(-4px, -6px);
+  }
+}
+
+@keyframes owlWingWaveRight {
+  0%, 100% {
+    transform: rotate(-22deg) translate(2px, -3px);
+  }
+  50% {
+    transform: rotate(-36deg) translate(4px, -6px);
+  }
+}
+
+>>>>>>> b21b9b5 (KACAU)
 .animate-owl-float {
   animation: owlFloatIdle 3.2s ease-in-out infinite;
 }
 
+<<<<<<< HEAD
 .animate-owl-happy-hop {
   animation: owlHappyHop 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .animate-owl-sad-wobble {
   animation: owlSadWobble 0.55s ease-in-out;
+=======
+.animate-owl-wing-left {
+  animation: owlWingWaveLeft 0.55s ease-in-out infinite;
+}
+
+.animate-owl-wing-right {
+  animation: owlWingWaveRight 0.55s ease-in-out infinite;
+}
+
+.animate-owl-happy-hop {
+  animation: owlHappyHop 0.72s ease-in-out 4;
+}
+
+.animate-owl-sad-wobble {
+  animation: owlSadWobble 0.6s ease-in-out 3;
+}
+
+.animate-owl-dance {
+  animation: owlDanceGroove 0.78s ease-in-out infinite;
+}
+
+.animate-owl-music {
+  animation: owlMusicFloat 1.05s ease-in-out infinite;
+>>>>>>> b21b9b5 (KACAU)
 }
 
 .animate-owl-bubble-in {
@@ -196,3 +387,329 @@ body {
 .animate-owl-sparkle {
   animation: owlSparklePulse 1.4s ease-in-out infinite;
 }
+<<<<<<< HEAD
+=======
+
+@keyframes owlCapFallAndReturn {
+  0%, 10% {
+    transform: translate(0px, 0px) rotate(0deg) scale(1);
+  }
+  18% {
+    transform: translate(7px, -4px) rotate(22deg) scale(1);
+  }
+  34% {
+    transform: translate(26px, 40px) rotate(94deg) scale(0.95);
+  }
+  44%, 60% {
+    transform: translate(33px, 73px) rotate(132deg) scale(0.92);
+  }
+  70% {
+    transform: translate(24px, 24px) rotate(48deg) scale(0.98);
+  }
+  80% {
+    transform: translate(5px, -11px) rotate(-10deg) scale(1.04);
+  }
+  88% {
+    transform: translate(0px, 2px) rotate(3deg) scale(1);
+  }
+  94%, 100% {
+    transform: translate(0px, 0px) rotate(0deg) scale(1);
+  }
+}
+
+@keyframes owlStartleBounce {
+  0%, 10% {
+    transform: translate(0px, 0px) rotate(0deg) scale(1);
+  }
+  20% {
+    transform: translate(-1px, -4px) rotate(-4deg) scale(1.03);
+  }
+  36%, 58% {
+    transform: translate(4px, 3px) rotate(11deg) scale(1);
+  }
+  72% {
+    transform: translate(2px, -2px) rotate(3deg) scale(1.02);
+  }
+  84%, 100% {
+    transform: translate(0px, 0px) rotate(0deg) scale(1);
+  }
+}
+
+@keyframes owlCapEyeGlance {
+  0%, 10% {
+    transform: translate(0px, 0px);
+  }
+  18% {
+    transform: translate(2.5px, -2.5px);
+  }
+  34%, 58% {
+    transform: translate(4px, 4.2px);
+  }
+  72% {
+    transform: translate(2.4px, -2.8px);
+  }
+  84%, 100% {
+    transform: translate(0px, 0px);
+  }
+}
+
+@keyframes owlCapWingReach {
+  0%, 42% {
+    transform: rotate(0deg) translate(0px, 0px);
+  }
+  58% {
+    transform: rotate(-34deg) translate(4px, 14px);
+  }
+  70% {
+    transform: rotate(-88deg) translate(0px, -8px);
+  }
+  80% {
+    transform: rotate(-112deg) translate(-6px, -20px);
+  }
+  90%, 100% {
+    transform: rotate(0deg) translate(0px, 0px);
+  }
+}
+
+@keyframes owlReadHeadNod {
+  0%, 100% {
+    transform: translateY(0px) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateY(1.8px) rotate(2deg);
+  }
+}
+
+@keyframes owlReadScan {
+  0%, 100% {
+    transform: translate(-1.8px, 2.8px);
+  }
+  50% {
+    transform: translate(1.8px, 2.8px);
+  }
+}
+
+@keyframes owlBookFloat {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-1.8px) rotate(-1deg);
+  }
+}
+
+@keyframes owlPageFlip {
+  0%, 100% {
+    transform: scaleX(1);
+    opacity: 0.95;
+  }
+  50% {
+    transform: scaleX(0.72);
+    opacity: 0.72;
+  }
+}
+
+@keyframes owlThinkTilt {
+  0%, 100% {
+    transform: rotate(-4.5deg) translateY(0px);
+  }
+  50% {
+    transform: rotate(3.5deg) translateY(-2px);
+  }
+}
+
+@keyframes owlThinkPupil {
+  0%, 100% {
+    transform: translate(2.2px, -2.6px);
+  }
+  50% {
+    transform: translate(3px, -3.2px);
+  }
+}
+
+@keyframes owlThinkBubbles {
+  0%, 100% {
+    opacity: 0.88;
+    transform: translateY(0px) scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-4.5px) scale(1.07);
+  }
+}
+
+.animate-owl-cap-drop {
+  animation: owlCapFallAndReturn 4.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.animate-owl-startle {
+  animation: owlStartleBounce 4.6s ease-in-out infinite;
+}
+
+.animate-owl-cap-eyes {
+  animation: owlCapEyeGlance 4.6s ease-in-out infinite;
+}
+
+.animate-owl-cap-wing {
+  animation: owlCapWingReach 4.6s ease-in-out infinite;
+}
+
+.animate-owl-read-body {
+  animation: owlReadHeadNod 2.1s ease-in-out infinite;
+}
+
+.animate-owl-read-eyes {
+  animation: owlReadScan 1.7s ease-in-out infinite;
+}
+
+.animate-owl-book {
+  animation: owlBookFloat 2.1s ease-in-out infinite;
+}
+
+.animate-owl-page-flip {
+  animation: owlPageFlip 1.5s ease-in-out infinite;
+}
+
+.animate-owl-think-body {
+  animation: owlThinkTilt 2.6s ease-in-out infinite;
+}
+
+.animate-owl-think-eyes {
+  animation: owlThinkPupil 2.6s ease-in-out infinite;
+}
+
+.animate-owl-think-bubbles {
+  animation: owlThinkBubbles 1.9s ease-in-out infinite;
+}
+
+/* ============================================================================
+   WORKSPACE PANEL (Kuis Pilihan Dashboard)
+   ============================================================================ */
+.qr-workspace-panel {
+  background-color: rgba(12, 33, 56, 0.82);
+  border: 1px solid rgba(52, 80, 109, 0.55);
+  backdrop-filter: blur(8px);
+}
+
+html[data-theme="light"] .qr-workspace-panel {
+  background-color: rgba(235, 244, 255, 0.9);
+  border: 1px solid #B5CEEB;
+}
+
+/* ============================================================================
+   LIGHT MODE OVERRIDES (Dark Mode = default tema Midnight Blue saat ini)
+   Di Light Mode: Latar putih-cerah, block kartu & tipografi bernuansa Biru
+   ============================================================================ */
+html[data-theme="light"],
+html[data-theme="light"] body {
+  background-color: #F6FAFF !important;
+  color: #0F2E5C !important;
+}
+
+html[data-theme="light"] div.min-h-screen {
+  color: #0F2E5C !important;
+}
+
+html[data-theme="light"] div.min-h-screen:not(.z-10) {
+  background-color: #F6FAFF !important;
+}
+
+html[data-theme="light"] div.min-h-screen.z-10 {
+  background-color: transparent !important;
+}
+
+/* Block Kartu di Light Mode: Biru Muda Lembut dengan Font Biru */
+html[data-theme="light"] .qr-card,
+html[data-theme="light"] .qr-hero-slide {
+  background-color: #DCEBFA !important;
+  color: #0B254A !important;
+  border-color: #96B9E0 !important;
+  box-shadow: 0 12px 28px -10px rgba(29, 78, 216, 0.14);
+}
+
+html[data-theme="light"] .qr-card h1,
+html[data-theme="light"] .qr-card h2,
+html[data-theme="light"] .qr-card h3,
+html[data-theme="light"] .qr-hero-slide h2 {
+  color: #0B2C59 !important;
+}
+
+html[data-theme="light"] .qr-card .qr-inset {
+  background-color: #CEE1F6 !important;
+  color: #0F294D !important;
+  border-color: #96B9E0 !important;
+}
+
+html[data-theme="light"] *::-webkit-scrollbar-track {
+  background: #E8F1FB;
+}
+
+html[data-theme="light"] *::-webkit-scrollbar-thumb {
+  background: #5582B5;
+  border-color: #E8F1FB;
+}
+
+/* 1. Semua font terang di atas Kanvas Terang (di luar .qr-card & nav) -> Biru Tua / Biru Cerah */
+html[data-theme="light"] div.min-h-screen [class*="text-[#F2F6FB]"],
+html[data-theme="light"] div.min-h-screen [class*="text-[#E1E8F0]"],
+html[data-theme="light"] div.min-h-screen .text-white {
+  color: #0F2E5C !important;
+}
+
+html[data-theme="light"] div.min-h-screen [class*="text-[#C4D2E1]"],
+html[data-theme="light"] div.min-h-screen [class*="text-[#A1B2C4]"],
+html[data-theme="light"] div.min-h-screen .text-slate-300,
+html[data-theme="light"] div.min-h-screen .text-slate-400 {
+  color: #1D4ED8 !important;
+}
+
+/* 2. Pertahankan teks putih/terang HANYA di dalam navbar, badge, banner, & tombol berlatar gelap/warna */
+html[data-theme="light"] div.min-h-screen nav [class*="bg-[#1D4ED8]"],
+html[data-theme="light"] div.min-h-screen nav [class*="bg-[#1D4ED8]"] *,
+html[data-theme="light"] nav [class*="bg-[#1D4ED8]"],
+html[data-theme="light"] nav [class*="bg-[#1D4ED8]"] *,
+html[data-theme="light"] div.min-h-screen nav [class*="text-[#F2F6FB]"],
+html[data-theme="light"] div.min-h-screen nav .text-white,
+html[data-theme="light"] nav [class*="text-[#F2F6FB]"],
+html[data-theme="light"] nav .text-white {
+  color: #FFFFFF !important;
+}
+
+html[data-theme="light"] div.min-h-screen :is(
+  [class*="bg-[#0A1B2E]"],
+  [class*="bg-[#112A46]"]:not(.min-h-screen),
+  [class*="bg-[#1B3B5A]"],
+  [class*="bg-[#34506D]"],
+  [class*="bg-[#557392]"],
+  [class*="bg-[#1D4ED8]"],
+  [class*="bg-linear"],
+  [class*="bg-black"],
+  [class*="bg-blue-6"],
+  [class*="bg-blue-7"],
+  [class*="bg-indigo-6"],
+  [class*="bg-purple-6"],
+  [class*="bg-emerald-6"],
+  [class*="bg-rose-6"]
+):is([class*="text-[#F2F6FB]"], [class*="text-[#E1E8F0]"], [class*="text-[#C4D2E1]"], .text-white) {
+  color: #FFFFFF !important;
+}
+
+html[data-theme="light"] div.min-h-screen :is(
+  [class*="bg-[#0A1B2E]"],
+  [class*="bg-[#112A46]"]:not(.min-h-screen),
+  [class*="bg-[#1B3B5A]"],
+  [class*="bg-[#34506D]"],
+  [class*="bg-[#557392]"],
+  [class*="bg-[#1D4ED8]"],
+  [class*="bg-linear"],
+  [class*="bg-black"],
+  [class*="bg-blue-6"],
+  [class*="bg-blue-7"],
+  [class*="bg-indigo-6"],
+  [class*="bg-purple-6"],
+  [class*="bg-emerald-6"],
+  [class*="bg-rose-6"]
+) :is([class*="text-[#F2F6FB]"], [class*="text-[#E1E8F0]"], [class*="text-[#C4D2E1]"], .text-white) {
+  color: #FFFFFF !important;
+}
+>>>>>>> b21b9b5 (KACAU)

@@ -109,7 +109,11 @@ const CORRECT_COMMENTS = [
   'Mantap jiwa! Jawabanmu 100% akurat!',
   'Cerdas sekali! Satu poin emas lagi masuk kantong!',
   'Luar biasa! Pertahankan fokus seperti ini ya!',
+<<<<<<< HEAD
   'Tepat sekali! Rushi bangga lihat cara kamu menjawab!',
+=======
+  'Tepat sekali! Wowo bangga lihat cara kamu menjawab!',
+>>>>>>> b21b9b5 (KACAU)
 ];
 
 const FAST_CORRECT_COMMENTS = [
@@ -158,7 +162,11 @@ function getRouteGreeting(
     return {
       mood: 'greeting',
       title: `Halo, ${firstName}!`,
+<<<<<<< HEAD
       text: 'Aku Rushi, asisten burung hantu QuizRush! Klik aku untuk shortcut navigasi cepat ke semua fitur.',
+=======
+      text: 'Aku Wowo, asisten burung hantu QuizRush! Klik aku untuk shortcut navigasi cepat ke semua fitur.',
+>>>>>>> b21b9b5 (KACAU)
     };
   }
   if (pathname.startsWith('/Achievement')) {

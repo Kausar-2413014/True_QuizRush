@@ -54,14 +54,14 @@ export default function SignUpForm({ onSwitchMode }: SignUpFormProps) {
   return (
     <>
       <div className="text-center mb-6 mt-2">
-        <h2 className="text-2xl font-bold text-gray-900 tracking-tight">Create Account</h2>
-        <p className="text-xs text-gray-500 font-medium mt-1">Join us to start learning</p>
+        <h2 className="font-heading text-2xl font-bold text-slate-900">Create Account</h2>
+        <p className="text-xs text-slate-500 font-medium mt-1">Join us to start learning</p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* Name */}
         <div className="relative flex items-center">
-          <User className="absolute left-4 w-5 h-5 text-white/90 z-10 pointer-events-none" />
+          <User className="absolute left-4 w-5 h-5 text-[#F2F6FB]/90 z-10 pointer-events-none" />
           <input
             type="text"
             name="name"
@@ -69,13 +69,13 @@ export default function SignUpForm({ onSwitchMode }: SignUpFormProps) {
             onChange={handleChange}
             placeholder="Full Name"
             required
-            className="w-full pl-12 pr-4 py-3.5 bg-[#3b73c4] text-white placeholder-blue-100/70 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-cyan-300 shadow-inner transition-all"
+            className="w-full pl-12 pr-4 py-3.5 bg-[#557392] text-[#F2F6FB] placeholder-[#E1E8F0]/80 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#112A46] transition-colors"
           />
         </div>
 
         {/* Username */}
         <div className="relative flex items-center">
-          <AtSign className="absolute left-4 w-5 h-5 text-white/90 z-10 pointer-events-none" />
+          <AtSign className="absolute left-4 w-5 h-5 text-[#F2F6FB]/90 z-10 pointer-events-none" />
           <input
             type="text"
             name="username"
@@ -83,21 +83,21 @@ export default function SignUpForm({ onSwitchMode }: SignUpFormProps) {
             onChange={handleChange}
             placeholder="Username"
             required
-            className="w-full pl-12 pr-4 py-3.5 bg-[#3b73c4] text-white placeholder-blue-100/70 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-cyan-300 shadow-inner transition-all"
+            className="w-full pl-12 pr-4 py-3.5 bg-[#557392] text-[#F2F6FB] placeholder-[#E1E8F0]/80 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#112A46] transition-colors"
           />
         </div>
 
         {/* Jenjang Sekolah Dropdown */}
         <div className="relative flex items-center">
-          <GraduationCap className="absolute left-4 w-5 h-5 text-white/90 z-10 pointer-events-none" />
+          <GraduationCap className="absolute left-4 w-5 h-5 text-[#F2F6FB]/90 z-10 pointer-events-none" />
           <select
             name="schoolLevel"
             value={formData.schoolLevel}
             onChange={handleChange}
-            className="w-full pl-12 pr-4 py-3.5 bg-[#3b73c4] text-white rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-cyan-300 shadow-inner transition-all appearance-none"
+            className="w-full pl-12 pr-4 py-3.5 bg-[#557392] text-[#F2F6FB] rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#112A46] transition-colors appearance-none"
           >
             {SCHOOL_LEVEL_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
+              <option key={opt.value} value={opt.value} className="bg-[#112A46] text-[#F2F6FB]">
                 {opt.description}
               </option>
             ))}
@@ -106,7 +106,7 @@ export default function SignUpForm({ onSwitchMode }: SignUpFormProps) {
 
         {/* Password */}
         <div className="relative flex items-center">
-          <Lock className="absolute left-4 w-5 h-5 text-white/90 z-10 pointer-events-none" />
+          <Lock className="absolute left-4 w-5 h-5 text-[#F2F6FB]/90 z-10 pointer-events-none" />
           <input
             type="password"
             name="password"
@@ -115,20 +115,20 @@ export default function SignUpForm({ onSwitchMode }: SignUpFormProps) {
             placeholder="Password (min. 6 karakter)"
             minLength={6}
             required
-            className="w-full pl-12 pr-4 py-3.5 bg-[#3b73c4] text-white placeholder-blue-100/70 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-cyan-300 shadow-inner transition-all"
+            className="w-full pl-12 pr-4 py-3.5 bg-[#557392] text-[#F2F6FB] placeholder-[#E1E8F0]/80 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#112A46] transition-colors"
           />
         </div>
 
         {/* Pilihan Teacher / Student (Role) */}
         <div className="flex gap-2 pt-1">
-          <label className={`flex-1 text-center py-2.5 rounded-xl cursor-pointer text-sm font-bold transition-all border-2 ${
-            formData.role === 'Teacher' ? 'bg-[#0084ff] border-[#0084ff] text-white' : 'border-gray-200 text-gray-500 hover:bg-gray-50'
+          <label className={`flex-1 text-center py-2.5 rounded-xl cursor-pointer text-sm font-semibold transition-colors border ${
+            formData.role === 'Teacher' ? 'bg-[#557392] border-[#34506D] text-[#F2F6FB]' : 'bg-[#E1E8F0] border-[#C4D2E1] text-[#34506D] hover:bg-[#C4D2E1]/50'
           }`}>
             <input type="radio" name="role" value="Teacher" checked={formData.role === 'Teacher'} onChange={handleChange} className="hidden" />
             Teacher
           </label>
-          <label className={`flex-1 text-center py-2.5 rounded-xl cursor-pointer text-sm font-bold transition-all border-2 ${
-            formData.role === 'Student' ? 'bg-[#0084ff] border-[#0084ff] text-white' : 'border-gray-200 text-gray-500 hover:bg-gray-50'
+          <label className={`flex-1 text-center py-2.5 rounded-xl cursor-pointer text-sm font-semibold transition-colors border ${
+            formData.role === 'Student' ? 'bg-[#557392] border-[#34506D] text-[#F2F6FB]' : 'bg-[#E1E8F0] border-[#C4D2E1] text-[#34506D] hover:bg-[#C4D2E1]/50'
           }`}>
             <input type="radio" name="role" value="Student" checked={formData.role === 'Student'} onChange={handleChange} className="hidden" />
             Student
@@ -138,15 +138,15 @@ export default function SignUpForm({ onSwitchMode }: SignUpFormProps) {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full py-3.5 bg-[#0084ff] hover:bg-[#0073e6] active:scale-[0.98] text-white font-bold rounded-xl shadow-md transition-all duration-200 mt-2 text-sm disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+          className="w-full py-3.5 bg-[#112A46] hover:bg-[#1B3B5A] active:scale-[0.99] text-[#F2F6FB] font-bold rounded-xl shadow-sm transition-all duration-150 mt-2 text-sm disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
         >
           {isSubmitting ? 'Mendaftar...' : 'Sign Up'}
         </button>
       </form>
 
-      <div className="text-center mt-4 text-xs text-gray-600 font-medium">
+      <div className="text-center mt-4 text-xs text-[#34506D] font-medium">
         Already have an account?{' '}
-        <button onClick={onSwitchMode} className="font-bold text-gray-900 hover:underline">
+        <button onClick={onSwitchMode} className="font-bold text-[#0A1B2E] hover:underline cursor-pointer">
           Log In
         </button>
       </div>

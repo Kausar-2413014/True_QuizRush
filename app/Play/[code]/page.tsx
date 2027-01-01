@@ -221,10 +221,10 @@ function buildShuffledMiniGameAssignments(
 
 function PlayQuizLoadingFallback() {
   return (
-    <div className="relative min-h-screen bg-[#0b1026] text-white flex flex-col items-center justify-center gap-3">
+    <div className="relative min-h-screen bg-[#112A46] text-[#F2F6FB] flex flex-col items-center justify-center gap-3">
       <Background />
-      <Loader2 className="relative z-10 w-10 h-10 text-cyan-400 animate-spin" />
-      <p className="relative z-10 text-sm text-cyan-200 font-medium">
+      <Loader2 className="relative z-10 w-10 h-10 text-[#C4D2E1] animate-spin" />
+      <p className="relative z-10 text-sm text-[#E1E8F0] font-medium">
         Menyiapkan arena Quiz...
       </p>
     </div>
@@ -1081,10 +1081,10 @@ function PlayQuizByCodeContent() {
 
   if (error || !quiz) {
     return (
-      <div className="relative min-h-screen bg-[#0b1026] text-white flex flex-col items-center justify-center p-4">
+      <div className="relative min-h-screen bg-[#112A46] text-[#F2F6FB] flex flex-col items-center justify-center p-4">
         <Background />
-        <div className="relative z-10 max-w-md w-full rounded-3xl bg-[#151c36] border border-rose-500/40 p-6 text-center space-y-4">
-          <p className="text-base font-extrabold text-rose-300">
+        <div className="qr-card relative z-10 max-w-md w-full rounded-3xl border-rose-300 p-6 text-center space-y-4">
+          <p className="text-base font-extrabold text-rose-700">
             {error || 'Quiz tidak ditemukan'}
           </p>
           <button
@@ -1092,7 +1092,7 @@ function PlayQuizByCodeContent() {
             onClick={() =>
               router.push(isClassExamMode ? `/Class/${classId}` : '/Dashboard')
             }
-            className="px-5 py-2.5 rounded-xl bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 text-xs font-bold cursor-pointer"
+            className="px-5 py-2.5 rounded-xl bg-[#112A46] hover:bg-[#1B3B5A] text-[#F2F6FB] text-xs font-bold cursor-pointer transition-colors"
           >
             {isClassExamMode ? 'Kembali ke Kelas' : 'Kembali ke Beranda'}
           </button>
@@ -1103,20 +1103,20 @@ function PlayQuizByCodeContent() {
 
   if (alreadyAttemptedError) {
     return (
-      <div className="relative min-h-screen bg-[#0b1026] text-white flex flex-col items-center justify-center p-4">
+      <div className="relative min-h-screen bg-[#112A46] text-[#F2F6FB] flex flex-col items-center justify-center p-4">
         <Background />
-        <div className="relative z-10 max-w-md w-full rounded-3xl bg-[#151c36] border border-amber-400/45 p-7 text-center space-y-4 shadow-[0_0_30px_rgba(251,191,36,0.2)]">
-          <Lock className="w-11 h-11 text-amber-300 mx-auto" />
-          <h2 className="text-lg font-black text-white">
+        <div className="qr-card relative z-10 max-w-md w-full rounded-3xl border-amber-300 p-7 text-center space-y-4">
+          <Lock className="w-11 h-11 text-amber-600 mx-auto" />
+          <h2 className="text-lg font-black text-[#0A1B2E]">
             Akses Ulangan Terkunci
           </h2>
-          <p className="text-xs text-gray-300 leading-relaxed">
+          <p className="text-xs text-[#34506D] leading-relaxed">
             {alreadyAttemptedError}
           </p>
           <button
             type="button"
             onClick={() => router.push(`/Class/${classId}`)}
-            className="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-[#071324] text-xs font-extrabold cursor-pointer"
+            className="px-5 py-2.5 rounded-xl bg-[#112A46] hover:bg-[#1B3B5A] text-[#F2F6FB] text-xs font-extrabold cursor-pointer transition-colors"
           >
             Kembali ke Kelas
           </button>
@@ -2162,7 +2162,7 @@ function PlayQuizByCodeContent() {
     quiz.questions.length - totalAnsweredUlangan;
 
   return (
-    <div className="relative min-h-screen bg-[#0c0924] text-white overflow-x-hidden flex flex-col">
+    <div className="relative min-h-screen bg-[#112A46] text-[#F2F6FB] overflow-x-hidden flex flex-col">
       <style jsx global>{`
         @keyframes slideInRight {
           0% {
@@ -2211,26 +2211,18 @@ function PlayQuizByCodeContent() {
           width: 6px;
         }
         .cbt-nav-scroll::-webkit-scrollbar-track {
-          background: rgba(11, 9, 32, 0.5);
+          background: rgba(196, 210, 225, 0.4);
           border-radius: 9999px;
         }
         .cbt-nav-scroll::-webkit-scrollbar-thumb {
-          background: rgba(99, 102, 241, 0.45);
+          background: rgba(85, 115, 146, 0.65);
           border-radius: 9999px;
         }
         .cbt-nav-scroll::-webkit-scrollbar-thumb:hover {
-          background: rgba(34, 211, 238, 0.7);
+          background: rgba(17, 42, 70, 0.85);
         }
       `}</style>
 
-      <div
-        className="fixed inset-0 pointer-events-none opacity-30"
-        style={{
-          backgroundImage:
-            'linear-gradient(to right, rgba(99,102,241,0.16) 1px, transparent 1px), linear-gradient(to bottom, rgba(99,102,241,0.16) 1px, transparent 1px)',
-          backgroundSize: '36px 36px',
-        }}
-      />
       <Background />
 
       {/* STAGE 1: LOBBY */}

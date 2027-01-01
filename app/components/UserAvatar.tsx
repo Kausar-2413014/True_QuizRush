@@ -60,10 +60,10 @@ export default function UserAvatar({
 
   return (
     <div
-      className={`${s.outer} ${s.radius} shrink-0 bg-linear-to-tr from-cyan-400 to-purple-500 p-0.5 shadow-lg ${className}`}
+      className={`${s.outer} ${s.radius} shrink-0 bg-[#E1E8F0] ring-1 ring-[#A1B2C4] p-0.5 ${className}`}
     >
       <div
-        className={`w-full h-full bg-[#0b1026] ${s.innerRadius} overflow-hidden flex items-center justify-center`}
+        className={`w-full h-full bg-[#112A46] ${s.innerRadius} overflow-hidden flex items-center justify-center`}
       >
         {showImage && resolved ? (
           // eslint-disable-next-line @next/next/no-img-element

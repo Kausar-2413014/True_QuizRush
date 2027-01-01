@@ -374,21 +374,21 @@ export default function CreateClassContentModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-      <div className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto bg-[#151c36] border-2 border-cyan-500/40 rounded-3xl p-6 md:p-7 shadow-[0_0_35px_rgba(0,195,255,0.35)] text-white">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0A1B2E]/75 backdrop-blur-sm">
+      <div className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto bg-[#F2F6FB] border border-[#C4D2E1] rounded-2xl p-6 md:p-7 shadow-2xl shadow-[#0A1B2E]/50 text-[#0A1B2E]">
         <button
           type="button"
           onClick={handleClose}
-          className="absolute top-5 right-5 p-2 rounded-full bg-white/5 hover:bg-white/15 text-gray-400 hover:text-white transition-colors"
+          className="absolute top-5 right-5 p-2 rounded-full bg-[#E1E8F0] hover:bg-[#C4D2E1] text-[#34506D] hover:text-[#0A1B2E] transition-colors cursor-pointer"
         >
           <X className="w-5 h-5" />
         </button>
 
         <div className="mb-5">
-          <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 mb-1.5">
+          <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#E1E8F0] text-[#34506D] border border-[#C4D2E1] mb-1.5">
             {isTeacher ? 'Panel Pengajar (Teacher)' : 'Forum Kelas (Student)'}
           </span>
-          <h2 className="text-xl font-bold">
+          <h2 className="font-heading text-xl font-bold text-[#0A1B2E]">
             {type === 'Pengumuman'
               ? 'Tulis Pengumuman Baru'
               : `Buat ${type} Baru`}
@@ -405,10 +405,10 @@ export default function CreateClassContentModal({
                   key={itemType}
                   type="button"
                   onClick={() => setTypeOverride(itemType)}
-                  className={`flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-xl border text-xs font-bold transition-all ${
+                  className={`flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-xl border text-xs font-bold transition-colors cursor-pointer ${
                     isSelected
-                      ? 'bg-cyan-500/20 border-cyan-400 text-cyan-300 shadow-[0_0_12px_rgba(0,195,255,0.25)]'
-                      : 'bg-[#0b1026]/70 border-gray-700 text-gray-400 hover:text-white'
+                      ? 'bg-[#112A46] border-[#112A46] text-[#F2F6FB]'
+                      : 'bg-[#E1E8F0] border-[#C4D2E1] text-[#34506D] hover:text-[#0A1B2E]'
                   }`}
                 >
                   {itemType === 'Materi' && <BookOpen className="w-4 h-4" />}
@@ -429,21 +429,21 @@ export default function CreateClassContentModal({
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* PEMILIH QUIZ ULANGAN KHUSUS TAB ULANGAN */}
           {type === 'Ulangan' && isTeacher && (
-            <div className="rounded-2xl bg-purple-950/35 border border-purple-400/35 p-4 space-y-3">
+            <div className="rounded-2xl bg-[#E1E8F0] border border-[#C4D2E1] p-4 space-y-3">
               <div className="flex items-center justify-between">
-                <label className="flex items-center gap-1.5 text-xs font-extrabold text-purple-200">
-                  <Sparkles className="w-3.5 h-3.5 text-purple-300" />
+                <label className="flex items-center gap-1.5 text-xs font-extrabold text-[#112A46]">
+                  <Sparkles className="w-3.5 h-3.5 text-[#557392]" />
                   Tautkan Quiz Ulangan (1x Pengerjaan Otomatis)
                 </label>
                 {loadingQuizzes && (
-                  <Loader2 className="w-3.5 h-3.5 text-purple-300 animate-spin" />
+                  <Loader2 className="w-3.5 h-3.5 text-[#557392] animate-spin" />
                 )}
               </div>
 
               <select
                 value={selectedQuizCode}
                 onChange={(e) => handleSelectQuiz(e.target.value)}
-                className="w-full px-3.5 py-2.5 bg-[#0b1026] border border-purple-400/40 rounded-xl text-xs font-semibold text-white focus:outline-none focus:border-purple-300"
+                className="w-full px-3.5 py-2.5 bg-white border border-[#C4D2E1] rounded-xl text-xs font-semibold text-[#0A1B2E] focus:outline-none focus:border-[#557392]"
               >
                 <option value="">
                   -- Tanpa Quiz (Ulangan Upload File Biasa) --
@@ -458,11 +458,11 @@ export default function CreateClassContentModal({
 
               {chosenQuiz && (
                 <div className="space-y-2.5 pt-1">
-                  <div className="p-2.5 rounded-xl bg-[#0b1026]/90 border border-purple-400/30 text-[11px] text-purple-200 leading-relaxed">
+                  <div className="p-2.5 rounded-xl bg-white border border-[#C4D2E1] text-[11px] text-[#34506D] leading-relaxed">
                     Siswa hanya dapat mengerjakan{' '}
-                    <strong>{chosenQuiz.title}</strong> sebanyak{' '}
-                    <strong>1 kali</strong>. Nilai otomatis masuk ke{' '}
-                    <strong>Penilaian Siswa</strong> setelah siswa selesai.
+                    <strong className="text-[#0A1B2E]">{chosenQuiz.title}</strong> sebanyak{' '}
+                    <strong className="text-[#0A1B2E]">1 kali</strong>. Nilai otomatis masuk ke{' '}
+                    <strong className="text-[#0A1B2E]">Penilaian Siswa</strong> setelah siswa selesai.
                   </div>
 
                   <label className="flex items-start gap-2.5 cursor-pointer select-none">
@@ -472,14 +472,14 @@ export default function CreateClassContentModal({
                       onChange={(e) =>
                         setPublishGradeImmediately(e.target.checked)
                       }
-                      className="mt-0.5 w-4 h-4 rounded accent-emerald-500 cursor-pointer"
+                      className="mt-0.5 w-4 h-4 rounded accent-[#557392] cursor-pointer"
                     />
                     <div className="text-xs leading-relaxed">
-                      <span className="font-bold text-emerald-300 flex items-center gap-1.5">
+                      <span className="font-bold text-emerald-800 flex items-center gap-1.5">
                         <Eye className="w-3.5 h-3.5 shrink-0" />
                         Langsung publikasikan nilai ke siswa setelah selesai
                       </span>
-                      <span className="block text-[11px] text-gray-400 mt-0.5">
+                      <span className="block text-[11px] text-[#557392] mt-0.5">
                         {publishGradeImmediately
                           ? 'Aktif: Siswa langsung melihat nilai mereka setelah selesai mengerjakan.'
                           : 'Nonaktif (Disarankan): Nilai masuk ke Penilaian Pengajar dulu, dan Anda bisa mempublikasikannya nanti.'}
@@ -493,7 +493,7 @@ export default function CreateClassContentModal({
 
           {type !== 'Pengumuman' && (
             <div>
-              <label className="block text-xs font-bold text-gray-300 mb-1.5">
+              <label className="block text-xs font-bold text-[#34506D] mb-1.5">
                 Judul {type}
               </label>
               <input
@@ -508,13 +508,13 @@ export default function CreateClassContentModal({
                     ? 'Contoh: Tugas Praktik Bab 1'
                     : 'Contoh: Ulangan Harian 1'
                 }
-                className="w-full px-4 py-3 bg-[#0b1026] border border-cyan-500/30 rounded-xl text-sm text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400"
+                className="w-full px-4 py-3 bg-white border border-[#C4D2E1] rounded-xl text-sm text-[#0A1B2E] placeholder-[#7A8CA6] focus:outline-none focus:border-[#557392]"
               />
             </div>
           )}
 
           <div>
-            <label className="block text-xs font-bold text-gray-300 mb-1.5">
+            <label className="block text-xs font-bold text-[#34506D] mb-1.5">
               {type === 'Pengumuman'
                 ? 'Isi Pengumuman untuk Kelas'
                 : 'Deskripsi / Petunjuk'}
@@ -529,37 +529,37 @@ export default function CreateClassContentModal({
                   ? 'Umumkan sesuatu kepada kelas Anda...'
                   : 'Tuliskan rincian materi, instruksi pengerjaan, atau aturan ulangan...'
               }
-              className="w-full px-4 py-3 bg-[#0b1026] border border-cyan-500/30 rounded-xl text-sm text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400 resize-none"
+              className="w-full px-4 py-3 bg-white border border-[#C4D2E1] rounded-xl text-sm text-[#0A1B2E] placeholder-[#7A8CA6] focus:outline-none focus:border-[#557392] resize-none"
             />
           </div>
 
           {/* Tenggat Tanggal, Jam & Kebijakan Keterlambatan */}
           {(type === 'Tugas' || type === 'Ulangan') && (
-            <div className="space-y-3 rounded-2xl bg-[#0b1026]/70 border border-amber-500/25 p-3.5">
+            <div className="space-y-3 rounded-2xl bg-[#E1E8F0] border border-[#C4D2E1] p-3.5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="flex items-center gap-1.5 text-xs font-bold text-gray-300 mb-1.5">
-                    <Calendar className="w-3.5 h-3.5 text-amber-400" />
+                  <label className="flex items-center gap-1.5 text-xs font-bold text-[#34506D] mb-1.5">
+                    <Calendar className="w-3.5 h-3.5 text-[#112A46]" />
                     Tanggal Tenggat
                   </label>
                   <input
                     type="date"
                     value={dueDate}
                     onChange={(e) => handleDateChange(e.target.value)}
-                    className="w-full px-3.5 py-2.5 bg-[#151c36] border border-cyan-500/30 rounded-xl text-sm text-white focus:outline-none focus:border-cyan-400"
+                    className="w-full px-3.5 py-2.5 bg-white border border-[#C4D2E1] rounded-xl text-sm text-[#0A1B2E] focus:outline-none focus:border-[#557392]"
                   />
                 </div>
 
                 <div>
-                  <label className="flex items-center gap-1.5 text-xs font-bold text-gray-300 mb-1.5">
-                    <Clock className="w-3.5 h-3.5 text-amber-400" />
+                  <label className="flex items-center gap-1.5 text-xs font-bold text-[#34506D] mb-1.5">
+                    <Clock className="w-3.5 h-3.5 text-[#112A46]" />
                     Jam Tenggat
                   </label>
                   <input
                     type="time"
                     value={dueTime}
                     onChange={(e) => setDueTime(e.target.value)}
-                    className="w-full px-3.5 py-2.5 bg-[#151c36] border border-cyan-500/30 rounded-xl text-sm text-white focus:outline-none focus:border-cyan-400"
+                    className="w-full px-3.5 py-2.5 bg-white border border-[#C4D2E1] rounded-xl text-sm text-[#0A1B2E] focus:outline-none focus:border-[#557392]"
                   />
                 </div>
               </div>
@@ -569,14 +569,14 @@ export default function CreateClassContentModal({
                   type="checkbox"
                   checked={allowLateSubmission}
                   onChange={(e) => setAllowLateSubmission(e.target.checked)}
-                  className="mt-0.5 w-4 h-4 rounded accent-cyan-500 cursor-pointer"
+                  className="mt-0.5 w-4 h-4 rounded accent-[#557392] cursor-pointer"
                 />
                 <div className="text-xs leading-relaxed">
-                  <span className="font-bold text-gray-200 flex items-center gap-1.5">
-                    <ShieldAlert className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                  <span className="font-bold text-[#0A1B2E] flex items-center gap-1.5">
+                    <ShieldAlert className="w-3.5 h-3.5 text-[#34506D] shrink-0" />
                     Izinkan siswa mengumpulkan setelah melewati deadline
                   </span>
-                  <span className="block text-[11px] text-gray-400 mt-0.5">
+                  <span className="block text-[11px] text-[#557392] mt-0.5">
                     {allowLateSubmission
                       ? 'Aktif: Siswa yang belum mengumpulkan tetap bisa mengirim (ditandai Terlambat).'
                       : 'Nonaktif: Pengumpulan otomatis ditutup saat melewati tanggal & jam tenggat.'}
@@ -587,8 +587,8 @@ export default function CreateClassContentModal({
           )}
 
           <div>
-            <label className="flex items-center gap-1.5 text-xs font-bold text-gray-300 mb-1.5">
-              <Link2 className="w-3.5 h-3.5 text-cyan-400" />
+            <label className="flex items-center gap-1.5 text-xs font-bold text-[#34506D] mb-1.5">
+              <Link2 className="w-3.5 h-3.5 text-[#112A46]" />
               Lampiran Link (Opsional)
             </label>
             <input
@@ -596,25 +596,25 @@ export default function CreateClassContentModal({
               value={linkUrl}
               onChange={(e) => setLinkUrl(e.target.value)}
               placeholder="Contoh: https://youtube.com/... atau link referensi"
-              className="w-full px-4 py-2.5 bg-[#0b1026] border border-cyan-500/30 rounded-xl text-sm text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400"
+              className="w-full px-4 py-2.5 bg-white border border-[#C4D2E1] rounded-xl text-sm text-[#0A1B2E] placeholder-[#7A8CA6] focus:outline-none focus:border-[#557392]"
             />
           </div>
 
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="flex items-center gap-1.5 text-xs font-bold text-gray-300">
-                <UploadCloud className="w-3.5 h-3.5 text-cyan-400" />
+              <label className="flex items-center gap-1.5 text-xs font-bold text-[#34506D]">
+                <UploadCloud className="w-3.5 h-3.5 text-[#112A46]" />
                 Lampiran File / Foto / Dokumen (Opsional)
               </label>
-              <span className="text-[11px] font-bold text-cyan-300">
+              <span className="text-[11px] font-bold text-[#112A46]">
                 {selectedFiles.length} / {MAX_TEACHER_FILES} file
               </span>
             </div>
 
             {selectedFiles.length < MAX_TEACHER_FILES && (
-              <label className="flex flex-col items-center justify-center w-full py-4 px-3 rounded-xl border-2 border-dashed border-cyan-500/30 bg-[#0b1026]/80 cursor-pointer hover:border-cyan-400 transition-colors">
-                <UploadCloud className="w-6 h-6 text-cyan-400 mb-1" />
-                <span className="text-xs font-medium text-gray-200 text-center">
+              <label className="flex flex-col items-center justify-center w-full py-4 px-3 rounded-xl border-2 border-dashed border-[#C4D2E1] bg-white cursor-pointer hover:border-[#557392] transition-colors">
+                <UploadCloud className="w-6 h-6 text-[#557392] mb-1" />
+                <span className="text-xs font-medium text-[#0A1B2E] text-center">
                   Klik untuk pilih file (maks. 10 file)
                 </span>
                 <input
@@ -627,13 +627,13 @@ export default function CreateClassContentModal({
             )}
 
             {vulgarSelectedFiles.length > 0 && (
-              <div className="mt-2.5 flex items-start gap-2.5 rounded-xl border border-rose-500/65 bg-rose-500/15 p-3 text-[11px] text-rose-200 leading-relaxed">
-                <Ban className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+              <div className="mt-2.5 flex items-start gap-2.5 rounded-xl border border-rose-300 bg-rose-50 p-3 text-[11px] text-rose-800 leading-relaxed">
+                <Ban className="w-4 h-4 text-rose-700 shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-extrabold text-rose-300">
+                  <p className="font-extrabold text-rose-900">
                     Konten Vulgar Dilarang: {vulgarSelectedFiles.length} file terindikasi judul mencurigakan/vulgar
                   </p>
-                  <p className="text-rose-100/85 mt-0.5">
+                  <p className="text-rose-800 mt-0.5">
                     Hapus file tersebut sebelum memposting. Mengirim foto vulgar/telanjang, berbikini, minim pakaian, bertelanjang dada, atau file berjudul mencurigakan akan ditolak dan dikenai peringatan hingga auto-ban (&gt;3x = 1 bulan, 3x lagi = 1 tahun, berikutnya = permanen).
                   </p>
                 </div>
@@ -641,13 +641,13 @@ export default function CreateClassContentModal({
             )}
 
             {riskySelectedFiles.length > 0 && (
-              <div className="mt-2.5 flex items-start gap-2.5 rounded-xl border border-amber-400/55 bg-amber-500/12 p-3 text-[11px] text-amber-200 leading-relaxed">
-                <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+              <div className="mt-2.5 flex items-start gap-2.5 rounded-xl border border-amber-300 bg-amber-50 p-3 text-[11px] text-amber-800 leading-relaxed">
+                <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-extrabold text-amber-300">
+                  <p className="font-extrabold text-amber-900">
                     Peringatan Keamanan: {riskySelectedFiles.length} file berpotensi berbahaya terdeteksi
                   </p>
-                  <p className="text-amber-100/85 mt-0.5">
+                  <p className="text-amber-800 mt-0.5">
                     File tipe eksekusi/skrip/kode web (.exe, .bat, .sh, .sa, .php, .html, dll.) tetap bisa diposting, tetapi akan ditandai peringatan keamanan dan diunduh secara aman.
                   </p>
                 </div>
@@ -664,10 +664,10 @@ export default function CreateClassContentModal({
                       key={`${item.file.name}-${idx}`}
                       className={`flex items-center justify-between gap-2.5 rounded-xl border p-2.5 ${
                         isVulgar
-                          ? 'border-rose-500/70 bg-rose-950/35'
+                          ? 'border-rose-300 bg-rose-50'
                           : isRisky
-                          ? 'border-amber-400/60 bg-amber-950/30'
-                          : 'border-cyan-500/25 bg-[#0b1026]'
+                          ? 'border-amber-300 bg-amber-50'
+                          : 'border-[#C4D2E1] bg-white'
                       }`}
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
@@ -676,39 +676,39 @@ export default function CreateClassContentModal({
                           <img
                             src={item.previewUrl}
                             alt={item.file.name}
-                            className="w-10 h-10 rounded-lg object-cover border border-white/10 shrink-0"
+                            className="w-10 h-10 rounded-lg object-cover border border-[#C4D2E1] shrink-0"
                           />
                         ) : isVulgar ? (
-                          <div className="w-10 h-10 rounded-lg bg-rose-500/25 border border-rose-400/55 flex items-center justify-center shrink-0">
-                            <Ban className="w-5 h-5 text-rose-300" />
+                          <div className="w-10 h-10 rounded-lg bg-rose-100 border border-rose-300 flex items-center justify-center shrink-0">
+                            <Ban className="w-5 h-5 text-rose-700" />
                           </div>
                         ) : isRisky ? (
-                          <div className="w-10 h-10 rounded-lg bg-amber-500/20 border border-amber-400/45 flex items-center justify-center shrink-0">
-                            <AlertTriangle className="w-5 h-5 text-amber-300" />
+                          <div className="w-10 h-10 rounded-lg bg-amber-100 border border-amber-300 flex items-center justify-center shrink-0">
+                            <AlertTriangle className="w-5 h-5 text-amber-700" />
                           </div>
                         ) : (
-                          <div className="w-10 h-10 rounded-lg bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center shrink-0">
-                            <FileText className="w-5 h-5 text-cyan-300" />
+                          <div className="w-10 h-10 rounded-lg bg-[#E1E8F0] border border-[#C4D2E1] flex items-center justify-center shrink-0">
+                            <FileText className="w-5 h-5 text-[#112A46]" />
                           </div>
                         )}
 
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5 min-w-0">
-                            <p className="text-xs font-semibold text-white truncate">
+                            <p className="text-xs font-semibold text-[#0A1B2E] truncate">
                               {item.file.name}
                             </p>
                             {isVulgar && (
-                              <span className="px-1.5 py-0.5 rounded-md bg-rose-500/30 border border-rose-400/60 text-[9px] font-extrabold text-rose-200 uppercase shrink-0">
+                              <span className="px-1.5 py-0.5 rounded-md bg-rose-100 border border-rose-300 text-[9px] font-extrabold text-rose-800 uppercase shrink-0">
                                 Dilarang (Vulgar)
                               </span>
                             )}
                             {isRisky && (
-                              <span className="px-1.5 py-0.5 rounded-md bg-amber-500/25 border border-amber-400/50 text-[9px] font-extrabold text-amber-200 uppercase shrink-0">
+                              <span className="px-1.5 py-0.5 rounded-md bg-amber-100 border border-amber-300 text-[9px] font-extrabold text-amber-800 uppercase shrink-0">
                                 Peringatan {item.safety.extension}
                               </span>
                             )}
                           </div>
-                          <p className="text-[10px] text-gray-400">
+                          <p className="text-[10px] text-[#557392]">
                             {(item.file.size / 1024).toFixed(1)} KB
                             {isVulgar
                               ? ' • Judul mencurigakan/vulgar (akan ditolak)'
@@ -722,7 +722,7 @@ export default function CreateClassContentModal({
                       <button
                         type="button"
                         onClick={() => handleRemoveFile(idx)}
-                        className="p-1.5 rounded-lg text-red-400 hover:bg-red-500/15 hover:text-red-300 shrink-0"
+                        className="p-1.5 rounded-lg text-rose-700 hover:bg-rose-100 shrink-0 cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -737,14 +737,14 @@ export default function CreateClassContentModal({
             <button
               type="button"
               onClick={handleClose}
-              className="px-4 py-2.5 rounded-xl text-xs font-bold text-gray-400 hover:text-white hover:bg-white/5"
+              className="px-4 py-2.5 rounded-xl text-xs font-semibold text-[#34506D] hover:text-[#0A1B2E] hover:bg-[#E1E8F0] cursor-pointer"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="flex items-center gap-2 px-6 py-2.5 bg-linear-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white text-xs font-bold rounded-xl shadow-[0_0_15px_rgba(0,195,255,0.4)] transition-all active:scale-95 disabled:opacity-50"
+              className="flex items-center gap-2 px-6 py-2.5 bg-[#557392] hover:bg-[#34506D] text-[#F2F6FB] text-xs font-bold rounded-xl transition-colors active:scale-95 disabled:opacity-50 cursor-pointer"
             >
               {submitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               <span>Posting {type}</span>

@@ -65,11 +65,11 @@ export default function ClassPage() {
 
   if (loading || !user) {
     return (
-      <div className="relative min-h-screen w-full bg-[#0b1026] text-white flex flex-col items-center justify-center">
+      <div className="relative min-h-screen w-full bg-[#112A46] text-[#F2F6FB] flex flex-col items-center justify-center">
         <Background />
         <div className="relative z-10 flex flex-col items-center gap-3">
-          <Loader2 className="w-10 h-10 text-cyan-400 animate-spin" />
-          <p className="text-sm text-cyan-200 font-medium">Memuat ruang kelas...</p>
+          <Loader2 className="w-10 h-10 text-[#C4D2E1] animate-spin" />
+          <p className="text-sm text-[#E1E8F0] font-medium">Memuat ruang kelas...</p>
         </div>
       </div>
     );
@@ -78,7 +78,7 @@ export default function ClassPage() {
   const isTeacher = user.role === 'Teacher';
 
   return (
-    <div className="relative min-h-screen w-full bg-[#0b1026] text-white overflow-x-hidden select-none">
+    <div className="relative min-h-screen w-full bg-[#112A46] text-[#F2F6FB] overflow-x-hidden select-none">
       <Background />
 
       <div className="relative z-10 flex flex-col min-h-screen">
@@ -88,13 +88,13 @@ export default function ClassPage() {
         />
 
         <main className="flex-1 w-full max-w-7xl mx-auto px-4 md:px-8 py-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 mb-8 border-b border-cyan-500/20">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 mb-8 border-b border-[#34506D]">
             <div>
-              <h1 className="text-2xl font-extrabold text-white flex items-center gap-2.5">
-                <Users className="w-6 h-6 text-cyan-400" />
+              <h1 className="font-heading text-2xl font-bold text-[#F2F6FB] flex items-center gap-2.5">
+                <Users className="w-6 h-6 text-[#C4D2E1]" />
                 <span>Daftar Kelas</span>
               </h1>
-              <p className="text-xs text-gray-400 mt-1">
+              <p className="text-xs text-[#C4D2E1] mt-1">
                 {isTeacher
                   ? 'Kelola kelas yang Anda ajar atau bergabung ke kelas rekan pengajar lain.'
                   : 'Lihat kelas yang kamu ikuti atau gabung ke kelas baru menggunakan kode dari guru.'}
@@ -105,7 +105,7 @@ export default function ClassPage() {
               <button
                 type="button"
                 onClick={openJoinModal}
-                className="flex items-center gap-2 px-4 py-2.5 bg-[#151c36] hover:bg-[#1e284d] border border-cyan-400/50 text-cyan-300 text-xs md:text-sm font-bold rounded-xl shadow-[0_0_15px_rgba(0,195,255,0.15)] transition-all active:scale-95"
+                className="flex items-center gap-2 px-4 py-2.5 bg-[#1B3B5A] hover:bg-[#34506D] border border-[#557392] text-[#F2F6FB] text-xs md:text-sm font-bold rounded-xl transition-colors active:scale-95 cursor-pointer"
               >
                 <LogIn className="w-4 h-4" />
                 <span>Gabung Kelas</span>
@@ -115,7 +115,7 @@ export default function ClassPage() {
                 <button
                   type="button"
                   onClick={openCreateModal}
-                  className="flex items-center gap-2 px-4 py-2.5 bg-linear-to-r from-purple-500 to-indigo-600 hover:from-purple-400 hover:to-indigo-500 text-white text-xs md:text-sm font-bold rounded-xl shadow-[0_0_15px_rgba(168,85,247,0.4)] transition-all active:scale-95"
+                  className="flex items-center gap-2 px-4 py-2.5 bg-[#F2F6FB] hover:bg-[#E1E8F0] text-[#0A1B2E] text-xs md:text-sm font-bold rounded-xl transition-colors active:scale-95 cursor-pointer"
                 >
                   <PlusCircle className="w-4 h-4" />
                   <span>Buat Kelas</span>
@@ -135,14 +135,14 @@ export default function ClassPage() {
               ))}
             </div>
           ) : (
-            <div className="w-full bg-[#151c36]/80 backdrop-blur-sm border border-cyan-900/50 rounded-2xl p-12 flex flex-col items-center justify-center text-center shadow-[0_0_20px_rgba(0,0,0,0.2)]">
-              <div className="w-20 h-20 bg-[#0b1026] rounded-full flex items-center justify-center mb-5 border-2 border-cyan-500/30 shadow-[0_0_15px_rgba(0,195,255,0.2)]">
-                <School className="w-10 h-10 text-cyan-400" />
+            <div className="w-full qr-card rounded-2xl p-12 flex flex-col items-center justify-center text-center">
+              <div className="w-20 h-20 bg-[#E1E8F0] rounded-full flex items-center justify-center mb-5 border border-[#C4D2E1]">
+                <School className="w-10 h-10 text-[#112A46]" />
               </div>
-              <h3 className="text-xl font-bold text-white mb-2">
+              <h3 className="font-heading text-xl font-bold text-[#0A1B2E] mb-2">
                 Belum Ada Kelas
               </h3>
-              <p className="text-sm text-gray-400 max-w-md font-medium">
+              <p className="text-sm text-[#34506D] max-w-md font-medium">
                 {isTeacher
                   ? 'Anda belum membuat atau bergabung dengan kelas mana pun. Mulai buat kelas pertama Anda untuk membagikan kode kepada siswa.'
                   : 'Kamu belum bergabung ke kelas mana pun. Minta kode kelas kepada gurumu lalu klik tombol Gabung Kelas.'}
@@ -152,7 +152,7 @@ export default function ClassPage() {
                 <button
                   type="button"
                   onClick={openJoinModal}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#0b1026] hover:bg-[#1a2342] border border-cyan-400/50 text-cyan-300 text-xs font-bold rounded-full transition-all active:scale-95"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#E1E8F0] hover:bg-[#C4D2E1] border border-[#C4D2E1] text-[#0A1B2E] text-xs font-bold rounded-full transition-colors active:scale-95 cursor-pointer"
                 >
                   <LogIn className="w-4 h-4" />
                   <span>Gabung Kelas</span>
@@ -162,7 +162,7 @@ export default function ClassPage() {
                   <button
                     type="button"
                     onClick={openCreateModal}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-linear-to-r from-purple-500 to-indigo-600 hover:from-purple-400 hover:to-indigo-500 text-white text-xs font-bold rounded-full shadow-[0_0_15px_rgba(168,85,247,0.4)] transition-all active:scale-95"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#557392] hover:bg-[#34506D] text-[#F2F6FB] text-xs font-bold rounded-full transition-colors active:scale-95 cursor-pointer"
                   >
                     <PlusCircle className="w-4 h-4" />
                     <span>Buat Kelas Pertama</span>

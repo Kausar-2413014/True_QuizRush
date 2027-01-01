@@ -43,7 +43,7 @@ export default function QuestionImageViewer({
   return (
     <>
       <div
-        className={`relative group inline-block rounded-2xl overflow-hidden bg-[#0b1026]/85 border border-cyan-400/35 shadow-[0_0_18px_rgba(34,211,238,0.12)] ${className}`}
+        className={`relative group inline-block rounded-2xl overflow-hidden bg-[#E1E8F0] border border-[#C4D2E1] ${className}`}
       >
         <button
           type="button"
@@ -62,7 +62,7 @@ export default function QuestionImageViewer({
                 : 'max-h-56 sm:max-h-72 w-auto max-w-full'
             }`}
           />
-          <span className="absolute bottom-2 right-2 px-2 py-1 rounded-lg bg-black/70 border border-white/15 text-[10px] font-bold text-cyan-200 opacity-0 group-hover:opacity-100 transition-opacity inline-flex items-center gap-1">
+          <span className="absolute bottom-2 right-2 px-2 py-1 rounded-lg bg-[#112A46]/85 border border-[#557392] text-[10px] font-bold text-[#F2F6FB] opacity-0 group-hover:opacity-100 transition-opacity inline-flex items-center gap-1">
             <Expand className="w-3 h-3" />
             <span>Perbesar</span>
           </span>
@@ -74,7 +74,7 @@ export default function QuestionImageViewer({
           role="dialog"
           aria-modal="true"
           onClick={() => setZoomOpen(false)}
-          className="fixed inset-0 z-50 bg-black/88 backdrop-blur-md flex items-center justify-center p-4 sm:p-8"
+          className="fixed inset-0 z-50 bg-[#0A1B2E]/88 backdrop-blur-md flex items-center justify-center p-4 sm:p-8"
         >
           <div
             onClick={(e) => e.stopPropagation()}
@@ -84,7 +84,7 @@ export default function QuestionImageViewer({
               type="button"
               onClick={() => setZoomOpen(false)}
               aria-label="Tutup pratinjau gambar"
-              className="self-end p-2 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/15 cursor-pointer"
+              className="self-end p-2 rounded-full bg-[#112A46] hover:bg-[#34506D] text-[#F2F6FB] border border-[#557392] cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -92,7 +92,7 @@ export default function QuestionImageViewer({
             <img
               src={resolvedUrl}
               alt={alt}
-              className="max-w-full max-h-[80vh] rounded-2xl object-contain border border-cyan-400/40 bg-[#0b1026]"
+              className="max-w-full max-h-[80vh] rounded-2xl object-contain border border-[#C4D2E1] bg-[#F2F6FB]"
             />
           </div>
         </div>

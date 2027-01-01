@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Star, Sparkles, CircleDollarSign } from 'lucide-react';
+import AppIcon from '@/app/components/AppIcon';
 import DeveloperBadge from '@/app/components/DeveloperBadge';
 import UserAvatar from '@/app/components/UserAvatar';
 import { formatSchoolLevel } from '@/app/lib/school-level';
@@ -41,7 +41,7 @@ export default function AchievementProfileCard({
   );
 
   return (
-    <div className="bg-[#151c36]/90 backdrop-blur-md border border-cyan-500/30 rounded-3xl p-5 md:p-6 shadow-[0_0_25px_rgba(0,195,255,0.12)] flex flex-col justify-between h-full">
+    <div className="qr-card rounded-2xl p-5 md:p-6 flex flex-col justify-between h-full">
       <div>
         {/* Avatar & Identitas Tersinkronisasi */}
         <Link
@@ -53,36 +53,36 @@ export default function AchievementProfileCard({
             avatarUrl={profile.avatarUrl}
             name={profile.name}
             size="lg"
-            className="group-hover:brightness-110 transition-all"
+            className="group-hover:brightness-105 transition-all"
           />
 
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-1.5">
-              <h2 className="text-lg font-extrabold text-white truncate group-hover:text-cyan-300 transition-colors">
+              <h2 className="text-lg font-extrabold text-[#0A1B2E] truncate group-hover:text-[#557392] transition-colors">
                 {profile.name}
               </h2>
               {isAdmin && <DeveloperBadge compact />}
             </div>
-            <p className="text-xs text-cyan-400 font-mono truncate">
+            <p className="text-xs text-[#557392] font-mono truncate">
               @{profile.username}
             </p>
           </div>
         </Link>
 
         {/* Badge Role & Jenjang */}
-        <div className="flex flex-wrap items-center gap-2 pb-5 border-b border-white/10">
+        <div className="flex flex-wrap items-center gap-2 pb-5 border-b border-[#C4D2E1]">
           <span
-            className={`px-3 py-1 rounded-full text-xs font-bold border ${
+            className={`px-3 py-1 rounded-full text-xs font-semibold border ${
               isAdmin
-                ? 'bg-purple-500/20 text-cyan-200 border-cyan-400/50'
+                ? 'bg-[#112A46] text-[#F2F6FB] border-[#112A46]'
                 : isTeacher
-                ? 'bg-amber-500/15 text-amber-300 border-amber-500/35'
-                : 'bg-cyan-500/15 text-cyan-300 border-cyan-500/35'
+                ? 'bg-amber-50 text-amber-800 border-amber-300'
+                : 'bg-[#E1E8F0] text-[#112A46] border-[#C4D2E1]'
             }`}
           >
             {isAdmin ? 'Admin Developer' : profile.role}
           </span>
-          <span className="px-3 py-1 rounded-full text-xs font-bold bg-purple-500/15 text-purple-200 border border-purple-500/35">
+          <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#E1E8F0] text-[#34506D] border border-[#C4D2E1]">
             Jenjang {formatSchoolLevel(profile.schoolLevel)}
           </span>
         </div>
@@ -90,53 +90,53 @@ export default function AchievementProfileCard({
         {/* 3 Kolom Statistik: Level, Total XP, Total Saldo */}
         <div className="grid grid-cols-3 gap-2 py-5 text-center">
           <div className="flex flex-col items-center">
-            <div className="w-9 h-9 rounded-full bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center mb-1.5">
-              <Star className="w-4 h-4 text-cyan-300" fill="currentColor" />
+            <div className="w-9 h-9 rounded-full bg-[#E1E8F0] border border-[#C4D2E1] flex items-center justify-center mb-1.5">
+              <AppIcon name="fluent-color:star-24" className="w-5 h-5" />
             </div>
-            <span className="text-lg font-extrabold text-white">
+            <span className="font-mono-num text-lg font-bold text-[#0A1B2E]">
               {profile.level}
             </span>
-            <span className="text-[11px] text-gray-400 font-medium">Level</span>
+            <span className="text-[11px] text-[#557392] font-medium">Level</span>
           </div>
 
           <div className="flex flex-col items-center">
-            <div className="w-9 h-9 rounded-full bg-purple-500/15 border border-purple-400/30 flex items-center justify-center mb-1.5">
-              <Sparkles className="w-4 h-4 text-purple-300" />
+            <div className="w-9 h-9 rounded-full bg-[#E1E8F0] border border-[#C4D2E1] flex items-center justify-center mb-1.5">
+              <AppIcon name="fluent-color:ribbon-star-24" className="w-5 h-5" />
             </div>
-            <span className="text-lg font-extrabold text-white">
+            <span className="font-mono-num text-lg font-bold text-[#0A1B2E]">
               {profile.totalXp}
             </span>
-            <span className="text-[11px] text-gray-400 font-medium">
+            <span className="text-[11px] text-[#557392] font-medium">
               Total XP
             </span>
           </div>
 
           <div className="flex flex-col items-center">
-            <div className="w-9 h-9 rounded-full bg-amber-500/15 border border-amber-400/30 flex items-center justify-center mb-1.5">
-              <CircleDollarSign className="w-4 h-4 text-amber-400" />
+            <div className="w-9 h-9 rounded-full bg-[#E1E8F0] border border-[#C4D2E1] flex items-center justify-center mb-1.5">
+              <AppIcon name="fluent-color:coin-multiple-24" className="w-5 h-5" />
             </div>
-            <span className="text-lg font-extrabold text-amber-300">
+            <span className="font-mono-num text-lg font-bold text-amber-700">
               {profile.coins}
             </span>
-            <span className="text-[11px] text-gray-400 font-medium">
+            <span className="text-[11px] text-[#557392] font-medium">
               Total Saldo
             </span>
           </div>
         </div>
 
         {/* Progress Bar XP to Next Level */}
-        <div className="pb-6 border-b border-white/10">
-          <div className="w-full h-3 bg-[#0b1026] rounded-full overflow-hidden border border-cyan-500/25 p-0.5">
+        <div className="pb-6 border-b border-[#C4D2E1]">
+          <div className="w-full h-2.5 bg-[#E1E8F0] rounded-full overflow-hidden border border-[#C4D2E1] p-0.5">
             <div
-              className="h-full rounded-full bg-linear-to-r from-cyan-400 via-blue-500 to-purple-500 transition-all duration-500"
+              className="h-full rounded-full bg-[#557392] transition-all duration-500"
               style={{ width: `${progressPercent}%` }}
             />
           </div>
           <div className="flex items-center justify-between mt-2 text-xs">
-            <span className="text-gray-400 font-medium">
+            <span className="text-[#557392] font-medium">
               XP menuju Level {profile.level + 1}
             </span>
-            <span className="text-cyan-300 font-bold">
+            <span className="font-mono-num text-[#112A46] font-bold">
               {profile.currentLevelXp}/{profile.xpPerLevel}
             </span>
           </div>
@@ -146,29 +146,29 @@ export default function AchievementProfileCard({
       {/* Daftar Peringkat (Rankings) */}
       <div className="pt-5 space-y-3.5 text-xs">
         <div className="flex items-center justify-between">
-          <span className="text-gray-400 font-medium">Overall rank</span>
-          <span className="text-sm font-extrabold text-gray-300">
+          <span className="text-[#557392] font-medium">Overall rank</span>
+          <span className="text-sm font-extrabold text-[#0A1B2E]">
             {profile.ranks.overall}
           </span>
         </div>
 
         <div className="flex items-center justify-between">
-          <span className="text-gray-400 font-medium">Yearly rank</span>
-          <span className="text-sm font-extrabold text-gray-300">
+          <span className="text-[#557392] font-medium">Yearly rank</span>
+          <span className="text-sm font-extrabold text-[#0A1B2E]">
             {profile.ranks.yearly}
           </span>
         </div>
 
         <div className="flex items-center justify-between">
-          <span className="text-gray-400 font-medium">Quarterly rank</span>
-          <span className="text-sm font-extrabold text-gray-300">
+          <span className="text-[#557392] font-medium">Quarterly rank</span>
+          <span className="text-sm font-extrabold text-[#0A1B2E]">
             {profile.ranks.quarterly}
           </span>
         </div>
 
         <div className="flex items-center justify-between">
-          <span className="text-gray-400 font-medium">Monthly rank</span>
-          <span className="text-sm font-extrabold text-gray-300">
+          <span className="text-[#557392] font-medium">Monthly rank</span>
+          <span className="text-sm font-extrabold text-[#0A1B2E]">
             {profile.ranks.monthly}
           </span>
         </div>

@@ -555,11 +555,11 @@ export default function AdminDashboardPage() {
 
   if (loading || !currentUser) {
     return (
-      <div className="relative min-h-screen w-full bg-[#0b1026] text-white flex flex-col items-center justify-center">
+      <div className="relative min-h-screen w-full bg-[#112A46] text-[#F2F6FB] flex flex-col items-center justify-center">
         <Background />
         <div className="relative z-10 flex flex-col items-center gap-3">
-          <Loader2 className="w-10 h-10 text-cyan-400 animate-spin" />
-          <p className="text-sm text-cyan-200 font-medium tracking-wide">
+          <Loader2 className="w-10 h-10 text-[#C4D2E1] animate-spin" />
+          <p className="text-sm text-[#E1E8F0] font-medium tracking-wide">
             Memverifikasi otoritas Admin Developer...
           </p>
         </div>
@@ -592,7 +592,7 @@ export default function AdminDashboardPage() {
   });
 
   return (
-    <div className="relative min-h-screen w-full bg-[#0b1026] text-white overflow-x-hidden">
+    <div className="relative min-h-screen w-full bg-[#112A46] text-[#F2F6FB] overflow-x-hidden">
       <Background />
 
       <div className="relative z-10 flex flex-col min-h-screen">
@@ -603,24 +603,24 @@ export default function AdminDashboardPage() {
 
         <main className="flex-1 w-full max-w-[1400px] mx-auto px-4 md:px-7 py-6 space-y-6">
           {/* HERO HEADER ADMIN DEVELOPER */}
-          <section className="rounded-3xl bg-linear-to-r from-[#131d47]/95 via-[#181f48]/95 to-[#241547]/95 border border-cyan-400/35 p-6 shadow-[0_0_32px_rgba(34,211,238,0.16)] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <section className="rounded-2xl qr-card p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center gap-2.5">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-500/20 border border-purple-400/45 text-[11px] font-black uppercase tracking-wider text-purple-200">
-                  <ShieldCheck className="w-3.5 h-3.5 text-cyan-300" />
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#112A46] text-[11px] font-bold uppercase tracking-wider text-[#F2F6FB]">
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#C4D2E1]" />
                   Developer Control Center
                 </span>
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-[10px] font-bold text-emerald-300">
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-300 text-[10px] font-semibold text-emerald-800">
                   <Lock className="w-3 h-3" />
                   Privasi Password Aktif
                 </span>
               </div>
 
-              <h1 className="text-2xl md:text-3xl font-black tracking-tight text-white flex flex-wrap items-center gap-2.5">
+              <h1 className="font-heading text-2xl md:text-3xl font-bold tracking-tight text-[#0A1B2E] flex flex-wrap items-center gap-2.5">
                 <span>{currentUser.name}</span>
                 <DeveloperBadge />
               </h1>
-              <p className="text-xs md:text-sm text-gray-300">
+              <p className="text-xs md:text-sm text-[#34506D]">
                 Otoritas penuh pengembang QuizRush (@{currentUser.username}) —
                 inspeksi seluruh akun (password terenkripsi &amp; disembunyikan),
                 kelola data Quiz, Soal &amp; Ulangan, ban akun, hingga reset
@@ -633,7 +633,7 @@ export default function AdminDashboardPage() {
                 type="button"
                 onClick={handleRefresh}
                 disabled={refreshing}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#0b1026]/80 hover:bg-[#151c36] border border-cyan-400/40 text-xs font-bold text-cyan-200 transition-all cursor-pointer disabled:opacity-60"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#557392] hover:bg-[#34506D] text-xs font-bold text-[#F2F6FB] transition-colors cursor-pointer disabled:opacity-60"
               >
                 <RefreshCw
                   className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`}
@@ -643,7 +643,7 @@ export default function AdminDashboardPage() {
 
               <Link
                 href="/Dashboard"
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-bold text-gray-200 transition-all"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#E1E8F0] hover:bg-[#C4D2E1] border border-[#C4D2E1] text-xs font-bold text-[#0A1B2E] transition-colors"
               >
                 <span>Kembali ke Beranda</span>
               </Link>
@@ -653,23 +653,23 @@ export default function AdminDashboardPage() {
           {/* OVERVIEW 4 KPI CARDS */}
           {overview && (
             <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-              <div className="rounded-2xl bg-[#151c36]/90 border border-cyan-400/30 p-5 shadow-[0_0_20px_rgba(34,211,238,0.1)]">
+              <div className="rounded-2xl qr-card p-5">
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-xs font-bold text-cyan-200">
+                  <span className="text-xs font-semibold text-[#34506D]">
                     Total Akun Terdaftar
                   </span>
-                  <div className="p-2 rounded-xl bg-cyan-500/20 text-cyan-300">
+                  <div className="p-2 rounded-xl bg-[#E1E8F0] text-[#112A46]">
                     <Users className="w-4 h-4" />
                   </div>
                 </div>
-                <p className="text-3xl font-black text-white tabular-nums">
+                <p className="font-mono-num text-3xl font-bold text-[#0A1B2E]">
                   {overview.users.total}
                 </p>
-                <p className="text-[11px] text-gray-400 mt-1.5">
+                <p className="text-[11px] text-[#557392] mt-1.5 font-mono-num">
                   {overview.users.admins} Admin • {overview.users.teachers} Guru
                   • {overview.users.students} Siswa
                   {overview.users.banned > 0 && (
-                    <span className="text-rose-400 font-bold">
+                    <span className="text-rose-700 font-bold">
                       {' '}
                       • {overview.users.banned} Banned
                     </span>
@@ -677,58 +677,58 @@ export default function AdminDashboardPage() {
                 </p>
               </div>
 
-              <div className="rounded-2xl bg-[#151c36]/90 border border-purple-400/30 p-5 shadow-[0_0_20px_rgba(168,85,247,0.1)]">
+              <div className="rounded-2xl qr-card p-5">
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-xs font-bold text-purple-200">
+                  <span className="text-xs font-semibold text-[#34506D]">
                     Data Quiz &amp; Bank Soal
                   </span>
-                  <div className="p-2 rounded-xl bg-purple-500/20 text-purple-300">
+                  <div className="p-2 rounded-xl bg-[#E1E8F0] text-[#112A46]">
                     <FileQuestion className="w-4 h-4" />
                   </div>
                 </div>
-                <p className="text-3xl font-black text-white tabular-nums">
+                <p className="font-mono-num text-3xl font-bold text-[#0A1B2E]">
                   {overview.quizzes.total}
                 </p>
-                <p className="text-[11px] text-gray-400 mt-1.5">
+                <p className="text-[11px] text-[#557392] mt-1.5 font-mono-num">
                   {overview.quizzes.latihan} Latihan •{' '}
                   {overview.quizzes.ulangan} Ulangan •{' '}
-                  <span className="text-purple-300 font-bold">
+                  <span className="text-[#112A46] font-bold">
                     {overview.quizzes.questions} Butir Soal
                   </span>
                 </p>
               </div>
 
-              <div className="rounded-2xl bg-[#151c36]/90 border border-emerald-400/30 p-5 shadow-[0_0_20px_rgba(16,185,129,0.1)]">
+              <div className="rounded-2xl qr-card p-5">
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-xs font-bold text-emerald-200">
+                  <span className="text-xs font-semibold text-[#34506D]">
                     Ruang Kelas &amp; Tugas
                   </span>
-                  <div className="p-2 rounded-xl bg-emerald-500/20 text-emerald-300">
+                  <div className="p-2 rounded-xl bg-[#E1E8F0] text-[#112A46]">
                     <GraduationCap className="w-4 h-4" />
                   </div>
                 </div>
-                <p className="text-3xl font-black text-white tabular-nums">
+                <p className="font-mono-num text-3xl font-bold text-[#0A1B2E]">
                   {overview.classes.total}
                 </p>
-                <p className="text-[11px] text-gray-400 mt-1.5">
+                <p className="text-[11px] text-[#557392] mt-1.5 font-mono-num">
                   {overview.classes.contents} Konten Kelas •{' '}
                   {overview.classes.submissions} Pengumpulan
                 </p>
               </div>
 
-              <div className="rounded-2xl bg-[#151c36]/90 border border-amber-400/30 p-5 shadow-[0_0_20px_rgba(251,191,36,0.1)]">
+              <div className="rounded-2xl qr-card p-5">
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-xs font-bold text-amber-200">
+                  <span className="text-xs font-semibold text-[#34506D]">
                     Total Sesi Pengerjaan
                   </span>
-                  <div className="p-2 rounded-xl bg-amber-500/20 text-amber-300">
+                  <div className="p-2 rounded-xl bg-[#E1E8F0] text-[#112A46]">
                     <Layers className="w-4 h-4" />
                   </div>
                 </div>
-                <p className="text-3xl font-black text-white tabular-nums">
+                <p className="font-mono-num text-3xl font-bold text-[#0A1B2E]">
                   {overview.progressRecords}
                 </p>
-                <p className="text-[11px] text-gray-400 mt-1.5">
+                <p className="text-[11px] text-[#557392] mt-1.5">
                   Rekaman nilai kuis &amp; ulangan tersimpan
                 </p>
               </div>
@@ -736,14 +736,14 @@ export default function AdminDashboardPage() {
           )}
 
           {/* TAB NAVIGATION */}
-          <div className="flex flex-wrap items-center gap-2 bg-[#151c36]/80 border border-white/10 p-2 rounded-2xl">
+          <div className="flex flex-wrap items-center gap-2 qr-card p-2 rounded-2xl">
             <button
               type="button"
               onClick={() => setActiveTab('users')}
-              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                 activeTab === 'users'
-                  ? 'bg-linear-to-r from-cyan-500 to-blue-600 text-white shadow-[0_0_16px_rgba(34,211,238,0.35)]'
-                  : 'text-gray-300 hover:bg-white/5 hover:text-white'
+                  ? 'bg-[#112A46] text-[#F2F6FB]'
+                  : 'text-[#34506D] hover:bg-[#E1E8F0] hover:text-[#0A1B2E]'
               }`}
             >
               <Users className="w-4 h-4" />
@@ -753,10 +753,10 @@ export default function AdminDashboardPage() {
             <button
               type="button"
               onClick={() => setActiveTab('quizzes')}
-              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                 activeTab === 'quizzes'
-                  ? 'bg-linear-to-r from-purple-500 to-indigo-600 text-white shadow-[0_0_16px_rgba(168,85,247,0.35)]'
-                  : 'text-gray-300 hover:bg-white/5 hover:text-white'
+                  ? 'bg-[#112A46] text-[#F2F6FB]'
+                  : 'text-[#34506D] hover:bg-[#E1E8F0] hover:text-[#0A1B2E]'
               }`}
             >
               <FileQuestion className="w-4 h-4" />
@@ -766,10 +766,10 @@ export default function AdminDashboardPage() {
             <button
               type="button"
               onClick={() => setActiveTab('classes')}
-              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                 activeTab === 'classes'
-                  ? 'bg-linear-to-r from-emerald-500 to-teal-600 text-white shadow-[0_0_16px_rgba(16,185,129,0.35)]'
-                  : 'text-gray-300 hover:bg-white/5 hover:text-white'
+                  ? 'bg-[#557392] text-[#F2F6FB]'
+                  : 'text-[#34506D] hover:bg-[#E1E8F0] hover:text-[#0A1B2E]'
               }`}
             >
               <GraduationCap className="w-4 h-4" />
@@ -779,10 +779,10 @@ export default function AdminDashboardPage() {
             <button
               type="button"
               onClick={() => setActiveTab('reset')}
-              className={`ml-auto inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
+              className={`ml-auto inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                 activeTab === 'reset'
-                  ? 'bg-linear-to-r from-rose-600 to-red-600 text-white shadow-[0_0_16px_rgba(244,63,94,0.4)]'
-                  : 'text-rose-300 hover:bg-rose-500/15 border border-rose-500/30'
+                  ? 'bg-rose-600 text-white'
+                  : 'text-rose-700 hover:bg-rose-50 border border-rose-300'
               }`}
             >
               <RotateCcw className="w-4 h-4" />
@@ -794,13 +794,13 @@ export default function AdminDashboardPage() {
               TAB 1: KELOLA AKUN (PASSWORD DISEMBUNYIKAN + BAN)
              ===================================================== */}
           {activeTab === 'users' && (
-            <section className="rounded-3xl bg-[#151c36]/90 border border-cyan-500/25 p-5 md:p-6 space-y-5">
+            <section className="rounded-2xl qr-card p-5 md:p-6 space-y-5">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-lg font-black text-white">
+                  <h2 className="font-heading text-lg font-bold text-[#0A1B2E]">
                     Daftar Seluruh Akun Pengguna
                   </h2>
-                  <p className="text-xs text-gray-400">
+                  <p className="text-xs text-[#34506D]">
                     Klik <strong>Inspeksi</strong> untuk melihat seluruh data
                     akun, kuis, kelas, dan nilai. Demi privasi, password tidak
                     pernah ditampilkan.
@@ -808,13 +808,13 @@ export default function AdminDashboardPage() {
                 </div>
 
                 <div className="relative w-full md:w-80">
-                  <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <Search className="w-4 h-4 text-[#557392] absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     value={userSearch}
                     onChange={(e) => setUserSearch(e.target.value)}
                     placeholder="Cari nama, username, email, role..."
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#0b1026] border border-cyan-500/30 focus:border-cyan-400 text-xs text-white placeholder-gray-500 focus:outline-none"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-[#C4D2E1] focus:border-[#557392] text-xs text-[#0A1B2E] placeholder-[#7A8CA6] focus:outline-none"
                   />
                 </div>
               </div>
@@ -822,23 +822,23 @@ export default function AdminDashboardPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse min-w-[820px]">
                   <thead>
-                    <tr className="border-b border-white/10 text-[11px] font-extrabold uppercase tracking-wider text-gray-400">
-                      <th className="py-3 px-3">Pengguna</th>
+                    <tr className="border-b border-[#C4D2E1] text-[11px] font-extrabold uppercase tracking-wider text-[#34506D] bg-[#E1E8F0]">
+                      <th className="py-3 px-3 rounded-tl-xl">Pengguna</th>
                       <th className="py-3 px-3">Role &amp; Jenjang</th>
                       <th className="py-3 px-3">Password</th>
                       <th className="py-3 px-3">Aktivitas</th>
                       <th className="py-3 px-3">Status</th>
-                      <th className="py-3 px-3 text-right">Aksi Admin</th>
+                      <th className="py-3 px-3 text-right rounded-tr-xl">Aksi Admin</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/5 text-xs">
+                  <tbody className="divide-y divide-[#C4D2E1] text-xs">
                     {filteredUsers.map((u) => {
                       const isAdminRow = u.role === 'Admin';
                       return (
                         <tr
                           key={u.id}
-                          className={`hover:bg-white/5 transition-colors ${
-                            u.isBanned ? 'bg-rose-950/20' : ''
+                          className={`hover:bg-[#E1E8F0]/60 transition-colors ${
+                            u.isBanned ? 'bg-rose-50/70' : ''
                           }`}
                         >
                           <td className="py-3.5 px-3">
@@ -850,15 +850,15 @@ export default function AdminDashboardPage() {
                               />
                               <div className="min-w-0">
                                 <div className="flex flex-wrap items-center gap-1.5">
-                                  <span className="font-extrabold text-white">
+                                  <span className="font-extrabold text-[#0A1B2E]">
                                     {u.name}
                                   </span>
                                   {isAdminRow && <DeveloperBadge compact />}
                                 </div>
-                                <p className="text-[11px] font-mono text-cyan-300/80">
+                                <p className="text-[11px] font-mono text-[#112A46]">
                                   @{u.username}
                                 </p>
-                                <p className="text-[10px] text-gray-400">
+                                <p className="text-[10px] text-[#557392]">
                                   {u.email}
                                 </p>
                               </div>
@@ -870,15 +870,15 @@ export default function AdminDashboardPage() {
                               <span
                                 className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${
                                   isAdminRow
-                                    ? 'bg-purple-500/20 text-cyan-200 border-cyan-400/50'
+                                    ? 'bg-[#112A46] text-[#F2F6FB] border-[#112A46]'
                                     : u.role === 'Teacher'
-                                    ? 'bg-amber-500/15 text-amber-300 border-amber-500/40'
-                                    : 'bg-cyan-500/15 text-cyan-300 border-cyan-500/40'
+                                    ? 'bg-amber-50 text-amber-800 border-amber-300'
+                                    : 'bg-[#E1E8F0] text-[#112A46] border-[#C4D2E1]'
                                 }`}
                               >
                                 {isAdminRow ? 'Admin Developer' : u.role}
                               </span>
-                              <span className="text-[10px] text-gray-400">
+                              <span className="text-[10px] text-[#34506D]">
                                 Jenjang {formatSchoolLevel(u.schoolLevel)} •{' '}
                                 {u.coins.toLocaleString('id-ID')} Koin
                               </span>
@@ -886,20 +886,20 @@ export default function AdminDashboardPage() {
                           </td>
 
                           <td className="py-3.5 px-3">
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0b1026] border border-white/10 text-[10px] text-gray-400 font-mono">
-                              <Lock className="w-3 h-3 text-emerald-400" />
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#E1E8F0] border border-[#C4D2E1] text-[10px] text-[#34506D] font-mono">
+                              <Lock className="w-3 h-3 text-emerald-700" />
                               •••••••• (Privasi)
                             </span>
                           </td>
 
-                          <td className="py-3.5 px-3 text-[11px] text-gray-300">
+                          <td className="py-3.5 px-3 text-[11px] text-[#0A1B2E]">
                             <div>
                               {u._count.quizzes} Quiz •{' '}
                               {u._count.teacherClasses +
                                 u._count.studentClasses}{' '}
                               Kelas
                             </div>
-                            <div className="text-[10px] text-gray-400">
+                            <div className="text-[10px] text-[#557392]">
                               {u._count.progressRecords} Sesi •{' '}
                               {u._count.submissions} Tugas
                             </div>
@@ -908,29 +908,29 @@ export default function AdminDashboardPage() {
                           <td className="py-3.5 px-3">
                             {u.isBanned ? (
                               <div className="space-y-0.5">
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/50 text-rose-300 text-[10px] font-black">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-50 border border-rose-300 text-rose-800 text-[10px] font-black">
                                   <Ban className="w-3 h-3" />
                                   {u.bannedUntil ? 'BANNED SEMENTARA' : 'BANNED PERMANEN'}
                                 </span>
                                 {u.bannedUntil && (
-                                  <p className="text-[10px] text-amber-300">
+                                  <p className="text-[10px] text-amber-800 font-semibold">
                                     Hingga {formatShortDate(u.bannedUntil)}
                                   </p>
                                 )}
                                 {u.banReason && (
-                                  <p className="text-[10px] text-rose-300/80 max-w-[180px] truncate">
+                                  <p className="text-[10px] text-rose-700 max-w-[180px] truncate">
                                     {u.banReason}
                                   </p>
                                 )}
                               </div>
                             ) : (
                               <div className="space-y-0.5">
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-[10px] font-bold">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-300 text-emerald-800 text-[10px] font-bold">
                                   <CheckCircle2 className="w-3 h-3" />
                                   Aktif
                                 </span>
                                 {(u.vulgarWarningCount ?? 0) > 0 && (
-                                  <p className="text-[10px] text-amber-300 font-semibold">
+                                  <p className="text-[10px] text-amber-800 font-semibold">
                                     ⚠ {u.vulgarWarningCount}x Peringatan Vulgar
                                   </p>
                                 )}
@@ -943,7 +943,7 @@ export default function AdminDashboardPage() {
                               <button
                                 type="button"
                                 onClick={() => handleInspectUser(u.username)}
-                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 text-[11px] font-bold transition-all cursor-pointer"
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#557392] hover:bg-[#34506D] text-[#F2F6FB] text-[11px] font-bold transition-all cursor-pointer"
                               >
                                 <Eye className="w-3.5 h-3.5" />
                                 <span>Inspeksi</span>
@@ -956,8 +956,8 @@ export default function AdminDashboardPage() {
                                     onClick={() => handleOpenBanModal(u)}
                                     className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-[11px] font-bold transition-all cursor-pointer ${
                                       u.isBanned
-                                        ? 'bg-emerald-500/15 hover:bg-emerald-500/25 border-emerald-400/40 text-emerald-200'
-                                        : 'bg-amber-500/15 hover:bg-amber-500/25 border-amber-400/40 text-amber-200'
+                                        ? 'bg-emerald-50 hover:bg-emerald-100 border-emerald-300 text-emerald-800'
+                                        : 'bg-amber-50 hover:bg-amber-100 border-amber-300 text-amber-800'
                                     }`}
                                   >
                                     <Ban className="w-3.5 h-3.5" />
@@ -968,7 +968,7 @@ export default function AdminDashboardPage() {
                                     type="button"
                                     onClick={() => handleDeleteUser(u)}
                                     title="Hapus akun permanen"
-                                    className="p-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/40 text-rose-300 transition-all cursor-pointer"
+                                    className="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-700 transition-all cursor-pointer"
                                   >
                                     <Trash2 className="w-3.5 h-3.5" />
                                   </button>
@@ -984,7 +984,7 @@ export default function AdminDashboardPage() {
                       <tr>
                         <td
                           colSpan={6}
-                          className="py-10 text-center text-sm text-gray-400"
+                          className="py-10 text-center text-sm text-[#557392]"
                         >
                           Tidak ada akun yang cocok dengan pencarian &ldquo;
                           {userSearch}&rdquo;.
@@ -1001,20 +1001,20 @@ export default function AdminDashboardPage() {
               TAB 2: DATA QUIZ, SOAL & ULANGAN
              ===================================================== */}
           {activeTab === 'quizzes' && (
-            <section className="rounded-3xl bg-[#151c36]/90 border border-purple-500/25 p-5 md:p-6 space-y-5">
+            <section className="rounded-3xl qr-card p-5 md:p-6 space-y-5">
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-lg font-black text-white">
+                  <h2 className="text-lg font-black text-[#0A1B2E]">
                     Seluruh Data Quiz, Bank Soal &amp; Ulangan
                   </h2>
-                  <p className="text-xs text-gray-400">
+                  <p className="text-xs text-[#34506D]">
                     Buka detail soal untuk memeriksa pertanyaan, opsi pilihan
                     ganda, kunci jawaban, dan kata kunci esai.
                   </p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <div className="flex items-center gap-1 bg-[#0b1026] p-1 rounded-xl border border-white/10">
+                  <div className="flex items-center gap-1 bg-[#E1E8F0] p-1 rounded-xl border border-[#C4D2E1]">
                     {(['ALL', 'Latihan', 'Ulangan'] as const).map((m) => (
                       <button
                         key={m}
@@ -1022,8 +1022,8 @@ export default function AdminDashboardPage() {
                         onClick={() => setQuizModeFilter(m)}
                         className={`px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
                           quizModeFilter === m
-                            ? 'bg-purple-600 text-white'
-                            : 'text-gray-400 hover:text-white'
+                            ? 'bg-[#112A46] text-[#F2F6FB]'
+                            : 'text-[#34506D] hover:text-[#0A1B2E]'
                         }`}
                       >
                         {m === 'ALL' ? 'Semua' : m}
@@ -1032,13 +1032,13 @@ export default function AdminDashboardPage() {
                   </div>
 
                   <div className="relative w-full sm:w-64">
-                    <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <Search className="w-4 h-4 text-[#557392] absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
                       value={quizSearch}
                       onChange={(e) => setQuizSearch(e.target.value)}
                       placeholder="Cari judul, mapel, kode, pembuat..."
-                      className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#0b1026] border border-purple-500/30 focus:border-purple-400 text-xs text-white placeholder-gray-500 focus:outline-none"
+                      className="w-full pl-9 pr-3 py-2 rounded-xl bg-white border border-[#C4D2E1] focus:border-[#557392] text-xs text-[#0A1B2E] placeholder-[#7A8CA6] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -1052,7 +1052,7 @@ export default function AdminDashboardPage() {
                   return (
                     <div
                       key={quiz.id}
-                      className="rounded-2xl bg-[#0b1026]/85 border border-white/10 overflow-hidden"
+                      className="rounded-2xl bg-[#E1E8F0] border border-[#C4D2E1] overflow-hidden"
                     >
                       <div className="p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                         <div className="space-y-1 min-w-0">
@@ -1060,8 +1060,8 @@ export default function AdminDashboardPage() {
                             <span
                               className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black border ${
                                 isUlangan
-                                  ? 'bg-purple-500/20 text-purple-200 border-purple-400/50'
-                                  : 'bg-cyan-500/15 text-cyan-200 border-cyan-400/40'
+                                  ? 'bg-[#112A46] text-[#F2F6FB] border-[#112A46]'
+                                  : 'bg-[#557392] text-[#F2F6FB] border-[#557392]'
                               }`}
                             >
                               {isUlangan ? (
@@ -1071,23 +1071,23 @@ export default function AdminDashboardPage() {
                               )}
                               {quiz.mode}
                             </span>
-                            <span className="px-2 py-0.5 rounded-md bg-white/5 border border-white/10 font-mono text-[10px] text-cyan-300 font-bold">
+                            <span className="px-2 py-0.5 rounded-md bg-white border border-[#C4D2E1] font-mono text-[10px] text-[#112A46] font-bold">
                               #{quiz.gameCode}
                             </span>
-                            <span className="text-[11px] text-gray-400">
+                            <span className="text-[11px] text-[#34506D]">
                               {quiz.subject} •{' '}
                               {formatSchoolLevel(quiz.schoolLevel)}
                             </span>
                           </div>
 
-                          <h3 className="text-sm md:text-base font-extrabold text-white">
+                          <h3 className="text-sm md:text-base font-extrabold text-[#0A1B2E]">
                             {quiz.title}
                           </h3>
 
-                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-gray-400">
+                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#34506D]">
                             <span className="inline-flex items-center gap-1">
                               Pembuat:{' '}
-                              <strong className="text-gray-200">
+                              <strong className="text-[#0A1B2E]">
                                 {quiz.authorName}
                               </strong>{' '}
                               (@{quiz.authorUsername})
@@ -1106,7 +1106,7 @@ export default function AdminDashboardPage() {
                         <div className="flex flex-wrap items-center gap-2 shrink-0">
                           <Link
                             href={`/Play/${quiz.gameCode}`}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 text-xs font-bold transition-all"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#F2F6FB] border border-[#C4D2E1] text-[#112A46] text-xs font-bold transition-all"
                           >
                             <Play className="w-3.5 h-3.5" />
                             <span>Buka</span>
@@ -1117,7 +1117,7 @@ export default function AdminDashboardPage() {
                             onClick={() =>
                               setExpandedQuizId(isExpanded ? null : quiz.id)
                             }
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/40 text-purple-200 text-xs font-bold transition-all cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#557392] hover:bg-[#34506D] text-[#F2F6FB] text-xs font-bold transition-all cursor-pointer"
                           >
                             <span>
                               {isExpanded
@@ -1134,7 +1134,7 @@ export default function AdminDashboardPage() {
                           <button
                             type="button"
                             onClick={() => handleDeleteQuiz(quiz)}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/40 text-rose-300 text-xs font-bold transition-all cursor-pointer"
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-700 text-xs font-bold transition-all cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                             <span>Hapus</span>
@@ -1143,17 +1143,17 @@ export default function AdminDashboardPage() {
                       </div>
 
                       {isExpanded && (
-                        <div className="border-t border-white/10 bg-[#0d1430] p-4 space-y-3">
+                        <div className="border-t border-[#C4D2E1] bg-white p-4 space-y-3">
                           {quiz.classContents.length > 0 && (
-                            <div className="flex flex-wrap items-center gap-2 pb-2 border-b border-white/10 text-[11px]">
-                              <span className="font-bold text-emerald-300">
+                            <div className="flex flex-wrap items-center gap-2 pb-2 border-b border-[#C4D2E1] text-[11px]">
+                              <span className="font-bold text-emerald-800">
                                 Tertaut di Kelas:
                               </span>
                               {quiz.classContents.map((cc) => (
                                 <Link
                                   key={cc.id}
                                   href={`/Class/${cc.class.id}`}
-                                  className="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-200 hover:bg-emerald-500/25"
+                                  className="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-800 hover:bg-emerald-100"
                                 >
                                   {cc.class.name} ({cc.type}: {cc.title} •{' '}
                                   {cc._count.submissions} pengumpulan)
@@ -1163,7 +1163,7 @@ export default function AdminDashboardPage() {
                           )}
 
                           {quiz.questions.length === 0 ? (
-                            <p className="text-xs text-gray-400 italic">
+                            <p className="text-xs text-[#557392] italic">
                               Belum ada butir soal pada kuis ini.
                             </p>
                           ) : (
@@ -1171,18 +1171,18 @@ export default function AdminDashboardPage() {
                               {quiz.questions.map((q, idx) => (
                                 <div
                                   key={q.id}
-                                  className="rounded-xl bg-[#151c36]/90 border border-white/10 p-3.5 space-y-2"
+                                  className="rounded-xl bg-[#F2F6FB] border border-[#C4D2E1] p-3.5 space-y-2"
                                 >
                                   <div className="flex items-center justify-between gap-2 text-[10px]">
-                                    <span className="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 font-black">
+                                    <span className="px-2 py-0.5 rounded bg-[#112A46] text-[#F2F6FB] font-black">
                                       Soal #{idx + 1} • {q.type}
                                     </span>
-                                    <span className="text-gray-400">
+                                    <span className="text-[#557392]">
                                       {q.timeLimitSeconds}d • {q.basePoints} poin
                                     </span>
                                   </div>
 
-                                  <p className="text-xs font-bold text-white leading-relaxed">
+                                  <p className="text-xs font-bold text-[#0A1B2E] leading-relaxed">
                                     {q.prompt}
                                   </p>
 
@@ -1204,8 +1204,8 @@ export default function AdminDashboardPage() {
                                             key={oIdx}
                                             className={`px-2.5 py-1.5 rounded-lg text-[11px] flex items-center justify-between gap-2 border ${
                                               isCorrect
-                                                ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200 font-bold'
-                                                : 'bg-[#0b1026]/70 border-white/5 text-gray-300'
+                                                ? 'bg-emerald-50 border-emerald-300 text-emerald-900 font-bold'
+                                                : 'bg-white border-[#C4D2E1] text-[#34506D]'
                                             }`}
                                           >
                                             <span>
@@ -1213,7 +1213,7 @@ export default function AdminDashboardPage() {
                                               {opt}
                                             </span>
                                             {isCorrect && (
-                                              <span className="text-[9px] uppercase font-black text-emerald-300 shrink-0">
+                                              <span className="text-[9px] uppercase font-black text-emerald-700 shrink-0">
                                                 Kunci ✓
                                               </span>
                                             )}
@@ -1223,7 +1223,7 @@ export default function AdminDashboardPage() {
                                     </div>
                                   ) : (
                                     <div className="space-y-1.5 pt-1 text-[11px]">
-                                      <div className="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-200">
+                                      <div className="px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-900">
                                         <span className="font-bold">
                                           Kata Kunci ({q.keywordMatchMode}):{' '}
                                         </span>
@@ -1232,8 +1232,8 @@ export default function AdminDashboardPage() {
                                           : '-'}
                                       </div>
                                       {q.essaySampleAnswer && (
-                                        <div className="px-2.5 py-1.5 rounded-lg bg-[#0b1026] border border-white/10 text-gray-300">
-                                          <span className="font-bold text-cyan-300">
+                                        <div className="px-2.5 py-1.5 rounded-lg bg-white border border-[#C4D2E1] text-[#34506D]">
+                                          <span className="font-bold text-[#112A46]">
                                             Contoh Jawaban:{' '}
                                           </span>
                                           {q.essaySampleAnswer}
@@ -1252,7 +1252,7 @@ export default function AdminDashboardPage() {
                 })}
 
                 {filteredQuizzes.length === 0 && (
-                  <div className="py-12 text-center text-sm text-gray-400">
+                  <div className="py-12 text-center text-sm text-[#557392]">
                     Belum ada data quiz atau ulangan yang sesuai filter.
                   </div>
                 )}
@@ -1264,12 +1264,12 @@ export default function AdminDashboardPage() {
               TAB 3: KELAS & ULANGAN KELAS
              ===================================================== */}
           {activeTab === 'classes' && (
-            <section className="rounded-3xl bg-[#151c36]/90 border border-emerald-500/25 p-5 md:p-6 space-y-4">
+            <section className="rounded-3xl qr-card p-5 md:p-6 space-y-4">
               <div>
-                <h2 className="text-lg font-black text-white">
+                <h2 className="text-lg font-black text-[#0A1B2E]">
                   Daftar Seluruh Kelas, Tugas &amp; Ulangan
                 </h2>
-                <p className="text-xs text-gray-400">
+                <p className="text-xs text-[#34506D]">
                   Pantau kelas yang dibuat guru, konten materi/ulangan, jumlah
                   pengumpulan siswa, atau hapus kelas jika diperlukan.
                 </p>
@@ -1279,26 +1279,26 @@ export default function AdminDashboardPage() {
                 {classes.map((cls) => (
                   <div
                     key={cls.id}
-                    className="rounded-2xl bg-[#0b1026]/85 border border-white/10 p-4 flex flex-col justify-between gap-4"
+                    className="rounded-2xl bg-[#E1E8F0] border border-[#C4D2E1] p-4 flex flex-col justify-between gap-4"
                   >
                     <div className="space-y-2">
                       <div className="flex items-start justify-between gap-2">
                         <div>
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono text-[10px] font-black">
+                            <span className="px-2 py-0.5 rounded bg-[#112A46] text-[#F2F6FB] font-mono text-[10px] font-black">
                               {cls.code}
                             </span>
-                            <span className="text-[11px] text-gray-400">
+                            <span className="text-[11px] text-[#34506D]">
                               {cls.subject} •{' '}
                               {formatSchoolLevel(cls.schoolLevel)}
                             </span>
                           </div>
-                          <h3 className="text-base font-extrabold text-white mt-1">
+                          <h3 className="text-base font-extrabold text-[#0A1B2E] mt-1">
                             {cls.name}
                           </h3>
-                          <p className="text-[11px] text-gray-400">
+                          <p className="text-[11px] text-[#34506D]">
                             Pengajar:{' '}
-                            <strong className="text-gray-200">
+                            <strong className="text-[#0A1B2E]">
                               {cls.teacherName}
                             </strong>{' '}
                             (@{cls.teacherUsername}) • {cls._count.students}{' '}
@@ -1309,14 +1309,14 @@ export default function AdminDashboardPage() {
                         <div className="flex items-center gap-1.5 shrink-0">
                           <Link
                             href={`/Class/${cls.id}`}
-                            className="px-2.5 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 text-[11px] font-bold"
+                            className="px-2.5 py-1.5 rounded-lg bg-[#557392] hover:bg-[#34506D] text-[#F2F6FB] text-[11px] font-bold"
                           >
                             Buka
                           </Link>
                           <button
                             type="button"
                             onClick={() => handleDeleteClass(cls)}
-                            className="p-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/40 text-rose-300 cursor-pointer"
+                            className="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-700 cursor-pointer"
                             title="Hapus kelas"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -1325,26 +1325,26 @@ export default function AdminDashboardPage() {
                       </div>
 
                       {cls.contents.length > 0 && (
-                        <div className="pt-2 border-t border-white/10 space-y-1.5 max-h-48 overflow-y-auto pr-1">
+                        <div className="pt-2 border-t border-[#C4D2E1] space-y-1.5 max-h-48 overflow-y-auto pr-1">
                           {cls.contents.map((c) => (
                             <div
                               key={c.id}
-                              className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#151c36]/80 text-[11px]"
+                              className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-white border border-[#C4D2E1] text-[11px]"
                             >
                               <div className="min-w-0 flex items-center gap-2">
-                                <span className="px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-200 text-[9px] font-black uppercase shrink-0">
+                                <span className="px-1.5 py-0.5 rounded bg-[#112A46] text-[#F2F6FB] text-[9px] font-black uppercase shrink-0">
                                   {c.type}
                                 </span>
-                                <span className="text-white font-semibold truncate">
+                                <span className="text-[#0A1B2E] font-semibold truncate">
                                   {c.title}
                                 </span>
                                 {c.linkedQuizCode && (
-                                  <span className="font-mono text-[10px] text-cyan-300 shrink-0">
+                                  <span className="font-mono text-[10px] text-[#557392] shrink-0">
                                     #{c.linkedQuizCode}
                                   </span>
                                 )}
                               </div>
-                              <span className="text-[10px] text-gray-400 shrink-0">
+                              <span className="text-[10px] text-[#557392] shrink-0">
                                 {c._count.submissions} submisi
                               </span>
                             </div>
@@ -1356,7 +1356,7 @@ export default function AdminDashboardPage() {
                 ))}
 
                 {classes.length === 0 && (
-                  <div className="col-span-full py-12 text-center text-sm text-gray-400">
+                  <div className="col-span-full py-12 text-center text-sm text-[#557392]">
                     Belum ada kelas yang terdaftar.
                   </div>
                 )}
@@ -1368,16 +1368,16 @@ export default function AdminDashboardPage() {
               TAB 4: RESET ULANG WEBSITE (DANGER ZONE)
              ===================================================== */}
           {activeTab === 'reset' && (
-            <section className="rounded-3xl bg-linear-to-br from-rose-950/50 via-[#1a132c]/95 to-[#151c36]/95 border-2 border-rose-500/45 p-6 md:p-8 shadow-[0_0_32px_rgba(244,63,94,0.18)] space-y-6">
+            <section className="rounded-3xl bg-[#F2F6FB] border-2 border-rose-400 p-6 md:p-8 shadow-lg space-y-6 text-[#0A1B2E]">
               <div className="flex items-start gap-4">
-                <div className="p-3 rounded-2xl bg-rose-500/20 border border-rose-400/50 text-rose-300 shrink-0">
+                <div className="p-3 rounded-2xl bg-rose-100 border border-rose-300 text-rose-700 shrink-0">
                   <ShieldAlert className="w-7 h-7" />
                 </div>
                 <div className="space-y-1">
-                  <h2 className="text-xl font-black text-rose-200">
+                  <h2 className="text-xl font-black text-rose-900">
                     Zona Berbahaya — Reset Ulang Website
                   </h2>
-                  <p className="text-xs md:text-sm text-gray-300 leading-relaxed">
+                  <p className="text-xs md:text-sm text-[#34506D] leading-relaxed">
                     Tindakan ini akan mengosongkan seluruh data operasional
                     QuizRush kembali ke kondisi awal bersih. Tindakan tidak
                     dapat dibatalkan setelah dijalankan.
@@ -1386,12 +1386,12 @@ export default function AdminDashboardPage() {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                <div className="rounded-2xl bg-[#0b1026]/85 border border-rose-500/30 p-4 space-y-2">
-                  <h3 className="font-black text-rose-300 flex items-center gap-1.5">
+                <div className="rounded-2xl bg-rose-50 border border-rose-300 p-4 space-y-2">
+                  <h3 className="font-black text-rose-900 flex items-center gap-1.5">
                     <AlertTriangle className="w-4 h-4" />
                     Data yang Akan Dihapus Permanen:
                   </h3>
-                  <ul className="list-disc list-inside text-gray-300 space-y-1">
+                  <ul className="list-disc list-inside text-rose-800 space-y-1">
                     <li>Seluruh akun Student &amp; Teacher</li>
                     <li>Seluruh Quiz Latihan, Ulangan &amp; Bank Soal</li>
                     <li>
@@ -1405,12 +1405,12 @@ export default function AdminDashboardPage() {
                   </ul>
                 </div>
 
-                <div className="rounded-2xl bg-[#0b1026]/85 border border-emerald-500/30 p-4 space-y-2">
-                  <h3 className="font-black text-emerald-300 flex items-center gap-1.5">
+                <div className="rounded-2xl bg-emerald-50 border border-emerald-300 p-4 space-y-2">
+                  <h3 className="font-black text-emerald-900 flex items-center gap-1.5">
                     <CheckCircle2 className="w-4 h-4" />
                     Data yang Tetap Dipertahankan:
                   </h3>
-                  <ul className="list-disc list-inside text-gray-300 space-y-1">
+                  <ul className="list-disc list-inside text-emerald-800 space-y-1">
                     <li>
                       Akun Developer <strong>Admin Kausar</strong> (Muhammad
                       Kausar)
@@ -1426,11 +1426,11 @@ export default function AdminDashboardPage() {
 
               <form
                 onSubmit={handleResetWebsite}
-                className="rounded-2xl bg-[#0b1026]/90 border border-rose-500/35 p-5 space-y-4 max-w-xl"
+                className="rounded-2xl bg-[#E1E8F0] border border-[#C4D2E1] p-5 space-y-4 max-w-xl"
               >
                 <div>
-                  <label className="block text-xs font-bold text-rose-200 mb-1.5">
-                    Ketik <span className="font-mono text-white">RESET QUIZRUSH</span>{' '}
+                  <label className="block text-xs font-bold text-[#0A1B2E] mb-1.5">
+                    Ketik <span className="font-mono text-rose-700">RESET QUIZRUSH</span>{' '}
                     untuk mengonfirmasi:
                   </label>
                   <input
@@ -1438,7 +1438,7 @@ export default function AdminDashboardPage() {
                     value={resetConfirmText}
                     onChange={(e) => setResetConfirmText(e.target.value)}
                     placeholder="RESET QUIZRUSH"
-                    className="w-full px-4 py-3 rounded-xl bg-[#151c36] border border-rose-500/40 focus:border-rose-400 text-sm font-mono text-white placeholder-gray-500 focus:outline-none"
+                    className="w-full px-4 py-3 rounded-xl bg-white border border-rose-300 focus:border-rose-500 text-sm font-mono text-[#0A1B2E] placeholder-[#7A8CA6] focus:outline-none"
                   />
                 </div>
 
@@ -1448,7 +1448,7 @@ export default function AdminDashboardPage() {
                     resetting ||
                     resetConfirmText.trim().toUpperCase() !== 'RESET QUIZRUSH'
                   }
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-linear-to-r from-rose-600 to-red-600 hover:brightness-110 disabled:opacity-45 disabled:cursor-not-allowed text-white text-xs font-black tracking-wide shadow-[0_0_20px_rgba(244,63,94,0.4)] transition-all cursor-pointer"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-45 disabled:cursor-not-allowed text-white text-xs font-black tracking-wide transition-all cursor-pointer"
                 >
                   {resetting ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -1471,23 +1471,23 @@ export default function AdminDashboardPage() {
           MODAL INSPEKSI AKUN (PASSWORD DISEMBUNYIKAN)
          ===================================================== */}
       {(inspectLoading || inspectedUser) && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-          <div className="relative w-full max-w-3xl max-h-[88vh] overflow-y-auto bg-[#151c36] border-2 border-cyan-400/45 rounded-3xl p-6 shadow-[0_0_40px_rgba(34,211,238,0.28)] space-y-5">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0A1B2E]/75 backdrop-blur-sm">
+          <div className="relative w-full max-w-3xl max-h-[88vh] overflow-y-auto bg-[#F2F6FB] border border-[#C4D2E1] rounded-3xl p-6 shadow-2xl shadow-[#0A1B2E]/50 text-[#0A1B2E] space-y-5">
             <button
               type="button"
               onClick={() => {
                 setInspectedUser(null);
                 setInspectLoading(false);
               }}
-              className="absolute top-4 right-4 p-2 rounded-full bg-white/5 hover:bg-white/15 text-gray-300 hover:text-white cursor-pointer"
+              className="absolute top-4 right-4 p-2 rounded-full bg-[#E1E8F0] hover:bg-[#C4D2E1] text-[#34506D] hover:text-[#0A1B2E] cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
 
             {inspectLoading || !inspectedUser ? (
               <div className="py-16 flex flex-col items-center gap-3">
-                <Loader2 className="w-8 h-8 text-cyan-400 animate-spin" />
-                <p className="text-xs text-cyan-200">
+                <Loader2 className="w-8 h-8 text-[#557392] animate-spin" />
+                <p className="text-xs text-[#34506D]">
                   Memuat seluruh data akun...
                 </p>
               </div>
@@ -1501,19 +1501,19 @@ export default function AdminDashboardPage() {
                   />
                   <div className="space-y-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-xl font-black text-white">
+                      <h3 className="text-xl font-black text-[#0A1B2E]">
                         {inspectedUser.user.name}
                       </h3>
                       {inspectedUser.user.role === 'Admin' && (
                         <DeveloperBadge />
                       )}
                       {inspectedUser.user.isBanned && (
-                        <span className="px-2 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/50 text-rose-300 text-[10px] font-black">
+                        <span className="px-2 py-0.5 rounded-full bg-rose-50 border border-rose-300 text-rose-800 text-[10px] font-black">
                           BANNED
                         </span>
                       )}
                     </div>
-                    <p className="text-xs font-mono text-cyan-300">
+                    <p className="text-xs font-mono text-[#557392]">
                       @{inspectedUser.user.username} • {inspectedUser.user.email}
                     </p>
                   </div>
@@ -1521,36 +1521,36 @@ export default function AdminDashboardPage() {
 
                 {/* Info Ringkas + Privasi Password */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-                  <div className="rounded-xl bg-[#0b1026] border border-white/10 p-3">
-                    <p className="text-[10px] text-gray-400">Role &amp; Jenjang</p>
-                    <p className="font-extrabold text-white mt-0.5">
+                  <div className="rounded-xl bg-[#E1E8F0] border border-[#C4D2E1] p-3">
+                    <p className="text-[10px] text-[#34506D]">Role &amp; Jenjang</p>
+                    <p className="font-extrabold text-[#0A1B2E] mt-0.5">
                       {inspectedUser.user.role} •{' '}
                       {formatSchoolLevel(inspectedUser.user.schoolLevel)}
                     </p>
                   </div>
 
-                  <div className="rounded-xl bg-[#0b1026] border border-white/10 p-3">
-                    <p className="text-[10px] text-gray-400">Saldo Koin &amp; XP</p>
-                    <p className="font-extrabold text-amber-300 mt-0.5 flex items-center gap-1">
+                  <div className="rounded-xl bg-[#E1E8F0] border border-[#C4D2E1] p-3">
+                    <p className="text-[10px] text-[#34506D]">Saldo Koin &amp; XP</p>
+                    <p className="font-extrabold text-amber-700 mt-0.5 flex items-center gap-1">
                       <Coins className="w-3.5 h-3.5" />
                       {inspectedUser.user.coins.toLocaleString('id-ID')} •{' '}
                       {inspectedUser.user.achievements?.extraXp ?? 0} XP
                     </p>
                   </div>
 
-                  <div className="rounded-xl bg-[#0b1026] border border-emerald-500/30 p-3 sm:col-span-2">
-                    <p className="text-[10px] text-emerald-300 flex items-center gap-1 font-bold">
+                  <div className="rounded-xl bg-emerald-50 border border-emerald-300 p-3 sm:col-span-2">
+                    <p className="text-[10px] text-emerald-800 flex items-center gap-1 font-bold">
                       <Lock className="w-3 h-3" />
                       Password Akun (Privasi Terlindungi)
                     </p>
-                    <p className="font-mono text-[11px] text-gray-300 mt-0.5">
+                    <p className="font-mono text-[11px] text-[#0A1B2E] mt-0.5">
                       {inspectedUser.passwordMasked}
                     </p>
                   </div>
                 </div>
 
                 {inspectedUser.user.isBanned && (
-                  <div className="rounded-xl bg-rose-500/15 border border-rose-400/40 p-3 text-xs text-rose-200 space-y-1">
+                  <div className="rounded-xl bg-rose-50 border border-rose-300 p-3 text-xs text-rose-800 space-y-1">
                     <div>
                       <strong>Alasan Ban:</strong>{' '}
                       {inspectedUser.user.banReason || '-'} (Sejak{' '}
@@ -1566,7 +1566,7 @@ export default function AdminDashboardPage() {
                 )}
 
                 {(inspectedUser.user.vulgarWarningCount ?? 0) > 0 && (
-                  <div className="rounded-xl bg-amber-500/15 border border-amber-400/40 p-3 text-xs text-amber-200">
+                  <div className="rounded-xl bg-amber-50 border border-amber-300 p-3 text-xs text-amber-900">
                     <strong>Riwayat Moderasi Vulgar:</strong>{' '}
                     {inspectedUser.user.vulgarWarningCount}x total peringatan • Tahap Ban:{' '}
                     {inspectedUser.user.vulgarBanStage === 0
@@ -1581,11 +1581,11 @@ export default function AdminDashboardPage() {
 
                 {/* Quiz yang Dibuat */}
                 <div className="space-y-2">
-                  <h4 className="text-xs font-black uppercase tracking-wider text-purple-300">
+                  <h4 className="text-xs font-black uppercase tracking-wider text-[#112A46]">
                     Quiz yang Dibuat ({inspectedUser.user.quizzes.length})
                   </h4>
                   {inspectedUser.user.quizzes.length === 0 ? (
-                    <p className="text-xs text-gray-400">
+                    <p className="text-xs text-[#557392]">
                       Belum membuat quiz.
                     </p>
                   ) : (
@@ -1594,17 +1594,17 @@ export default function AdminDashboardPage() {
                         <Link
                           key={q.id}
                           href={`/Play/${q.gameCode}`}
-                          className="p-3 rounded-xl bg-[#0b1026] hover:bg-[#111938] border border-white/10 flex items-center justify-between gap-2 text-xs"
+                          className="p-3 rounded-xl bg-[#E1E8F0] hover:bg-white border border-[#C4D2E1] flex items-center justify-between gap-2 text-xs"
                         >
                           <div className="min-w-0">
-                            <p className="font-bold text-white truncate">
+                            <p className="font-bold text-[#0A1B2E] truncate">
                               {q.title}
                             </p>
-                            <p className="text-[10px] text-gray-400">
+                            <p className="text-[10px] text-[#34506D]">
                               {q.mode} • {q.subject} • {q._count.questions} soal
                             </p>
                           </div>
-                          <span className="font-mono text-[10px] text-cyan-300 shrink-0">
+                          <span className="font-mono text-[10px] text-[#112A46] font-bold shrink-0">
                             #{q.gameCode}
                           </span>
                         </Link>
@@ -1615,12 +1615,12 @@ export default function AdminDashboardPage() {
 
                 {/* Riwayat Progres Terbaru */}
                 <div className="space-y-2">
-                  <h4 className="text-xs font-black uppercase tracking-wider text-cyan-300">
+                  <h4 className="text-xs font-black uppercase tracking-wider text-[#112A46]">
                     Riwayat Pengerjaan Terbaru (
                     {inspectedUser.user.progressRecords.length})
                   </h4>
                   {inspectedUser.user.progressRecords.length === 0 ? (
-                    <p className="text-xs text-gray-400">
+                    <p className="text-xs text-[#557392]">
                       Belum ada riwayat pengerjaan kuis.
                     </p>
                   ) : (
@@ -1628,19 +1628,19 @@ export default function AdminDashboardPage() {
                       {inspectedUser.user.progressRecords.map((p) => (
                         <div
                           key={p.id}
-                          className="px-3 py-2 rounded-xl bg-[#0b1026] border border-white/10 flex items-center justify-between gap-2 text-xs"
+                          className="px-3 py-2 rounded-xl bg-[#E1E8F0] border border-[#C4D2E1] flex items-center justify-between gap-2 text-xs"
                         >
                           <div className="min-w-0">
-                            <p className="font-bold text-white truncate">
+                            <p className="font-bold text-[#0A1B2E] truncate">
                               {p.quizTitle}
                             </p>
-                            <p className="text-[10px] text-gray-400">
+                            <p className="text-[10px] text-[#34506D]">
                               {p.mode} • {p.subject} • {p.correctCount}/
                               {p.totalQuestions} benar •{' '}
                               {formatShortDate(p.createdAt)}
                             </p>
                           </div>
-                          <span className="px-2 py-0.5 rounded-lg bg-cyan-500/20 text-cyan-200 font-black text-[11px] shrink-0">
+                          <span className="px-2 py-0.5 rounded-lg bg-[#112A46] text-[#F2F6FB] font-black text-[11px] shrink-0">
                             Skor {p.score}%
                           </span>
                         </div>
@@ -1651,12 +1651,12 @@ export default function AdminDashboardPage() {
 
                 {/* Submisi Tugas / Ulangan */}
                 <div className="space-y-2">
-                  <h4 className="text-xs font-black uppercase tracking-wider text-emerald-300">
+                  <h4 className="text-xs font-black uppercase tracking-wider text-emerald-800">
                     Submisi Tugas &amp; Ulangan (
                     {inspectedUser.user.submissions.length})
                   </h4>
                   {inspectedUser.user.submissions.length === 0 ? (
-                    <p className="text-xs text-gray-400">
+                    <p className="text-xs text-[#557392]">
                       Belum ada pengumpulan tugas/ulangan kelas.
                     </p>
                   ) : (
@@ -1664,18 +1664,18 @@ export default function AdminDashboardPage() {
                       {inspectedUser.user.submissions.map((s) => (
                         <div
                           key={s.id}
-                          className="px-3 py-2 rounded-xl bg-[#0b1026] border border-white/10 flex items-center justify-between gap-2 text-xs"
+                          className="px-3 py-2 rounded-xl bg-[#E1E8F0] border border-[#C4D2E1] flex items-center justify-between gap-2 text-xs"
                         >
                           <div className="min-w-0">
-                            <p className="font-bold text-white truncate">
+                            <p className="font-bold text-[#0A1B2E] truncate">
                               {s.content.title} ({s.content.class.name})
                             </p>
-                            <p className="text-[10px] text-gray-400">
+                            <p className="text-[10px] text-[#34506D]">
                               {s.content.type} • Status: {s.status} •{' '}
                               {formatShortDate(s.submittedAt)}
                             </p>
                           </div>
-                          <span className="px-2 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-200 font-black text-[11px] shrink-0">
+                          <span className="px-2 py-0.5 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-800 font-black text-[11px] shrink-0">
                             Nilai: {s.grade !== null ? s.grade : 'Belum dinilai'}
                           </span>
                         </div>
@@ -1693,23 +1693,23 @@ export default function AdminDashboardPage() {
           MODAL BAN AKUN
          ===================================================== */}
       {banTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-          <div className="relative w-full max-w-md bg-[#151c36] border-2 border-amber-400/50 rounded-3xl p-6 shadow-[0_0_35px_rgba(251,191,36,0.25)] space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0A1B2E]/75 backdrop-blur-sm">
+          <div className="relative w-full max-w-md bg-[#F2F6FB] border border-[#C4D2E1] rounded-3xl p-6 shadow-2xl shadow-[#0A1B2E]/50 text-[#0A1B2E] space-y-4">
             <button
               type="button"
               onClick={() => setBanTarget(null)}
-              className="absolute top-4 right-4 p-1.5 rounded-full bg-white/5 hover:bg-white/15 text-gray-300 cursor-pointer"
+              className="absolute top-4 right-4 p-1.5 rounded-full bg-[#E1E8F0] hover:bg-[#C4D2E1] text-[#34506D] cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
 
             <div className="flex items-center gap-3">
-              <div className="p-2.5 rounded-2xl bg-amber-500/20 text-amber-300">
+              <div className="p-2.5 rounded-2xl bg-amber-100 border border-amber-300 text-amber-800">
                 <Ban className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-base font-black text-white">Ban Akun</h3>
-                <p className="text-xs text-gray-400">
+                <h3 className="text-base font-black text-[#0A1B2E]">Ban Akun</h3>
+                <p className="text-xs text-[#34506D]">
                   {banTarget.name} (@{banTarget.username})
                 </p>
               </div>
@@ -1717,7 +1717,7 @@ export default function AdminDashboardPage() {
 
             <form onSubmit={handleConfirmBan} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-gray-300 mb-1.5">
+                <label className="block text-xs font-bold text-[#34506D] mb-1.5">
                   Alasan Pemblokiran (Opsional)
                 </label>
                 <textarea
@@ -1725,7 +1725,7 @@ export default function AdminDashboardPage() {
                   value={banReasonInput}
                   onChange={(e) => setBanReasonInput(e.target.value)}
                   placeholder="Contoh: Kecurangan ulangan / spam kuis..."
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1026] border border-amber-500/35 focus:border-amber-400 text-xs text-white placeholder-gray-500 focus:outline-none resize-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#C4D2E1] focus:border-[#557392] text-xs text-[#0A1B2E] placeholder-[#7A8CA6] focus:outline-none resize-none"
                 />
               </div>
 
@@ -1733,14 +1733,14 @@ export default function AdminDashboardPage() {
                 <button
                   type="button"
                   onClick={() => setBanTarget(null)}
-                  className="px-4 py-2 rounded-xl text-xs font-bold text-gray-400 hover:text-white cursor-pointer"
+                  className="px-4 py-2 rounded-xl text-xs font-bold text-[#34506D] hover:text-[#0A1B2E] cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={banSubmitting}
-                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-linear-to-r from-amber-500 to-rose-600 text-white text-xs font-black shadow-[0_0_16px_rgba(245,158,11,0.35)] cursor-pointer disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black cursor-pointer disabled:opacity-60"
                 >
                   {banSubmitting && (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />

@@ -182,23 +182,23 @@ export default function QuestionEditorCard({
   };
 
   return (
-    <div className="relative rounded-3xl bg-[#151c36]/95 backdrop-blur-md border border-cyan-500/30 p-5 md:p-6 shadow-[0_0_25px_rgba(0,195,255,0.1)] space-y-5">
+    <div className="relative rounded-2xl qr-card p-5 md:p-6 space-y-5">
       {/* Header Kartu Soal */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-white/10">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-[#C4D2E1]">
         <div className="flex flex-wrap items-center gap-2.5">
-          <span className="px-3 py-1 rounded-xl bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 text-xs font-black">
+          <span className="font-mono-num px-3 py-1 rounded-lg bg-[#112A46] border border-[#112A46] text-[#F2F6FB] text-xs font-bold">
             SOAL #{index + 1}
           </span>
 
           {/* Switch Tipe Soal: PG vs Esai */}
-          <div className="inline-flex rounded-xl bg-[#0b1026] p-1 border border-white/10">
+          <div className="inline-flex rounded-xl bg-[#E1E8F0] p-1 border border-[#C4D2E1]">
             <button
               type="button"
               onClick={() => handleTypeSwitch('PG')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                 question.type === 'PG'
-                  ? 'bg-cyan-500/25 text-cyan-200 border border-cyan-400/40'
-                  : 'text-gray-400 hover:text-white'
+                  ? 'bg-[#112A46] text-[#F2F6FB]'
+                  : 'text-[#34506D] hover:text-[#0A1B2E]'
               }`}
             >
               <ListChecks className="w-3.5 h-3.5" />
@@ -208,10 +208,10 @@ export default function QuestionEditorCard({
             <button
               type="button"
               onClick={() => handleTypeSwitch('Esai')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                 question.type === 'Esai'
-                  ? 'bg-purple-500/25 text-purple-200 border border-purple-400/40'
-                  : 'text-gray-400 hover:text-white'
+                  ? 'bg-[#557392] text-[#F2F6FB]'
+                  : 'text-[#34506D] hover:text-[#0A1B2E]'
               }`}
             >
               <FileText className="w-3.5 h-3.5" />
@@ -221,27 +221,27 @@ export default function QuestionEditorCard({
 
           {/* Pemilih Mini-Game Khusus Mode Latihan */}
           {quizMode === 'Latihan' && miniGamesEnabled && (
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-purple-500/15 border border-purple-400/40 text-xs">
-              <Gamepad2 className="w-3.5 h-3.5 text-purple-300 shrink-0" />
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#E1E8F0] border border-[#C4D2E1] text-xs">
+              <Gamepad2 className="w-3.5 h-3.5 text-[#112A46] shrink-0" />
               <select
                 value={question.miniGameId || 'auto'}
                 onChange={(e) =>
                   onChange({ ...question, miniGameId: e.target.value })
                 }
                 title="Pilih gaya mini-game untuk soal ini"
-                className="bg-transparent text-purple-200 font-bold text-[11px] focus:outline-none cursor-pointer"
+                className="bg-transparent text-[#0A1B2E] font-bold text-[11px] focus:outline-none cursor-pointer"
               >
-                <option value="auto" className="bg-[#0b1026] text-white">
+                <option value="auto" className="bg-white text-[#0A1B2E]">
                   Mini-Game: Acak
                 </option>
-                <option value="none" className="bg-[#0b1026] text-gray-300">
+                <option value="none" className="bg-white text-[#34506D]">
                   Normal (Tanpa Game)
                 </option>
                 {compatibleMiniGames.map((mg) => (
                   <option
                     key={mg.id}
                     value={mg.id}
-                    className="bg-[#0b1026] text-white"
+                    className="bg-white text-[#0A1B2E]"
                   >
                     {mg.name}
                   </option>
@@ -254,8 +254,8 @@ export default function QuestionEditorCard({
         {/* Kontrol Waktu Per Soal (Khusus Latihan) & Aksi Kartu */}
         <div className="flex items-center gap-2">
           {quizMode === 'Latihan' && showPerQuestionTimer && (
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0b1026] border border-amber-500/35 text-xs">
-              <Clock className="w-3.5 h-3.5 text-amber-400" />
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#E1E8F0] border border-[#C4D2E1] text-xs">
+              <Clock className="w-3.5 h-3.5 text-[#112A46]" />
               <input
                 type="number"
                 min={5}
@@ -267,9 +267,9 @@ export default function QuestionEditorCard({
                     timeLimitSeconds: Math.max(5, Number(e.target.value) || 30),
                   })
                 }
-                className="w-14 bg-transparent text-amber-200 font-bold focus:outline-none text-center"
+                className="w-14 bg-transparent text-[#0A1B2E] font-bold focus:outline-none text-center"
               />
-              <span className="text-[11px] text-gray-400">detik</span>
+              <span className="text-[11px] text-[#34506D]">detik</span>
             </div>
           )}
 
@@ -277,7 +277,7 @@ export default function QuestionEditorCard({
             type="button"
             onClick={onDuplicate}
             title="Duplikat soal"
-            className="p-2 rounded-xl bg-white/5 hover:bg-cyan-500/20 text-gray-300 hover:text-cyan-300 transition-colors cursor-pointer"
+            className="p-2 rounded-xl bg-[#E1E8F0] hover:bg-[#C4D2E1] text-[#34506D] hover:text-[#0A1B2E] transition-colors cursor-pointer"
           >
             <Copy className="w-4 h-4" />
           </button>
@@ -287,7 +287,7 @@ export default function QuestionEditorCard({
               type="button"
               onClick={onDelete}
               title="Hapus soal"
-              className="p-2 rounded-xl bg-white/5 hover:bg-rose-500/20 text-gray-300 hover:text-rose-300 transition-colors cursor-pointer"
+              className="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-700 transition-colors cursor-pointer"
             >
               <Trash2 className="w-4 h-4" />
             </button>
@@ -297,7 +297,7 @@ export default function QuestionEditorCard({
 
       {/* Input Pertanyaan */}
       <div>
-        <label className="block text-xs font-bold text-gray-300 mb-1.5">
+        <label className="block text-xs font-bold text-[#34506D] mb-1.5">
           Pertanyaan Soal
         </label>
         <textarea
@@ -310,15 +310,15 @@ export default function QuestionEditorCard({
               ? 'Tuliskan pertanyaan Pilihan Ganda di sini...'
               : 'Tuliskan pertanyaan Esai di sini...'
           }
-          className="w-full px-4 py-3 rounded-2xl bg-[#0b1026] border border-cyan-500/30 focus:border-cyan-400 text-sm text-white placeholder-gray-500 focus:outline-none resize-y"
+          className="w-full px-4 py-3 rounded-2xl bg-white border border-[#C4D2E1] focus:border-[#557392] text-sm text-[#0A1B2E] placeholder-[#7A8CA6] focus:outline-none resize-y"
         />
       </div>
 
       {/* Lampiran Gambar Soal (Opsional — Latihan & Ulangan) */}
       <div className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-xs font-bold text-gray-300 inline-flex items-center gap-1.5">
-            <ImagePlus className="w-3.5 h-3.5 text-cyan-400" />
+          <span className="text-xs font-bold text-[#34506D] inline-flex items-center gap-1.5">
+            <ImagePlus className="w-3.5 h-3.5 text-[#112A46]" />
             <span>Gambar Soal (Opsional)</span>
           </span>
 
@@ -335,7 +335,7 @@ export default function QuestionEditorCard({
               type="button"
               disabled={uploadingImage}
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 text-[11px] font-bold transition-all cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#E1E8F0] hover:bg-[#C4D2E1] border border-[#C4D2E1] text-[#112A46] text-[11px] font-bold transition-all cursor-pointer disabled:opacity-50"
             >
               {uploadingImage ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -356,7 +356,7 @@ export default function QuestionEditorCard({
                 type="button"
                 onClick={() => onChange({ ...question, imageUrl: null })}
                 title="Hapus gambar soal"
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/40 text-rose-200 text-[11px] font-bold transition-all cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-700 text-[11px] font-bold transition-all cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
                 <span>Hapus</span>
@@ -366,7 +366,7 @@ export default function QuestionEditorCard({
         </div>
 
         {question.imageUrl ? (
-          <div className="p-3 rounded-2xl bg-[#0b1026]/85 border border-cyan-500/25 flex justify-center">
+          <div className="p-3 rounded-2xl bg-[#E1E8F0] border border-[#C4D2E1] flex justify-center">
             <QuestionImageViewer
               imageUrl={question.imageUrl}
               alt={`Gambar Soal #${index + 1}`}
@@ -378,9 +378,9 @@ export default function QuestionEditorCard({
             type="button"
             disabled={uploadingImage}
             onClick={() => fileInputRef.current?.click()}
-            className="w-full py-2.5 px-4 rounded-xl bg-[#0b1026]/55 hover:bg-[#0b1026]/80 border border-dashed border-cyan-500/25 hover:border-cyan-400/50 text-[11px] text-gray-400 hover:text-cyan-200 flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
+            className="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-[#E1E8F0]/60 border border-dashed border-[#C4D2E1] hover:border-[#557392] text-[11px] text-[#34506D] hover:text-[#0A1B2E] flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
           >
-            <ImagePlus className="w-4 h-4 text-cyan-400/80" />
+            <ImagePlus className="w-4 h-4 text-[#557392]" />
             <span>
               Opsional: Klik untuk menyertakan gambar ilustrasi/diagram pada soal ini (PNG, JPG, WEBP, GIF maks. 5 MB)
             </span>
@@ -392,10 +392,10 @@ export default function QuestionEditorCard({
       {question.type === 'PG' ? (
         <div className="space-y-2.5">
           <div className="flex items-center justify-between">
-            <label className="text-xs font-bold text-gray-300">
+            <label className="text-xs font-bold text-[#34506D]">
               Opsi Jawaban (Klik lingkaran untuk memilih kunci jawaban benar)
             </label>
-            <span className="text-[11px] font-bold text-emerald-400">
+            <span className="text-[11px] font-bold text-emerald-700">
               Kunci: Opsi {OPTION_LABELS[question.correctOptionIndex]}
             </span>
           </div>
@@ -408,8 +408,8 @@ export default function QuestionEditorCard({
                   key={label}
                   className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl border transition-all ${
                     isCorrect
-                      ? 'bg-emerald-500/15 border-emerald-400/60 shadow-[0_0_15px_rgba(16,185,129,0.18)]'
-                      : 'bg-[#0b1026] border-white/15 focus-within:border-cyan-400'
+                      ? 'bg-emerald-50 border-emerald-400 shadow-sm'
+                      : 'bg-white border-[#C4D2E1] focus-within:border-[#557392]'
                   }`}
                 >
                   <button
@@ -418,18 +418,18 @@ export default function QuestionEditorCard({
                       onChange({ ...question, correctOptionIndex: optIdx })
                     }
                     title={`Tandai opsi ${label} sebagai jawaban benar`}
-                    className="shrink-0 text-emerald-400 hover:scale-110 transition-transform cursor-pointer"
+                    className="shrink-0 text-emerald-700 hover:scale-110 transition-transform cursor-pointer"
                   >
                     {isCorrect ? (
-                      <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+                      <CheckCircle2 className="w-5 h-5 text-emerald-700" />
                     ) : (
-                      <Circle className="w-5 h-5 text-gray-500" />
+                      <Circle className="w-5 h-5 text-[#7A8CA6]" />
                     )}
                   </button>
 
                   <span
                     className={`text-xs font-black w-5 ${
-                      isCorrect ? 'text-emerald-300' : 'text-cyan-400'
+                      isCorrect ? 'text-emerald-800' : 'text-[#112A46]'
                     }`}
                   >
                     {label}.
@@ -441,7 +441,7 @@ export default function QuestionEditorCard({
                     value={question.options[optIdx]}
                     onChange={(e) => handleOptionChange(optIdx, e.target.value)}
                     placeholder={`Jawaban opsi ${label}...`}
-                    className="flex-1 bg-transparent text-xs text-white placeholder-gray-500 focus:outline-none"
+                    className="flex-1 bg-transparent text-xs text-[#0A1B2E] placeholder-[#7A8CA6] focus:outline-none"
                   />
                 </div>
               );
@@ -449,10 +449,10 @@ export default function QuestionEditorCard({
           </div>
         </div>
       ) : (
-        <div className="space-y-4 p-4 rounded-2xl bg-[#0b1026]/90 border border-purple-500/30">
+        <div className="space-y-4 p-4 rounded-2xl bg-[#E1E8F0] border border-[#C4D2E1]">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <label className="text-xs font-extrabold text-purple-300 flex items-center gap-1.5">
-              <Tag className="w-3.5 h-3.5" />
+            <label className="text-xs font-extrabold text-[#112A46] flex items-center gap-1.5">
+              <Tag className="w-3.5 h-3.5 text-[#557392]" />
               <span>
                 Kata Kunci Acuan Jawaban Esai (Bisa tambah beberapa kata/frasa)
               </span>
@@ -466,7 +466,7 @@ export default function QuestionEditorCard({
                   keywordMatchMode: e.target.value as KeywordMatchMode,
                 })
               }
-              className="px-2.5 py-1 rounded-lg bg-[#151c36] border border-purple-400/40 text-[11px] font-bold text-purple-200 focus:outline-none"
+              className="px-2.5 py-1 rounded-lg bg-white border border-[#C4D2E1] text-[11px] font-bold text-[#0A1B2E] focus:outline-none"
             >
               <option value="any">Benar jika memuat salah satu kata</option>
               <option value="all">Benar jika memuat semua kata kunci</option>
@@ -477,7 +477,7 @@ export default function QuestionEditorCard({
           </div>
 
           {question.keywordMatchMode === 'proportional' && (
-            <p className="text-[11px] text-cyan-200/90 bg-cyan-500/10 border border-cyan-400/30 rounded-xl px-3 py-2">
+            <p className="text-[11px] text-[#112A46] bg-white border border-[#C4D2E1] rounded-xl px-3 py-2">
               Mode Proporsional: Nilai &amp; Poin soal ini dihitung sesuai
               persentase kata kunci yang disebutkan (misal{' '}
               {question.referenceKeywords.length > 0
@@ -495,12 +495,12 @@ export default function QuestionEditorCard({
               onChange={(e) => setKeywordDraft(e.target.value)}
               onKeyDown={handleKeywordKeyDown}
               placeholder="Ketik kata/frasa acuan lalu tekan Enter (misal: fotosintesis)..."
-              className="flex-1 px-3.5 py-2.5 rounded-xl bg-[#151c36] border border-purple-500/30 focus:border-purple-400 text-xs text-white placeholder-gray-500 focus:outline-none"
+              className="flex-1 px-3.5 py-2.5 rounded-xl bg-white border border-[#C4D2E1] focus:border-[#557392] text-xs text-[#0A1B2E] placeholder-[#7A8CA6] focus:outline-none"
             />
             <button
               type="button"
               onClick={handleAddKeyword}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-purple-500/25 hover:bg-purple-500/40 border border-purple-400/50 text-purple-200 text-xs font-extrabold transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#557392] hover:bg-[#34506D] text-[#F2F6FB] text-xs font-extrabold transition-all cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Tambah Kata</span>
@@ -513,13 +513,13 @@ export default function QuestionEditorCard({
               {question.referenceKeywords.map((kw, kwIdx) => (
                 <span
                   key={`${kw}-${kwIdx}`}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-500/20 border border-purple-400/45 text-xs font-bold text-purple-100"
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#C4D2E1] text-xs font-bold text-[#112A46]"
                 >
                   <span>{kw}</span>
                   <button
                     type="button"
                     onClick={() => handleRemoveKeyword(kwIdx)}
-                    className="text-purple-300 hover:text-rose-300 cursor-pointer"
+                    className="text-[#557392] hover:text-rose-700 cursor-pointer"
                     title="Hapus kata kunci"
                   >
                     <X className="w-3.5 h-3.5" />
@@ -528,7 +528,7 @@ export default function QuestionEditorCard({
               ))}
             </div>
           ) : (
-            <p className="text-[11px] text-amber-300/90">
+            <p className="text-[11px] text-amber-800 font-medium">
               Belum ada kata kunci acuan. Tambahkan minimal 1 kata kunci untuk
               penilaian otomatis esai.
             </p>
@@ -536,7 +536,7 @@ export default function QuestionEditorCard({
 
           {/* Contoh Jawaban Lengkap (Opsional) */}
           <div>
-            <label className="block text-[11px] font-bold text-gray-400 mb-1">
+            <label className="block text-[11px] font-bold text-[#34506D] mb-1">
               Penjelasan / Contoh Jawaban Ideal (Opsional)
             </label>
             <input
@@ -546,7 +546,7 @@ export default function QuestionEditorCard({
                 onChange({ ...question, essaySampleAnswer: e.target.value })
               }
               placeholder="Contoh penjelasan lengkap untuk referensi koreksi..."
-              className="w-full px-3.5 py-2 rounded-xl bg-[#151c36] border border-white/10 focus:border-purple-400 text-xs text-white placeholder-gray-500 focus:outline-none"
+              className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#C4D2E1] focus:border-[#557392] text-xs text-[#0A1B2E] placeholder-[#7A8CA6] focus:outline-none"
             />
           </div>
         </div>

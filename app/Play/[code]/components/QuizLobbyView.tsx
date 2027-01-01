@@ -33,18 +33,18 @@ export default function QuizLobbyView({
 }: QuizLobbyViewProps) {
   return (
     <div className="relative z-10 flex-1 flex items-center justify-center p-4">
-      <div className="max-w-2xl w-full rounded-3xl bg-[#131033]/95 border border-indigo-400/35 p-7 md:p-9 space-y-6 animate-popIn">
+      <div className="qr-card max-w-2xl w-full rounded-2xl p-7 md:p-9 space-y-6 animate-popIn">
         <div className="flex items-center justify-between">
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-cyan-300 hover:underline cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#112A46] hover:text-[#557392] hover:underline cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>{isClassExamMode ? 'Kembali ke Kelas' : 'Beranda'}</span>
           </button>
 
-          <span className="px-3.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 font-mono text-xs font-black tracking-wider">
+          <span className="px-3.5 py-1 rounded-full bg-amber-50 border border-amber-300 text-amber-800 font-mono text-xs font-bold tracking-wider">
             KODE: {quiz.gameCode}
           </span>
         </div>
@@ -52,10 +52,10 @@ export default function QuizLobbyView({
         <div className="space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold border ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${
                 isLatihan
-                  ? 'bg-cyan-500/15 border-cyan-400/45 text-cyan-300'
-                  : 'bg-purple-500/20 border-purple-400/50 text-purple-300'
+                  ? 'bg-[#E1E8F0] border-[#C4D2E1] text-[#112A46]'
+                  : 'bg-amber-50 border-amber-300 text-amber-800'
               }`}
             >
               {isLatihan ? (
@@ -70,10 +70,10 @@ export default function QuizLobbyView({
               <button
                 type="button"
                 onClick={onToggleMiniGames}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-extrabold border transition-all cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold border transition-colors cursor-pointer ${
                   lobbyMiniGamesEnabled
-                    ? 'bg-purple-500/25 border-purple-400 text-purple-200 shadow-[0_0_12px_rgba(168,85,247,0.3)]'
-                    : 'bg-white/5 border-white/15 text-gray-400 hover:text-white'
+                    ? 'bg-[#112A46] border-[#112A46] text-[#F2F6FB]'
+                    : 'bg-[#E1E8F0] border-[#C4D2E1] text-[#34506D] hover:text-[#0A1B2E]'
                 }`}
               >
                 <Gamepad2 className="w-3.5 h-3.5" />
@@ -85,31 +85,31 @@ export default function QuizLobbyView({
             )}
           </div>
 
-          <h1 className="text-2xl md:text-3xl font-black text-white">
+          <h1 className="font-heading text-2xl md:text-3xl font-bold text-[#0A1B2E] tracking-tight">
             {quiz.title}
           </h1>
-          <p className="text-xs text-gray-300">
+          <p className="text-xs text-[#34506D]">
             Mata Pelajaran:{' '}
-            <strong className="text-white">{quiz.subject}</strong> • Jenjang{' '}
-            <strong className="text-white">
+            <strong className="text-[#0A1B2E]">{quiz.subject}</strong> • Jenjang{' '}
+            <strong className="text-[#0A1B2E]">
               {formatSchoolLevel(quiz.schoolLevel)}
             </strong>{' '}
             • Oleh{' '}
-            <strong className="text-cyan-300">{quiz.authorName}</strong>
+            <strong className="text-[#112A46]">{quiz.authorName}</strong>
           </p>
         </div>
 
         <div className="grid grid-cols-3 gap-3 text-xs">
-          <div className="p-3.5 rounded-2xl bg-[#0b0920] border border-white/10">
-            <span className="text-gray-400 block">Jumlah Soal</span>
-            <span className="text-base font-black text-white">
+          <div className="p-3.5 rounded-xl bg-[#E1E8F0] border border-[#C4D2E1]">
+            <span className="text-[#34506D] block">Jumlah Soal</span>
+            <span className="font-mono-num text-base font-bold text-[#0A1B2E]">
               {quiz.questions.length} Soal
             </span>
           </div>
 
-          <div className="p-3.5 rounded-2xl bg-[#0b0920] border border-white/10">
-            <span className="text-gray-400 block">Waktu</span>
-            <span className="text-base font-black text-cyan-300">
+          <div className="p-3.5 rounded-xl bg-[#E1E8F0] border border-[#C4D2E1]">
+            <span className="text-[#34506D] block">Waktu</span>
+            <span className="font-mono-num text-base font-bold text-[#112A46]">
               {isLatihan
                 ? quiz.latihanSettings?.timeMode === 'per_question'
                   ? 'Per Soal'
@@ -118,11 +118,11 @@ export default function QuizLobbyView({
             </span>
           </div>
 
-          <div className="p-3.5 rounded-2xl bg-[#0b0920] border border-white/10">
-            <span className="text-gray-400 block">
+          <div className="p-3.5 rounded-xl bg-[#E1E8F0] border border-[#C4D2E1]">
+            <span className="text-[#34506D] block">
               {isClassExamMode ? 'Batas Pengerjaan' : 'Mode Arena'}
             </span>
-            <span className="text-base font-black text-amber-300">
+            <span className="text-base font-bold text-[#557392]">
               {isClassExamMode
                 ? '1 Kali'
                 : isLatihan
@@ -135,24 +135,24 @@ export default function QuizLobbyView({
         </div>
 
         {!isLatihan && (
-          <div className="p-4 rounded-2xl bg-indigo-500/10 border border-indigo-400/35 space-y-1.5 text-xs text-indigo-100 leading-relaxed">
-            <p className="font-extrabold text-cyan-300 flex items-center gap-1.5">
-              <Maximize2 className="w-3.5 h-3.5" />
+          <div className="p-4 rounded-xl bg-[#E1E8F0] border border-[#C4D2E1] space-y-1.5 text-xs text-[#34506D] leading-relaxed">
+            <p className="font-bold text-[#0A1B2E] flex items-center gap-1.5">
+              <Maximize2 className="w-3.5 h-3.5 text-[#112A46]" />
               <span>Tata Tertib Ujian Layar Penuh &amp; Anti-Curang</span>
             </p>
-            <p className="text-gray-300">
+            <p className="text-[#34506D]">
               Saat ujian dimulai, browser akan otomatis masuk ke mode{' '}
-              <strong className="text-white">Fullscreen</strong>. Sistem
+              <strong className="text-[#0A1B2E]">Fullscreen</strong>. Sistem
               memantau{' '}
-              <strong className="text-amber-300">
+              <strong className="text-amber-700">
                 perpindahan Tab, perpindahan Desktop/Aplikasi lain, serta tombol
                 ESC
               </strong>
               . Setiap pelanggaran memicu peringatan{' '}
-              <strong className="text-rose-300">5 detik</strong> (maksimal{' '}
-              <strong className="text-rose-300">3x pelanggaran</strong>); jika
+              <strong className="text-rose-700">5 detik</strong> (maksimal{' '}
+              <strong className="text-rose-700">3x pelanggaran</strong>); jika
               melampaui batas atau tidak kembali ke Fullscreen, ujian otomatis
-              berakhir dengan <strong className="text-rose-300">nilai 0</strong>.
+              berakhir dengan <strong className="text-rose-700">nilai 0</strong>.
             </p>
           </div>
         )}
@@ -160,7 +160,7 @@ export default function QuizLobbyView({
         <button
           type="button"
           onClick={onStartQuiz}
-          className="w-full py-4 rounded-2xl bg-cyan-500 hover:bg-cyan-400 text-[#071324] font-black text-sm flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer"
+          className="w-full py-4 rounded-xl bg-[#112A46] hover:bg-[#1B3B5A] text-[#F2F6FB] font-bold text-sm flex items-center justify-center gap-2 transition-colors active:scale-95 cursor-pointer"
         >
           <Play className="w-4 h-4" />
           <span>

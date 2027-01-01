@@ -1,23 +1,8 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  BookOpen,
-  GraduationCap,
-  Home,
-  Loader2,
-  LogOut,
-  Play,
-  Plus,
-  Search,
-  ShieldAlert,
-  Sparkles,
-  TrendingUp,
-  Trophy,
-  User as UserIcon,
-  Users,
-  X,
-} from 'lucide-react';
+import { Loader2 } from 'lucide-react';
+import AppIcon from '@/app/components/AppIcon';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -27,6 +12,8 @@ import {
   formatSchoolLevel,
   getSchoolLevelSearchKeywords,
 } from '@/app/lib/school-level';
+import { useTheme } from '@/app/components/ThemeContext';
+import ThemeToggleSwitch from '@/app/components/ThemeToggleSwitch';
 
 type SearchTabFilter = 'all' | 'teacher' | 'recommended';
 
@@ -47,6 +34,7 @@ export default function DashboardNavbar({
 }: DashboardNavbarProps) {
   const router = useRouter();
   const pathname = usePathname();
+  const { isLight } = useTheme();
 
   const [internalSearch, setInternalSearch] = useState<string>('');
   const [dropdownOpen, setDropdownOpen] = useState<boolean>(false);
@@ -188,20 +176,24 @@ export default function DashboardNavbar({
   const getNavLinkClass = (isActive?: boolean) =>
     `flex items-center gap-1.5 pb-1 text-sm whitespace-nowrap transition-colors ${
       isActive
-        ? 'text-cyan-400 font-bold border-b-2 border-cyan-400'
-        : 'text-gray-400 hover:text-cyan-300 font-medium border-b-2 border-transparent'
+        ? isLight
+          ? 'text-[#1D4ED8] font-bold border-b-2 border-[#1D4ED8]'
+          : 'text-[#F2F6FB] font-semibold border-b-2 border-[#C4D2E1]'
+        : isLight
+          ? 'text-[#1E3A8A]/75 hover:text-[#1D4ED8] font-semibold border-b-2 border-transparent'
+          : 'text-[#A1B2C4] hover:text-[#F2F6FB] font-medium border-b-2 border-transparent'
     }`;
 
   const teacherCount = allQuizzes.filter((q) => q.authorRole === 'Teacher').length;
   const recommendedCount = allQuizzes.filter((q) => q.mode === 'Latihan').length;
 
   const renderSearchDropdown = () => (
-    <div className="absolute left-0 right-0 top-full mt-2 w-full min-w-[320px] sm:w-[440px] max-w-[92vw] bg-[#111834]/95 backdrop-blur-xl border border-cyan-400/40 rounded-2xl shadow-[0_18px_50px_rgba(0,0,0,0.65),0_0_25px_rgba(0,195,255,0.2)] overflow-hidden z-50">
+    <div className="absolute left-0 right-0 top-full mt-2 w-full min-w-[320px] sm:w-[440px] max-w-[92vw] bg-[#F2F6FB] border border-[#C4D2E1] rounded-2xl shadow-2xl shadow-[#0A1B2E]/45 overflow-hidden z-50 text-[#0A1B2E]">
       {/* Header & Filter Tabs */}
-      <div className="p-3 border-b border-white/10 bg-[#0b1026]/80 space-y-2.5">
+      <div className="p-3 border-b border-[#C4D2E1] bg-[#E1E8F0] space-y-2.5">
         <div className="flex items-center justify-between gap-2 text-[11px]">
-          <span className="font-bold text-cyan-300 flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+          <span className="font-semibold text-[#112A46] flex items-center gap-1.5">
+            <AppIcon name="solar:magnifer-bold-duotone" className="w-3.5 h-3.5 text-[#557392]" />
             <span>
               {searchValue.trim()
                 ? `Hasil Pencarian (${filteredQuizzes.length})`
@@ -212,7 +204,7 @@ export default function DashboardNavbar({
             <button
               type="button"
               onClick={() => setDropdownOpen(false)}
-              className="text-cyan-300 hover:text-cyan-200 font-semibold underline cursor-pointer"
+              className="text-[#34506D] hover:text-[#112A46] font-semibold underline cursor-pointer"
             >
               Tampilkan di Beranda
             </button>
@@ -223,10 +215,10 @@ export default function DashboardNavbar({
           <button
             type="button"
             onClick={() => setActiveTab('all')}
-            className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition-all cursor-pointer ${
+            className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
               activeTab === 'all'
-                ? 'bg-cyan-500 text-[#071324]'
-                : 'bg-white/5 text-gray-300 hover:bg-white/10'
+                ? 'bg-[#112A46] text-[#F2F6FB]'
+                : 'bg-[#F2F6FB] text-[#34506D] border border-[#C4D2E1] hover:bg-[#C4D2E1]/40'
             }`}
           >
             Semua ({allQuizzes.length})
@@ -234,10 +226,10 @@ export default function DashboardNavbar({
           <button
             type="button"
             onClick={() => setActiveTab('teacher')}
-            className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition-all cursor-pointer ${
+            className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
               activeTab === 'teacher'
-                ? 'bg-amber-400 text-[#071324]'
-                : 'bg-white/5 text-gray-300 hover:bg-white/10'
+                ? 'bg-[#557392] text-[#F2F6FB]'
+                : 'bg-[#F2F6FB] text-[#34506D] border border-[#C4D2E1] hover:bg-[#C4D2E1]/40'
             }`}
           >
             Quiz Guru ({teacherCount})
@@ -245,10 +237,10 @@ export default function DashboardNavbar({
           <button
             type="button"
             onClick={() => setActiveTab('recommended')}
-            className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition-all cursor-pointer ${
+            className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
               activeTab === 'recommended'
-                ? 'bg-purple-500 text-white'
-                : 'bg-white/5 text-gray-300 hover:bg-white/10'
+                ? 'bg-[#34506D] text-[#F2F6FB]'
+                : 'bg-[#F2F6FB] text-[#34506D] border border-[#C4D2E1] hover:bg-[#C4D2E1]/40'
             }`}
           >
             Rekomendasi ({recommendedCount})
@@ -257,10 +249,10 @@ export default function DashboardNavbar({
       </div>
 
       {/* Results List */}
-      <div className="max-h-80 overflow-y-auto divide-y divide-white/5">
+      <div className="max-h-80 overflow-y-auto divide-y divide-[#E1E8F0]">
         {loadingQuizzes && allQuizzes.length === 0 ? (
-          <div className="py-8 flex flex-col items-center justify-center gap-2 text-xs text-cyan-200">
-            <Loader2 className="w-5 h-5 animate-spin text-cyan-400" />
+          <div className="py-8 flex flex-col items-center justify-center gap-2 text-xs text-[#34506D]">
+            <Loader2 className="w-5 h-5 animate-spin text-[#557392]" />
             <span>Memuat daftar quiz...</span>
           </div>
         ) : filteredQuizzes.length > 0 ? (
@@ -273,57 +265,57 @@ export default function DashboardNavbar({
                 key={quiz.id}
                 type="button"
                 onClick={() => handleSelectQuiz(quiz.gameCode)}
-                className="w-full text-left px-3.5 py-3 hover:bg-cyan-500/12 transition-colors flex items-center justify-between gap-3 cursor-pointer group"
+                className="w-full text-left px-3.5 py-3 hover:bg-[#E1E8F0]/75 transition-colors flex items-center justify-between gap-3 cursor-pointer group"
               >
                 <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${
+                      className={`px-2 py-0.5 rounded-md text-[10px] font-semibold border ${
                         isUlangan
-                          ? 'bg-amber-500/15 text-amber-300 border-amber-400/40'
-                          : 'bg-cyan-500/15 text-cyan-300 border-cyan-400/40'
+                          ? 'bg-[#34506D] text-[#F2F6FB] border-[#34506D]'
+                          : 'bg-[#E1E8F0] text-[#112A46] border-[#C4D2E1]'
                       }`}
                     >
                       {quiz.mode} • {formatSchoolLevel(quiz.schoolLevel)}
                     </span>
 
                     {isTeacherQuiz && (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-200 border border-purple-400/40 text-[10px] font-bold">
-                        <GraduationCap className="w-2.5 h-2.5" />
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#F2F6FB] text-[#34506D] border border-[#C4D2E1] text-[10px] font-medium">
+                        <AppIcon name="solar:square-academic-cap-bold-duotone" className="w-3 h-3 text-[#557392]" />
                         Guru
                       </span>
                     )}
 
-                    <span className="text-[10px] font-mono font-bold text-gray-400">
+                    <span className="text-[10px] font-mono-num font-semibold text-[#557392]">
                       #{quiz.gameCode}
                     </span>
                   </div>
 
-                  <p className="text-sm font-bold text-white group-hover:text-cyan-300 truncate transition-colors">
+                  <p className="text-sm font-semibold text-[#0A1B2E] group-hover:text-[#34506D] truncate transition-colors">
                     {quiz.title}
                   </p>
 
-                  <div className="flex flex-wrap items-center gap-2.5 text-[11px] text-gray-400">
+                  <div className="flex flex-wrap items-center gap-2.5 text-[11px] text-[#557392]">
                     <span className="inline-flex items-center gap-1 truncate max-w-36">
-                      <BookOpen className="w-3 h-3 text-purple-300 shrink-0" />
+                      <AppIcon name="solar:book-2-bold-duotone" className="w-3 h-3 text-[#7A8CA6]" />
                       <span className="truncate">{quiz.subject}</span>
                     </span>
                     <span>• {quiz.questions?.length || 0} Soal</span>
                     <span className="inline-flex items-center gap-1 truncate max-w-36">
-                      <UserIcon className="w-3 h-3 text-cyan-400 shrink-0" />
+                      <AppIcon name="solar:user-rounded-bold-duotone" className="w-3 h-3 text-[#557392]" />
                       <span className="truncate">{quiz.authorName}</span>
                     </span>
                   </div>
                 </div>
 
-                <div className="w-8 h-8 rounded-full bg-cyan-500/15 group-hover:bg-cyan-500 text-cyan-300 group-hover:text-white flex items-center justify-center shrink-0 transition-all">
-                  <Play className="w-3.5 h-3.5 ml-0.5 fill-current" />
+                <div className="w-8 h-8 rounded-full bg-[#E1E8F0] group-hover:bg-[#557392] text-[#112A46] group-hover:text-[#F2F6FB] flex items-center justify-center shrink-0 transition-colors">
+                  <AppIcon name="solar:play-bold-duotone" className="w-3.5 h-3.5 ml-0.5" />
                 </div>
               </button>
             );
           })
         ) : (
-          <div className="py-8 px-4 text-center text-xs text-gray-400">
+          <div className="py-8 px-4 text-center text-xs text-[#557392]">
             Tidak ada quiz yang cocok dengan &ldquo;{searchValue.trim()}&rdquo;.
           </div>
         )}
@@ -332,19 +324,29 @@ export default function DashboardNavbar({
   );
 
   return (
-    <nav className="sticky top-0 z-40 w-full bg-[#0b1026]/85 backdrop-blur-md border-b border-cyan-500/30 shadow-[0_4px_30px_rgba(0,195,255,0.1)] px-4 py-3">
+    <nav
+      className={`sticky top-0 z-40 w-full backdrop-blur-md border-b px-4 py-3 transition-colors duration-300 ${
+        isLight
+          ? 'bg-white/95 border-[#C4D2E1] text-[#0A1B2E] shadow-xs shadow-[#0A1B2E]/5'
+          : 'bg-[#0A1B2E]/95 border-[#34506D]/50 text-[#F2F6FB]'
+      }`}
+    >
       <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
         {/* Logo */}
-        <Link href="/Dashboard" className="flex items-center gap-2 shrink-0">
+        <Link href="/Dashboard" className="flex items-center gap-2.5 shrink-0">
           <Image
             src="/quiz-rush-logo.svg"
             alt="QuizRush"
-            width={40}
-            height={40}
-            className="w-10 h-10 object-contain drop-shadow-[0_0_10px_rgba(0,195,255,0.8)]"
+            width={36}
+            height={36}
+            className="w-9 h-9 object-contain"
           />
-          <span className="text-xl font-extrabold text-transparent bg-clip-text bg-linear-to-r from-cyan-400 to-blue-500 hidden xl:block">
-            QuizRush
+          <span
+            className={`font-heading text-lg font-bold hidden xl:block ${
+              isLight ? 'text-[#0F2E5C]' : 'text-[#F2F6FB]'
+            }`}
+          >
+            Quiz<span className={isLight ? 'text-[#1D4ED8]' : 'text-[#A1B2C4]'}>Rush</span>
           </span>
         </Link>
 
@@ -353,7 +355,12 @@ export default function DashboardNavbar({
           ref={searchContainerRef}
           className="flex-1 max-w-xs hidden lg:flex items-center relative"
         >
-          <Search className="absolute left-3 w-4 h-4 text-cyan-300/70 pointer-events-none" />
+          <AppIcon
+            name="solar:magnifer-bold-duotone"
+            className={`absolute left-3.5 w-4 h-4 pointer-events-none ${
+              isLight ? 'text-[#557392]' : 'text-[#A1B2C4]'
+            }`}
+          />
           <input
             type="text"
             value={searchValue}
@@ -365,16 +372,24 @@ export default function DashboardNavbar({
             onKeyDown={handleSearchKeyDown}
             placeholder="Temukan quiz..."
             aria-label="Temukan quiz"
-            className="w-full pl-10 pr-8 py-2 bg-[#1a2342] border border-cyan-500/30 rounded-full text-sm text-white placeholder-cyan-200/50 focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-all"
+            className={`w-full pl-10 pr-8 py-2 border rounded-xl text-sm focus:outline-none transition-colors ${
+              isLight
+                ? 'bg-[#F2F6FB] border-[#C4D2E1] text-[#0A1B2E] placeholder-[#557392] focus:border-[#557392]'
+                : 'bg-[#112A46] border-[#34506D] text-[#F2F6FB] placeholder-[#A1B2C4] focus:border-[#C4D2E1]'
+            }`}
           />
           {searchValue && (
             <button
               type="button"
               onClick={() => updateSearch('')}
               aria-label="Hapus pencarian"
-              className="absolute right-2.5 p-1 rounded-full text-gray-400 hover:text-white cursor-pointer"
+              className={`absolute right-2.5 p-1 rounded-full cursor-pointer ${
+                isLight
+                  ? 'text-[#557392] hover:text-[#0A1B2E]'
+                  : 'text-[#A1B2C4] hover:text-[#F2F6FB]'
+              }`}
             >
-              <X className="w-3.5 h-3.5" />
+              <AppIcon name="solar:close-circle-bold-duotone" className="w-4 h-4" />
             </button>
           )}
           {dropdownOpen && renderSearchDropdown()}
@@ -383,19 +398,19 @@ export default function DashboardNavbar({
         {/* Nav Links */}
         <div className="hidden md:flex items-center gap-5 xl:gap-7">
           <Link href="/Dashboard" className={getNavLinkClass(isBeranda)}>
-            <Home className="w-4 h-4" /> Beranda
+            <AppIcon name="solar:home-2-bold-duotone" className="w-4 h-4" /> Beranda
           </Link>
 
           <Link href="/Achievement" className={getNavLinkClass(isAchievement)}>
-            <Trophy className="w-4 h-4" /> Achievement
+            <AppIcon name="fluent-color:trophy-24" className="w-4 h-4" /> Achievement
           </Link>
 
           <Link href="/Progress" className={getNavLinkClass(isProgress)}>
-            <TrendingUp className="w-4 h-4" /> My Progress
+            <AppIcon name="solar:graph-new-up-bold-duotone" className="w-4 h-4" /> My Progress
           </Link>
 
           <Link href="/Class" className={getNavLinkClass(isKelas)}>
-            <Users className="w-4 h-4" /> Kelas
+            <AppIcon name="solar:users-group-rounded-bold-duotone" className="w-4 h-4" /> Kelas
           </Link>
 
           {isAdminRole ? (
@@ -403,37 +418,53 @@ export default function DashboardNavbar({
               href="/Admin"
               className={`flex items-center gap-1.5 pb-1 text-sm whitespace-nowrap transition-colors ${
                 isAdminPage
-                  ? 'text-amber-300 font-extrabold border-b-2 border-amber-400'
-                  : 'text-amber-200/90 hover:text-amber-300 font-bold border-b-2 border-transparent'
+                  ? isLight
+                    ? 'text-amber-700 font-bold border-b-2 border-amber-600'
+                    : 'text-amber-300 font-semibold border-b-2 border-amber-300'
+                  : isLight
+                    ? 'text-amber-700/85 hover:text-amber-800 font-medium border-b-2 border-transparent'
+                    : 'text-amber-200/90 hover:text-amber-300 font-medium border-b-2 border-transparent'
               }`}
             >
-              <ShieldAlert className="w-4 h-4 text-amber-400" /> Admin Panel
+              <AppIcon
+                name="solar:shield-warning-bold-duotone"
+                className={`w-4 h-4 ${isLight ? 'text-amber-600' : 'text-amber-300'}`}
+              />{' '}
+              Admin Panel
             </Link>
           ) : (
             <Link href="/Credit" className={getNavLinkClass(isCreditPage)}>
-              <Sparkles className="w-4 h-4" /> Kredit
+              <AppIcon name="solar:stars-minimalistic-bold-duotone" className="w-4 h-4" /> Kredit
             </Link>
           )}
         </div>
 
-        {/* Actions */}
+        {/* Actions: Toggle Light/Dark di Tengah antara Kredit/Admin dan + Buat Quiz */}
         <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
           {isAdminRole ? (
             <Link
               href="/Admin"
               title="Buka Admin Developer Panel"
-              className="md:hidden inline-flex items-center gap-1 px-2.5 py-2 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-200 text-xs font-extrabold"
+              className={`md:hidden inline-flex items-center gap-1 px-2.5 py-2 rounded-xl border text-xs font-semibold ${
+                isLight
+                  ? 'bg-amber-50 border-amber-300 text-amber-800'
+                  : 'bg-amber-500/15 border-amber-400/40 text-amber-200'
+              }`}
             >
-              <ShieldAlert className="w-4 h-4" />
+              <AppIcon name="solar:shield-warning-bold-duotone" className="w-4 h-4" />
               <span>Admin</span>
             </Link>
           ) : (
             <Link
               href="/Credit"
               title="Halaman Kredit & Tim Pengembang"
-              className="md:hidden inline-flex items-center gap-1 px-2.5 py-2 rounded-full bg-cyan-500/15 border border-cyan-400/40 text-cyan-200 text-xs font-extrabold"
+              className={`md:hidden inline-flex items-center gap-1 px-2.5 py-2 rounded-xl border text-xs font-semibold ${
+                isLight
+                  ? 'bg-[#E1E8F0] border-[#C4D2E1] text-[#0A1B2E]'
+                  : 'bg-[#1B3B5A] border-[#557392] text-[#F2F6FB]'
+              }`}
             >
-              <Sparkles className="w-4 h-4" />
+              <AppIcon name="solar:stars-minimalistic-bold-duotone" className="w-4 h-4" />
               <span>Kredit</span>
             </Link>
           )}
@@ -450,17 +481,27 @@ export default function DashboardNavbar({
             }}
             title="Cari Quiz"
             aria-label="Cari Quiz"
-            className="lg:hidden p-2 rounded-full bg-[#1a2342] border border-cyan-500/30 text-cyan-300 hover:border-cyan-400 cursor-pointer"
+            className={`lg:hidden p-2 rounded-xl border cursor-pointer transition-colors ${
+              isLight
+                ? 'bg-[#E1E8F0] border-[#C4D2E1] text-[#0A1B2E] hover:bg-[#C4D2E1]/60'
+                : 'bg-[#1B3B5A] border-[#557392] text-[#F2F6FB] hover:bg-[#34506D]'
+            }`}
           >
-            <Search className="w-4 h-4" />
+            <AppIcon name="solar:magnifer-bold-duotone" className="w-4 h-4" />
           </button>
+
+          <ThemeToggleSwitch />
 
           <button
             type="button"
             onClick={onOpenCreateQuiz}
-            className="flex items-center gap-2 px-4 py-2 bg-linear-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white text-xs md:text-sm font-bold rounded-full shadow-[0_0_15px_rgba(0,195,255,0.4)] transition-all active:scale-95 whitespace-nowrap cursor-pointer"
+            className={`flex items-center gap-2 px-4 py-2 text-xs md:text-sm font-bold rounded-xl whitespace-nowrap transition-colors cursor-pointer ${
+              isLight
+                ? 'bg-[#1D4ED8] hover:bg-[#1E40AF] text-white'
+                : 'bg-[#F2F6FB] hover:bg-[#E1E8F0] text-[#0A1B2E]'
+            }`}
           >
-            <Plus className="w-4 h-4" />
+            <AppIcon name="solar:add-circle-bold-duotone" className="w-4 h-4" />
             <span>{role === 'Student' ? 'Buat Quiz Latihan' : 'Buat Quiz'}</span>
           </button>
 
@@ -468,9 +509,13 @@ export default function DashboardNavbar({
             type="button"
             onClick={handleLogout}
             title="Keluar Akun"
-            className="flex items-center gap-1.5 px-3 py-2 bg-red-500/15 hover:bg-red-500/30 border border-red-500/30 text-red-300 text-xs font-bold rounded-full transition-all whitespace-nowrap cursor-pointer"
+            className={`flex items-center gap-1.5 px-3 py-2 border text-xs font-semibold rounded-xl transition-colors whitespace-nowrap cursor-pointer ${
+              isLight
+                ? 'bg-[#E1E8F0] hover:bg-rose-600 border-[#C4D2E1] hover:border-rose-600 text-[#0A1B2E] hover:text-white'
+                : 'bg-[#1B3B5A] hover:bg-rose-600/80 border-[#34506D] hover:border-rose-400 text-[#E1E8F0] hover:text-white'
+            }`}
           >
-            <LogOut className="w-4 h-4" />
+            <AppIcon name="solar:logout-2-bold-duotone" className="w-4 h-4" />
             <span className="hidden sm:inline">Keluar</span>
           </button>
         </div>
@@ -480,7 +525,12 @@ export default function DashboardNavbar({
       {mobileSearchOpen && (
         <div className="lg:hidden max-w-7xl mx-auto pt-3 relative">
           <div className="relative flex items-center">
-            <Search className="absolute left-3 w-4 h-4 text-cyan-300/70 pointer-events-none" />
+            <AppIcon
+              name="solar:magnifer-bold-duotone"
+              className={`absolute left-3.5 w-4 h-4 pointer-events-none ${
+                isLight ? 'text-[#557392]' : 'text-[#A1B2C4]'
+              }`}
+            />
             <input
               type="text"
               value={searchValue}
@@ -491,16 +541,24 @@ export default function DashboardNavbar({
               }}
               onKeyDown={handleSearchKeyDown}
               placeholder="Cari judul, mapel, kode, atau guru..."
-              className="w-full pl-10 pr-8 py-2 bg-[#1a2342] border border-cyan-500/30 rounded-full text-sm text-white placeholder-cyan-200/50 focus:outline-none focus:border-cyan-400"
+              className={`w-full pl-10 pr-8 py-2 border rounded-xl text-sm focus:outline-none ${
+                isLight
+                  ? 'bg-[#F2F6FB] border-[#C4D2E1] text-[#0A1B2E] placeholder-[#557392] focus:border-[#557392]'
+                  : 'bg-[#112A46] border-[#34506D] text-[#F2F6FB] placeholder-[#A1B2C4] focus:border-[#C4D2E1]'
+              }`}
             />
             {searchValue && (
               <button
                 type="button"
                 onClick={() => updateSearch('')}
                 aria-label="Hapus pencarian"
-                className="absolute right-2.5 p-1 rounded-full text-gray-400 hover:text-white cursor-pointer"
+                className={`absolute right-2.5 p-1 rounded-full cursor-pointer ${
+                  isLight
+                    ? 'text-[#557392] hover:text-[#0A1B2E]'
+                    : 'text-[#A1B2C4] hover:text-[#F2F6FB]'
+                }`}
               >
-                <X className="w-3.5 h-3.5" />
+                <AppIcon name="solar:close-circle-bold-duotone" className="w-4 h-4" />
               </button>
             )}
           </div>
