@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { Flame } from 'lucide-react';
 import { EsaiMiniGameProps } from './types';
+import { safeDuration, safeTransformTemplate } from '@/app/lib/safe-motion';
 
 // ============================================================================
 // 13. ROCKET FUEL IGNITION ESAI (Isi Bahan Bakar + Kalibrasi Thrust; Overheat = -40 Poin)
@@ -54,12 +55,11 @@ function LaunchpadRocketSvg({
               ? { x: [0, -3, 3, -2, 2, 0] }
               : { y: 0, x: 0 }
         }
-        transition={{
-          type: launched ? 'spring' : 'tween',
-          stiffness: 200,
-          damping: 16,
-          duration: launched ? undefined : 0.3,
-        }}
+        transition={
+          launched
+            ? { type: 'spring', stiffness: 200, damping: 16 }
+            : { type: 'tween', duration: 0.3 }
+        }
       >
         {/* Sirip Kiri & Kanan */}
         <path d="M52 68L38 86H52Z" fill="#EF4444" stroke="#0F172A" strokeWidth="2.6" strokeLinejoin="round" />
@@ -171,8 +171,9 @@ export default function RocketLaunchEsai({
 
   return (
     <motion.div
+      transformTemplate={safeTransformTemplate}
       animate={overheatShake ? { x: [0, -7, 7, -4, 4, 0] } : { x: 0 }}
-      transition={{ duration: 0.34 }}
+      transition={{ duration: safeDuration(0.34, 0.34) }}
       className={`flex-1 w-full rounded-2xl bg-surface border-[1.5px] border-b-4 shadow-sm dark:shadow-none overflow-hidden transition-colors duration-200 flex flex-col ${
         overheatShake
           ? 'border-danger border-b-danger-lip'

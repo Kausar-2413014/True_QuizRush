@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { OPTION_LETTERS, PgMiniGameProps } from './types';
+import { safeDuration, safeTransformTemplate } from '@/app/lib/safe-motion';
 
 // ============================================================================
 // 9. NEON ARCHERY RANGE PG (Pilih Target + Kunci Wind Gauge Zona Hijau; Meleset = -35 Poin)
@@ -191,8 +192,9 @@ export default function NeonArcheryPg({
 
   return (
     <motion.div
+      transformTemplate={safeTransformTemplate}
       animate={missShake ? { x: [0, -7, 7, -4, 4, 0] } : { x: 0 }}
-      transition={{ duration: 0.34 }}
+      transition={{ duration: safeDuration(0.34, 0.34) }}
       className={`flex-1 w-full rounded-2xl bg-surface border-[1.5px] border-b-4 shadow-sm dark:shadow-none overflow-hidden transition-colors duration-200 flex flex-col ${
         missShake
           ? 'border-danger border-b-danger-lip'
@@ -241,6 +243,7 @@ export default function NeonArcheryPg({
 
               <motion.button
                 type="button"
+                transformTemplate={safeTransformTemplate}
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.95 }}
                 onClick={handleReleaseArrow}
@@ -301,6 +304,7 @@ export default function NeonArcheryPg({
               <motion.button
                 key={idx}
                 type="button"
+                transformTemplate={safeTransformTemplate}
                 whileHover={!disabled && !isWrongLocked ? { y: -3 } : undefined}
                 disabled={disabled || isWrongLocked}
                 onClick={() => setSelectedTarget(idx)}

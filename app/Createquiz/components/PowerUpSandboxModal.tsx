@@ -18,7 +18,7 @@ import {
   Zap,
 } from 'lucide-react';
 import AnimatedModal from '@/app/components/AnimatedModal';
-import AppIcon from '@/app/components/AppIcon';
+import PowerUpSvgIcon from '@/app/components/PowerUpSvgIcon';
 import { ALL_POWERUPS, QuizQuestion } from '../types';
 
 interface PowerUpSandboxModalProps {
@@ -343,8 +343,12 @@ export default function PowerUpSandboxModal({
       {/* Header Modal */}
       <div className="px-4 sm:px-5 py-3.5 border-b border-slate-200 dark:border-border-subtle bg-inset flex items-center justify-between gap-3 shrink-0">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-reward-soft border border-amber-300 dark:border-reward/35 text-reward-text flex items-center justify-center shrink-0">
-            <AppIcon name="solar:stars-bold-duotone" size={22} />
+          <div className="w-11 h-11 rounded-xl bg-surface border border-amber-300 dark:border-reward/35 flex items-center justify-center shrink-0">
+            <PowerUpSvgIcon
+              id={activePowerUp.id}
+              name={activePowerUp.name}
+              size={34}
+            />
           </div>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-1.5 mb-0.5">

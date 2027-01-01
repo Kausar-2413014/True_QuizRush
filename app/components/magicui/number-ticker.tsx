@@ -8,6 +8,7 @@ import {
   useSpring,
 } from 'motion/react';
 import { cn } from '@/lib/utils';
+import { safeNonNegative } from '@/app/lib/safe-motion';
 
 export interface NumberTickerProps
   extends React.ComponentPropsWithoutRef<'span'> {
@@ -58,7 +59,7 @@ export function NumberTicker({
 
     const timer = window.setTimeout(() => {
       motionValue.set(direction === 'down' ? startValue : value);
-    }, delay * 1000);
+    }, safeNonNegative(delay, 0) * 1000);
 
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps

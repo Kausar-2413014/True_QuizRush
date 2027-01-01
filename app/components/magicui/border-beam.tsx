@@ -3,6 +3,7 @@
 import React from 'react';
 import { motion, useReducedMotion, type Transition } from 'motion/react';
 import { cn } from '@/lib/utils';
+import { safeDelay, safeDuration } from '@/app/lib/safe-motion';
 
 export interface BorderBeamProps {
   size?: number;
@@ -59,9 +60,9 @@ export function BorderBeam({
         transition={{
           repeat: Infinity,
           ease: 'linear',
-          duration,
-          delay: -delay,
           ...transition,
+          duration: safeDuration(transition?.duration ?? duration, 7),
+          delay: safeDelay(-safeDelay(delay, 0), 0),
         }}
       />
     </div>

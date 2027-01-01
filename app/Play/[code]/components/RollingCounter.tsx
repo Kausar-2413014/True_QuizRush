@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import { safeDuration } from '@/app/lib/safe-motion';
 
 export default function RollingCounter({
   from,
@@ -31,12 +32,14 @@ export default function RollingCounter({
     }
 
     const startTime = performance.now();
+    const safeDurationMs = Math.max(1, safeDuration(duration, 700));
     let frameId = 0;
     const hasDecimals =
       !Number.isInteger(startVal) || !Number.isInteger(endVal);
 
     const animate = (now: number) => {
-      const progress = Math.min(1, (now - startTime) / duration);
+      const elapsed = Math.max(0, now - startTime);
+      const progress = Math.min(1, elapsed / safeDurationMs);
       const eased = 1 - Math.pow(1 - progress, 3);
       const rawCurrent = startVal + (endVal - startVal) * eased;
       const current = hasDecimals

@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Moon, Sun } from 'lucide-react';
 import { useTheme } from './ThemeProvider';
 import { cn } from '@/lib/utils';
+import { safeDuration, safeTransformTemplate } from '@/app/lib/safe-motion';
 
 interface ThemeToggleProps {
   className?: string;
@@ -53,10 +54,11 @@ export default function ThemeToggle({ className }: ThemeToggleProps) {
 
       {/* Tactile Sliding Thumb */}
       <motion.span
+        transformTemplate={safeTransformTemplate}
         animate={{ x: isDark ? 0 : 28 }}
         transition={
           prefersReducedMotion
-            ? { duration: 0 }
+            ? { duration: safeDuration(0.01, 0.01) }
             : { type: 'spring', stiffness: 460, damping: 30 }
         }
         className={cn(
@@ -70,6 +72,7 @@ export default function ThemeToggle({ className }: ThemeToggleProps) {
           {isDark ? (
             <motion.span
               key="moon"
+              transformTemplate={safeTransformTemplate}
               initial={
                 prefersReducedMotion
                   ? false
@@ -81,13 +84,14 @@ export default function ThemeToggle({ className }: ThemeToggleProps) {
                   ? undefined
                   : { rotate: 30, opacity: 0, scale: 0.75 }
               }
-              transition={{ duration: 0.16, ease: 'easeOut' }}
+              transition={{ duration: safeDuration(0.16, 0.16), ease: 'easeOut' }}
             >
               <Moon className="h-3.5 w-3.5 fill-current" />
             </motion.span>
           ) : (
             <motion.span
               key="sun"
+              transformTemplate={safeTransformTemplate}
               initial={
                 prefersReducedMotion
                   ? false
@@ -99,7 +103,7 @@ export default function ThemeToggle({ className }: ThemeToggleProps) {
                   ? undefined
                   : { rotate: -30, opacity: 0, scale: 0.75 }
               }
-              transition={{ duration: 0.16, ease: 'easeOut' }}
+              transition={{ duration: safeDuration(0.16, 0.16), ease: 'easeOut' }}
             >
               <Sun className="h-3.5 w-3.5" />
             </motion.span>

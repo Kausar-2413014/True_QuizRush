@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
@@ -8,9 +8,11 @@ import {
   CheckCircle2,
   Coins,
   Crown,
+  Expand,
   Gauge,
   Heart,
   Hourglass,
+  ImageOff,
   Rocket,
   RotateCcw,
   Shield,
@@ -27,6 +29,7 @@ import {
   isQuizSoundMuted,
   setQuizSoundMuted,
 } from '@/app/lib/quiz-sounds';
+import { resolveMediaUrl } from '@/app/lib/avatars';
 import {
   CreatedQuizRecord,
   MiniGameDefinition,
@@ -37,10 +40,13 @@ import { ShopItem } from '@/app/Shop/catalog';
 import RollingCounter from './RollingCounter';
 import LatihanMiniGameArena from './LatihanMiniGameArena';
 import ShopPowerUpBag from './ShopPowerUpBag';
-import QuestionImageViewer from '@/app/components/QuestionImageViewer';
 import ThemeToggle from '@/app/components/ThemeToggle';
 import AppIcon from '@/app/components/AppIcon';
 import AnimatedModal from '@/app/components/AnimatedModal';
+import PowerUpSvgIcon, {
+  getPowerUpVisualTheme,
+} from '@/app/components/PowerUpSvgIcon';
+import { safeNonNegative } from '@/app/lib/safe-motion';
 
 export interface AudiencePollData {
   options?: number[];
@@ -186,12 +192,75 @@ export default function LatihanArenaView({
     isQuizSoundMuted(),
   );
   const [exitModalOpen, setExitModalOpen] = useState<boolean>(false);
+  const [imageZoomOpen, setImageZoomOpen] = useState<boolean>(false);
+  const [imageMeta, setImageMeta] = useState<{
+    url: string;
+    ratio: number | null;
+    failed: boolean;
+  } | null>(null);
+  const questionImgRef = useRef<HTMLImageElement | null>(null);
+
+  const resolvedQuestionImageUrl = resolveMediaUrl(currentQ.imageUrl);
+  const activeImageMeta =
+    resolvedQuestionImageUrl && imageMeta?.url === resolvedQuestionImageUrl
+      ? imageMeta
+      : null;
+  const isImageFailed = Boolean(activeImageMeta?.failed);
+  const imageAspectRatio = activeImageMeta?.ratio ?? null;
+  // ratio <= 1.25 (kotak / vertikal) => 2 kolom menyamping di layar md+, ratio > 1.25 (landscape) => gambar di atas
+  const isSideBySideImage =
+    Boolean(resolvedQuestionImageUrl) &&
+    !isImageFailed &&
+    imageAspectRatio !== null &&
+    imageAspectRatio <= 1.25;
+
+  useEffect(() => {
+    setImageZoomOpen(false);
+    if (!resolvedQuestionImageUrl) return;
+    const imgEl = questionImgRef.current;
+    if (imgEl && imgEl.complete && imgEl.naturalWidth > 0 && imgEl.naturalHeight > 0) {
+      setImageMeta({
+        url: resolvedQuestionImageUrl,
+        ratio: imgEl.naturalWidth / imgEl.naturalHeight,
+        failed: false,
+      });
+    }
+  }, [resolvedQuestionImageUrl]);
+
+  const handleQuestionImageLoad = (
+    e: React.SyntheticEvent<HTMLImageElement>,
+  ) => {
+    if (!resolvedQuestionImageUrl) return;
+    const { naturalWidth, naturalHeight } = e.currentTarget;
+    if (naturalWidth > 0 && naturalHeight > 0) {
+      setImageMeta({
+        url: resolvedQuestionImageUrl,
+        ratio: naturalWidth / naturalHeight,
+        failed: false,
+      });
+    }
+  };
+
+  const handleQuestionImageError = () => {
+    if (!resolvedQuestionImageUrl) return;
+    setImageMeta({
+      url: resolvedQuestionImageUrl,
+      ratio: null,
+      failed: true,
+    });
+  };
 
   const handleToggleSound = () => {
     const nextMuted = !soundMuted;
     setSoundMuted(nextMuted);
     setQuizSoundMuted(nextMuted);
   };
+
+  const safeSecondsLeft = Math.floor(safeNonNegative(secondsLeft, 0));
+  const safeTimePercentage = Math.min(100, safeNonNegative(timePercentage, 0));
+  const safeDoubleCoinsSecLeft = Math.floor(
+    safeNonNegative(doubleCoinsSecLeft, 0),
+  );
 
   const feedbackContainerClass = answerFeedback
     ? answerFeedback.isPartial
@@ -203,7 +272,7 @@ export default function LatihanArenaView({
 
   return (
     <>
-      <div className="relative z-10 flex-1 flex flex-col w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-32">
+      <div className="relative z-10 flex-1 flex flex-col w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-40">
         {/* TOP HUD BAR & DYNAMIC TIME PROGRESS BAR */}
         <header className="w-full rounded-2xl bg-surface/95 backdrop-blur-md border-[1.5px] border-slate-300 dark:border-border-subtle border-b-4 border-b-slate-300/90 dark:border-b-border-tactile shadow-sm dark:shadow-none px-3.5 sm:px-4 py-3 space-y-2.5 shrink-0 transition-colors duration-200">
           <div className="flex flex-wrap items-center justify-between gap-2.5">
@@ -271,11 +340,11 @@ export default function LatihanArenaView({
                 </span>
               )}
 
-              {doubleCoinsSecLeft > 0 && (
+              {safeDoubleCoinsSecLeft > 0 && (
                 <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-50 dark:bg-reward-soft border border-amber-300 dark:border-reward/45 text-reward-text text-xs font-bold tabular-nums">
                   <Coins className="w-3.5 h-3.5" /> 2x Koin (
-                  {Math.floor(doubleCoinsSecLeft / 60)}:
-                  {String(doubleCoinsSecLeft % 60).padStart(2, '0')})
+                  {Math.floor(safeDoubleCoinsSecLeft / 60)}:
+                  {String(safeDoubleCoinsSecLeft % 60).padStart(2, '0')})
                 </span>
               )}
 
@@ -357,7 +426,7 @@ export default function LatihanArenaView({
                 className={`px-3 py-1.5 rounded-xl border-[1.5px] text-xs font-mono font-bold flex items-center gap-1.5 ${
                   freezeSecondsLeft > 0
                     ? 'bg-sky-50 dark:bg-sky-500/20 border-sky-400 text-sky-700 dark:text-sky-300'
-                    : timePercentage <= 25
+                    : safeTimePercentage <= 25
                       ? 'bg-danger-soft border-danger/50 text-danger-text animate-pulse'
                       : 'bg-inset border-slate-300 dark:border-border-subtle text-text-primary'
                 }`}
@@ -368,14 +437,14 @@ export default function LatihanArenaView({
                   className={
                     freezeSecondsLeft > 0
                       ? 'text-sky-500'
-                      : timePercentage <= 25
+                      : safeTimePercentage <= 25
                         ? 'text-danger-text'
                         : 'text-accent-text'
                   }
                 />
                 <span>
-                  {Math.floor(secondsLeft / 60)}:
-                  {String(secondsLeft % 60).padStart(2, '0')}
+                  {Math.floor(safeSecondsLeft / 60)}:
+                  {String(safeSecondsLeft % 60).padStart(2, '0')}
                 </span>
               </div>
             </div>
@@ -389,13 +458,13 @@ export default function LatihanArenaView({
                   ? 'bg-sky-500'
                   : slowMoQuestionsLeft > 0
                     ? 'bg-violet'
-                    : timePercentage > 50
+                    : safeTimePercentage > 50
                       ? 'bg-accent'
-                      : timePercentage > 25
+                      : safeTimePercentage > 25
                         ? 'bg-reward'
                         : 'bg-danger animate-pulse'
               }`}
-              style={{ width: `${timePercentage}%` }}
+              style={{ width: `${safeTimePercentage}%` }}
             />
           </div>
         </header>
@@ -411,9 +480,9 @@ export default function LatihanArenaView({
               : 'animate-slideInRight'
           }`}
         >
-          {/* KARTU PERTANYAAN */}
+          {/* KARTU PERTANYAAN (Tata Letak Adaptif Gambar: Landscape di Atas vs Kotak/Vertikal di Kiri) */}
           <div
-            className={`relative w-full rounded-2xl bg-surface border-[1.5px] border-slate-300 dark:border-border-subtle border-b-4 border-b-slate-300/90 dark:border-b-border-tactile shadow-sm dark:shadow-none flex flex-col items-center justify-center text-center transition-colors duration-200 ${
+            className={`relative w-full rounded-2xl bg-surface border-[1.5px] border-slate-300 dark:border-border-subtle border-b-4 border-b-slate-300/90 dark:border-b-border-tactile shadow-sm dark:shadow-none flex flex-col items-center justify-center transition-colors duration-200 ${
               activeMiniGameId
                 ? 'shrink-0 min-h-24 sm:min-h-28 px-5 sm:px-8 pt-6 pb-5'
                 : 'flex-[0.38] min-h-36 md:min-h-44 px-6 sm:px-10 py-7'
@@ -432,28 +501,84 @@ export default function LatihanArenaView({
               )}
             </div>
 
-            <h2
-              className={`font-heading ${
-                activeMiniGameId
-                  ? currentQ.imageUrl
-                    ? 'text-lg sm:text-xl md:text-2xl'
-                    : 'text-xl sm:text-2xl md:text-[28px]'
-                  : currentQ.imageUrl
-                    ? 'text-xl sm:text-2xl md:text-3xl'
-                    : 'text-2xl sm:text-3xl md:text-4xl'
-              } font-bold text-text-primary leading-snug max-w-5xl mx-auto`}
-            >
-              {currentQ.prompt}
-            </h2>
+            {resolvedQuestionImageUrl ? (
+              <div
+                className={
+                  isSideBySideImage
+                    ? 'w-full max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-center gap-4 md:gap-6'
+                    : 'w-full max-w-5xl mx-auto flex flex-col items-center justify-center gap-3.5 text-center'
+                }
+              >
+                {/* Frame Gambar Soal Adaptif */}
+                {isImageFailed ? (
+                  <div className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-rose-50 dark:bg-danger-soft border border-rose-300 dark:border-danger/40 text-xs font-bold text-danger-text shrink-0">
+                    <ImageOff className="w-4 h-4 shrink-0" />
+                    <span>Gambar soal gagal dimuat</span>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setImageZoomOpen(true)}
+                    title="Klik untuk memperbesar gambar soal"
+                    className={`group relative rounded-2xl bg-inset border-[1.5px] border-slate-300 dark:border-border-subtle hover:border-accent/70 p-1.5 shadow-xs transition-colors cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 shrink-0 ${
+                      isSideBySideImage ? 'max-w-[260px]' : 'max-w-full'
+                    }`}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      ref={questionImgRef}
+                      src={resolvedQuestionImageUrl}
+                      alt={`Gambar Soal ${currentIdx + 1}`}
+                      onLoad={handleQuestionImageLoad}
+                      onError={handleQuestionImageError}
+                      className={`block mx-auto rounded-xl object-contain ${
+                        isSideBySideImage
+                          ? 'max-w-[244px] max-h-[240px] w-auto h-auto'
+                          : activeMiniGameId
+                            ? 'max-h-[200px] sm:max-h-[240px] w-auto max-w-full'
+                            : 'max-h-[240px] sm:max-h-[280px] w-auto max-w-full'
+                      }`}
+                    />
+                    <span className="absolute bottom-2.5 right-2.5 px-2 py-1 rounded-lg bg-slate-900/80 dark:bg-slate-950/85 border border-white/20 text-[10px] font-bold text-white opacity-0 group-hover:opacity-100 transition-opacity inline-flex items-center gap-1">
+                      <Expand className="w-3 h-3" />
+                      <span>Perbesar</span>
+                    </span>
+                  </button>
+                )}
 
-            {currentQ.imageUrl && (
-              <div className="mt-3 flex justify-center w-full">
-                <QuestionImageViewer
-                  imageUrl={currentQ.imageUrl}
-                  alt={`Gambar Soal ${currentIdx + 1}`}
-                  compact={Boolean(activeMiniGameId)}
-                />
+                {/* Teks Pertanyaan */}
+                <div
+                  className={
+                    isSideBySideImage
+                      ? 'flex-1 min-w-0 text-center md:text-left'
+                      : 'w-full text-center'
+                  }
+                >
+                  <h2
+                    className={`font-heading font-bold text-text-primary leading-snug ${
+                      isSideBySideImage
+                        ? activeMiniGameId
+                          ? 'text-lg sm:text-xl md:text-2xl lg:text-[26px]'
+                          : 'text-xl sm:text-2xl md:text-3xl lg:text-[32px]'
+                        : activeMiniGameId
+                          ? 'text-lg sm:text-xl md:text-2xl'
+                          : 'text-xl sm:text-2xl md:text-3xl'
+                    }`}
+                  >
+                    {currentQ.prompt}
+                  </h2>
+                </div>
               </div>
+            ) : (
+              <h2
+                className={`font-heading text-center ${
+                  activeMiniGameId
+                    ? 'text-xl sm:text-2xl md:text-[28px]'
+                    : 'text-2xl sm:text-3xl md:text-4xl'
+                } font-bold text-text-primary leading-snug max-w-5xl mx-auto`}
+              >
+                {currentQ.prompt}
+              </h2>
             )}
 
             {hintShown[currentQ.id] && (
@@ -801,27 +926,36 @@ export default function LatihanArenaView({
               <div className="grid grid-cols-3 gap-1.5">
                 {[0, 1, 2].map((slotIndex) => {
                   const item = inventory[slotIndex];
-                  return item ? (
+                  if (!item) {
+                    return (
+                      <div
+                        key={`empty-${slotIndex}`}
+                        className="w-[84px] h-[66px] rounded-xl border border-dashed border-slate-300 dark:border-border-subtle bg-inset flex items-center justify-center text-[10px] text-text-muted font-semibold"
+                      >
+                        Slot {slotIndex + 1}
+                      </div>
+                    );
+                  }
+
+                  const theme = getPowerUpVisualTheme(item.id, item.name);
+                  return (
                     <button
                       key={`${item.id}-${slotIndex}`}
                       type="button"
                       disabled={Boolean(answerFeedback)}
                       onClick={() => onActivateInventorySlot(slotIndex)}
                       title={`${item.name}: ${item.description} (Klik untuk pakai)`}
-                      className="w-20 h-14 p-1.5 rounded-xl bg-blue-50 dark:bg-accent-soft hover:bg-blue-100 dark:hover:bg-accent/25 border-[1.5px] border-accent/60 border-b-[3px] border-b-accent-lip active:translate-y-[1px] flex flex-col items-center justify-center text-center transition-all disabled:opacity-50 cursor-pointer"
+                      className={`w-[84px] h-[66px] p-1.5 rounded-xl border-[1.5px] border-b-[3px] active:translate-y-[1px] flex flex-col items-center justify-center gap-0.5 text-center transition-all disabled:opacity-50 cursor-pointer ${theme.slotClass}`}
                     >
-                      <Zap className="w-3.5 h-3.5 text-accent-text mb-0.5 shrink-0" />
-                      <span className="text-[10px] font-bold text-text-primary leading-tight line-clamp-2">
+                      <PowerUpSvgIcon
+                        id={item.id}
+                        name={item.name}
+                        size={28}
+                      />
+                      <span className="text-[9.5px] font-bold text-text-primary leading-tight line-clamp-1 max-w-full px-0.5">
                         {item.name}
                       </span>
                     </button>
-                  ) : (
-                    <div
-                      key={`empty-${slotIndex}`}
-                      className="w-20 h-14 rounded-xl border border-dashed border-slate-300 dark:border-border-subtle bg-inset flex items-center justify-center text-[10px] text-text-muted font-semibold"
-                    >
-                      Slot {slotIndex + 1}
-                    </div>
                   );
                 })}
               </div>
@@ -829,6 +963,49 @@ export default function LatihanArenaView({
           )}
         </div>
       </div>
+
+      {/* MODAL ZOOM PRATINJAU GAMBAR SOAL (AnimatedModal) */}
+      <AnimatedModal
+        isOpen={imageZoomOpen && Boolean(resolvedQuestionImageUrl)}
+        onClose={() => setImageZoomOpen(false)}
+        size="4xl"
+        accent="blue"
+        panelClassName="max-h-[90vh] flex flex-col"
+        ariaLabelledBy="question-image-zoom-title"
+      >
+        <div className="px-5 py-3.5 border-b border-slate-200 dark:border-border-subtle bg-inset flex items-center justify-between gap-3 shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="px-2.5 py-0.5 rounded-lg bg-accent-soft border border-accent/35 text-accent-text font-mono text-xs font-bold tabular-nums shrink-0">
+              Soal #{currentIdx + 1}
+            </span>
+            <h3
+              id="question-image-zoom-title"
+              className="font-heading text-sm sm:text-base font-bold text-text-primary truncate"
+            >
+              Pratinjau Gambar Soal
+            </h3>
+          </div>
+          <button
+            type="button"
+            onClick={() => setImageZoomOpen(false)}
+            aria-label="Tutup pratinjau gambar soal"
+            className="p-2 rounded-xl bg-surface hover:bg-elevated border border-slate-300 dark:border-border-subtle text-text-secondary hover:text-text-primary transition-colors cursor-pointer shrink-0"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        <div className="p-4 sm:p-6 bg-inset/60 flex items-center justify-center overflow-auto flex-1">
+          {resolvedQuestionImageUrl && (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img
+              src={resolvedQuestionImageUrl}
+              alt={`Gambar Soal ${currentIdx + 1}`}
+              className="max-w-full max-h-[72vh] rounded-xl object-contain border border-slate-300 dark:border-border-subtle bg-surface p-1.5"
+            />
+          )}
+        </div>
+      </AnimatedModal>
 
       {/* MODAL KONFIRMASI KELUAR (AnimatedModal) */}
       <AnimatedModal

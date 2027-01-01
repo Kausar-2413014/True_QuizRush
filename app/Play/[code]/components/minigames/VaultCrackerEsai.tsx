@@ -4,6 +4,7 @@ import React, { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import { Delete, RotateCcw, Unlock } from 'lucide-react';
 import { EsaiMiniGameProps } from './types';
+import { safeDuration, safeTransformTemplate } from '@/app/lib/safe-motion';
 
 // ============================================================================
 // 10. VAULT CRACKER ESAI (Kepingan Huruf + Kepingan Jebakan Alarm -30 Poin)
@@ -108,8 +109,9 @@ export default function VaultCrackerEsai({
 
   return (
     <motion.div
+      transformTemplate={safeTransformTemplate}
       animate={alarmFlash ? { x: [0, -7, 7, -4, 4, 0] } : { x: 0 }}
-      transition={{ duration: 0.34 }}
+      transition={{ duration: safeDuration(0.34, 0.34) }}
       className={`flex-1 w-full rounded-2xl bg-surface border-[1.5px] border-b-4 shadow-sm dark:shadow-none overflow-hidden transition-colors duration-200 flex flex-col ${
         alarmFlash
           ? 'border-danger border-b-danger-lip'
@@ -213,6 +215,7 @@ export default function VaultCrackerEsai({
               <motion.button
                 key={tile.id}
                 type="button"
+                transformTemplate={safeTransformTemplate}
                 whileHover={!disabled ? { y: -2 } : undefined}
                 whileTap={!disabled ? { scale: 0.92 } : undefined}
                 disabled={disabled}

@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { CheckCircle2, Lock, ShieldX, XCircle } from 'lucide-react';
 import { PgMiniGameProps, WIRE_COLORS } from './types';
+import { safeDuration, safeTransformTemplate } from '@/app/lib/safe-motion';
 
 // ============================================================================
 // 2. DEFUSE CUT-WIRE BOM PG (2-Stage Sakelar + Timer Sumbu 14s + Ledakan -75 Poin)
@@ -79,14 +80,18 @@ function TacticalBombHeroSvg({
       {/* Kiri-Tengah: Ilustrasi Bom C4 / Dinamit + LED Digital */}
       <div className="flex flex-col sm:flex-row items-center gap-4">
         <motion.div
+          transformTemplate={safeTransformTemplate}
           animate={
             ledStatus === 'BOOM'
-              ? { x: [0, -6, 6, -5, 5, 0], rotate: [0, -2, 2, 0] }
+              ? { x: [0, -6, 6, -5, 5, 0], rotate: [0, -2, 2, -1, 1, 0] }
               : isUrgent && ledStatus === 'ARMED'
                 ? { scale: [1, 1.02, 1] }
-                : {}
+                : { x: 0, rotate: 0, scale: 1 }
           }
-          transition={{ duration: 0.45, repeat: isUrgent && ledStatus === 'ARMED' ? Infinity : 0 }}
+          transition={{
+            duration: safeDuration(0.45, 0.45),
+            repeat: isUrgent && ledStatus === 'ARMED' ? Infinity : 0,
+          }}
           className="shrink-0"
         >
           <svg viewBox="0 0 240 96" className="w-56 sm:w-64 h-auto drop-shadow-sm">
@@ -340,12 +345,13 @@ export default function CutWireBomPg({
 
   return (
     <motion.div
+      transformTemplate={safeTransformTemplate}
       animate={
         isWrongDefused || exploded
           ? { x: [0, -6, 6, -4, 4, 0] }
           : { x: 0 }
       }
-      transition={{ duration: 0.36 }}
+      transition={{ duration: safeDuration(0.36, 0.36) }}
       className={`flex-1 w-full rounded-2xl bg-surface border-[1.5px] border-b-4 shadow-sm dark:shadow-none overflow-hidden transition-colors duration-200 flex flex-col ${
         isCorrectDefused
           ? 'border-emerald-500 border-b-emerald-700'
@@ -490,6 +496,7 @@ export default function CutWireBomPg({
               <motion.button
                 key={idx}
                 type="button"
+                transformTemplate={safeTransformTemplate}
                 whileHover={
                   !disabled && isLatchUnlocked && !isCut ? { y: -3 } : undefined
                 }
@@ -620,9 +627,10 @@ export default function CutWireBomPg({
                   {/* Efek Percikan Listrik saat Kabel Diputus */}
                   {showSpark && (
                     <motion.div
+                      transformTemplate={safeTransformTemplate}
                       initial={{ scale: 0.4, opacity: 1, rotate: -20 }}
                       animate={{ scale: 1.45, opacity: 0, rotate: 35 }}
-                      transition={{ duration: 0.45 }}
+                      transition={{ duration: safeDuration(0.45, 0.45) }}
                       className="pointer-events-none absolute"
                     >
                       <ElectricSparkSvg />

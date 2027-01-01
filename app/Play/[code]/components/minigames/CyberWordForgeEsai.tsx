@@ -4,6 +4,7 @@ import React, { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import { Hammer } from 'lucide-react';
 import { EsaiMiniGameProps } from './types';
+import { safeTransformTemplate } from '@/app/lib/safe-motion';
 
 // ============================================================================
 // 12. CYBER WORD FORGE ESAI (Tempa Suku Kata Kunci di Atas Paron)
@@ -192,6 +193,7 @@ export default function CyberWordForgeEsai({
               <motion.button
                 key={`${chunk}-${i}`}
                 type="button"
+                transformTemplate={safeTransformTemplate}
                 whileHover={!disabled ? { y: -2 } : undefined}
                 whileTap={!disabled ? { scale: 0.92 } : undefined}
                 disabled={disabled}

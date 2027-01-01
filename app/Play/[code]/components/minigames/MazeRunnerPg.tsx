@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
+import { safeDuration, safeTransformTemplate } from '@/app/lib/safe-motion';
 import {
   ArrowDown,
   ArrowLeft,
@@ -289,8 +290,9 @@ export default function MazeRunnerPg({
 
   return (
     <motion.div
+      transformTemplate={safeTransformTemplate}
       animate={shockFlash ? { x: [0, -7, 7, -4, 4, 0] } : { x: 0 }}
-      transition={{ duration: 0.32 }}
+      transition={{ duration: safeDuration(0.32, 0.32) }}
       className={`flex-1 w-full rounded-2xl bg-surface border-[1.5px] border-b-4 shadow-sm dark:shadow-none overflow-hidden transition-colors duration-200 flex flex-col ${
         shockFlash
           ? 'border-danger border-b-danger-lip'
@@ -305,8 +307,13 @@ export default function MazeRunnerPg({
           <div className="w-full max-w-[330px] flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-inset border-[1.5px] border-slate-300 dark:border-border-subtle">
             <div className="flex items-center gap-2">
               <motion.div
-                animate={hasKey ? { rotate: [0, -15, 15, 0], scale: [1, 1.15, 1] } : {}}
-                transition={{ duration: 0.45 }}
+                transformTemplate={safeTransformTemplate}
+                animate={
+                  hasKey
+                    ? { rotate: [0, -15, 15, 0], scale: [1, 1.15, 1.15, 1] }
+                    : { rotate: 0, scale: 1 }
+                }
+                transition={{ duration: safeDuration(0.45, 0.45) }}
               >
                 <GoldenKeySvg className={`w-6 h-6 ${hasKey ? '' : 'opacity-45 grayscale'}`} />
               </motion.div>
@@ -387,21 +394,24 @@ export default function MazeRunnerPg({
                       {isPlayer ? (
                         <motion.div
                           layoutId="maze-hero-bot"
+                          transformTemplate={safeTransformTemplate}
                           transition={{ type: 'spring', stiffness: 460, damping: 28 }}
                         >
                           <ExplorerBotSvg hasKey={hasKey} />
                         </motion.div>
                       ) : isLaser ? (
                         <motion.div
-                          animate={{ scale: [0.92, 1.08, 0.92], rotate: [0, 8, -8, 0] }}
-                          transition={{ repeat: Infinity, duration: 0.7 }}
+                          transformTemplate={safeTransformTemplate}
+                          animate={{ scale: [0.92, 1.08, 1.02, 0.92], rotate: [0, 8, -8, 0] }}
+                          transition={{ repeat: Infinity, duration: safeDuration(0.7, 0.7) }}
                         >
                           <LaserTrapSvg />
                         </motion.div>
                       ) : isKeyTile ? (
                         <motion.div
+                          transformTemplate={safeTransformTemplate}
                           animate={{ y: [0, -3, 0], rotate: [-6, 6, -6] }}
-                          transition={{ repeat: Infinity, duration: 1.4 }}
+                          transition={{ repeat: Infinity, duration: safeDuration(1.4, 1.4) }}
                         >
                           <GoldenKeySvg className="w-7 h-7" />
                         </motion.div>

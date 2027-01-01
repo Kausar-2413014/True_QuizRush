@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { Lock, Unlock } from 'lucide-react';
 import { OPTION_LETTERS, PgMiniGameProps } from './types';
+import { safeDuration, safeTransformTemplate } from '@/app/lib/safe-motion';
 
 // ============================================================================
 // 3. CRYSTAL SEAL BREAKER PG (Pecahkan 3 Segel + Hindari Kutukan Berpindah)
@@ -267,6 +268,7 @@ export default function PuzzleTilePg({
               <motion.button
                 key={idx}
                 type="button"
+                transformTemplate={safeTransformTemplate}
                 whileHover={!disabled && !isWrongLocked ? { y: -3 } : undefined}
                 whileTap={!disabled && !isWrongLocked ? { scale: 0.96 } : undefined}
                 animate={
@@ -274,7 +276,7 @@ export default function PuzzleTilePg({
                     ? { x: [0, -7, 7, -4, 4, 0] }
                     : { x: 0 }
                 }
-                transition={{ duration: 0.3 }}
+                transition={{ duration: safeDuration(0.3, 0.3) }}
                 disabled={disabled || isWrongLocked}
                 onClick={() => handleTapTile(idx)}
                 className={`relative min-h-52 p-4 sm:p-5 rounded-xl border-2 border-b-4 flex flex-col items-center justify-between text-center transition-colors cursor-pointer disabled:cursor-default focus:outline-none focus-visible:outline-none ${cardTheme}`}
@@ -291,8 +293,9 @@ export default function PuzzleTilePg({
                       return (
                         <motion.span
                           key={step}
-                          animate={isUnlocked ? { scale: [1, 1.25, 1] } : {}}
-                          transition={{ duration: 0.25 }}
+                          transformTemplate={safeTransformTemplate}
+                          animate={isUnlocked ? { scale: [1, 1.25, 1] } : { scale: 1 }}
+                          transition={{ duration: safeDuration(0.25, 0.25) }}
                           className={`w-6 h-6 rounded-md border flex items-center justify-center transition-colors ${
                             isUnlocked
                               ? 'bg-emerald-100 dark:bg-emerald-500/25 border-emerald-400 text-success-text'
@@ -313,6 +316,7 @@ export default function PuzzleTilePg({
                 {/* Properti Kristal SVG Interaktif */}
                 <motion.div
                   key={`${idx}-${broken}-${isCursed ? 'c' : 'n'}`}
+                  transformTemplate={safeTransformTemplate}
                   initial={{ scale: 0.92 }}
                   animate={{ scale: 1 }}
                   transition={{ type: 'spring', stiffness: 420, damping: 20 }}

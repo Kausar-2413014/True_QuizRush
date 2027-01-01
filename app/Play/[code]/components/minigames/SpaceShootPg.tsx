@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { Crosshair } from 'lucide-react';
 import { OPTION_LETTERS, PgMiniGameProps } from './types';
+import { safeDuration, safeTransformTemplate } from '@/app/lib/safe-motion';
 
 // ============================================================================
 // 4. SPACE LASER TURRET PG (Perisai Asteroid 2-Hit + Ranjau Merah -45 Poin)
@@ -178,8 +179,9 @@ export default function SpaceShootPg({
 
   return (
     <motion.div
+      transformTemplate={safeTransformTemplate}
       animate={mineShake ? { x: [0, -7, 7, -5, 5, 0] } : { x: 0 }}
-      transition={{ duration: 0.34 }}
+      transition={{ duration: safeDuration(0.34, 0.34) }}
       className="flex-1 w-full rounded-2xl bg-surface border-[1.5px] border-slate-300 dark:border-slate-700/80 border-b-4 border-b-slate-300/90 dark:border-b-slate-950 shadow-sm dark:shadow-none overflow-hidden transition-colors duration-200 flex flex-col"
     >
       <div aria-hidden="true" className="h-1.5 w-full bg-accent" />
@@ -370,6 +372,7 @@ export default function SpaceShootPg({
             <motion.button
               key={idx}
               type="button"
+              transformTemplate={safeTransformTemplate}
               whileHover={!disabled && !isWrongLocked ? { scale: 1.04 } : undefined}
               whileTap={!disabled && !isWrongLocked ? { scale: 0.95 } : undefined}
               disabled={

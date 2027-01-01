@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { OPTION_LETTERS, PgMiniGameProps } from './types';
+import { safeDuration, safeTransformTemplate } from '@/app/lib/safe-motion';
 
 // ============================================================================
 // 7. ALCHEMIST POTION LAB PG (Racik 2 Elemen Sesuai Formula; Salah = -45 Poin)
@@ -230,8 +231,9 @@ export default function AlchemistPotionPg({
 
   return (
     <motion.div
+      transformTemplate={safeTransformTemplate}
       animate={unstableFlash ? { x: [0, -7, 7, -4, 4, 0] } : { x: 0 }}
-      transition={{ duration: 0.35 }}
+      transition={{ duration: safeDuration(0.35, 0.35) }}
       className={`flex-1 w-full rounded-2xl bg-surface border-[1.5px] border-b-4 shadow-sm dark:shadow-none overflow-hidden transition-colors duration-200 flex flex-col ${
         unstableFlash
           ? 'border-danger border-b-danger-lip'
@@ -270,6 +272,7 @@ export default function AlchemistPotionPg({
                 <motion.button
                   key={el.id}
                   type="button"
+                  transformTemplate={safeTransformTemplate}
                   whileHover={!disabled ? { y: -3, rotate: -4 } : undefined}
                   whileTap={!disabled ? { scale: 0.94, rotate: 12 } : undefined}
                   disabled={disabled}

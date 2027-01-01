@@ -1,6 +1,6 @@
 # 01 — Business Process QuizRush
 
-> **Bagian Terpisah dari Living PRD QuizRush (`Versi 2.7.0` · Terakhir Diperbarui: `2027-01-01`)**
+> **Bagian Terpisah dari Living PRD QuizRush (`Versi 2.10.0` · Terakhir Diperbarui: `2027-01-02`)**
 > Dokumen induk: [PRD_QuizRush.md](./PRD_QuizRush.md) · Dokumen terkait: [02_BPMN.md](./02_BPMN.md) · [03_ERD.md](./03_ERD.md) · [04_UI_Design.md](./04_UI_Design.md)
 
 ---
@@ -97,7 +97,7 @@
 | **BR-03** | `Student` hanya boleh membuat Quiz `Latihan`; Quiz `Ulangan` khusus `Teacher` & `Admin`. | `quizzes.service.ts` |
 | **BR-04** | `gameCode` = 6 digit numerik unik; Kode Kelas = 6 karakter alfanumerik kapital tanpa `0, O, 1, I`. | `quizzes.service.ts`, `classes.service.ts` |
 | **BR-05** | Klaim harian `+500 Koin` & Tantangan Harian (`+100 Koin`) masing-masing maksimal 1x per hari (`YYYY-MM-DD` WIB). | `shop.service.ts`, `daily-challenge.service.ts` |
-| **BR-06** | *Spinning Wheel* Latihan aktif tiap 3 *streak* benar, 5 soal terjawab, atau item *Lucky Spin* (durasi tepat 5 detik). | `Play/[code]/page.tsx`, `SpinningWheelModal.tsx` |
+| **BR-06** | *Spinning Wheel* (Horizontal Arcade Roulette Spinner) Latihan aktif tiap 3 *streak* benar, 5 soal terjawab, atau item *Lucky Spin* (durasi gulir horizontal 4,3 detik tersinkron SFX + opsi Lewati Animasi). | `Play/[code]/page.tsx`, `SpinningWheelModal.tsx` |
 | **BR-07** | Leaderboard Quiz Latihan hanya mencatat **submit pertama** per akun; percobaan ulang diberi label `ULANG`. | `progress.service.ts` |
 | **BR-08** | Skala Rank Latihan: **S** (`≥90`), **A** (`80–89`), **B** (`70–79`), **C** (`55–69`), **D** (`<55`). | `QuizFinishedView.tsx`, `OwlBotContext.tsx` |
 | **BR-09** | Mode Ulangan: keluar *Fullscreen* / pindah tab / *blur* → peringatan 5 detik; maks. 3x pelanggaran → nilai `0`. | `Play/[code]/page.tsx`, `UlanganArenaView.tsx` |

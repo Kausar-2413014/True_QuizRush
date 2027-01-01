@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { cn } from '@/lib/utils';
+import { safeDuration, safeTransformTemplate } from '@/app/lib/safe-motion';
 
 export type ModalAccent =
   | 'blue'
@@ -137,7 +138,7 @@ export default function AnimatedModal({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: prefersReducedMotion ? 0.01 : 0.2 }}
+          transition={{ duration: safeDuration(prefersReducedMotion ? 0.01 : 0.2, 0.2) }}
           onClick={handleBackdropClick}
           className={cn(
             'fixed inset-0 flex items-center justify-center p-3 sm:p-4 bg-slate-950/65 backdrop-blur-sm',
@@ -150,6 +151,7 @@ export default function AnimatedModal({
             aria-modal="true"
             aria-label={ariaLabel}
             aria-labelledby={ariaLabelledBy}
+            transformTemplate={safeTransformTemplate}
             initial={
               prefersReducedMotion
                 ? { opacity: 0 }

@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { ALL_POWERUPS, QuizQuestion } from '../types';
 import AppIcon from '@/app/components/AppIcon';
+import PowerUpSvgIcon from '@/app/components/PowerUpSvgIcon';
 import PowerUpSandboxModal from './PowerUpSandboxModal';
 
 interface PowerUpManagerProps {
@@ -144,37 +145,42 @@ export default function PowerUpManager({
                         : 'bg-inset border-slate-300 dark:border-border-subtle hover:border-amber-400/70'
                     }`}
                   >
-                    <div className="space-y-1">
-                      <div className="flex flex-wrap items-center justify-between gap-1.5">
-                        <span
-                          className={`text-xs font-bold ${
-                            isBanned
-                              ? 'line-through text-text-muted'
-                              : 'text-text-primary'
-                          }`}
-                        >
-                          {pu.name}
-                        </span>
-
-                        <span
-                          className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold border ${
-                            pu.category === 'buff'
-                              ? 'bg-violet-soft border-violet/30 text-violet-text'
-                              : 'bg-accent-soft border-accent/30 text-accent-text'
-                          }`}
-                        >
-                          {pu.category === 'buff' ? (
-                            <Clock className="w-2.5 h-2.5" />
-                          ) : (
-                            <Sparkles className="w-2.5 h-2.5" />
-                          )}
-                          {pu.category === 'buff' ? 'Buff' : 'Instan'}
-                        </span>
+                    <div className="flex items-start gap-2.5">
+                      <div className="w-10 h-10 rounded-xl bg-surface border border-slate-300 dark:border-border-subtle flex items-center justify-center shrink-0 mt-0.5">
+                        <PowerUpSvgIcon id={pu.id} name={pu.name} size={32} />
                       </div>
+                      <div className="space-y-1 flex-1 min-w-0">
+                        <div className="flex flex-wrap items-center justify-between gap-1.5">
+                          <span
+                            className={`text-xs font-bold ${
+                              isBanned
+                                ? 'line-through text-text-muted'
+                                : 'text-text-primary'
+                            }`}
+                          >
+                            {pu.name}
+                          </span>
 
-                      <p className="text-[11px] text-text-secondary leading-snug">
-                        {pu.description}
-                      </p>
+                          <span
+                            className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold border ${
+                              pu.category === 'buff'
+                                ? 'bg-violet-soft border-violet/30 text-violet-text'
+                                : 'bg-accent-soft border-accent/30 text-accent-text'
+                            }`}
+                          >
+                            {pu.category === 'buff' ? (
+                              <Clock className="w-2.5 h-2.5" />
+                            ) : (
+                              <Sparkles className="w-2.5 h-2.5" />
+                            )}
+                            {pu.category === 'buff' ? 'Buff' : 'Instan'}
+                          </span>
+                        </div>
+
+                        <p className="text-[11px] text-text-secondary leading-snug">
+                          {pu.description}
+                        </p>
+                      </div>
                     </div>
 
                     <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/80 dark:border-border-subtle">

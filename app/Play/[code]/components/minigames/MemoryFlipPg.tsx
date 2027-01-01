@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { Eye } from 'lucide-react';
 import { OPTION_LETTERS, PgMiniGameProps } from './types';
+import { safeDuration, safeTransformTemplate } from '@/app/lib/safe-motion';
 
 // ============================================================================
 // 5. MEMORY FLIP ARENA PG (Hafalkan 4 Kartu; Intip Ulang = -20 Poin)
@@ -132,7 +133,7 @@ export default function MemoryFlipPg({
                 initial={{ width: '100%' }}
                 animate={{ width: '0%' }}
                 transition={{
-                  duration: memorizeCycle.durationSec,
+                  duration: safeDuration(memorizeCycle.durationSec, 2.4),
                   ease: 'linear',
                 }}
                 className="h-full bg-accent rounded-full"
@@ -185,6 +186,7 @@ export default function MemoryFlipPg({
               >
                 <motion.button
                   type="button"
+                  transformTemplate={safeTransformTemplate}
                   disabled={disabled || isWrongLocked}
                   onClick={() => onSelectPgOption(idx)}
                   whileHover={!disabled && !isWrongLocked ? { y: -4 } : undefined}

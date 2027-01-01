@@ -9,12 +9,11 @@ import {
   ShopItem,
   isRareShopItem,
 } from '@/app/Shop/catalog';
-import {
-  CARD_ACCENT_STYLES,
-  renderPowerUpIcon,
-} from '@/app/Shop/components/ShopIcons';
 import AnimatedModal from '@/app/components/AnimatedModal';
 import AppIcon from '@/app/components/AppIcon';
+import PowerUpSvgIcon, {
+  getPowerUpVisualTheme,
+} from '@/app/components/PowerUpSvgIcon';
 
 interface ShopPowerUpBagProps {
   shopInventory: Record<string, number>;
@@ -242,7 +241,7 @@ export default function ShopPowerUpBag({
             </div>
           ) : (
             visibleItems.map(({ item, qty, isRare }) => {
-              const style = CARD_ACCENT_STYLES[item.accent];
+              const visualTheme = getPowerUpVisualTheme(item.id, item.name);
               const isBusy = usingShopItemId === item.id;
               const isBtnDisabled = disabled || Boolean(usingShopItemId);
 
@@ -259,12 +258,16 @@ export default function ShopPowerUpBag({
                   }`}
                 >
                   <div
-                    className={`w-11 h-11 rounded-xl border flex items-center justify-center shrink-0 bg-slate-900 dark:bg-surface ${style.iconColor} border-slate-300 dark:border-border-subtle`}
+                    className={`w-12 h-12 rounded-xl border-[1.5px] flex items-center justify-center shrink-0 bg-surface ${visualTheme.glowRingClass}`}
                   >
                     {isBusy ? (
-                      <Loader2 className="w-5 h-5 animate-spin" />
+                      <Loader2 className="w-5 h-5 animate-spin text-violet-text" />
                     ) : (
-                      renderPowerUpIcon(item.iconKey, 'w-5 h-5')
+                      <PowerUpSvgIcon
+                        id={item.id}
+                        name={item.name}
+                        size={36}
+                      />
                     )}
                   </div>
 

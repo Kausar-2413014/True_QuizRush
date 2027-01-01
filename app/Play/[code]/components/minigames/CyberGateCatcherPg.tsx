@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { OPTION_LETTERS, PgMiniGameProps } from './types';
+import { safeDuration, safeTransformTemplate } from '@/app/lib/safe-motion';
 
 // ============================================================================
 // 8. CYBER GATE CATCHER PG (Tangkap Kapsul Jatuh & Hindari Virus -45 Poin)
@@ -167,8 +168,9 @@ export default function CyberGateCatcherPg({
 
   return (
     <motion.div
+      transformTemplate={safeTransformTemplate}
       animate={virusHitFlash ? { x: [0, -7, 7, -4, 4, 0] } : { x: 0 }}
-      transition={{ duration: 0.32 }}
+      transition={{ duration: safeDuration(0.32, 0.32) }}
       className={`flex-1 w-full rounded-2xl bg-surface border-[1.5px] border-b-4 shadow-sm dark:shadow-none overflow-hidden transition-colors duration-200 flex flex-col ${
         virusHitFlash
           ? 'border-danger border-b-danger-lip'
@@ -231,6 +233,7 @@ export default function CyberGateCatcherPg({
               <motion.button
                 key={idx}
                 type="button"
+                transformTemplate={safeTransformTemplate}
                 whileHover={!disabled && !isWrongLocked ? { y: -2 } : undefined}
                 disabled={disabled || isWrongLocked}
                 onClick={() => {
@@ -284,6 +287,7 @@ export default function CyberGateCatcherPg({
                   {isCatcherHere ? (
                     <motion.div
                       layoutId="catcher-paddle-active"
+                      transformTemplate={safeTransformTemplate}
                       transition={{ type: 'spring', stiffness: 420, damping: 28 }}
                       className="w-full flex justify-center"
                     >

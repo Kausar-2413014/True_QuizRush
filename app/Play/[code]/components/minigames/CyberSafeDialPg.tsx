@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { CheckCircle2, XCircle } from 'lucide-react';
 import { OPTION_LETTERS, PgMiniGameProps } from './types';
+import { safeDelay, safeDuration, safeTransformTemplate } from '@/app/lib/safe-motion';
 
 // ============================================================================
 // 6. CYBER SAFE DIAL PG (Pintu Brankas Baja + Roda Kombinasi Bergerigi + Palang Kunci)
@@ -140,8 +141,9 @@ export default function CyberSafeDialPg({
 
   return (
     <motion.div
+      transformTemplate={safeTransformTemplate}
       animate={isUnlockedFailed ? { x: [0, -6, 6, -4, 4, 0] } : { x: 0 }}
-      transition={{ duration: 0.34 }}
+      transition={{ duration: safeDuration(0.34, 0.34) }}
       className={`flex-1 w-full rounded-2xl bg-surface border-[1.5px] border-b-4 shadow-sm dark:shadow-none overflow-hidden transition-colors duration-200 flex flex-col ${
         isUnlockedSuccess
           ? 'border-emerald-500 border-b-emerald-700'
@@ -178,12 +180,13 @@ export default function CyberSafeDialPg({
               {[0, 1, 2].map((bolt) => (
                 <motion.div
                   key={bolt}
+                  transformTemplate={safeTransformTemplate}
                   animate={{ x: isUnlockedSuccess ? -14 : 0 }}
                   transition={{
                     type: 'spring',
                     stiffness: 280,
                     damping: 20,
-                    delay: bolt * 0.06,
+                    delay: safeDelay(bolt * 0.06, 0),
                   }}
                   className={`w-6 h-4 rounded-r-md border-2 border-slate-900 shadow-xs ${
                     isUnlockedSuccess
@@ -349,6 +352,7 @@ export default function CyberSafeDialPg({
               <motion.button
                 key={idx}
                 type="button"
+                transformTemplate={safeTransformTemplate}
                 whileHover={!disabled && !isEliminated && !isWrongLocked ? { y: -2 } : undefined}
                 disabled={disabled || isEliminated || isWrongLocked}
                 onClick={() => setDialIdx(idx)}
