@@ -1,6 +1,7 @@
 import type { SchoolLevel } from '@/app/lib/school-level';
 export type { SchoolLevel };
 export type QuizMode = 'Latihan' | 'Ulangan';
+export type QuizVisibility = 'PUBLIC' | 'PRIVATE';
 export type QuestionType = 'PG' | 'Esai';
 export type LatihanTimeMode = 'per_question' | 'total_quiz';
 export type TimeMode = LatihanTimeMode;
@@ -72,9 +73,11 @@ export interface CreatedQuizRecord {
   subject: string;
   schoolLevel: SchoolLevel;
   mode: QuizMode;
+  visibility?: QuizVisibility;
+  banner?: string | null;
   authorUsername: string;
   authorName: string;
-  authorRole?: 'Teacher' | 'Student';
+  authorRole?: 'Teacher' | 'Student' | 'Admin';
   createdAt: string;
   questions: QuizQuestion[];
   latihanSettings?: LatihanSettings;

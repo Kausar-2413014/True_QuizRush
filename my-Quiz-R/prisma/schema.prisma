@@ -30,6 +30,11 @@ enum QuizMode {
   Ulangan
 }
 
+enum QuizVisibility {
+  PUBLIC
+  PRIVATE
+}
+
 enum KeywordMatchMode {
   any
   all
@@ -79,12 +84,14 @@ model User {
 // ============================================
 
 model Quiz {
-  id              String      @id @default(uuid())
-  gameCode        String      @unique
+  id              String         @id @default(uuid())
+  gameCode        String         @unique
   title           String
   subject         String
   schoolLevel     SchoolLevel
   mode            QuizMode
+  visibility      QuizVisibility @default(PUBLIC)
+  banner          String?
   authorUsername  String
   authorName      String
   authorRole      Role

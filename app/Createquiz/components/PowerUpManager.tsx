@@ -1,8 +1,7 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import {
-  Zap,
   ShieldAlert,
   Clock,
   Sparkles,
@@ -10,11 +9,14 @@ import {
   Ban,
   PackageCheck,
 } from 'lucide-react';
-import { ALL_POWERUPS } from '../types';
+import { ALL_POWERUPS, QuizQuestion } from '../types';
+import AppIcon from '@/app/components/AppIcon';
+import PowerUpSandboxModal from './PowerUpSandboxModal';
 
 interface PowerUpManagerProps {
   enabled: boolean;
   bannedIds: string[];
+  draftQuestions?: QuizQuestion[];
   onToggleEnabled: (enabled: boolean) => void;
   onToggleBan: (powerUpId: string) => void;
   onResetAll: () => void;
@@ -23,200 +25,222 @@ interface PowerUpManagerProps {
 export default function PowerUpManager({
   enabled,
   bannedIds,
+  draftQuestions = [],
   onToggleEnabled,
   onToggleBan,
   onResetAll,
 }: PowerUpManagerProps) {
+  const [sandboxPowerUpId, setSandboxPowerUpId] = useState<string | null>(null);
+  const [lastSandboxPowerUpId, setLastSandboxPowerUpId] = useState<string>(
+    ALL_POWERUPS[0].id,
+  );
+
   const activeCount = ALL_POWERUPS.length - bannedIds.length;
 
+  const openSandbox = (id: string) => {
+    setLastSandboxPowerUpId(id);
+    setSandboxPowerUpId(id);
+  };
+
   return (
-    <div className="rounded-3xl bg-[#151c36]/95 backdrop-blur-md border border-cyan-500/30 p-5 md:p-6 shadow-[0_0_25px_rgba(0,195,255,0.12)] space-y-5">
-      {/* Header & Sakelar Utama */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-300">
-            <Zap className="w-5 h-5" />
+    <>
+      <div className="space-y-4">
+        {/* Header & Sakelar Utama */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-reward-soft border border-reward/35 text-reward-text flex items-center justify-center shrink-0">
+              <AppIcon name="solar:stars-bold-duotone" size={20} />
+            </div>
+            <div className="min-w-0">
+              <h3 className="font-heading text-sm font-bold text-text-primary">
+                Sistem Power-Ups (12 Jenis)
+              </h3>
+              <p className="text-[11px] text-text-secondary">
+                Atur Spinning Wheel, uji efek, &amp; daftar BAN
+              </p>
+            </div>
           </div>
-          <div>
-            <h3 className="text-sm font-extrabold text-white">
-              Sistem Power-Ups (12 Jenis)
-            </h3>
-            <p className="text-[11px] text-gray-400">
-              Atur kemunculan acak, slot penyimpanan, & daftar BAN
-            </p>
-          </div>
+
+          <button
+            type="button"
+            onClick={() => onToggleEnabled(!enabled)}
+            className={`px-3 py-1.5 rounded-xl text-[11px] font-bold border-2 transition-all cursor-pointer ${
+              enabled
+                ? 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-400/70 dark:border-emerald-500/45 text-success-text'
+                : 'bg-danger-soft border-danger/40 text-danger-text'
+            }`}
+          >
+            {enabled ? 'AKTIF' : 'NONAKTIF'}
+          </button>
         </div>
 
-        <button
-          type="button"
-          onClick={() => onToggleEnabled(!enabled)}
-          className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold border transition-all cursor-pointer ${
-            enabled
-              ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300 shadow-[0_0_12px_rgba(16,185,129,0.25)]'
-              : 'bg-rose-500/15 border-rose-400/40 text-rose-300'
-          }`}
-        >
-          {enabled ? 'Power-Ups: AKTIF' : 'Power-Ups: NONAKTIF'}
-        </button>
-      </div>
-
-      {/* Info Mekanisme Kemunculan & Penyimpanan */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-        <div className="p-3 rounded-2xl bg-[#0b1026] border border-emerald-500/25">
-          <span className="text-[10px] font-extrabold text-emerald-400 uppercase block">
-            Streak Benar
-          </span>
-          <span className="font-bold text-white mt-0.5 block">
-            Setiap 3 Soal
-          </span>
-          <span className="text-[11px] text-gray-400">
-            Jika jawaban terus benar
-          </span>
-        </div>
-
-        <div className="p-3 rounded-2xl bg-[#0b1026] border border-amber-500/25">
-          <span className="text-[10px] font-extrabold text-amber-400 uppercase block">
-            Banyak Salah
-          </span>
-          <span className="font-bold text-white mt-0.5 block">
-            Setiap 5 Soal
-          </span>
-          <span className="text-[11px] text-gray-400">
-            Interval melambat otomatis
-          </span>
-        </div>
-
-        <div className="p-3 rounded-2xl bg-[#0b1026] border border-cyan-500/25">
-          <span className="text-[10px] font-extrabold text-cyan-400 uppercase flex items-center gap-1">
-            <PackageCheck className="w-3 h-3" /> Inventory
-          </span>
-          <span className="font-bold text-white mt-0.5 block">
-            Acak & Disimpan
-          </span>
-          <span className="text-[11px] text-gray-400">
-            Bisa dipakai kapan saja
-          </span>
-        </div>
-      </div>
-
-      {/* Daftar 12 Power-Ups & Kontrol BAN */}
-      {enabled ? (
-        <div className="space-y-3">
-          <div className="flex items-center justify-between text-xs">
-            <span className="text-gray-300 font-bold">
-              Pool Aktif:{' '}
-              <strong className="text-cyan-300">{activeCount}</strong> /{' '}
-              {ALL_POWERUPS.length} Power-Ups
-              {bannedIds.length > 0 && (
-                <span className="ml-2 text-rose-400 font-semibold">
-                  ({bannedIds.length} di-BAN)
-                </span>
-              )}
+        {/* Ringkasan Mekanisme */}
+        <div className="grid grid-cols-3 gap-2 text-center">
+          <div className="p-2.5 rounded-xl bg-inset border border-slate-300 dark:border-border-subtle">
+            <span className="text-[10px] font-bold text-success-text uppercase block">
+              Streak
             </span>
-
-            {bannedIds.length > 0 && (
-              <button
-                type="button"
-                onClick={onResetAll}
-                className="text-[11px] font-bold text-cyan-300 hover:underline cursor-pointer"
-              >
-                Aktifkan Semua
-              </button>
-            )}
+            <span className="font-heading text-xs font-bold text-text-primary tabular-nums mt-0.5 block">
+              Tiap 3 Benar
+            </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 max-h-96 overflow-y-auto pr-1">
-            {ALL_POWERUPS.map((pu) => {
-              const isBanned = bannedIds.includes(pu.id);
-              const isLastRemaining = !isBanned && activeCount <= 1;
+          <div className="p-2.5 rounded-xl bg-inset border border-slate-300 dark:border-border-subtle">
+            <span className="text-[10px] font-bold text-reward-text uppercase block">
+              Fallback
+            </span>
+            <span className="font-heading text-xs font-bold text-text-primary tabular-nums mt-0.5 block">
+              Tiap 5 Soal
+            </span>
+          </div>
 
-              return (
-                <div
-                  key={pu.id}
-                  className={`p-3.5 rounded-2xl border transition-all flex flex-col justify-between gap-2.5 ${
-                    isBanned
-                      ? 'bg-rose-950/20 border-rose-500/30 opacity-65'
-                      : 'bg-[#0b1026]/90 border-cyan-500/25 hover:border-cyan-400/50'
-                  }`}
+          <div className="p-2.5 rounded-xl bg-inset border border-slate-300 dark:border-border-subtle">
+            <span className="text-[10px] font-bold text-accent-text uppercase inline-flex items-center justify-center gap-0.5">
+              <PackageCheck className="w-3 h-3" /> Slot
+            </span>
+            <span className="font-heading text-xs font-bold text-text-primary tabular-nums mt-0.5 block">
+              3 Inventory
+            </span>
+          </div>
+        </div>
+
+        {/* Daftar 12 Power-Ups + Tombol Uji Coba */}
+        {enabled ? (
+          <div className="space-y-3">
+            <div className="flex items-center justify-between text-xs tabular-nums">
+              <span className="text-text-secondary font-semibold">
+                Aktif:{' '}
+                <strong className="text-accent-text">{activeCount}</strong> /{' '}
+                {ALL_POWERUPS.length}
+                {bannedIds.length > 0 && (
+                  <span className="ml-1.5 text-danger-text font-bold">
+                    ({bannedIds.length} BAN)
+                  </span>
+                )}
+              </span>
+
+              {bannedIds.length > 0 && (
+                <button
+                  type="button"
+                  onClick={onResetAll}
+                  className="text-[11px] font-bold text-accent-text hover:underline cursor-pointer"
                 >
-                  <div>
-                    <div className="flex items-start justify-between gap-2">
-                      <span
-                        className={`text-xs font-extrabold ${
-                          isBanned
-                            ? 'line-through text-gray-400'
-                            : 'text-white'
-                        }`}
-                      >
-                        {pu.name}
-                      </span>
+                  Aktifkan Semua
+                </button>
+              )}
+            </div>
 
-                      <span
-                        className={`shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${
-                          pu.category === 'buff'
-                            ? 'bg-purple-500/15 border-purple-400/40 text-purple-300'
-                            : 'bg-cyan-500/15 border-cyan-400/40 text-cyan-300'
-                        }`}
-                      >
-                        {pu.category === 'buff' ? (
-                          <Clock className="w-2.5 h-2.5" />
-                        ) : (
-                          <Sparkles className="w-2.5 h-2.5" />
-                        )}
-                        {pu.badgeText}
-                      </span>
+            <div className="space-y-2 max-h-[340px] overflow-y-auto pr-1">
+              {ALL_POWERUPS.map((pu) => {
+                const isBanned = bannedIds.includes(pu.id);
+                const isLastRemaining = !isBanned && activeCount <= 1;
+
+                return (
+                  <div
+                    key={pu.id}
+                    className={`p-3 rounded-xl border-[1.5px] transition-all space-y-2.5 ${
+                      isBanned
+                        ? 'bg-danger-soft/50 border-danger/35 opacity-75'
+                        : 'bg-inset border-slate-300 dark:border-border-subtle hover:border-amber-400/70'
+                    }`}
+                  >
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center justify-between gap-1.5">
+                        <span
+                          className={`text-xs font-bold ${
+                            isBanned
+                              ? 'line-through text-text-muted'
+                              : 'text-text-primary'
+                          }`}
+                        >
+                          {pu.name}
+                        </span>
+
+                        <span
+                          className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold border ${
+                            pu.category === 'buff'
+                              ? 'bg-violet-soft border-violet/30 text-violet-text'
+                              : 'bg-accent-soft border-accent/30 text-accent-text'
+                          }`}
+                        >
+                          {pu.category === 'buff' ? (
+                            <Clock className="w-2.5 h-2.5" />
+                          ) : (
+                            <Sparkles className="w-2.5 h-2.5" />
+                          )}
+                          {pu.category === 'buff' ? 'Buff' : 'Instan'}
+                        </span>
+                      </div>
+
+                      <p className="text-[11px] text-text-secondary leading-snug">
+                        {pu.description}
+                      </p>
                     </div>
 
-                    <p className="text-[11px] text-gray-400 mt-1.5 leading-relaxed">
-                      {pu.description}
-                    </p>
-                  </div>
+                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/80 dark:border-border-subtle">
+                      <button
+                        type="button"
+                        onClick={() => openSandbox(pu.id)}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-reward-soft hover:bg-reward hover:text-[#0F131F] border border-amber-300 dark:border-reward/35 text-reward-text text-[11px] font-bold transition-all cursor-pointer"
+                      >
+                        <AppIcon name="solar:play-bold-duotone" size={13} />
+                        <span>Uji Coba</span>
+                      </button>
 
-                  <div className="flex items-center justify-end pt-1 border-t border-white/5">
-                    <button
-                      type="button"
-                      disabled={isLastRemaining}
-                      onClick={() => onToggleBan(pu.id)}
-                      title={
-                        isLastRemaining
-                          ? 'Minimal 1 Power-Up harus tetap aktif'
-                          : isBanned
-                          ? 'Cabut BAN Power-Up ini'
-                          : 'BAN Power-Up ini dari kuis'
-                      }
-                      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-[11px] font-extrabold border transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
-                        isBanned
-                          ? 'bg-rose-500/25 border-rose-400/60 text-rose-200 hover:bg-rose-500/35'
-                          : 'bg-emerald-500/15 border-emerald-400/40 text-emerald-300 hover:bg-rose-500/20 hover:border-rose-400/50 hover:text-rose-200'
-                      }`}
-                    >
-                      {isBanned ? (
-                        <>
-                          <Ban className="w-3 h-3" />
-                          <span>DI-BAN (Klik untuk Aktifkan)</span>
-                        </>
-                      ) : (
-                        <>
-                          <CheckCircle2 className="w-3 h-3" />
-                          <span>Aktif (Klik untuk BAN)</span>
-                        </>
-                      )}
-                    </button>
+                      <button
+                        type="button"
+                        disabled={isLastRemaining}
+                        onClick={() => onToggleBan(pu.id)}
+                        title={
+                          isLastRemaining
+                            ? 'Minimal 1 Power-Up harus tetap aktif'
+                            : isBanned
+                              ? 'Cabut BAN Power-Up ini'
+                              : 'BAN Power-Up ini dari kuis'
+                        }
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                          isBanned
+                            ? 'bg-danger-soft border-danger/45 text-danger-text hover:bg-danger/20'
+                            : 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-400/60 dark:border-emerald-500/40 text-success-text hover:bg-danger-soft hover:border-danger/40 hover:text-danger-text'
+                        }`}
+                      >
+                        {isBanned ? (
+                          <>
+                            <Ban className="w-3.5 h-3.5" />
+                            <span>BAN</span>
+                          </>
+                        ) : (
+                          <>
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            <span>Aktif</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
-        </div>
-      ) : (
-        <div className="p-4 rounded-2xl bg-[#0b1026]/80 border border-dashed border-rose-500/30 flex items-center gap-3 text-xs text-gray-400">
-          <ShieldAlert className="w-5 h-5 text-rose-400 shrink-0" />
-          <span>
-            Semua Power-Ups dinonaktifkan untuk Quiz Latihan ini. Aktifkan
-            sakelar di atas jika ingin memilih atau mem-BAN Power-Ups tertentu.
-          </span>
-        </div>
-      )}
-    </div>
+        ) : (
+          <div className="p-3.5 rounded-xl bg-inset border border-dashed border-danger/35 flex items-center gap-3 text-xs text-text-secondary">
+            <ShieldAlert className="w-4 h-4 text-danger-text shrink-0" />
+            <span>
+              Semua Power-Ups dinonaktifkan untuk Quiz Latihan ini. Aktifkan
+              sakelar di atas untuk mengatur pool Power-Up.
+            </span>
+          </div>
+        )}
+      </div>
+
+      {/* Modal Sandbox Preview 12 Power-Ups */}
+      <PowerUpSandboxModal
+        isOpen={Boolean(sandboxPowerUpId)}
+        powerUpId={sandboxPowerUpId ?? lastSandboxPowerUpId}
+        draftQuestions={draftQuestions}
+        onClose={() => setSandboxPowerUpId(null)}
+        onSelectPowerUp={(id) => openSandbox(id)}
+      />
+    </>
   );
 }

@@ -1,4 +1,10 @@
-import { KeywordMatchMode, QuizMode, Role, SchoolLevel } from '@prisma/client';
+import {
+  KeywordMatchMode,
+  QuizMode,
+  QuizVisibility,
+  Role,
+  SchoolLevel,
+} from '@prisma/client';
 import { Type } from 'class-transformer';
 import {
   ArrayMinSize,
@@ -88,6 +94,16 @@ export class CreateQuizDto {
   mode!: QuizMode;
 
   @IsOptional()
+  @IsEnum(QuizVisibility, {
+    message: 'Visibilitas quiz harus PUBLIC atau PRIVATE',
+  })
+  visibility?: QuizVisibility;
+
+  @IsOptional()
+  @IsString()
+  banner?: string | null;
+
+  @IsOptional()
   @IsString()
   authorUsername?: string;
 
@@ -132,6 +148,14 @@ export class UpdateQuizDto {
   @IsOptional()
   @IsEnum(QuizMode)
   mode?: QuizMode;
+
+  @IsOptional()
+  @IsEnum(QuizVisibility)
+  visibility?: QuizVisibility;
+
+  @IsOptional()
+  @IsString()
+  banner?: string | null;
 
   @IsOptional()
   @IsObject()

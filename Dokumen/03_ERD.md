@@ -1,6 +1,6 @@
 # 03 — ERD (Entity Relationship Diagram) & Kamus Data QuizRush
 
-> **Bagian Terpisah dari Living PRD QuizRush (`Versi 2.1.0` · Terakhir Diperbarui: `2026-12-28`)**
+> **Bagian Terpisah dari Living PRD QuizRush (`Versi 2.6.0` · Terakhir Diperbarui: `2027-01-01`)**
 > Dokumen induk: [PRD_QuizRush.md](./PRD_QuizRush.md) · Sumber skema otoritatif: `my-app/my-Quiz-R/prisma/schema.prisma` · Ekspor DBML (*dbdiagram.io*): [quizrush_erd.dbml](./erd/quizrush_erd.dbml)
 
 ---
@@ -58,6 +58,8 @@ erDiagram
     string subject
     enum schoolLevel
     enum mode
+    enum visibility
+    string banner
     string authorUsername FK
     string authorName
     enum authorRole
@@ -219,6 +221,7 @@ erDiagram
 | `Role` | `Teacher`, `Student`, `Admin` | Menentukan hak akses pembuatan ulangan, kelas, dan akses `/Admin`. |
 | `SchoolLevel` | `SD`, `SMP`, `SMA`, `PERGURUAN_TINGGI`, `PUBLIC` | Kategorisasi jenjang akun, rekomendasi kuis, kelas, progres, dan bank soal Tantangan Harian. |
 | `QuizMode` | `Latihan`, `Ulangan` | Membedakan arena gamifikasi interaktif (+ reaksi Bot Rushi) vs CBT Fullscreen terawasi. |
+| `QuizVisibility` | `PUBLIC`, `PRIVATE` | Mengatur visibilitas kuis di katalog Dashboard (`PUBLIC`) vs eksklusif via token 6 digit / kelas (`PRIVATE`). |
 | `KeywordMatchMode` | `any`, `all`, `proportional` | Aturan pencocokan kata kunci otomatis pada soal Esai. |
 
 ---
@@ -228,7 +231,7 @@ erDiagram
 | No | Tabel (`@@map`) | Primary Key & Unique | Foreign Key & Cascade | Fungsi & Kolom Kunci |
 |---:|---|---|---|---|
 | 1 | `users` | `id` (UUID PK), `username` (UK), `email` (UK?) | — | Akun pengguna, hash `password`, `role`, `schoolLevel`, `avatarUrl`, `coins`, serta kolom moderasi & ban (`isBanned`, `banReason`, `bannedUntil`, `vulgarWarningCount`, `vulgarStageWarnings`, `vulgarBanStage`). |
-| 2 | `quizzes` | `id` (UUID PK), `gameCode` (UK 6 digit) | `authorUsername` → `users.username` | Paket kuis (`title`, `subject`, `schoolLevel`, `mode`, `authorName`, `authorRole`) serta JSON `latihanSettings` & `ulanganSettings`. |
+| 2 | `quizzes` | `id` (UUID PK), `gameCode` (UK 6 digit) | `authorUsername` → `users.username` | Paket kuis (`title`, `subject`, `schoolLevel`, `mode`, `visibility`, `banner`, `authorName`, `authorRole`) serta JSON `latihanSettings` & `ulanganSettings`. |
 | 3 | `quiz_questions` | `id` (UUID PK) | `quizId` → `quizzes.id` (CASCADE) | Butir soal `PG`/`Esai`, `prompt`, `imageUrl`, `options`, `correctOptionIndex`, `referenceKeywords`, `keywordMatchMode`, `timeLimitSeconds`, `basePoints`, `miniGameId`, `orderIndex`. |
 | 4 | `classes` | `id` (UUID PK), `code` (UK 6 karakter) | `teacherUsername` → `users.username` | Ruang kelas milik guru (`name`, `subject`, `schoolLevel`, `teacherName`, `bannerTheme`). |
 | 5 | `class_students` | `id` (UUID PK), `UNIQUE(classId, studentUsername)` | `classId` → `classes.id` (CASCADE), `studentUsername` → `users.username` (CASCADE) | Relasi many-to-many keanggotaan siswa dalam kelas. |

@@ -1,8 +1,9 @@
 'use client';
 
 import React from 'react';
-import { User as UserIcon } from 'lucide-react';
+import { Lock, User as UserIcon } from 'lucide-react';
 import { formatSchoolLevel } from '@/app/lib/school-level';
+import { resolveQuizBannerUrl } from '@/app/lib/quiz-banners';
 import { MagicCard } from '@/app/components/magicui/magic-card';
 import AppIcon, { type AppIconName } from '@/app/components/AppIcon';
 
@@ -15,6 +16,9 @@ interface QuizCardProps {
   authorName?: string;
   authorRole?: string;
   gameCode?: string;
+  banner?: string | null;
+  visibility?: 'PUBLIC' | 'PRIVATE';
+  previewMode?: boolean;
   imageColor?: string;
   onClick?: () => void;
 }
@@ -49,7 +53,8 @@ function resolveCardTheme(
       patternColor: 'rgba(244, 63, 94, 0.25)',
       badgeClass: 'bg-rose-500 text-white',
       badgeLabel: 'Ulangan',
-      iconTileClass: 'bg-surface/95 border-rose-300 dark:border-rose-500/40 text-danger-text',
+      iconTileClass:
+        'bg-surface/95 border-rose-300 dark:border-rose-500/40 text-danger-text',
       playBtnClass:
         'bg-rose-500 hover:bg-rose-600 text-white border-b-[3px] border-rose-700 active:border-b-0 active:translate-y-[2px]',
       spotlightColor: '#F43F5E',
@@ -162,94 +167,159 @@ export default function QuizCard({
   authorName,
   authorRole,
   gameCode,
+  banner,
+  visibility,
+  previewMode = false,
   onClick,
 }: QuizCardProps) {
   const theme = resolveCardTheme(mode, authorRole, schoolLevel);
+  const resolvedBannerUrl = resolveQuizBannerUrl(banner);
+  const hasBanner = Boolean(resolvedBannerUrl);
 
   const metaParts = [
     schoolLevel ? formatSchoolLevel(schoolLevel) : null,
     `${questionCount} Soal`,
   ].filter(Boolean);
 
-  return (
-    <MagicCard
-      gradientColor={theme.spotlightColor}
-      gradientSize={220}
-      gradientOpacity={0.14}
-      className={`h-full rounded-2xl bg-surface border-[1.5px] border-b-4 shadow-sm dark:shadow-none hover:-translate-y-1 active:translate-y-[2px] transition-all duration-200 ease-out ${theme.cardBorder}`}
-    >
-      <button
-        type="button"
-        onClick={onClick}
-        className="group w-full h-full text-left cursor-pointer flex flex-col justify-between"
+  const content = (
+    <>
+      {/* Visual Game-Card Header */}
+      <div
+        className={`relative h-28 w-full p-3.5 border-b flex flex-col justify-between overflow-hidden ${
+          hasBanner ? 'bg-slate-900 border-slate-900/20 dark:border-white/10' : `${theme.headerBg} ${theme.headerBorder}`
+        }`}
+        style={
+          hasBanner
+            ? undefined
+            : {
+                backgroundImage: `radial-gradient(${theme.patternColor} 1.25px, transparent 1.25px)`,
+                backgroundSize: '14px 14px',
+              }
+        }
       >
-        {/* Visual Game-Card Header */}
-        <div
-          className={`relative h-28 w-full p-3.5 border-b ${theme.headerBg} ${theme.headerBorder} flex flex-col justify-between overflow-hidden`}
-          style={{
-            backgroundImage: `radial-gradient(${theme.patternColor} 1.25px, transparent 1.25px)`,
-            backgroundSize: '14px 14px',
-          }}
-        >
-          {/* Top Row: Mode Badge (Left) + Game Code (Right) */}
-          <div className="relative z-10 flex items-center justify-between gap-2">
+        {/* Banner Image + Scrim Halus agar Badge & Tag Tetap Sangat Jelas */}
+        {hasBanner && resolvedBannerUrl && (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={resolvedBannerUrl}
+              alt=""
+              aria-hidden="true"
+              className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/35 to-slate-950/50"
+            />
+          </>
+        )}
+
+        {/* Top Row: Mode Badge (+ Private Badge saat preview) + Game Code */}
+        <div className="relative z-10 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 min-w-0">
             <span
               className={`px-2.5 py-0.5 rounded-lg text-[11px] font-bold tracking-wide shadow-xs ${theme.badgeClass}`}
             >
               {theme.badgeLabel}
             </span>
 
-            {gameCode && (
-              <span className="px-2 py-0.5 rounded-lg bg-surface/95 border border-border-subtle font-mono text-[11px] font-bold text-text-primary tabular-nums shadow-2xs">
-                #{gameCode}
+            {visibility === 'PRIVATE' && (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-900/85 text-amber-300 border border-amber-400/40 text-[10px] font-bold shadow-xs">
+                <Lock className="w-2.5 h-2.5" />
+                Private
               </span>
             )}
           </div>
 
-          {/* Bottom Row: Large Crisp Tabler Icon + Subject */}
-          <div className="relative z-10 flex items-end justify-between gap-2">
-            <div className="flex items-center gap-2.5 min-w-0">
+          {gameCode && (
+            <span
+              className={`px-2 py-0.5 rounded-lg font-mono text-[11px] font-bold tabular-nums shadow-2xs shrink-0 ${
+                hasBanner
+                  ? 'bg-slate-950/75 text-white border border-white/20 backdrop-blur-xs'
+                  : 'bg-surface/95 border border-border-subtle text-text-primary'
+              }`}
+            >
+              #{gameCode}
+            </span>
+          )}
+        </div>
+
+        {/* Bottom Row: Icon Tile (hanya tanpa banner, atau compact pill saat ada banner) + Subject */}
+        <div className="relative z-10 flex items-end justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            {!hasBanner && (
               <div
                 className={`w-12 h-12 rounded-xl border-2 flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform duration-200 ease-out ${theme.iconTileClass}`}
               >
                 <AppIcon name={theme.headerIconName} size={28} />
               </div>
-              <p className="text-xs font-bold text-text-primary truncate bg-surface/90 px-2.5 py-1 rounded-lg border border-border-subtle shadow-2xs">
-                {subject || 'Umum'}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Body: Expressive Title + Compact Metadata */}
-        <div className="p-4 flex-1 flex flex-col justify-between gap-2 w-full">
-          <div className="space-y-1.5">
-            <h3 className="font-heading text-[16px] font-bold text-text-primary line-clamp-2 leading-snug group-hover:text-accent-text transition-colors duration-200">
-              {title}
-            </h3>
-            <p className="text-xs font-semibold text-text-secondary tabular-nums">
-              {metaParts.join(' · ')}
+            )}
+            <p
+              className={`text-xs font-bold truncate px-2.5 py-1 rounded-lg shadow-2xs ${
+                hasBanner
+                  ? 'bg-slate-950/75 text-white border border-white/20 backdrop-blur-xs'
+                  : 'bg-surface/90 text-text-primary border border-border-subtle'
+              }`}
+            >
+              {subject || 'Umum'}
             </p>
           </div>
         </div>
+      </div>
 
-        {/* Tinted Footer: Author + Responsive Tactile Play Button */}
-        <div
-          className={`px-4 py-3 border-t flex items-center justify-between gap-2 w-full transition-colors duration-200 ${theme.footerTint}`}
-        >
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-text-secondary truncate min-w-0">
-            <UserIcon className="w-3.5 h-3.5 text-text-muted shrink-0" />
-            <span className="truncate">{authorName || 'QuizRush'}</span>
-          </span>
-
-          <span
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 transition-all duration-200 ease-out group-hover:scale-105 ${theme.playBtnClass}`}
-          >
-            <AppIcon name="solar:play-bold-duotone" size={14} />
-            <span>Main</span>
-          </span>
+      {/* Body: Expressive Title + Compact Metadata */}
+      <div className="p-4 flex-1 flex flex-col justify-between gap-2 w-full">
+        <div className="space-y-1.5">
+          <h3 className="font-heading text-[16px] font-bold text-text-primary line-clamp-2 leading-snug group-hover:text-accent-text transition-colors duration-200">
+            {title}
+          </h3>
+          <p className="text-xs font-semibold text-text-secondary tabular-nums">
+            {metaParts.join(' · ')}
+          </p>
         </div>
-      </button>
+      </div>
+
+      {/* Tinted Footer: Author + Responsive Tactile Play Button */}
+      <div
+        className={`px-4 py-3 border-t flex items-center justify-between gap-2 w-full transition-colors duration-200 ${theme.footerTint}`}
+      >
+        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-text-secondary truncate min-w-0">
+          <UserIcon className="w-3.5 h-3.5 text-text-muted shrink-0" />
+          <span className="truncate">{authorName || 'QuizRush'}</span>
+        </span>
+
+        <span
+          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 transition-all duration-200 ease-out group-hover:scale-105 ${theme.playBtnClass}`}
+        >
+          <AppIcon name="solar:play-bold-duotone" size={14} />
+          <span>Main</span>
+        </span>
+      </div>
+    </>
+  );
+
+  return (
+    <MagicCard
+      gradientColor={theme.spotlightColor}
+      gradientSize={220}
+      gradientOpacity={0.14}
+      className={`h-full rounded-2xl bg-surface border-[1.5px] border-b-4 shadow-sm dark:shadow-none transition-all duration-200 ease-out ${
+        previewMode ? '' : 'hover:-translate-y-1 active:translate-y-[2px]'
+      } ${theme.cardBorder}`}
+    >
+      {previewMode ? (
+        <div className="group w-full h-full text-left flex flex-col justify-between select-none">
+          {content}
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={onClick}
+          className="group w-full h-full text-left cursor-pointer flex flex-col justify-between"
+        >
+          {content}
+        </button>
+      )}
     </MagicCard>
   );
 }

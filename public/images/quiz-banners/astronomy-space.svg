@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" width="640" height="240" fill="none">
+  <defs>
+    <linearGradient id="bg-astro" x1="0" y1="0" x2="640" y2="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#090D1F"/>
+      <stop offset="55%" stop-color="#1E1B4B"/>
+      <stop offset="100%" stop-color="#312E81"/>
+    </linearGradient>
+    <linearGradient id="planet-grad" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FBBF24"/>
+      <stop offset="100%" stop-color="#EA580C"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="240" fill="url(#bg-astro)"/>
+  <!-- Starfield & Constellation -->
+  <g fill="#E0E7FF">
+    <circle cx="68" cy="52" r="2.2" fill-opacity="0.8"/>
+    <circle cx="132" cy="88" r="3" fill-opacity="0.9"/>
+    <circle cx="188" cy="46" r="2" fill-opacity="0.7"/>
+    <circle cx="242" cy="96" r="2.8" fill-opacity="0.85"/>
+    <circle cx="115" cy="158" r="2.5" fill-opacity="0.75"/>
+    <circle cx="275" cy="175" r="2" fill-opacity="0.7"/>
+    <circle cx="585" cy="48" r="3" fill-opacity="0.9"/>
+    <circle cx="345" cy="44" r="2.2" fill-opacity="0.8"/>
+  </g>
+  <path d="M68 52 L132 88 L188 46 L242 96 L115 158" stroke="#818CF8" stroke-opacity="0.45" stroke-width="1.6" stroke-dasharray="4 4"/>
+  <!-- Orbit arcs -->
+  <ellipse cx="475" cy="122" rx="145" ry="44" transform="rotate(-18 475 122)" stroke="#6366F1" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="8 8"/>
+  <!-- Ringed Saturn Planet -->
+  <g transform="translate(475 122)">
+    <ellipse rx="108" ry="26" transform="rotate(-18)" stroke="#93C5FD" stroke-width="7" stroke-opacity="0.75"/>
+    <circle r="54" fill="url(#planet-grad)" stroke="#FEF3C7" stroke-width="2.5"/>
+    <path d="M-50 -14 Q0 -26 50 -14" stroke="#FDE68A" stroke-opacity="0.55" stroke-width="5" stroke-linecap="round"/>
+    <path d="M-52 12 Q0 2 52 12" stroke="#C2410C" stroke-opacity="0.45" stroke-width="6" stroke-linecap="round"/>
+    <!-- Front ring arc -->
+    <path d="M-103 33 A108 26 -18 0 0 103 -33" stroke="#E0F2FE" stroke-width="7" stroke-linecap="round"/>
+  </g>
+  <!-- Crescent Moon -->
+  <path d="M312 130 A24 24 0 1 0 338 164 A18 18 0 1 1 312 130 Z" fill="#FDE68A" fill-opacity="0.9"/>
+</svg>

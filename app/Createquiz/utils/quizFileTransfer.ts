@@ -1,11 +1,27 @@
-import { KeywordMatchMode, QuestionType, QuizQuestion } from '../types';
+import {
+  KeywordMatchMode,
+  LatihanSettings,
+  QuestionType,
+  QuizMode,
+  QuizQuestion,
+  QuizVisibility,
+  SchoolLevel,
+  UlanganSettings,
+} from '../types';
 
 export interface QuizRushSpecialFile {
   format: 'QUIZRUSH_QUESTION_BANK';
-  version: '1.0';
+  version: '2.0';
+  _guide?: string;
   exportedAt: string;
   title?: string;
   subject?: string;
+  schoolLevel?: SchoolLevel;
+  mode?: QuizMode;
+  visibility: QuizVisibility;
+  banner: string | null;
+  latihanSettings?: LatihanSettings;
+  ulanganSettings?: UlanganSettings;
   questionsCount: number;
   questions: Array<{
     type: QuestionType;
@@ -20,6 +36,37 @@ export interface QuizRushSpecialFile {
     miniGameId?: string;
   }>;
 }
+
+export interface ExportQuizMeta {
+  title?: string;
+  subject?: string;
+  schoolLevel?: SchoolLevel | string;
+  mode?: QuizMode;
+  visibility?: QuizVisibility;
+  banner?: string | null;
+  latihanSettings?: LatihanSettings;
+  ulanganSettings?: UlanganSettings;
+}
+
+export interface ImportedQuizMetadata {
+  title?: string;
+  subject?: string;
+  schoolLevel?: SchoolLevel;
+  mode?: QuizMode;
+  visibility: QuizVisibility;
+  banner: string | null;
+  latihanSettings?: Partial<LatihanSettings>;
+  ulanganSettings?: Partial<UlanganSettings>;
+  schemaVersion: string;
+}
+
+const VALID_SCHOOL_LEVELS: readonly SchoolLevel[] = [
+  'SD',
+  'SMP',
+  'SMA',
+  'PERGURUAN_TINGGI',
+  'PUBLIC',
+];
 
 function generateQuestionId(idx: number): string {
   return `q-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 7)}`;
@@ -45,16 +92,50 @@ function sanitizeFilename(raw: string, fallback: string): string {
   return cleaned || fallback;
 }
 
+function normalizeVisibility(raw: unknown): QuizVisibility {
+  return String(raw ?? '')
+    .trim()
+    .toUpperCase() === 'PRIVATE'
+    ? 'PRIVATE'
+    : 'PUBLIC';
+}
+
+function normalizeBanner(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  return trimmed ? trimmed : null;
+}
+
+function normalizeSchoolLevel(raw: unknown): SchoolLevel | undefined {
+  const upper = String(raw ?? '')
+    .trim()
+    .toUpperCase() as SchoolLevel;
+  return VALID_SCHOOL_LEVELS.includes(upper) ? upper : undefined;
+}
+
 export function exportQuestionsToQrQuiz(
   questions: QuizQuestion[],
-  meta?: { title?: string; subject?: string }
+  meta?: ExportQuizMeta,
 ): void {
+  const normalizedMode: QuizMode =
+    meta?.mode === 'Ulangan' ? 'Ulangan' : 'Latihan';
+
   const payload: QuizRushSpecialFile = {
     format: 'QUIZRUSH_QUESTION_BANK',
-    version: '1.0',
+    version: '2.0',
     exportedAt: new Date().toISOString(),
-    title: meta?.title || undefined,
-    subject: meta?.subject || undefined,
+    title: meta?.title?.trim() || undefined,
+    subject: meta?.subject?.trim() || undefined,
+    schoolLevel: normalizeSchoolLevel(meta?.schoolLevel),
+    mode: normalizedMode,
+    visibility: normalizeVisibility(meta?.visibility),
+    banner: normalizeBanner(meta?.banner),
+    ...(normalizedMode === 'Latihan' && meta?.latihanSettings
+      ? { latihanSettings: meta.latihanSettings }
+      : {}),
+    ...(normalizedMode === 'Ulangan' && meta?.ulanganSettings
+      ? { ulanganSettings: meta.ulanganSettings }
+      : {}),
     questionsCount: questions.length,
     questions: questions.map((q) => ({
       type: q.type,
@@ -79,45 +160,76 @@ export function exportQuestionsToQrQuiz(
 }
 
 export function downloadQrQuizTemplate(defaultSeconds = 30): void {
-  const sampleQuestions: QuizQuestion[] = [
-    {
-      id: 'tpl-1',
-      type: 'PG',
-      prompt: 'Apa kepanjangan dari CPU?',
-      options: [
-        'Central Processing Unit',
-        'Computer Personal Unit',
-        'Central Program Utility',
-        'Computer Processing User',
-      ],
-      correctOptionIndex: 0,
-      referenceKeywords: [],
-      keywordMatchMode: 'any',
-      timeLimitSeconds: defaultSeconds,
-      basePoints: 100,
-      miniGameId: 'cut_wire_pg',
-    },
-    {
-      id: 'tpl-2',
-      type: 'Esai',
-      prompt:
-        'Jelaskan fungsi utama RAM pada sistem komputer secara singkat!',
-      options: ['', '', '', ''],
-      correctOptionIndex: 0,
-      referenceKeywords: ['penyimpanan sementara', 'memori sementara', 'volatile'],
-      keywordMatchMode: 'any',
-      essaySampleAnswer:
-        'RAM berfungsi sebagai memori penyimpanan sementara untuk data dan program yang sedang aktif dijalankan prosesor.',
-      timeLimitSeconds: defaultSeconds,
-      basePoints: 100,
-      miniGameId: 'cipher_lock_esai',
-    },
-  ];
+  const safeSeconds = Math.max(5, Number(defaultSeconds) || 30);
 
-  exportQuestionsToQrQuiz(sampleQuestions, {
-    title: 'template-bank-soal-quizrush',
-    subject: 'Contoh Mata Pelajaran',
+  const payload: QuizRushSpecialFile = {
+    format: 'QUIZRUSH_QUESTION_BANK',
+    version: '2.0',
+    _guide:
+      'Template resmi QuizRush v2.0 | visibility: "PUBLIC" atau "PRIVATE" (hanya via token 6 digit) | banner: null (tanpa banner), ID preset ("math-geometry", "science-lab", "history-civilization", "language-literature", "tech-coding", "geography-nature", "art-design", "astronomy-space", "sports-competition", "logic-arcade"), atau URL/data:image custom | mode: "Latihan" atau "Ulangan" | schoolLevel: "SD" | "SMP" | "SMA" | "PERGURUAN_TINGGI" | "PUBLIC".',
+    exportedAt: new Date().toISOString(),
+    title: 'Template Bank Soal QuizRush v2',
+    subject: 'Informatika',
+    schoolLevel: 'SMP',
+    mode: 'Latihan',
+    visibility: 'PUBLIC',
+    banner: 'tech-coding',
+    latihanSettings: {
+      timeMode: 'per_question',
+      defaultQuestionSeconds: safeSeconds,
+      totalQuizMinutes: 15,
+      powerUpsEnabled: true,
+      bannedPowerUpIds: [],
+      correctStreakInterval: 3,
+      wrongPenaltyInterval: 5,
+      allowInventorySave: true,
+      hasPoints: true,
+      hasGrade: true,
+      miniGamesEnabled: true,
+      miniGameMode: 'random_pool',
+      disabledMiniGameIds: [],
+    },
+    questionsCount: 2,
+    questions: [
+      {
+        type: 'PG',
+        prompt: 'Apa kepanjangan dari CPU pada perangkat komputer?',
+        options: [
+          'Central Processing Unit',
+          'Computer Personal Unit',
+          'Central Program Utility',
+          'Computer Processing User',
+        ],
+        correctOptionIndex: 0,
+        referenceKeywords: [],
+        keywordMatchMode: 'any',
+        timeLimitSeconds: safeSeconds,
+        miniGameId: 'cut_wire_pg',
+      },
+      {
+        type: 'Esai',
+        prompt:
+          'Jelaskan fungsi utama RAM pada sistem komputer secara singkat!',
+        options: ['', '', '', ''],
+        correctOptionIndex: 0,
+        referenceKeywords: [
+          'penyimpanan sementara',
+          'memori sementara',
+          'volatile',
+        ],
+        keywordMatchMode: 'any',
+        essaySampleAnswer:
+          'RAM berfungsi sebagai memori penyimpanan sementara untuk data dan program yang sedang aktif dijalankan prosesor.',
+        timeLimitSeconds: safeSeconds,
+        miniGameId: 'cipher_lock_esai',
+      },
+    ],
+  };
+
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {
+    type: 'application/json;charset=utf-8',
   });
+  triggerFileDownload(blob, 'template-bank-soal-quizrush-v2.qrquiz');
 }
 
 function escapeCsvCell(value: string): string {
@@ -130,7 +242,7 @@ function escapeCsvCell(value: string): string {
 
 export function exportQuestionsToCsv(
   questions: QuizQuestion[],
-  filenameBase = 'bank-soal-quizrush'
+  filenameBase = 'bank-soal-quizrush',
 ): void {
   const headers = [
     'Tipe (PG/Esai)',
@@ -141,7 +253,7 @@ export function exportQuestionsToCsv(
     'Opsi D',
     'Kunci PG (A/B/C/D)',
     'Kata Kunci Esai (pisahkan dengan |)',
-    'Mode Kata Kunci (any/all)',
+    'Mode Kata Kunci (any/all/proportional)',
     'Contoh Jawaban Esai',
     'Waktu Detik',
     'Mini-Game ID (auto/none/id)',
@@ -167,13 +279,16 @@ export function exportQuestionsToCsv(
   ]);
 
   const csvLines = [headers, ...rows].map((row) =>
-    row.map(escapeCsvCell).join(',')
+    row.map(escapeCsvCell).join(','),
   );
 
   const blob = new Blob(['\uFEFF' + csvLines.join('\r\n')], {
     type: 'text/csv;charset=utf-8',
   });
-  triggerFileDownload(blob, `${sanitizeFilename(filenameBase, 'bank-soal')}.csv`);
+  triggerFileDownload(
+    blob,
+    `${sanitizeFilename(filenameBase, 'bank-soal')}.csv`,
+  );
 }
 
 export function downloadCsvTemplate(defaultSeconds = 30): void {
@@ -267,12 +382,14 @@ function parseCsvRows(text: string): string[][] {
 function normalizeQuestionItem(
   raw: Record<string, unknown>,
   idx: number,
-  defaultSeconds: number
+  defaultSeconds: number,
 ): QuizQuestion | null {
   const prompt = String(raw.prompt ?? '').trim();
   if (!prompt) return null;
 
-  const rawType = String(raw.type ?? 'PG').trim().toLowerCase();
+  const rawType = String(raw.type ?? 'PG')
+    .trim()
+    .toLowerCase();
   const type: QuestionType =
     rawType === 'esai' || rawType === 'essay' ? 'Esai' : 'PG';
 
@@ -306,7 +423,7 @@ function normalizeQuestionItem(
 
   const timeLimitSeconds = Math.max(
     5,
-    Number(raw.timeLimitSeconds) || defaultSeconds
+    Number(raw.timeLimitSeconds) || defaultSeconds,
   );
 
   const miniGameId =
@@ -339,11 +456,12 @@ function normalizeQuestionItem(
 
 export async function parseImportedQuizFile(
   file: File,
-  defaultSeconds = 30
+  defaultSeconds = 30,
 ): Promise<{
   questions: QuizQuestion[];
   sourceTitle?: string;
   sourceSubject?: string;
+  meta: ImportedQuizMetadata;
 }> {
   const fileName = file.name.toLowerCase();
   const content = await file.text();
@@ -353,21 +471,19 @@ export async function parseImportedQuizFile(
     try {
       parsed = JSON.parse(content);
     } catch {
-      throw new Error(
-        'Format file .qrquiz / .json tidak valid atau rusak.'
-      );
+      throw new Error('Format file .qrquiz / .json tidak valid atau rusak.');
     }
 
     const obj = parsed as Record<string, unknown>;
     const rawList = Array.isArray(parsed)
       ? parsed
       : Array.isArray(obj?.questions)
-      ? obj.questions
-      : null;
+        ? obj.questions
+        : null;
 
     if (!rawList) {
       throw new Error(
-        'Struktur file khusus tidak dikenali. Pastikan menggunakan template .qrquiz yang sesuai.'
+        'Struktur file khusus tidak dikenali. Pastikan menggunakan template .qrquiz yang sesuai.',
       );
     }
 
@@ -376,8 +492,8 @@ export async function parseImportedQuizFile(
         normalizeQuestionItem(
           (item || {}) as Record<string, unknown>,
           idx,
-          defaultSeconds
-        )
+          defaultSeconds,
+        ),
       )
       .filter((q): q is QuizQuestion => q !== null);
 
@@ -385,10 +501,50 @@ export async function parseImportedQuizFile(
       throw new Error('Tidak ada soal valid yang ditemukan di dalam file.');
     }
 
+    // Backward-compatible: v1 files without visibility/banner default to PUBLIC & null
+    const rawMode = String(obj?.mode ?? '').trim();
+    const mode: QuizMode | undefined =
+      rawMode === 'Ulangan'
+        ? 'Ulangan'
+        : rawMode === 'Latihan'
+          ? 'Latihan'
+          : undefined;
+
+    const latihanSettings =
+      obj?.latihanSettings && typeof obj.latihanSettings === 'object'
+        ? (obj.latihanSettings as Partial<LatihanSettings>)
+        : undefined;
+
+    const ulanganSettings =
+      obj?.ulanganSettings && typeof obj.ulanganSettings === 'object'
+        ? (obj.ulanganSettings as Partial<UlanganSettings>)
+        : undefined;
+
+    const sourceTitle =
+      typeof obj?.title === 'string' && obj.title.trim()
+        ? obj.title.trim()
+        : undefined;
+    const sourceSubject =
+      typeof obj?.subject === 'string' && obj.subject.trim()
+        ? obj.subject.trim()
+        : undefined;
+
     return {
       questions: normalized,
-      sourceTitle: typeof obj?.title === 'string' ? obj.title : undefined,
-      sourceSubject: typeof obj?.subject === 'string' ? obj.subject : undefined,
+      sourceTitle,
+      sourceSubject,
+      meta: {
+        title: sourceTitle,
+        subject: sourceSubject,
+        schoolLevel: normalizeSchoolLevel(obj?.schoolLevel),
+        mode,
+        visibility: normalizeVisibility(obj?.visibility),
+        banner: normalizeBanner(obj?.banner),
+        latihanSettings,
+        ulanganSettings,
+        schemaVersion:
+          typeof obj?.version === 'string' ? obj.version : '1.0',
+      },
     };
   }
 
@@ -396,7 +552,7 @@ export async function parseImportedQuizFile(
     const rows = parseCsvRows(content);
     if (rows.length < 2) {
       throw new Error(
-        'File CSV kosong atau hanya berisi baris header tanpa data soal.'
+        'File CSV kosong atau hanya berisi baris header tanpa data soal.',
       );
     }
 
@@ -423,12 +579,7 @@ export async function parseImportedQuizFile(
         type: isEssay ? 'Esai' : 'PG',
         prompt,
         imageUrl,
-        options: [
-          cols[2] || '',
-          cols[3] || '',
-          cols[4] || '',
-          cols[5] || '',
-        ],
+        options: [cols[2] || '', cols[3] || '', cols[4] || '', cols[5] || ''],
         correctOptionIndex:
           keyLetter in letterToIndex ? letterToIndex[keyLetter] : 0,
         referenceKeywords: isEssay
@@ -452,10 +603,17 @@ export async function parseImportedQuizFile(
       throw new Error('Tidak ada baris soal valid yang ditemukan di file CSV.');
     }
 
-    return { questions: normalized };
+    return {
+      questions: normalized,
+      meta: {
+        visibility: 'PUBLIC',
+        banner: null,
+        schemaVersion: 'csv',
+      },
+    };
   }
 
   throw new Error(
-    'Ekstensi file tidak didukung. Gunakan file khusus .qrquiz atau .csv.'
+    'Ekstensi file tidak didukung. Gunakan file khusus .qrquiz atau .csv.',
   );
 }

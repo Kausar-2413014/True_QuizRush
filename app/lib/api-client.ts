@@ -312,6 +312,15 @@ export class ApiClient {
     });
   }
 
+  async uploadQuizBanner(file: File) {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.request('/quizzes/banner/upload', {
+      method: 'POST',
+      body: formData,
+    });
+  }
+
   // ============================================
   // CLASS ENDPOINTS
   // ============================================

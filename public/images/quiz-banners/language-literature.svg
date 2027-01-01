@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" width="640" height="240" fill="none">
+  <defs>
+    <linearGradient id="bg-lang" x1="0" y1="0" x2="640" y2="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#881337"/>
+      <stop offset="55%" stop-color="#9F1239"/>
+      <stop offset="100%" stop-color="#1E1B4B"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="240" fill="url(#bg-lang)"/>
+  <!-- Subtle ruled paper lines -->
+  <g stroke="#FDA4AF" stroke-opacity="0.14" stroke-width="1.5">
+    <line x1="30" y1="54" x2="290" y2="54"/>
+    <line x1="30" y1="84" x2="250" y2="84"/>
+    <line x1="30" y1="114" x2="275" y2="114"/>
+    <line x1="30" y1="144" x2="220" y2="144"/>
+  </g>
+  <!-- Decorative large quotation mark -->
+  <text x="58" y="198" font-family="Georgia, serif" font-size="140" font-weight="700" fill="#FECDD3" fill-opacity="0.18">“</text>
+  <!-- Open Book -->
+  <g transform="translate(355 58)">
+    <path d="M110 22 C80 6, 38 6, 8 20 V132 C38 118, 80 118, 110 134 Z" fill="#FFF1F2" fill-opacity="0.92" stroke="#F43F5E" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M110 22 C140 6, 182 6, 212 20 V132 C182 118, 140 118, 110 134 Z" fill="#FFE4E6" fill-opacity="0.92" stroke="#F43F5E" stroke-width="3" stroke-linejoin="round"/>
+    <line x1="28" y1="46" x2="88" y2="46" stroke="#FB7185" stroke-width="3" stroke-linecap="round"/>
+    <line x1="28" y1="64" x2="92" y2="64" stroke="#FDA4AF" stroke-width="3" stroke-linecap="round"/>
+    <line x1="28" y1="82" x2="82" y2="82" stroke="#FDA4AF" stroke-width="3" stroke-linecap="round"/>
+    <line x1="130" y1="46" x2="192" y2="46" stroke="#FB7185" stroke-width="3" stroke-linecap="round"/>
+    <line x1="130" y1="64" x2="184" y2="64" stroke="#FDA4AF" stroke-width="3" stroke-linecap="round"/>
+    <line x1="130" y1="82" x2="192" y2="82" stroke="#FDA4AF" stroke-width="3" stroke-linecap="round"/>
+    <!-- Bookmark ribbon -->
+    <polygon points="158,12 174,12 174,56 166,46 158,56" fill="#F59E0B"/>
+  </g>
+  <!-- Fountain pen nib -->
+  <g transform="translate(290 66) rotate(-25)">
+    <polygon points="22,0 44,58 22,74 0,58" fill="#FBBF24" stroke="#FEF3C7" stroke-width="2.5" stroke-linejoin="round"/>
+    <line x1="22" y1="0" x2="22" y2="38" stroke="#78350F" stroke-width="2.5"/>
+    <circle cx="22" cy="40" r="4.5" fill="#78350F"/>
+  </g>
+</svg>

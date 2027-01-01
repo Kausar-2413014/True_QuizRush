@@ -1,5 +1,5 @@
 // QuizRush ERD (DBML) — Siap diimpor ke https://dbdiagram.io
-// Versi 2.1.0 · Sumber: my-app/my-Quiz-R/prisma/schema.prisma
+// Versi 2.6.0 · Sumber: my-app/my-Quiz-R/prisma/schema.prisma
 
 Enum Role {
   Teacher
@@ -18,6 +18,11 @@ Enum SchoolLevel {
 Enum QuizMode {
   Latihan
   Ulangan
+}
+
+Enum QuizVisibility {
+  PUBLIC
+  PRIVATE
 }
 
 Enum KeywordMatchMode {
@@ -55,6 +60,8 @@ Table quizzes {
   subject varchar [not null]
   schoolLevel SchoolLevel [not null]
   mode QuizMode [not null]
+  visibility QuizVisibility [not null, default: 'PUBLIC']
+  banner varchar
   authorUsername varchar [not null, ref: > users.username]
   authorName varchar [not null]
   authorRole Role [not null]

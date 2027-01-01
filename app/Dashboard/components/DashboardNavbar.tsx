@@ -99,11 +99,17 @@ export default function DashboardNavbar({
         const record = quiz as CreatedQuizRecord & {
           type?: string;
           isExam?: boolean;
+          isPrivate?: boolean;
         };
-        if (record.isExam === true) return false;
+        if (record.isExam === true || record.isPrivate === true) return false;
         const mode = String(record.mode ?? '').trim().toLowerCase();
         const type = String(record.type ?? '').trim().toLowerCase();
-        return mode !== 'ulangan' && type !== 'ulangan';
+        const visibility = String(record.visibility ?? 'PUBLIC')
+          .trim()
+          .toUpperCase();
+        return (
+          mode !== 'ulangan' && type !== 'ulangan' && visibility !== 'PRIVATE'
+        );
       })
       .sort(
         (a, b) =>

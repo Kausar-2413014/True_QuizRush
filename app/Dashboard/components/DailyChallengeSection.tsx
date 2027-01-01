@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   ChevronLeft,
   ChevronRight,
@@ -20,6 +21,8 @@ import {
 import { formatSchoolLevel } from '@/app/lib/school-level';
 import { useOwlBot } from '@/app/components/OwlBotContext';
 import AppIcon from '@/app/components/AppIcon';
+import AnimatedModal from '@/app/components/AnimatedModal';
+import { fireConfettiBurst } from '@/app/components/magicui/confetti';
 
 interface DailyQuestionItem {
   id: string;
@@ -81,6 +84,7 @@ export default function DailyChallengeSection({
   onCoinsUpdated,
 }: DailyChallengeSectionProps) {
   const { sayCustom } = useOwlBot();
+  const prefersReducedMotion = useReducedMotion();
   const [data, setData] = useState<DailyChallengeData | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -90,7 +94,10 @@ export default function DailyChallengeSection({
   const [modalOpen, setModalOpen] = useState<boolean>(false);
   const [modalMode, setModalMode] = useState<'play' | 'result'>('play');
   const [currentIdx, setCurrentIdx] = useState<number>(0);
-  const [selectedAnswers, setSelectedAnswers] = useState<Record<string, number>>({});
+  const [slideDir, setSlideDir] = useState<1 | -1>(1);
+  const [selectedAnswers, setSelectedAnswers] = useState<
+    Record<string, number>
+  >({});
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [resultMessage, setResultMessage] = useState<string>('');
@@ -166,6 +173,7 @@ export default function DailyChallengeSection({
     if (!data || data.completedToday || data.questions.length === 0) return;
     preloadQuizSounds();
     setCurrentIdx(0);
+    setSlideDir(1);
     setSelectedAnswers({});
     setSubmitError(null);
     setResultMessage('');
@@ -178,6 +186,12 @@ export default function DailyChallengeSection({
     setSubmitError(null);
     setModalMode('result');
     setModalOpen(true);
+  };
+
+  const handleJumpQuestion = (nextIdx: number) => {
+    if (nextIdx === currentIdx) return;
+    setSlideDir(nextIdx > currentIdx ? 1 : -1);
+    setCurrentIdx(nextIdx);
   };
 
   const handleSelectOption = (questionId: string, optionIdx: number) => {
@@ -235,6 +249,13 @@ export default function DailyChallengeSection({
       } else {
         playWrongSound();
       }
+      if (correct > 0) {
+        fireConfettiBurst(undefined, {
+          origin: { x: 0.5, y: 0.42 },
+          particleCount: correct === total ? 70 : 48,
+          spread: 72,
+        });
+      }
       sayCustom({
         mood:
           correct === total
@@ -272,6 +293,11 @@ export default function DailyChallengeSection({
   const answeredTotal = data
     ? data.questions.filter((q) => selectedAnswers[q.id] !== undefined).length
     : 0;
+  const totalQuestionsCount = data?.questions.length || 0;
+  const progressPct =
+    totalQuestionsCount > 0
+      ? Math.round((answeredTotal / totalQuestionsCount) * 100)
+      : 0;
   const currentQuestion = data?.questions[currentIdx];
 
   return (
@@ -294,7 +320,7 @@ export default function DailyChallengeSection({
         </div>
 
         {countdownText && (
-          <span className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-text-primary bg-surface border-2 border-border-subtle px-3 py-1 rounded-xl tabular-nums">
+          <span className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-text-primary bg-surface border-[1.5px] border-slate-300 dark:border-border-subtle px-3 py-1 rounded-xl tabular-nums">
             <AppIcon
               name="solar:clock-circle-bold-duotone"
               size={15}
@@ -306,15 +332,15 @@ export default function DailyChallengeSection({
       </div>
 
       {loading ? (
-        <div className="w-full bg-surface border-2 border-border-subtle border-b-4 border-b-border-tactile rounded-2xl p-6 flex items-center justify-center gap-3">
+        <div className="w-full bg-surface border-[1.5px] border-slate-300 dark:border-border-subtle border-b-4 border-b-slate-300/90 dark:border-b-border-tactile rounded-2xl p-6 flex items-center justify-center gap-3">
           <Loader2 className="w-4 h-4 text-coral animate-spin" />
           <span className="text-sm text-text-secondary font-medium">
             Menyiapkan Tantangan Harian...
           </span>
         </div>
       ) : errorMsg || !data ? (
-        <div className="w-full bg-surface border-2 border-danger/35 border-b-4 border-b-border-tactile rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="text-xs sm:text-sm text-danger font-semibold">
+        <div className="w-full bg-surface border-[1.5px] border-danger/40 border-b-4 border-b-slate-300/90 dark:border-b-border-tactile rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <p className="text-xs sm:text-sm text-danger-text font-semibold">
             {errorMsg || 'Tantangan Harian belum dapat dimuat.'}
           </p>
           <button
@@ -323,7 +349,7 @@ export default function DailyChallengeSection({
               setLoading(true);
               void loadDailyChallenge();
             }}
-            className="px-4 py-2 rounded-xl bg-elevated hover:bg-white/10 border-2 border-border-subtle text-xs font-bold text-text-primary cursor-pointer transition-colors"
+            className="px-4 py-2 rounded-xl bg-elevated hover:bg-inset border-[1.5px] border-slate-300 dark:border-border-subtle text-xs font-bold text-text-primary cursor-pointer transition-colors"
           >
             Muat Ulang
           </button>
@@ -370,7 +396,7 @@ export default function DailyChallengeSection({
               <button
                 type="button"
                 onClick={handleOpenReview}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-elevated hover:bg-inset border-2 border-border-subtle border-b-4 border-b-border-tactile active:translate-y-[2px] text-text-primary text-xs font-bold transition-all cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-elevated hover:bg-inset border-[1.5px] border-slate-300 dark:border-border-subtle border-b-4 border-b-slate-300/90 dark:border-b-border-tactile active:translate-y-[2px] text-text-primary text-xs font-bold transition-all cursor-pointer"
               >
                 <AppIcon
                   name="solar:eye-bold-duotone"
@@ -444,14 +470,28 @@ export default function DailyChallengeSection({
         </div>
       )}
 
-      {/* MODAL ARENA & PEMBAHASAN TANTANGAN HARIAN */}
-      {modalOpen && data && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-sm">
-          <div className="relative w-full max-w-2xl max-h-[90vh] flex flex-col rounded-2xl bg-surface border-2 border-border-strong border-b-4 border-b-border-tactile shadow-[0_20px_50px_rgba(0,0,0,0.65)] text-text-primary overflow-hidden">
+      {/* MODAL ARENA & PEMBAHASAN TANTANGAN HARIAN — ANIMATED MODAL */}
+      <AnimatedModal
+        isOpen={modalOpen && Boolean(data)}
+        onClose={() => setModalOpen(false)}
+        size="2xl"
+        accent={modalMode === 'play' ? 'coral' : 'amber'}
+        disableClose={submitting}
+        panelClassName="max-h-[90vh] flex flex-col"
+        ariaLabelledBy="daily-challenge-modal-title"
+      >
+        {data && (
+          <>
             {/* Modal Header */}
-            <div className="px-5 sm:px-6 py-4 border-b border-border-subtle bg-inset flex items-center justify-between gap-3 shrink-0">
+            <div className="px-5 sm:px-6 py-4 border-b border-slate-200 dark:border-border-subtle bg-inset flex items-center justify-between gap-3 shrink-0">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-coral-soft border border-coral/35 flex items-center justify-center shrink-0">
+                <div
+                  className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${
+                    modalMode === 'play'
+                      ? 'bg-coral-soft border-coral/35'
+                      : 'bg-reward-soft border-reward/35'
+                  }`}
+                >
                   {modalMode === 'play' ? (
                     <AppIcon name="fluent-color:flag-24" size={22} />
                   ) : (
@@ -459,7 +499,10 @@ export default function DailyChallengeSection({
                   )}
                 </div>
                 <div className="min-w-0">
-                  <h3 className="font-heading text-sm sm:text-base font-bold text-text-primary truncate">
+                  <h3
+                    id="daily-challenge-modal-title"
+                    className="font-heading text-sm sm:text-base font-bold text-text-primary truncate"
+                  >
                     {modalMode === 'play'
                       ? `Tantangan Harian · Jenjang ${levelLabel}`
                       : `Hasil Tantangan Harian (${data.dateKey})`}
@@ -475,8 +518,9 @@ export default function DailyChallengeSection({
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                aria-label="Tutup modal"
-                className="p-2 rounded-xl bg-surface hover:bg-elevated border border-border-subtle text-text-secondary hover:text-text-primary transition-colors cursor-pointer shrink-0"
+                disabled={submitting}
+                aria-label="Tutup modal tantangan harian"
+                className="p-2 rounded-xl bg-surface hover:bg-elevated border border-slate-300 dark:border-border-subtle text-text-secondary hover:text-text-primary transition-colors cursor-pointer disabled:opacity-40 shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -485,21 +529,35 @@ export default function DailyChallengeSection({
             {/* Modal Body */}
             {modalMode === 'play' && currentQuestion ? (
               <div className="p-5 sm:p-6 overflow-y-auto space-y-5 flex-1">
-                {/* Progress & Nomor Soal */}
+                {/* Progress Bar & Nomor Soal 1–10 */}
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium text-text-secondary">
-                      Kategori:{' '}
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="inline-flex items-center gap-1.5 font-semibold text-text-secondary">
+                      <AppIcon
+                        name="solar:target-bold-duotone"
+                        size={15}
+                        className="text-violet-text"
+                      />
+                      <span>Kategori:</span>
                       <span className="text-violet-text font-bold">
                         {currentQuestion.category}
                       </span>
                     </span>
-                    <span className="text-reward-text font-bold inline-flex items-center gap-1.5 tabular-nums">
+                    <span className="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-reward-soft border border-amber-300/80 dark:border-reward/30 text-reward-text font-bold inline-flex items-center gap-1.5 tabular-nums">
                       <AppIcon name="fluent-color:coin-multiple-24" size={16} />
                       +{data.rewardPerCorrect} Koin / benar
                     </span>
                   </div>
 
+                  {/* Thin Progress Track */}
+                  <div className="h-1.5 w-full rounded-full bg-inset border border-slate-200/90 dark:border-border-subtle overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-coral transition-all duration-300 ease-out"
+                      style={{ width: `${progressPct}%` }}
+                    />
+                  </div>
+
+                  {/* Grid Nomor 1–10 */}
                   <div
                     className={`grid gap-1.5 ${
                       data.questions.length > 5
@@ -514,13 +572,13 @@ export default function DailyChallengeSection({
                         <button
                           key={q.id}
                           type="button"
-                          onClick={() => setCurrentIdx(idx)}
-                          className={`h-8 rounded-xl text-xs font-bold tabular-nums transition-colors cursor-pointer border-2 ${
+                          onClick={() => handleJumpQuestion(idx)}
+                          className={`h-8 rounded-xl text-xs font-bold tabular-nums transition-all duration-150 cursor-pointer border-[1.5px] border-b-[3px] active:translate-y-[1px] ${
                             isCurr
-                              ? 'bg-accent text-white border-accent'
+                              ? 'bg-accent text-white border-accent border-b-accent-lip shadow-xs'
                               : isPicked
-                                ? 'bg-success-soft text-success border-success/45'
-                                : 'bg-inset text-text-secondary border-border-subtle hover:border-border-strong'
+                                ? 'bg-emerald-50 dark:bg-emerald-500/15 text-success-text border-emerald-400/80 dark:border-emerald-500/45 border-b-emerald-500/80 dark:border-b-emerald-900'
+                                : 'bg-inset text-text-secondary border-slate-300 dark:border-border-subtle border-b-slate-300/90 dark:border-b-border-tactile hover:border-slate-400 dark:hover:border-border-strong hover:text-text-primary'
                           }`}
                           title={`Soal ${idx + 1}`}
                         >
@@ -531,62 +589,101 @@ export default function DailyChallengeSection({
                   </div>
                 </div>
 
-                {/* Pertanyaan */}
-                <div className="rounded-2xl bg-inset border-2 border-border-subtle p-5">
-                  <p className="font-heading text-base sm:text-lg font-bold text-text-primary leading-relaxed">
-                    {currentQuestion.prompt}
-                  </p>
-                </div>
+                {/* Animated Question + Options Block */}
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={currentQuestion.id}
+                    initial={
+                      prefersReducedMotion
+                        ? false
+                        : { opacity: 0, x: slideDir * 16 }
+                    }
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={
+                      prefersReducedMotion
+                        ? undefined
+                        : { opacity: 0, x: -slideDir * 16 }
+                    }
+                    transition={{
+                      duration: prefersReducedMotion ? 0.01 : 0.18,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    className="space-y-4"
+                  >
+                    {/* Kotak Pertanyaan */}
+                    <div className="rounded-2xl bg-inset border-[1.5px] border-slate-300 dark:border-border-subtle p-5 space-y-2">
+                      <span className="inline-block px-2 py-0.5 rounded-md bg-coral-soft border border-coral/25 text-coral-text font-mono text-[11px] font-bold tabular-nums">
+                        Soal #{currentIdx + 1}
+                      </span>
+                      <p className="font-heading text-base sm:text-lg font-bold text-text-primary leading-relaxed">
+                        {currentQuestion.prompt}
+                      </p>
+                    </div>
 
-                {/* Pilihan Jawaban A-D */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {currentQuestion.options.map((opt, optIdx) => {
-                    const letter = OPTION_LETTERS[optIdx % 4];
-                    const isSelected =
-                      selectedAnswers[currentQuestion.id] === optIdx;
-                    return (
-                      <button
-                        key={optIdx}
-                        type="button"
-                        onClick={() =>
-                          handleSelectOption(currentQuestion.id, optIdx)
-                        }
-                        className={`p-4 rounded-xl border-2 border-b-4 text-left flex items-center gap-3 transition-all cursor-pointer active:translate-y-[2px] ${
-                          isSelected
-                            ? 'bg-accent-soft border-accent border-b-accent-lip text-text-primary'
-                            : 'bg-inset border-border-subtle border-b-border-tactile hover:border-border-strong hover:bg-elevated text-text-primary'
-                        }`}
-                      >
-                        <span
-                          className={`w-8 h-8 rounded-lg border text-xs font-mono font-bold flex items-center justify-center shrink-0 ${
-                            isSelected
-                              ? 'bg-accent border-accent text-white'
-                              : 'bg-surface border-border-subtle text-text-secondary'
-                          }`}
-                        >
-                          {letter}
-                        </span>
-                        <span className="text-sm font-semibold leading-snug">
-                          {opt}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
+                    {/* Kartu Opsi Jawaban A–D (Tactile) */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {currentQuestion.options.map((opt, optIdx) => {
+                        const letter = OPTION_LETTERS[optIdx % 4];
+                        const isSelected =
+                          selectedAnswers[currentQuestion.id] === optIdx;
+                        return (
+                          <button
+                            key={optIdx}
+                            type="button"
+                            onClick={() =>
+                              handleSelectOption(currentQuestion.id, optIdx)
+                            }
+                            aria-pressed={isSelected}
+                            className={`group p-4 rounded-xl border-2 border-b-4 text-left flex items-center justify-between gap-3 transition-all duration-150 ease-out cursor-pointer active:translate-y-[2px] ${
+                              isSelected
+                                ? 'bg-blue-50 dark:bg-accent-soft border-accent border-b-accent-lip text-text-primary shadow-xs'
+                                : 'bg-white dark:bg-inset border-slate-300 dark:border-border-subtle border-b-slate-300/90 dark:border-b-border-tactile hover:border-accent/60 hover:bg-blue-50/45 dark:hover:bg-elevated text-text-primary'
+                            }`}
+                          >
+                            <div className="flex items-center gap-3 min-w-0">
+                              <span
+                                className={`w-8 h-8 rounded-lg border-[1.5px] text-xs font-mono font-bold flex items-center justify-center shrink-0 transition-colors ${
+                                  isSelected
+                                    ? 'bg-accent border-accent text-white shadow-2xs'
+                                    : 'bg-inset dark:bg-surface border-slate-300 dark:border-border-subtle text-text-secondary group-hover:border-accent/50 group-hover:text-accent-text'
+                                }`}
+                              >
+                                {letter}
+                              </span>
+                              <span className="text-sm font-semibold leading-snug">
+                                {opt}
+                              </span>
+                            </div>
+
+                            {isSelected && (
+                              <AppIcon
+                                name="fluent-color:checkmark-circle-24"
+                                size={18}
+                                className="shrink-0"
+                              />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </motion.div>
+                </AnimatePresence>
 
                 {submitError && (
-                  <div className="p-3 rounded-xl bg-danger-soft border border-danger/35 text-xs font-semibold text-danger">
+                  <div className="p-3 rounded-xl bg-danger-soft border border-danger/35 text-xs font-semibold text-danger-text">
                     {submitError}
                   </div>
                 )}
 
-                {/* Footer Navigasi */}
-                <div className="pt-3 flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle">
+                {/* Footer Navigasi Soal */}
+                <div className="pt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 dark:border-border-subtle">
                   <button
                     type="button"
                     disabled={currentIdx === 0}
-                    onClick={() => setCurrentIdx((i) => Math.max(0, i - 1))}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-elevated hover:bg-white/10 border-2 border-border-subtle text-xs font-bold text-text-primary disabled:opacity-40 cursor-pointer transition-colors"
+                    onClick={() =>
+                      handleJumpQuestion(Math.max(0, currentIdx - 1))
+                    }
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-elevated hover:bg-inset border-[1.5px] border-slate-300 dark:border-border-subtle border-b-[3px] border-b-slate-300/90 dark:border-b-border-tactile active:translate-y-[1px] text-xs font-bold text-text-primary disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-all"
                   >
                     <ChevronLeft className="w-4 h-4" />
                     <span>Sebelumnya</span>
@@ -596,11 +693,11 @@ export default function DailyChallengeSection({
                     <button
                       type="button"
                       onClick={() =>
-                        setCurrentIdx((i) =>
-                          Math.min(data.questions.length - 1, i + 1),
+                        handleJumpQuestion(
+                          Math.min(data.questions.length - 1, currentIdx + 1),
                         )
                       }
-                      className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-accent hover:bg-accent-hover border-b-4 border-accent-lip active:border-b-0 active:translate-y-[3px] text-white text-xs font-bold cursor-pointer transition-all"
+                      className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-accent hover:bg-accent-hover border-b-4 border-accent-lip active:border-b-0 active:translate-y-[2px] text-white text-xs sm:text-sm font-bold cursor-pointer transition-all"
                     >
                       <span>Soal Berikutnya</span>
                       <ChevronRight className="w-4 h-4" />
@@ -608,9 +705,11 @@ export default function DailyChallengeSection({
                   ) : (
                     <button
                       type="button"
-                      disabled={submitting || answeredTotal < data.questions.length}
+                      disabled={
+                        submitting || answeredTotal < data.questions.length
+                      }
                       onClick={() => void handleSubmitChallenge()}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-reward hover:bg-reward-hover border-b-4 border-reward-lip active:border-b-0 active:translate-y-[3px] text-[#0F131F] text-xs font-bold disabled:opacity-45 cursor-pointer transition-all"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-reward hover:bg-reward-hover border-b-4 border-reward-lip active:border-b-0 active:translate-y-[2px] text-[#0F131F] text-xs sm:text-sm font-bold disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-all"
                     >
                       {submitting ? (
                         <Loader2 className="w-4 h-4 animate-spin" />
@@ -629,13 +728,18 @@ export default function DailyChallengeSection({
             ) : data.attempt ? (
               /* MODE HASIL & PEMBAHASAN FAKTA SERU */
               <div className="p-5 sm:p-6 overflow-y-auto space-y-5 flex-1">
-                <div className="rounded-2xl bg-inset border-2 border-reward/35 p-5 text-center space-y-2.5">
-                  <p className="text-xs font-bold uppercase tracking-wider text-reward">
+                <div className="rounded-2xl bg-amber-50/90 dark:bg-amber-500/10 border-[1.5px] border-amber-300 dark:border-amber-500/35 p-5 text-center space-y-2.5">
+                  <div className="w-12 h-12 rounded-2xl bg-amber-100/90 dark:bg-amber-500/20 border border-amber-300/80 dark:border-amber-400/35 mx-auto flex items-center justify-center">
+                    <AppIcon name="fluent-color:trophy-24" size={28} />
+                  </div>
+
+                  <p className="text-xs font-bold uppercase tracking-wider text-reward-text">
                     Hadiah Tantangan Harian
                   </p>
 
-                  <div className="font-heading text-4xl font-bold text-reward tabular-nums">
-                    +{data.attempt.rewardCoins} Koin
+                  <div className="inline-flex items-center justify-center gap-2 font-heading text-3xl sm:text-4xl font-bold text-reward-text tabular-nums">
+                    <AppIcon name="fluent-color:coin-multiple-24" size={30} />
+                    <span>+{data.attempt.rewardCoins} Koin</span>
                   </div>
 
                   {resultMessage && (
@@ -645,14 +749,19 @@ export default function DailyChallengeSection({
                   )}
 
                   <div className="flex flex-wrap items-center justify-center gap-4 text-xs font-bold pt-1 tabular-nums">
-                    <span className="text-success">
-                      Benar: {data.attempt.correctCount} × {data.rewardPerCorrect}{' '}
-                      = +{data.attempt.rewardCoins} Koin
+                    <span className="inline-flex items-center gap-1 text-success-text">
+                      <AppIcon
+                        name="fluent-color:checkmark-circle-24"
+                        size={15}
+                      />
+                      Benar: {data.attempt.correctCount} ×{' '}
+                      {data.rewardPerCorrect} = +{data.attempt.rewardCoins} Koin
                     </span>
                     <span className="text-text-muted" aria-hidden="true">
                       ·
                     </span>
-                    <span className="text-danger">
+                    <span className="inline-flex items-center gap-1 text-danger-text">
+                      <XCircle className="w-3.5 h-3.5" />
                       Salah: {data.attempt.wrongCount} (0 Koin)
                     </span>
                   </div>
@@ -662,16 +771,17 @@ export default function DailyChallengeSection({
                 {data.attempt.review.length > 0 && (
                   <div className="space-y-3">
                     <h4 className="text-xs font-bold uppercase tracking-wider text-text-secondary">
-                      Pembahasan &amp; Fakta Seru ({data.attempt.review.length} Soal)
+                      Pembahasan &amp; Fakta Seru ({data.attempt.review.length}{' '}
+                      Soal)
                     </h4>
 
                     {data.attempt.review.map((rev, idx) => (
                       <div
                         key={rev.questionId || idx}
-                        className={`rounded-xl p-4 border-2 space-y-2 bg-inset ${
+                        className={`rounded-xl p-4 border-[1.5px] space-y-2 bg-inset ${
                           rev.isCorrect
-                            ? 'border-success/35'
-                            : 'border-danger/35'
+                            ? 'border-emerald-300 dark:border-success/35'
+                            : 'border-rose-300 dark:border-danger/35'
                         }`}
                       >
                         <div className="flex items-start justify-between gap-2 text-xs">
@@ -680,7 +790,9 @@ export default function DailyChallengeSection({
                           </span>
                           <span
                             className={`font-bold shrink-0 tabular-nums ${
-                              rev.isCorrect ? 'text-success' : 'text-danger'
+                              rev.isCorrect
+                                ? 'text-success-text'
+                                : 'text-danger-text'
                             }`}
                           >
                             {rev.isCorrect
@@ -689,13 +801,13 @@ export default function DailyChallengeSection({
                           </span>
                         </div>
 
-                        <p className="text-sm font-bold text-text-primary">
+                        <p className="text-sm font-bold text-text-primary leading-snug">
                           {rev.prompt}
                         </p>
 
                         <div className="text-xs space-y-1">
                           {!rev.isCorrect && rev.selectedIndex >= 0 && (
-                            <p className="text-danger">
+                            <p className="text-danger-text">
                               Jawabanmu:{' '}
                               <strong>
                                 {OPTION_LETTERS[rev.selectedIndex]}.{' '}
@@ -703,7 +815,7 @@ export default function DailyChallengeSection({
                               </strong>
                             </p>
                           )}
-                          <p className="text-success">
+                          <p className="text-success-text">
                             Jawaban benar:{' '}
                             <strong>
                               {OPTION_LETTERS[rev.correctOptionIndex]}.{' '}
@@ -713,7 +825,7 @@ export default function DailyChallengeSection({
                         </div>
 
                         {rev.funFact && (
-                          <p className="text-xs text-text-secondary bg-surface border border-border-subtle rounded-lg px-3 py-2 flex items-start gap-2 leading-relaxed">
+                          <p className="text-xs text-text-secondary bg-surface border border-slate-200 dark:border-border-subtle rounded-lg px-3 py-2 flex items-start gap-2 leading-relaxed">
                             <AppIcon
                               name="fluent-color:lightbulb-filament-24"
                               size={17}
@@ -727,7 +839,7 @@ export default function DailyChallengeSection({
                   </div>
                 )}
 
-                <div className="pt-3 flex flex-wrap items-center justify-end gap-2.5 border-t border-border-subtle">
+                <div className="pt-4 flex flex-wrap items-center justify-end gap-2.5 border-t border-slate-200 dark:border-border-subtle">
                   <Link
                     href="/Shop"
                     className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-reward hover:bg-reward-hover border-b-4 border-reward-lip active:border-b-0 active:translate-y-[2px] text-[#0F131F] text-xs font-bold transition-all"
@@ -738,16 +850,16 @@ export default function DailyChallengeSection({
                   <button
                     type="button"
                     onClick={() => setModalOpen(false)}
-                    className="px-4 py-2.5 rounded-xl bg-elevated hover:bg-white/10 border-2 border-border-subtle text-xs font-bold text-text-primary cursor-pointer transition-colors"
+                    className="px-4 py-2.5 rounded-xl bg-elevated hover:bg-inset border-[1.5px] border-slate-300 dark:border-border-subtle border-b-[3px] border-b-slate-300/90 dark:border-b-border-tactile active:translate-y-[1px] text-xs font-bold text-text-primary cursor-pointer transition-all"
                   >
                     Tutup
                   </button>
                 </div>
               </div>
             ) : null}
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </AnimatedModal>
     </section>
   );
 }

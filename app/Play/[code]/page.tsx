@@ -14,6 +14,8 @@ import {
   Lock,
 } from 'lucide-react';
 import Background from '@/app/Login/components/Background';
+import DashboardBackground from '@/app/Dashboard/components/Background';
+import FloatingBackgroundIcons from '@/app/components/FloatingBackgroundIcons';
 import type {
   ClassContentItem,
   QuizLatihanLeaderboard,
@@ -221,10 +223,11 @@ function buildShuffledMiniGameAssignments(
 
 function PlayQuizLoadingFallback() {
   return (
-    <div className="relative min-h-screen bg-[#0b1026] text-white flex flex-col items-center justify-center gap-3">
-      <Background />
-      <Loader2 className="relative z-10 w-10 h-10 text-cyan-400 animate-spin" />
-      <p className="relative z-10 text-sm text-cyan-200 font-medium">
+    <div className="relative min-h-screen bg-canvas text-text-primary flex flex-col items-center justify-center gap-3">
+      <DashboardBackground />
+      <FloatingBackgroundIcons />
+      <Loader2 className="relative z-10 w-8 h-8 text-accent animate-spin" />
+      <p className="relative z-10 text-sm text-text-secondary font-medium">
         Menyiapkan arena Quiz...
       </p>
     </div>
@@ -2162,7 +2165,13 @@ function PlayQuizByCodeContent() {
     quiz.questions.length - totalAnsweredUlangan;
 
   return (
-    <div className="relative min-h-screen bg-[#0c0924] text-white overflow-x-hidden flex flex-col">
+    <div
+      className={`relative min-h-screen overflow-x-hidden flex flex-col transition-colors duration-200 ${
+        isLatihan
+          ? 'bg-canvas text-text-primary'
+          : 'bg-[#0c0924] text-white'
+      }`}
+    >
       <style jsx global>{`
         @keyframes slideInRight {
           0% {
@@ -2223,15 +2232,24 @@ function PlayQuizByCodeContent() {
         }
       `}</style>
 
-      <div
-        className="fixed inset-0 pointer-events-none opacity-30"
-        style={{
-          backgroundImage:
-            'linear-gradient(to right, rgba(99,102,241,0.16) 1px, transparent 1px), linear-gradient(to bottom, rgba(99,102,241,0.16) 1px, transparent 1px)',
-          backgroundSize: '36px 36px',
-        }}
-      />
-      <Background />
+      {isLatihan ? (
+        <>
+          <DashboardBackground />
+          <FloatingBackgroundIcons />
+        </>
+      ) : (
+        <>
+          <div
+            className="fixed inset-0 pointer-events-none opacity-30"
+            style={{
+              backgroundImage:
+                'linear-gradient(to right, rgba(99,102,241,0.16) 1px, transparent 1px), linear-gradient(to bottom, rgba(99,102,241,0.16) 1px, transparent 1px)',
+              backgroundSize: '36px 36px',
+            }}
+          />
+          <Background />
+        </>
+      )}
 
       {/* STAGE 1: LOBBY */}
       {stage === 'lobby' && (

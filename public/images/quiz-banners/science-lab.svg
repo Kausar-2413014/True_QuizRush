@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" width="640" height="240" fill="none">
+  <defs>
+    <linearGradient id="bg-sci" x1="0" y1="0" x2="640" y2="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#064E3B"/>
+      <stop offset="55%" stop-color="#0F766E"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="240" fill="url(#bg-sci)"/>
+  <!-- Molecular hex grid -->
+  <g stroke="#6EE7B7" stroke-opacity="0.16" stroke-width="2">
+    <polygon points="90,50 120,67 120,101 90,118 60,101 60,67"/>
+    <polygon points="150,84 180,101 180,135 150,152 120,135 120,101"/>
+    <polygon points="90,118 120,135 120,169 90,186 60,169 60,135"/>
+    <polygon points="210,50 240,67 240,101 210,118 180,101 180,67"/>
+  </g>
+  <!-- Atom orbits -->
+  <g transform="translate(360 112)">
+    <ellipse rx="72" ry="26" transform="rotate(30)" stroke="#34D399" stroke-opacity="0.55" stroke-width="2.5"/>
+    <ellipse rx="72" ry="26" transform="rotate(-30)" stroke="#5EEAD4" stroke-opacity="0.55" stroke-width="2.5"/>
+    <ellipse rx="72" ry="26" transform="rotate(90)" stroke="#A7F3D0" stroke-opacity="0.35" stroke-width="2"/>
+    <circle r="12" fill="#10B981" stroke="#ECFDF5" stroke-width="2.5"/>
+    <circle cx="62" cy="36" r="5" fill="#FBBF24"/>
+    <circle cx="-62" cy="36" r="5" fill="#38BDF8"/>
+    <circle cx="0" cy="-72" r="5" fill="#6EE7B7"/>
+  </g>
+  <!-- Erlenmeyer Flask -->
+  <g transform="translate(500 38)">
+    <path d="M28 10 H62 V54 L92 146 C96 158 88 170 75 170 H15 C2 170 -6 158 -2 146 L28 54 Z" fill="#065F46" fill-opacity="0.65" stroke="#ECFDF5" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M12 114 H78 L90 148 C93 157 86 166 75 166 H15 C4 166 -3 157 0 148 Z" fill="#34D399" fill-opacity="0.85"/>
+    <rect x="20" y="2" width="50" height="12" rx="6" fill="#A7F3D0"/>
+    <circle cx="34" cy="138" r="6" fill="#ECFDF5" fill-opacity="0.85"/>
+    <circle cx="56" cy="148" r="4.5" fill="#ECFDF5" fill-opacity="0.8"/>
+    <circle cx="46" cy="96" r="5" fill="#6EE7B7"/>
+    <circle cx="54" cy="74" r="3.5" fill="#A7F3D0"/>
+  </g>
+</svg>

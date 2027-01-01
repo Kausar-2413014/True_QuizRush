@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" width="640" height="240" fill="none">
+  <defs>
+    <linearGradient id="bg-sport" x1="0" y1="0" x2="640" y2="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9A3412"/>
+      <stop offset="50%" stop-color="#EA580C"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="240" fill="url(#bg-sport)"/>
+  <!-- Stadium Track Speed Lanes -->
+  <g stroke="#FED7AA" stroke-opacity="0.22" stroke-width="5" stroke-linecap="round">
+    <path d="M-20 190 L280 55 H660"/>
+    <path d="M-20 215 L292 80 H660"/>
+    <path d="M-20 240 L304 105 H660"/>
+  </g>
+  <!-- Dynamic Speed Chevrons -->
+  <g stroke="#FBBF24" stroke-opacity="0.45" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="75,90 105,120 75,150"/>
+    <polyline points="115,90 145,120 115,150"/>
+    <polyline points="155,90 185,120 155,150"/>
+  </g>
+  <!-- Golden Trophy -->
+  <g transform="translate(455 38)">
+    <path d="M24 20 H106 V70 C106 96, 88 114, 65 114 C42 114, 24 96, 24 70 Z" fill="#FBBF24" stroke="#FEF3C7" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M24 34 H6 C6 64, 14 78, 28 80" stroke="#FDE68A" stroke-width="5" stroke-linecap="round"/>
+    <path d="M106 34 H124 C124 64, 116 78, 102 80" stroke="#FDE68A" stroke-width="5" stroke-linecap="round"/>
+    <rect x="55" y="114" width="20" height="28" fill="#F59E0B"/>
+    <rect x="30" y="142" width="70" height="16" rx="6" fill="#FEF3C7"/>
+    <!-- Star inside trophy -->
+    <polygon points="65,40 71,54 86,56 75,66 78,80 65,72 52,80 55,66 44,56 59,54" fill="#FFFBEB"/>
+  </g>
+  <!-- Stopwatch Dial -->
+  <g transform="translate(355 135)">
+    <circle r="38" fill="#1E293B" fill-opacity="0.82" stroke="#FDBA74" stroke-width="3"/>
+    <rect x="-8" y="-48" width="16" height="8" rx="3" fill="#FDBA74"/>
+    <line x1="0" y1="0" x2="0" y2="-22" stroke="#FBBF24" stroke-width="3.5" stroke-linecap="round"/>
+    <line x1="0" y1="0" x2="16" y2="8" stroke="#38BDF8" stroke-width="3" stroke-linecap="round"/>
+    <circle r="4" fill="#FFF7ED"/>
+  </g>
+</svg>

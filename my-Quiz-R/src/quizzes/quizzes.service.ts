@@ -7,6 +7,7 @@ import {
   KeywordMatchMode,
   Prisma,
   QuizMode,
+  QuizVisibility,
   Role,
   SchoolLevel,
 } from '@prisma/client';
@@ -276,6 +277,16 @@ export class QuizzesService {
         ? QuizMode.Ulangan
         : QuizMode.Latihan;
 
+    const safeVisibility: QuizVisibility =
+      createQuizDto.visibility === QuizVisibility.PRIVATE
+        ? QuizVisibility.PRIVATE
+        : QuizVisibility.PUBLIC;
+
+    const normalizedBanner =
+      typeof createQuizDto.banner === 'string' && createQuizDto.banner.trim()
+        ? createQuizDto.banner.trim()
+        : null;
+
     const fallbackQuestionSeconds = Math.max(
       5,
       Number(createQuizDto.latihanSettings?.defaultQuestionSeconds) || 30,
@@ -296,6 +307,8 @@ export class QuizzesService {
         subject: createQuizDto.subject.trim(),
         schoolLevel: createQuizDto.schoolLevel,
         mode: safeMode,
+        visibility: safeVisibility,
+        banner: normalizedBanner,
         authorUsername,
         authorName,
         authorRole,
@@ -366,6 +379,23 @@ export class QuizzesService {
         : {}),
       ...(updateQuizDto.schoolLevel
         ? { schoolLevel: updateQuizDto.schoolLevel }
+        : {}),
+      ...(updateQuizDto.visibility
+        ? {
+            visibility:
+              updateQuizDto.visibility === QuizVisibility.PRIVATE
+                ? QuizVisibility.PRIVATE
+                : QuizVisibility.PUBLIC,
+          }
+        : {}),
+      ...(updateQuizDto.banner !== undefined
+        ? {
+            banner:
+              typeof updateQuizDto.banner === 'string' &&
+              updateQuizDto.banner.trim()
+                ? updateQuizDto.banner.trim()
+                : null,
+          }
         : {}),
       mode: safeMode,
     };
@@ -450,10 +480,16 @@ export class QuizzesService {
 
     return {
       format: 'QUIZRUSH_QUESTION_BANK',
-      version: '1.0',
+      version: '2.0',
       exportedAt: new Date().toISOString(),
       title: quiz.title,
       subject: quiz.subject,
+      schoolLevel: quiz.schoolLevel,
+      mode: quiz.mode,
+      visibility: quiz.visibility,
+      banner: quiz.banner ?? null,
+      latihanSettings: quiz.latihanSettings ?? undefined,
+      ulanganSettings: quiz.ulanganSettings ?? undefined,
       questionsCount: quiz.questions.length,
       questions: quiz.questions.map((q) => ({
         type: q.type,

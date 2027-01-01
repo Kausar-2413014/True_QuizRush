@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useRef, useState, ChangeEvent, DragEvent } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   FileUp,
   FileDown,
@@ -11,23 +12,34 @@ import {
   PlusCircle,
   Replace,
   X,
+  ChevronDown,
 } from 'lucide-react';
 import { QuizQuestion } from '../types';
 import {
+  ExportQuizMeta,
+  ImportedQuizMetadata,
   downloadCsvTemplate,
   downloadQrQuizTemplate,
   exportQuestionsToCsv,
   exportQuestionsToQrQuiz,
   parseImportedQuizFile,
 } from '../utils/quizFileTransfer';
+import { getQuizBannerPreset } from '@/app/lib/quiz-banners';
 
 interface QuizFileImportExportBarProps {
   questions: QuizQuestion[];
   quizTitle: string;
   quizSubject: string;
   defaultQuestionSeconds: number;
-  onImportAppend: (imported: QuizQuestion[], meta?: { title?: string; subject?: string }) => void;
-  onImportReplace: (imported: QuizQuestion[], meta?: { title?: string; subject?: string }) => void;
+  exportMeta?: ExportQuizMeta;
+  onImportAppend: (
+    imported: QuizQuestion[],
+    meta?: ImportedQuizMetadata,
+  ) => void;
+  onImportReplace: (
+    imported: QuizQuestion[],
+    meta?: ImportedQuizMetadata,
+  ) => void;
 }
 
 export default function QuizFileImportExportBar({
@@ -35,34 +47,36 @@ export default function QuizFileImportExportBar({
   quizTitle,
   quizSubject,
   defaultQuestionSeconds,
+  exportMeta,
   onImportAppend,
   onImportReplace,
 }: QuizFileImportExportBarProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const prefersReducedMotion = useReducedMotion();
 
+  const [expanded, setExpanded] = useState<boolean>(false);
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [stagedImport, setStagedImport] = useState<{
     fileName: string;
     questions: QuizQuestion[];
-    sourceTitle?: string;
-    sourceSubject?: string;
+    meta: ImportedQuizMetadata;
   } | null>(null);
 
   const processSelectedFile = async (file: File) => {
     setErrorMsg(null);
+    setExpanded(true);
     try {
       const result = await parseImportedQuizFile(file, defaultQuestionSeconds);
       setStagedImport({
         fileName: file.name,
         questions: result.questions,
-        sourceTitle: result.sourceTitle,
-        sourceSubject: result.sourceSubject,
+        meta: result.meta,
       });
     } catch (err) {
       setStagedImport(null);
       setErrorMsg(
-        err instanceof Error ? err.message : 'Gagal membaca file soal.'
+        err instanceof Error ? err.message : 'Gagal membaca file soal.',
       );
     }
   };
@@ -91,184 +105,270 @@ export default function QuizFileImportExportBar({
     ? stagedImport.questions.filter((q) => q.type === 'Esai').length
     : 0;
 
+  const stagedBannerLabel = stagedImport?.meta.banner
+    ? getQuizBannerPreset(stagedImport.meta.banner)?.label || 'Banner Kustom'
+    : 'Tanpa Banner';
+
   return (
-    <div className="rounded-3xl bg-[#151c36]/95 backdrop-blur-md border border-cyan-500/30 p-5 shadow-[0_0_25px_rgba(0,195,255,0.1)] space-y-4">
-      {/* Baris Header & Tombol Template / Export */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-sm font-extrabold text-white flex items-center gap-2">
-            <FileUp className="w-4 h-4 text-cyan-400" />
-            <span>Impor & Ekspor File Khusus Soal</span>
-          </h2>
-          <p className="text-[11px] text-gray-400 mt-0.5">
-            Masukkan bank soal sekaligus dari file{' '}
-            <strong className="text-cyan-300">.qrquiz</strong> atau{' '}
-            <strong className="text-emerald-300">.csv</strong> (Excel)
-          </p>
-        </div>
+    <div className="rounded-2xl bg-surface border-[1.5px] border-slate-300 dark:border-border-subtle border-b-4 border-b-slate-300/90 dark:border-b-border-tactile shadow-sm dark:shadow-none overflow-hidden transition-colors duration-200">
+      {/* Collapsible Header */}
+      <div className="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <button
+          type="button"
+          onClick={() => setExpanded((prev) => !prev)}
+          aria-expanded={expanded}
+          className="flex items-center gap-3 min-w-0 text-left cursor-pointer group flex-1"
+        >
+          <div className="w-9 h-9 rounded-xl bg-accent-soft border border-accent/30 text-accent-text flex items-center justify-center shrink-0">
+            <FileUp className="w-4 h-4" />
+          </div>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="font-heading text-sm font-bold text-text-primary group-hover:text-accent-text transition-colors">
+                Impor &amp; Ekspor Soal (.qrquiz v2 / .csv)
+              </h2>
+              <span className="px-2 py-0.5 rounded-md bg-inset border border-slate-300 dark:border-border-subtle text-[10px] font-mono font-bold text-text-secondary">
+                v2.0
+              </span>
+            </div>
+            <p className="text-[11px] text-text-secondary truncate mt-0.5">
+              Unduh template, ekspor konfigurasi lengkap + banner, atau impor bank soal
+            </p>
+          </div>
+        </button>
 
-        {/* Tombol Unduh Template & Ekspor Soal */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
-            onClick={() => downloadQrQuizTemplate(defaultQuestionSeconds)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0b1026] hover:bg-cyan-500/15 border border-cyan-500/35 text-cyan-300 text-[11px] font-bold transition-all cursor-pointer"
-            title="Unduh contoh file khusus .qrquiz"
+            onClick={() => {
+              setExpanded(true);
+              fileInputRef.current?.click();
+            }}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-accent-soft hover:bg-accent/20 border border-accent/35 text-accent-text text-[11px] font-bold transition-colors cursor-pointer"
           >
-            <FileCode2 className="w-3.5 h-3.5" />
-            <span>Template .qrquiz</span>
+            <FileUp className="w-3.5 h-3.5" />
+            <span>Impor File</span>
           </button>
 
           <button
             type="button"
-            onClick={() => downloadCsvTemplate(defaultQuestionSeconds)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0b1026] hover:bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[11px] font-bold transition-all cursor-pointer"
-            title="Unduh template Excel .csv"
-          >
-            <FileSpreadsheet className="w-3.5 h-3.5" />
-            <span>Template .csv</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() =>
-              exportQuestionsToQrQuiz(questions, {
-                title: quizTitle,
-                subject: quizSubject,
-              })
+            onClick={() => setExpanded((prev) => !prev)}
+            aria-label={
+              expanded
+                ? 'Sembunyikan panel impor ekspor'
+                : 'Tampilkan panel impor ekspor'
             }
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-400/40 text-purple-200 text-[11px] font-bold transition-all cursor-pointer"
-            title="Simpan semua soal di layar menjadi file .qrquiz"
+            className="p-2 rounded-xl bg-inset hover:bg-elevated border border-slate-300 dark:border-border-subtle text-text-secondary hover:text-text-primary transition-colors cursor-pointer"
           >
-            <FileDown className="w-3.5 h-3.5" />
-            <span>Export .qrquiz</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() =>
-              exportQuestionsToCsv(questions, quizTitle || 'bank-soal-quizrush')
-            }
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-gray-200 text-[11px] font-bold transition-all cursor-pointer"
-            title="Simpan semua soal di layar menjadi file .csv"
-          >
-            <FileDown className="w-3.5 h-3.5" />
-            <span>Export .csv</span>
+            <ChevronDown
+              className={`w-4 h-4 transition-transform duration-200 ${
+                expanded ? 'rotate-180' : ''
+              }`}
+            />
           </button>
         </div>
       </div>
 
-      {/* Dropzone Unggah File Khusus */}
-      {!stagedImport && (
-        <div
-          onDragOver={(e) => {
-            e.preventDefault();
-            setIsDragging(true);
-          }}
-          onDragLeave={() => setIsDragging(false)}
-          onDrop={handleDrop}
-          onClick={() => fileInputRef.current?.click()}
-          className={`rounded-2xl border-2 border-dashed p-4 text-center cursor-pointer transition-all ${
-            isDragging
-              ? 'border-cyan-400 bg-cyan-500/15'
-              : 'border-cyan-500/30 bg-[#0b1026]/80 hover:border-cyan-400/70 hover:bg-cyan-500/5'
-          }`}
-        >
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept=".qrquiz,.json,.csv"
-            onChange={handleFileChange}
-            className="hidden"
-          />
-          <p className="text-xs font-bold text-cyan-200">
-            Klik untuk memilih file khusus atau seret file ke area ini
-          </p>
-          <p className="text-[11px] text-gray-400 mt-1">
-            Mendukung format <span className="text-cyan-300 font-semibold">.qrquiz</span>,{' '}
-            <span className="text-cyan-300 font-semibold">.json</span>, dan{' '}
-            <span className="text-emerald-300 font-semibold">.csv</span>
-          </p>
-        </div>
-      )}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".qrquiz,.json,.csv"
+        onChange={handleFileChange}
+        className="hidden"
+      />
 
-      {/* Pesan Error Validasi File */}
-      {errorMsg && (
-        <div className="flex items-start justify-between gap-2 p-3 rounded-2xl bg-rose-500/15 border border-rose-400/45 text-xs text-rose-200">
-          <div className="flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
-            <span>{errorMsg}</span>
-          </div>
-          <button
-            type="button"
-            onClick={() => setErrorMsg(null)}
-            className="text-rose-300 hover:text-white cursor-pointer"
+      {/* Expandable Body */}
+      <AnimatePresence initial={false}>
+        {expanded && (
+          <motion.div
+            key="import-export-body"
+            initial={
+              prefersReducedMotion
+                ? { opacity: 0 }
+                : { height: 0, opacity: 0 }
+            }
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={
+              prefersReducedMotion
+                ? { opacity: 0 }
+                : { height: 0, opacity: 0 }
+            }
+            transition={{ duration: prefersReducedMotion ? 0.01 : 0.2 }}
+            className="overflow-hidden"
           >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-      )}
+            <div className="px-5 pb-5 pt-3 border-t border-slate-200 dark:border-border-subtle space-y-4">
+              {/* Tombol Template & Export */}
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => downloadQrQuizTemplate(defaultQuestionSeconds)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-inset hover:bg-accent-soft border-[1.5px] border-slate-300 dark:border-border-subtle hover:border-accent/50 text-accent-text text-[11px] font-bold transition-all cursor-pointer"
+                  title="Unduh contoh file khusus .qrquiz v2.0 (dengan visibility & banner)"
+                >
+                  <FileCode2 className="w-3.5 h-3.5" />
+                  <span>Template .qrquiz v2</span>
+                </button>
 
-      {/* Pratinjau Hasil Baca File & Pilihan Metode Masuk ke Editor */}
-      {stagedImport && (
-        <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-400/40 space-y-3">
-          <div className="flex items-start justify-between gap-2">
-            <div className="flex items-start gap-2.5">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-              <div>
-                <p className="text-xs font-extrabold text-white">
-                  File siap diimpor: {stagedImport.fileName}
-                </p>
-                <p className="text-[11px] text-emerald-200 mt-0.5">
-                  Ditemukan <strong>{stagedImport.questions.length} soal</strong>{' '}
-                  ({pgCount} Pilihan Ganda, {esaiCount} Esai)
-                </p>
+                <button
+                  type="button"
+                  onClick={() => downloadCsvTemplate(defaultQuestionSeconds)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-inset hover:bg-success-soft border-[1.5px] border-slate-300 dark:border-border-subtle hover:border-success/50 text-success-text text-[11px] font-bold transition-all cursor-pointer"
+                  title="Unduh template Excel .csv"
+                >
+                  <FileSpreadsheet className="w-3.5 h-3.5" />
+                  <span>Template .csv</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    exportQuestionsToQrQuiz(questions, {
+                      title: quizTitle,
+                      subject: quizSubject,
+                      ...exportMeta,
+                    })
+                  }
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-violet-soft hover:bg-violet/20 border border-violet/35 text-violet-text text-[11px] font-bold transition-all cursor-pointer"
+                  title="Ekspor seluruh soal, visibilitas, banner, & pengaturan ke .qrquiz v2"
+                >
+                  <FileDown className="w-3.5 h-3.5" />
+                  <span>Export .qrquiz</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    exportQuestionsToCsv(
+                      questions,
+                      quizTitle || 'bank-soal-quizrush',
+                    )
+                  }
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-elevated hover:bg-inset border-[1.5px] border-slate-300 dark:border-border-subtle text-text-primary text-[11px] font-bold transition-all cursor-pointer"
+                  title="Simpan semua soal di layar menjadi file .csv"
+                >
+                  <FileDown className="w-3.5 h-3.5" />
+                  <span>Export .csv</span>
+                </button>
               </div>
+
+              {/* Dropzone */}
+              {!stagedImport && (
+                <div
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setIsDragging(true);
+                  }}
+                  onDragLeave={() => setIsDragging(false)}
+                  onDrop={handleDrop}
+                  onClick={() => fileInputRef.current?.click()}
+                  className={`rounded-xl border-2 border-dashed p-4 text-center cursor-pointer transition-all ${
+                    isDragging
+                      ? 'border-accent bg-accent-soft'
+                      : 'border-slate-300 dark:border-border-subtle bg-inset hover:border-accent/60 hover:bg-elevated'
+                  }`}
+                >
+                  <p className="text-xs font-bold text-text-primary">
+                    Klik untuk memilih file atau seret file ke area ini
+                  </p>
+                  <p className="text-[11px] text-text-secondary mt-1">
+                    Mendukung{' '}
+                    <span className="text-accent-text font-semibold">
+                      .qrquiz (v1 &amp; v2)
+                    </span>
+                    ,{' '}
+                    <span className="text-violet-text font-semibold">.json</span>,
+                    dan{' '}
+                    <span className="text-success-text font-semibold">.csv</span>
+                  </p>
+                </div>
+              )}
+
+              {/* Error */}
+              {errorMsg && (
+                <div className="flex items-start justify-between gap-2 p-3 rounded-xl bg-danger-soft border border-danger/35 text-xs text-danger-text font-semibold">
+                  <div className="flex items-center gap-2">
+                    <AlertCircle className="w-4 h-4 shrink-0" />
+                    <span>{errorMsg}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setErrorMsg(null)}
+                    className="hover:opacity-75 cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              )}
+
+              {/* Staged Import Preview */}
+              {stagedImport && (
+                <div className="p-4 rounded-xl bg-emerald-50/90 dark:bg-emerald-500/10 border-[1.5px] border-emerald-400/70 dark:border-emerald-500/35 space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-start gap-2.5">
+                      <CheckCircle2 className="w-4 h-4 text-success-text shrink-0 mt-0.5" />
+                      <div className="space-y-1">
+                        <p className="text-xs font-bold text-text-primary">
+                          File siap diimpor: {stagedImport.fileName}
+                        </p>
+                        <p className="text-[11px] text-success-text font-semibold tabular-nums">
+                          {stagedImport.questions.length} soal ({pgCount} PG,{' '}
+                          {esaiCount} Esai) · Skema{' '}
+                          {stagedImport.meta.schemaVersion} ·{' '}
+                          {stagedImport.meta.visibility === 'PRIVATE'
+                            ? 'Private (Token)'
+                            : 'Public'}{' '}
+                          · {stagedBannerLabel}
+                        </p>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setStagedImport(null)}
+                      className="p-1 text-text-secondary hover:text-text-primary cursor-pointer"
+                      title="Batalkan impor"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onImportAppend(
+                          stagedImport.questions,
+                          stagedImport.meta,
+                        );
+                        setStagedImport(null);
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-accent hover:bg-accent-hover border-b-[3px] border-accent-lip active:border-b-0 active:translate-y-[2px] text-white text-xs font-bold transition-all cursor-pointer"
+                    >
+                      <PlusCircle className="w-3.5 h-3.5" />
+                      <span>Tambahkan ke Daftar</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onImportReplace(
+                          stagedImport.questions,
+                          stagedImport.meta,
+                        );
+                        setStagedImport(null);
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-success hover:bg-success-hover border-b-[3px] border-success-lip active:border-b-0 active:translate-y-[2px] text-[#0F131F] text-xs font-bold transition-all cursor-pointer"
+                    >
+                      <Replace className="w-3.5 h-3.5" />
+                      <span>Ganti Semua Soal &amp; Pengaturan</span>
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
-
-            <button
-              type="button"
-              onClick={() => setStagedImport(null)}
-              className="p-1 text-gray-400 hover:text-white cursor-pointer"
-              title="Batalkan impor"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5 pt-1">
-            <button
-              type="button"
-              onClick={() => {
-                onImportAppend(stagedImport.questions, {
-                  title: stagedImport.sourceTitle,
-                  subject: stagedImport.sourceSubject,
-                });
-                setStagedImport(null);
-              }}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-cyan-500/25 hover:bg-cyan-500/35 border border-cyan-400/55 text-cyan-100 text-xs font-extrabold transition-all cursor-pointer"
-            >
-              <PlusCircle className="w-3.5 h-3.5" />
-              <span>Tambahkan ke Daftar Soal</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                onImportReplace(stagedImport.questions, {
-                  title: stagedImport.sourceTitle,
-                  subject: stagedImport.sourceSubject,
-                });
-                setStagedImport(null);
-              }}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-linear-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white text-xs font-extrabold transition-all cursor-pointer"
-            >
-              <Replace className="w-3.5 h-3.5" />
-              <span>Ganti Semua Soal</span>
-            </button>
-          </div>
-        </div>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

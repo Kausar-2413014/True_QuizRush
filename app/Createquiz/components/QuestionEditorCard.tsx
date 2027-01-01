@@ -24,6 +24,7 @@ import QuestionImageViewer from '@/app/components/QuestionImageViewer';
 import {
   ALL_MINIGAMES,
   KeywordMatchMode,
+  LatihanMiniGameMode,
   QuestionType,
   QuizMode,
   QuizQuestion,
@@ -35,6 +36,7 @@ interface QuestionEditorCardProps {
   quizMode: QuizMode;
   showPerQuestionTimer: boolean;
   miniGamesEnabled?: boolean;
+  miniGameMode?: LatihanMiniGameMode;
   disabledMiniGameIds?: string[];
   canDelete: boolean;
   onChange: (updated: QuizQuestion) => void;
@@ -50,6 +52,7 @@ export default function QuestionEditorCard({
   quizMode,
   showPerQuestionTimer,
   miniGamesEnabled = false,
+  miniGameMode = 'random_pool',
   disabledMiniGameIds = [],
   canDelete,
   onChange,
@@ -63,7 +66,7 @@ export default function QuestionEditorCard({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const handleImageSelected = async (
-    e: React.ChangeEvent<HTMLInputElement>
+    e: React.ChangeEvent<HTMLInputElement>,
   ) => {
     const file = e.target.files?.[0];
     e.target.value = '';
@@ -73,7 +76,7 @@ export default function QuestionEditorCard({
     if (!validExt && !file.type.startsWith('image/')) {
       await showWarning(
         'Format file tidak didukung. Pilih gambar PNG, JPG, JPEG, WEBP, atau GIF.',
-        'Format Gambar Tidak Valid'
+        'Format Gambar Tidak Valid',
       );
       return;
     }
@@ -81,7 +84,7 @@ export default function QuestionEditorCard({
     if (file.size > 5 * 1024 * 1024) {
       await showWarning(
         'Ukuran gambar soal maksimal 5 MB.',
-        'Ukuran File Terlalu Besar'
+        'Ukuran File Terlalu Besar',
       );
       return;
     }
@@ -102,13 +105,13 @@ export default function QuestionEditorCard({
           await showError(
             error.message,
             `Akun Diban Otomatis (${mod.banDurationLabel || 'Diblokir'})`,
-            'Ke Halaman Login'
+            'Ke Halaman Login',
           );
           router.push('/Login');
         } else {
           await showWarning(
             error.message,
-            `Peringatan Konten Vulgar (${mod.warningsInStage}/${mod.stageLimit})`
+            `Peringatan Konten Vulgar (${mod.warningsInStage}/${mod.stageLimit})`,
           );
         }
         return;
@@ -126,7 +129,7 @@ export default function QuestionEditorCard({
 
   const compatibleMiniGames = ALL_MINIGAMES.filter(
     (mg) =>
-      mg.targetType === question.type && !disabledMiniGameIds.includes(mg.id)
+      mg.targetType === question.type && !disabledMiniGameIds.includes(mg.id),
   );
 
   const handleTypeSwitch = (nextType: QuestionType) => {
@@ -156,7 +159,7 @@ export default function QuestionEditorCard({
     const cleaned = keywordDraft.trim();
     if (!cleaned) return;
     const exists = question.referenceKeywords.some(
-      (k) => k.toLowerCase() === cleaned.toLowerCase()
+      (k) => k.toLowerCase() === cleaned.toLowerCase(),
     );
     if (!exists) {
       onChange({
@@ -182,375 +185,408 @@ export default function QuestionEditorCard({
   };
 
   return (
-    <div className="relative rounded-3xl bg-[#151c36]/95 backdrop-blur-md border border-cyan-500/30 p-5 md:p-6 shadow-[0_0_25px_rgba(0,195,255,0.1)] space-y-5">
-      {/* Header Kartu Soal */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-white/10">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <span className="px-3 py-1 rounded-xl bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 text-xs font-black">
-            SOAL #{index + 1}
-          </span>
+    <div className="relative rounded-2xl bg-surface border-[1.5px] border-slate-300 dark:border-border-subtle border-b-4 border-b-slate-300/90 dark:border-b-border-tactile shadow-sm dark:shadow-none overflow-hidden transition-colors duration-200">
+      {/* Accent strip sesuai tipe soal */}
+      <div
+        aria-hidden="true"
+        className={`h-1 w-full ${
+          question.type === 'PG' ? 'bg-accent' : 'bg-violet'
+        }`}
+      />
 
-          {/* Switch Tipe Soal: PG vs Esai */}
-          <div className="inline-flex rounded-xl bg-[#0b1026] p-1 border border-white/10">
-            <button
-              type="button"
-              onClick={() => handleTypeSwitch('PG')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                question.type === 'PG'
-                  ? 'bg-cyan-500/25 text-cyan-200 border border-cyan-400/40'
-                  : 'text-gray-400 hover:text-white'
-              }`}
-            >
-              <ListChecks className="w-3.5 h-3.5" />
-              <span>Pilihan Ganda (PG)</span>
-            </button>
+      <div className="p-5 sm:p-6 space-y-5">
+        {/* Header Kartu Soal */}
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-slate-200 dark:border-border-subtle">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="px-2.5 py-1 rounded-xl bg-accent-soft border border-accent/30 text-accent-text font-mono text-xs font-bold tabular-nums">
+              SOAL #{index + 1}
+            </span>
 
-            <button
-              type="button"
-              onClick={() => handleTypeSwitch('Esai')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                question.type === 'Esai'
-                  ? 'bg-purple-500/25 text-purple-200 border border-purple-400/40'
-                  : 'text-gray-400 hover:text-white'
-              }`}
-            >
-              <FileText className="w-3.5 h-3.5" />
-              <span>Esai</span>
-            </button>
-          </div>
-
-          {/* Pemilih Mini-Game Khusus Mode Latihan */}
-          {quizMode === 'Latihan' && miniGamesEnabled && (
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-purple-500/15 border border-purple-400/40 text-xs">
-              <Gamepad2 className="w-3.5 h-3.5 text-purple-300 shrink-0" />
-              <select
-                value={question.miniGameId || 'auto'}
-                onChange={(e) =>
-                  onChange({ ...question, miniGameId: e.target.value })
-                }
-                title="Pilih gaya mini-game untuk soal ini"
-                className="bg-transparent text-purple-200 font-bold text-[11px] focus:outline-none cursor-pointer"
-              >
-                <option value="auto" className="bg-[#0b1026] text-white">
-                  Mini-Game: Acak
-                </option>
-                <option value="none" className="bg-[#0b1026] text-gray-300">
-                  Normal (Tanpa Game)
-                </option>
-                {compatibleMiniGames.map((mg) => (
-                  <option
-                    key={mg.id}
-                    value={mg.id}
-                    className="bg-[#0b1026] text-white"
-                  >
-                    {mg.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
-        </div>
-
-        {/* Kontrol Waktu Per Soal (Khusus Latihan) & Aksi Kartu */}
-        <div className="flex items-center gap-2">
-          {quizMode === 'Latihan' && showPerQuestionTimer && (
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0b1026] border border-amber-500/35 text-xs">
-              <Clock className="w-3.5 h-3.5 text-amber-400" />
-              <input
-                type="number"
-                min={5}
-                max={600}
-                value={question.timeLimitSeconds}
-                onChange={(e) =>
-                  onChange({
-                    ...question,
-                    timeLimitSeconds: Math.max(5, Number(e.target.value) || 30),
-                  })
-                }
-                className="w-14 bg-transparent text-amber-200 font-bold focus:outline-none text-center"
-              />
-              <span className="text-[11px] text-gray-400">detik</span>
-            </div>
-          )}
-
-          <button
-            type="button"
-            onClick={onDuplicate}
-            title="Duplikat soal"
-            className="p-2 rounded-xl bg-white/5 hover:bg-cyan-500/20 text-gray-300 hover:text-cyan-300 transition-colors cursor-pointer"
-          >
-            <Copy className="w-4 h-4" />
-          </button>
-
-          {canDelete && (
-            <button
-              type="button"
-              onClick={onDelete}
-              title="Hapus soal"
-              className="p-2 rounded-xl bg-white/5 hover:bg-rose-500/20 text-gray-300 hover:text-rose-300 transition-colors cursor-pointer"
-            >
-              <Trash2 className="w-4 h-4" />
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Input Pertanyaan */}
-      <div>
-        <label className="block text-xs font-bold text-gray-300 mb-1.5">
-          Pertanyaan Soal
-        </label>
-        <textarea
-          rows={3}
-          required
-          value={question.prompt}
-          onChange={(e) => onChange({ ...question, prompt: e.target.value })}
-          placeholder={
-            question.type === 'PG'
-              ? 'Tuliskan pertanyaan Pilihan Ganda di sini...'
-              : 'Tuliskan pertanyaan Esai di sini...'
-          }
-          className="w-full px-4 py-3 rounded-2xl bg-[#0b1026] border border-cyan-500/30 focus:border-cyan-400 text-sm text-white placeholder-gray-500 focus:outline-none resize-y"
-        />
-      </div>
-
-      {/* Lampiran Gambar Soal (Opsional — Latihan & Ulangan) */}
-      <div className="space-y-2">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-xs font-bold text-gray-300 inline-flex items-center gap-1.5">
-            <ImagePlus className="w-3.5 h-3.5 text-cyan-400" />
-            <span>Gambar Soal (Opsional)</span>
-          </span>
-
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/png,image/jpeg,image/webp,image/gif"
-            onChange={handleImageSelected}
-            className="hidden"
-          />
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              disabled={uploadingImage}
-              onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 text-[11px] font-bold transition-all cursor-pointer disabled:opacity-50"
-            >
-              {uploadingImage ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              ) : (
-                <Upload className="w-3.5 h-3.5" />
-              )}
-              <span>
-                {uploadingImage
-                  ? 'Mengunggah...'
-                  : question.imageUrl
-                  ? 'Ganti Gambar'
-                  : 'Tambah Gambar'}
-              </span>
-            </button>
-
-            {question.imageUrl && (
+            {/* Switch Tipe Soal: PG vs Esai */}
+            <div className="inline-flex rounded-xl bg-inset p-1 border-[1.5px] border-slate-300 dark:border-border-subtle">
               <button
                 type="button"
-                onClick={() => onChange({ ...question, imageUrl: null })}
-                title="Hapus gambar soal"
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/40 text-rose-200 text-[11px] font-bold transition-all cursor-pointer"
+                onClick={() => handleTypeSwitch('PG')}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  question.type === 'PG'
+                    ? 'bg-accent text-white shadow-2xs'
+                    : 'text-text-secondary hover:text-text-primary'
+                }`}
               >
-                <X className="w-3.5 h-3.5" />
-                <span>Hapus</span>
+                <ListChecks className="w-3.5 h-3.5" />
+                <span>Pilihan Ganda</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleTypeSwitch('Esai')}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  question.type === 'Esai'
+                    ? 'bg-violet text-white shadow-2xs'
+                    : 'text-text-secondary hover:text-text-primary'
+                }`}
+              >
+                <FileText className="w-3.5 h-3.5" />
+                <span>Esai</span>
+              </button>
+            </div>
+
+            {/* Pemilih Mini-Game Khusus Mode Latihan saat AKTIF + Mode "Atur Per Soal" */}
+            {quizMode === 'Latihan' &&
+              miniGamesEnabled &&
+              miniGameMode === 'per_question' && (
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-violet-soft border border-violet/30 text-xs">
+                <Gamepad2 className="w-3.5 h-3.5 text-violet-text shrink-0" />
+                <select
+                  value={question.miniGameId || 'auto'}
+                  onChange={(e) =>
+                    onChange({ ...question, miniGameId: e.target.value })
+                  }
+                  title="Pilih gaya mini-game untuk soal ini"
+                  className="bg-transparent text-violet-text font-bold text-[11px] border-0 outline-none focus:outline-none focus-visible:outline-none cursor-pointer"
+                >
+                  <option
+                    value="auto"
+                    className="bg-surface text-text-primary"
+                  >
+                    Mini-Game: Acak
+                  </option>
+                  <option
+                    value="none"
+                    className="bg-surface text-text-secondary"
+                  >
+                    Normal (Tanpa Game)
+                  </option>
+                  {compatibleMiniGames.map((mg) => (
+                    <option
+                      key={mg.id}
+                      value={mg.id}
+                      className="bg-surface text-text-primary"
+                    >
+                      {mg.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+          </div>
+
+          {/* Kontrol Waktu Per Soal & Aksi Kartu */}
+          <div className="flex items-center gap-2">
+            {quizMode === 'Latihan' && showPerQuestionTimer && (
+              <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-50 dark:bg-reward-soft border border-amber-300 dark:border-reward/35 text-xs focus-within:border-amber-500">
+                <Clock className="w-3.5 h-3.5 text-reward-text shrink-0" />
+                <input
+                  type="number"
+                  min={5}
+                  max={600}
+                  value={question.timeLimitSeconds}
+                  onChange={(e) =>
+                    onChange({
+                      ...question,
+                      timeLimitSeconds: Math.max(
+                        5,
+                        Number(e.target.value) || 30,
+                      ),
+                    })
+                  }
+                  className="w-12 border-0 outline-none ring-0 focus:outline-none focus-visible:outline-none bg-transparent text-reward-text font-mono font-bold text-center tabular-nums"
+                />
+                <span className="text-[11px] font-semibold text-text-secondary">
+                  dtk
+                </span>
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={onDuplicate}
+              title="Duplikat soal"
+              aria-label={`Duplikat soal ${index + 1}`}
+              className="p-2 rounded-xl bg-inset hover:bg-accent-soft border border-slate-300 dark:border-border-subtle text-text-secondary hover:text-accent-text transition-colors cursor-pointer"
+            >
+              <Copy className="w-4 h-4" />
+            </button>
+
+            {canDelete && (
+              <button
+                type="button"
+                onClick={onDelete}
+                title="Hapus soal"
+                aria-label={`Hapus soal ${index + 1}`}
+                className="p-2 rounded-xl bg-inset hover:bg-danger-soft border border-slate-300 dark:border-border-subtle hover:border-danger/40 text-text-secondary hover:text-danger-text transition-colors cursor-pointer"
+              >
+                <Trash2 className="w-4 h-4" />
               </button>
             )}
           </div>
         </div>
 
-        {question.imageUrl ? (
-          <div className="p-3 rounded-2xl bg-[#0b1026]/85 border border-cyan-500/25 flex justify-center">
-            <QuestionImageViewer
-              imageUrl={question.imageUrl}
-              alt={`Gambar Soal #${index + 1}`}
-              compact
-            />
-          </div>
-        ) : (
-          <button
-            type="button"
-            disabled={uploadingImage}
-            onClick={() => fileInputRef.current?.click()}
-            className="w-full py-2.5 px-4 rounded-xl bg-[#0b1026]/55 hover:bg-[#0b1026]/80 border border-dashed border-cyan-500/25 hover:border-cyan-400/50 text-[11px] text-gray-400 hover:text-cyan-200 flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
-          >
-            <ImagePlus className="w-4 h-4 text-cyan-400/80" />
-            <span>
-              Opsional: Klik untuk menyertakan gambar ilustrasi/diagram pada soal ini (PNG, JPG, WEBP, GIF maks. 5 MB)
-            </span>
-          </button>
-        )}
-      </div>
-
-      {/* Area Jawaban: PG vs Esai */}
-      {question.type === 'PG' ? (
-        <div className="space-y-2.5">
-          <div className="flex items-center justify-between">
-            <label className="text-xs font-bold text-gray-300">
-              Opsi Jawaban (Klik lingkaran untuk memilih kunci jawaban benar)
-            </label>
-            <span className="text-[11px] font-bold text-emerald-400">
-              Kunci: Opsi {OPTION_LABELS[question.correctOptionIndex]}
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {OPTION_LABELS.map((label, optIdx) => {
-              const isCorrect = question.correctOptionIndex === optIdx;
-              return (
-                <div
-                  key={label}
-                  className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl border transition-all ${
-                    isCorrect
-                      ? 'bg-emerald-500/15 border-emerald-400/60 shadow-[0_0_15px_rgba(16,185,129,0.18)]'
-                      : 'bg-[#0b1026] border-white/15 focus-within:border-cyan-400'
-                  }`}
-                >
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onChange({ ...question, correctOptionIndex: optIdx })
-                    }
-                    title={`Tandai opsi ${label} sebagai jawaban benar`}
-                    className="shrink-0 text-emerald-400 hover:scale-110 transition-transform cursor-pointer"
-                  >
-                    {isCorrect ? (
-                      <CheckCircle2 className="w-5 h-5 text-emerald-400" />
-                    ) : (
-                      <Circle className="w-5 h-5 text-gray-500" />
-                    )}
-                  </button>
-
-                  <span
-                    className={`text-xs font-black w-5 ${
-                      isCorrect ? 'text-emerald-300' : 'text-cyan-400'
-                    }`}
-                  >
-                    {label}.
-                  </span>
-
-                  <input
-                    type="text"
-                    required
-                    value={question.options[optIdx]}
-                    onChange={(e) => handleOptionChange(optIdx, e.target.value)}
-                    placeholder={`Jawaban opsi ${label}...`}
-                    className="flex-1 bg-transparent text-xs text-white placeholder-gray-500 focus:outline-none"
-                  />
-                </div>
-              );
-            })}
-          </div>
+        {/* Input Pertanyaan */}
+        <div>
+          <label className="block text-xs font-bold text-text-secondary mb-1.5">
+            Pertanyaan Soal
+          </label>
+          <textarea
+            rows={3}
+            required
+            value={question.prompt}
+            onChange={(e) => onChange({ ...question, prompt: e.target.value })}
+            placeholder={
+              question.type === 'PG'
+                ? 'Tuliskan pertanyaan Pilihan Ganda di sini...'
+                : 'Tuliskan pertanyaan Esai di sini...'
+            }
+            className="w-full px-3.5 py-2.5 rounded-xl bg-inset border-[1.5px] border-slate-300 dark:border-border-subtle focus:border-accent focus:ring-2 focus:ring-accent/20 text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus-visible:outline-none resize-y transition-all"
+          />
         </div>
-      ) : (
-        <div className="space-y-4 p-4 rounded-2xl bg-[#0b1026]/90 border border-purple-500/30">
+
+        {/* Lampiran Gambar Soal (Opsional) */}
+        <div className="space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <label className="text-xs font-extrabold text-purple-300 flex items-center gap-1.5">
-              <Tag className="w-3.5 h-3.5" />
-              <span>
-                Kata Kunci Acuan Jawaban Esai (Bisa tambah beberapa kata/frasa)
-              </span>
-            </label>
+            <span className="text-xs font-bold text-text-secondary inline-flex items-center gap-1.5">
+              <ImagePlus className="w-3.5 h-3.5 text-accent-text" />
+              <span>Gambar Soal (Opsional)</span>
+            </span>
 
-            <select
-              value={question.keywordMatchMode}
-              onChange={(e) =>
-                onChange({
-                  ...question,
-                  keywordMatchMode: e.target.value as KeywordMatchMode,
-                })
-              }
-              className="px-2.5 py-1 rounded-lg bg-[#151c36] border border-purple-400/40 text-[11px] font-bold text-purple-200 focus:outline-none"
-            >
-              <option value="any">Benar jika memuat salah satu kata</option>
-              <option value="all">Benar jika memuat semua kata kunci</option>
-              <option value="proportional">
-                Nilai &amp; Poin sesuai jumlah kata kunci terjawab
-              </option>
-            </select>
-          </div>
-
-          {question.keywordMatchMode === 'proportional' && (
-            <p className="text-[11px] text-cyan-200/90 bg-cyan-500/10 border border-cyan-400/30 rounded-xl px-3 py-2">
-              Mode Proporsional: Nilai &amp; Poin soal ini dihitung sesuai
-              persentase kata kunci yang disebutkan (misal{' '}
-              {question.referenceKeywords.length > 0
-                ? `1 dari ${question.referenceKeywords.length} kata kunci = ${Math.round((1 / question.referenceKeywords.length) * 10000) / 100}% nilai soal`
-                : '1 dari 4 kata kunci = 25% nilai soal'}
-              ).
-            </p>
-          )}
-
-          {/* Input Tambah Kata Kunci Acuan */}
-          <div className="flex items-center gap-2">
             <input
-              type="text"
-              value={keywordDraft}
-              onChange={(e) => setKeywordDraft(e.target.value)}
-              onKeyDown={handleKeywordKeyDown}
-              placeholder="Ketik kata/frasa acuan lalu tekan Enter (misal: fotosintesis)..."
-              className="flex-1 px-3.5 py-2.5 rounded-xl bg-[#151c36] border border-purple-500/30 focus:border-purple-400 text-xs text-white placeholder-gray-500 focus:outline-none"
+              ref={fileInputRef}
+              type="file"
+              accept="image/png,image/jpeg,image/webp,image/gif"
+              onChange={handleImageSelected}
+              className="hidden"
             />
-            <button
-              type="button"
-              onClick={handleAddKeyword}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-purple-500/25 hover:bg-purple-500/40 border border-purple-400/50 text-purple-200 text-xs font-extrabold transition-all cursor-pointer"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Tambah Kata</span>
-            </button>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={uploadingImage}
+                onClick={() => fileInputRef.current?.click()}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-inset hover:bg-accent-soft border border-slate-300 dark:border-border-subtle hover:border-accent/45 text-accent-text text-[11px] font-bold transition-all cursor-pointer disabled:opacity-50"
+              >
+                {uploadingImage ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Upload className="w-3.5 h-3.5" />
+                )}
+                <span>
+                  {uploadingImage
+                    ? 'Mengunggah...'
+                    : question.imageUrl
+                      ? 'Ganti Gambar'
+                      : 'Tambah Gambar'}
+                </span>
+              </button>
+
+              {question.imageUrl && (
+                <button
+                  type="button"
+                  onClick={() => onChange({ ...question, imageUrl: null })}
+                  title="Hapus gambar soal"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-danger-soft hover:bg-danger/20 border border-danger/35 text-danger-text text-[11px] font-bold transition-all cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                  <span>Hapus</span>
+                </button>
+              )}
+            </div>
           </div>
 
-          {/* Daftar Tag Kata Kunci Acuan */}
-          {question.referenceKeywords.length > 0 ? (
-            <div className="flex flex-wrap gap-2">
-              {question.referenceKeywords.map((kw, kwIdx) => (
-                <span
-                  key={`${kw}-${kwIdx}`}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-500/20 border border-purple-400/45 text-xs font-bold text-purple-100"
-                >
-                  <span>{kw}</span>
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveKeyword(kwIdx)}
-                    className="text-purple-300 hover:text-rose-300 cursor-pointer"
-                    title="Hapus kata kunci"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                </span>
-              ))}
+          {question.imageUrl ? (
+            <div className="p-3 rounded-xl bg-inset border border-slate-300 dark:border-border-subtle flex justify-center">
+              <QuestionImageViewer
+                imageUrl={question.imageUrl}
+                alt={`Gambar Soal #${index + 1}`}
+                compact
+              />
             </div>
           ) : (
-            <p className="text-[11px] text-amber-300/90">
-              Belum ada kata kunci acuan. Tambahkan minimal 1 kata kunci untuk
-              penilaian otomatis esai.
-            </p>
+            <button
+              type="button"
+              disabled={uploadingImage}
+              onClick={() => fileInputRef.current?.click()}
+              className="w-full py-2.5 px-4 rounded-xl bg-inset hover:bg-elevated border border-dashed border-slate-300 dark:border-border-subtle hover:border-accent/60 text-[11px] font-medium text-text-secondary hover:text-accent-text flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
+            >
+              <ImagePlus className="w-4 h-4 text-accent-text shrink-0" />
+              <span>
+                Opsional: Klik untuk menyertakan gambar ilustrasi/diagram
+                (PNG, JPG, WEBP, GIF maks. 5 MB)
+              </span>
+            </button>
           )}
-
-          {/* Contoh Jawaban Lengkap (Opsional) */}
-          <div>
-            <label className="block text-[11px] font-bold text-gray-400 mb-1">
-              Penjelasan / Contoh Jawaban Ideal (Opsional)
-            </label>
-            <input
-              type="text"
-              value={question.essaySampleAnswer || ''}
-              onChange={(e) =>
-                onChange({ ...question, essaySampleAnswer: e.target.value })
-              }
-              placeholder="Contoh penjelasan lengkap untuk referensi koreksi..."
-              className="w-full px-3.5 py-2 rounded-xl bg-[#151c36] border border-white/10 focus:border-purple-400 text-xs text-white placeholder-gray-500 focus:outline-none"
-            />
-          </div>
         </div>
-      )}
+
+        {/* Area Jawaban: PG vs Esai */}
+        {question.type === 'PG' ? (
+          <div className="space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label className="text-xs font-bold text-text-secondary">
+                Opsi Jawaban (Klik lingkaran untuk menandai kunci benar)
+              </label>
+              <span className="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-300 dark:border-emerald-500/35 text-[11px] font-bold text-success-text">
+                Kunci: Opsi {OPTION_LABELS[question.correctOptionIndex]}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+              {OPTION_LABELS.map((label, optIdx) => {
+                const isCorrect = question.correctOptionIndex === optIdx;
+                return (
+                  <div
+                    key={label}
+                    className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl border-[1.5px] transition-all ${
+                      isCorrect
+                        ? 'bg-emerald-50/90 dark:bg-emerald-500/15 border-emerald-500 shadow-2xs'
+                        : 'bg-inset border-slate-300 dark:border-border-subtle focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/15'
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onChange({ ...question, correctOptionIndex: optIdx })
+                      }
+                      title={`Tandai opsi ${label} sebagai jawaban benar`}
+                      className="shrink-0 hover:scale-110 transition-transform cursor-pointer"
+                    >
+                      {isCorrect ? (
+                        <CheckCircle2 className="w-5 h-5 text-success-text" />
+                      ) : (
+                        <Circle className="w-5 h-5 text-text-muted hover:text-success-text" />
+                      )}
+                    </button>
+
+                    <span
+                      className={`font-mono text-xs font-bold w-4 shrink-0 ${
+                        isCorrect ? 'text-success-text' : 'text-accent-text'
+                      }`}
+                    >
+                      {label}.
+                    </span>
+
+                    <input
+                      type="text"
+                      required
+                      value={question.options[optIdx]}
+                      onChange={(e) =>
+                        handleOptionChange(optIdx, e.target.value)
+                      }
+                      placeholder={`Jawaban opsi ${label}...`}
+                      className="flex-1 min-w-0 border-0 outline-none ring-0 focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 shadow-none bg-transparent text-xs font-medium text-text-primary placeholder:text-text-muted"
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-4 p-4 rounded-xl bg-inset border-[1.5px] border-violet-300/80 dark:border-violet-500/35">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label className="text-xs font-bold text-violet-text flex items-center gap-1.5">
+                <Tag className="w-3.5 h-3.5" />
+                <span>Kata Kunci Acuan Jawaban Esai</span>
+              </label>
+
+              <select
+                value={question.keywordMatchMode}
+                onChange={(e) =>
+                  onChange({
+                    ...question,
+                    keywordMatchMode: e.target.value as KeywordMatchMode,
+                  })
+                }
+                className="px-2.5 py-1.5 rounded-lg bg-surface border border-slate-300 dark:border-border-subtle text-[11px] font-bold text-violet-text focus:outline-none focus-visible:outline-none focus:border-violet cursor-pointer"
+              >
+                <option value="any" className="bg-surface text-text-primary">
+                  Benar jika memuat salah satu kata
+                </option>
+                <option value="all" className="bg-surface text-text-primary">
+                  Benar jika memuat semua kata kunci
+                </option>
+                <option
+                  value="proportional"
+                  className="bg-surface text-text-primary"
+                >
+                  Nilai &amp; Poin sesuai jumlah kata kunci terjawab
+                </option>
+              </select>
+            </div>
+
+            {question.keywordMatchMode === 'proportional' && (
+              <p className="text-[11px] text-accent-text bg-accent-soft border border-accent/25 rounded-xl px-3 py-2 font-medium">
+                Mode Proporsional: Nilai &amp; Poin soal ini dihitung sesuai
+                persentase kata kunci yang disebutkan (misal{' '}
+                {question.referenceKeywords.length > 0
+                  ? `1 dari ${question.referenceKeywords.length} kata kunci = ${Math.round((1 / question.referenceKeywords.length) * 10000) / 100}% nilai soal`
+                  : '1 dari 4 kata kunci = 25% nilai soal'}
+                ).
+              </p>
+            )}
+
+            {/* Input Tambah Kata Kunci Acuan */}
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                value={keywordDraft}
+                onChange={(e) => setKeywordDraft(e.target.value)}
+                onKeyDown={handleKeywordKeyDown}
+                placeholder="Ketik kata/frasa acuan lalu tekan Enter (misal: fotosintesis)..."
+                className="flex-1 px-3.5 py-2.5 rounded-xl bg-surface border-[1.5px] border-slate-300 dark:border-border-subtle focus:border-violet focus:ring-2 focus:ring-violet/20 text-xs text-text-primary placeholder:text-text-muted focus:outline-none focus-visible:outline-none transition-all"
+              />
+              <button
+                type="button"
+                onClick={handleAddKeyword}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-violet hover:bg-violet-hover border-b-[3px] border-violet-lip active:border-b-0 active:translate-y-[2px] text-white text-xs font-bold transition-all cursor-pointer shrink-0"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Tambah</span>
+              </button>
+            </div>
+
+            {/* Daftar Tag Kata Kunci Acuan */}
+            {question.referenceKeywords.length > 0 ? (
+              <div className="flex flex-wrap gap-2">
+                {question.referenceKeywords.map((kw, kwIdx) => (
+                  <span
+                    key={`${kw}-${kwIdx}`}
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-violet-soft border border-violet/35 text-xs font-bold text-violet-text"
+                  >
+                    <span>{kw}</span>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveKeyword(kwIdx)}
+                      className="text-violet-text hover:text-danger-text cursor-pointer"
+                      title="Hapus kata kunci"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </span>
+                ))}
+              </div>
+            ) : (
+              <p className="text-[11px] text-reward-text font-semibold">
+                Belum ada kata kunci acuan. Tambahkan minimal 1 kata kunci untuk
+                penilaian otomatis esai.
+              </p>
+            )}
+
+            {/* Contoh Jawaban Lengkap (Opsional) */}
+            <div>
+              <label className="block text-[11px] font-bold text-text-secondary mb-1">
+                Penjelasan / Contoh Jawaban Ideal (Opsional)
+              </label>
+              <input
+                type="text"
+                value={question.essaySampleAnswer || ''}
+                onChange={(e) =>
+                  onChange({ ...question, essaySampleAnswer: e.target.value })
+                }
+                placeholder="Contoh penjelasan lengkap untuk referensi koreksi..."
+                className="w-full px-3.5 py-2 rounded-xl bg-surface border-[1.5px] border-slate-300 dark:border-border-subtle focus:border-violet focus:ring-2 focus:ring-violet/20 text-xs text-text-primary placeholder:text-text-muted focus:outline-none focus-visible:outline-none transition-all"
+              />
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

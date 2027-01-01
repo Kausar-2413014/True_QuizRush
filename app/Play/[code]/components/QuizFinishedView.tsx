@@ -6,7 +6,6 @@ import {
   Award,
   CheckCircle2,
   Clock,
-  Coins,
   Crown,
   EyeOff,
   Home,
@@ -17,7 +16,6 @@ import {
   RotateCcw,
   Sparkles,
   TrendingUp,
-  Trophy,
   Users,
   XCircle,
 } from 'lucide-react';
@@ -25,7 +23,10 @@ import { CreatedQuizRecord } from '@/app/Createquiz/types';
 import { QuizLatihanLeaderboard } from '@/app/types/api';
 import UserAvatar from '@/app/components/UserAvatar';
 import { formatSchoolLevel } from '@/app/lib/school-level';
-import RollingCounter from './RollingCounter';
+import ThemeToggle from '@/app/components/ThemeToggle';
+import AppIcon from '@/app/components/AppIcon';
+import { NumberTicker } from '@/app/components/magicui/number-ticker';
+import { fireConfettiBurst } from '@/app/components/magicui/confetti';
 
 interface QuizFinishedViewProps {
   quiz: CreatedQuizRecord;
@@ -59,9 +60,8 @@ interface RankMeta {
   letter: 'S' | 'A' | 'B' | 'C' | 'D';
   title: string;
   subtitle: string;
-  badgeGradient: string;
-  ringColor: string;
-  glowStyle: string;
+  badgeClass: string;
+  accentStripClass: string;
   textColor: string;
 }
 
@@ -69,60 +69,52 @@ function getRankMeta(grade: number): RankMeta {
   if (grade >= 90) {
     return {
       letter: 'S',
-      title: 'RANK S • LEGENDA!',
+      title: 'RANK S · LEGENDA!',
       subtitle: 'Penguasaan materi luar biasa sempurna!',
-      badgeGradient:
-        'bg-linear-to-br from-amber-300 via-yellow-400 to-orange-500 text-[#2b1700]',
-      ringColor: 'border-amber-300/80',
-      glowStyle: 'shadow-[0_0_45px_rgba(251,191,36,0.55)]',
-      textColor: 'text-amber-300',
+      badgeClass:
+        'bg-reward border-reward-lip text-[#0F131F]',
+      accentStripClass: 'bg-reward',
+      textColor: 'text-reward-text',
     };
   }
   if (grade >= 80) {
     return {
       letter: 'A',
-      title: 'RANK A • HEBAT!',
+      title: 'RANK A · HEBAT!',
       subtitle: 'Hasil sangat memuaskan, pertahankan!',
-      badgeGradient:
-        'bg-linear-to-br from-emerald-300 via-teal-400 to-cyan-500 text-[#05231b]',
-      ringColor: 'border-emerald-300/70',
-      glowStyle: 'shadow-[0_0_35px_rgba(16,185,129,0.45)]',
-      textColor: 'text-emerald-300',
+      badgeClass:
+        'bg-success border-success-lip text-[#0F131F]',
+      accentStripClass: 'bg-success',
+      textColor: 'text-success-text',
     };
   }
   if (grade >= 70) {
     return {
       letter: 'B',
-      title: 'RANK B • BAGUS!',
+      title: 'RANK B · BAGUS!',
       subtitle: 'Pemahaman sudah baik, sedikit lagi ke A!',
-      badgeGradient:
-        'bg-linear-to-br from-sky-400 via-blue-500 to-indigo-600 text-white',
-      ringColor: 'border-sky-400/65',
-      glowStyle: 'shadow-[0_0_30px_rgba(56,189,248,0.4)]',
-      textColor: 'text-sky-300',
+      badgeClass: 'bg-accent border-accent-lip text-white',
+      accentStripClass: 'bg-accent',
+      textColor: 'text-accent-text',
     };
   }
   if (grade >= 55) {
     return {
       letter: 'C',
-      title: 'RANK C • CUKUP',
+      title: 'RANK C · CUKUP',
       subtitle: 'Masih ada ruang untuk berlatih lebih baik.',
-      badgeGradient:
-        'bg-linear-to-br from-amber-500 via-orange-500 to-amber-700 text-white',
-      ringColor: 'border-amber-500/60',
-      glowStyle: 'shadow-[0_0_24px_rgba(245,158,11,0.3)]',
-      textColor: 'text-amber-300',
+      badgeClass: 'bg-coral border-coral-lip text-white',
+      accentStripClass: 'bg-coral',
+      textColor: 'text-coral-text',
     };
   }
   return {
     letter: 'D',
-    title: 'RANK D • PERLU LATIHAN',
+    title: 'RANK D · PERLU LATIHAN',
     subtitle: 'Jangan menyerah, coba ulangi quiz ini lagi!',
-    badgeGradient:
-      'bg-linear-to-br from-stone-600 via-rose-900 to-stone-800 text-rose-200',
-    ringColor: 'border-rose-700/60',
-    glowStyle: 'shadow-[0_0_18px_rgba(190,18,60,0.25)]',
-    textColor: 'text-rose-400',
+    badgeClass: 'bg-danger border-danger-lip text-white',
+    accentStripClass: 'bg-danger',
+    textColor: 'text-danger-text',
   };
 }
 
@@ -161,6 +153,21 @@ export default function QuizFinishedView({
     }, 90);
     return () => clearTimeout(timer);
   }, []);
+
+  // Confetti perayaan saat menyelesaikan Quiz Latihan dengan baik
+  useEffect(() => {
+    if (!isLatihan || disqualifiedByFullscreen) return;
+    if (finalGrade >= 55) {
+      const t = setTimeout(() => {
+        fireConfettiBurst(undefined, {
+          origin: { x: 0.5, y: 0.35 },
+          particleCount: finalGrade >= 80 ? 75 : 48,
+          spread: 75,
+        });
+      }, 220);
+      return () => clearTimeout(t);
+    }
+  }, [isLatihan, disqualifiedByFullscreen, finalGrade]);
 
   if (disqualifiedByFullscreen) {
     return (
@@ -247,11 +254,10 @@ export default function QuizFinishedView({
     );
   }
 
-  // KHUSUS QUIZ LATIHAN: RANK D-S, TOTAL POINT & NILAI ANIMASI, DIAGRAM LINGKARAN
+  // KHUSUS QUIZ LATIHAN — VIBRANT TACTILE ARCADE (DARK & LIGHT MODE)
   const rank = getRankMeta(finalGrade);
   const totalQuestions = Math.max(1, quiz.questions.length);
 
-  // Perhitungan SVG Donut Chart (radius = 52 -> circumference ≈ 326.73)
   const radius = 52;
   const circumference = 2 * Math.PI * radius;
 
@@ -264,430 +270,459 @@ export default function QuizFinishedView({
   const wrongPct = Math.round((wrongCount / totalQuestions) * 100);
 
   return (
-    <div className="relative z-10 flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-8">
-      <div className="w-full max-w-7xl flex flex-col justify-between rounded-3xl bg-[#131033]/95 backdrop-blur-md border border-indigo-400/35 p-5 sm:p-6 lg:p-7 gap-5 shadow-[0_0_50px_rgba(0,195,255,0.14)] animate-popIn">
-        {/* Header & Rank Badge */}
-        <div className="shrink-0 flex flex-col sm:flex-row items-center justify-between gap-4 pb-4 border-b border-white/10">
-          <div className="flex items-center gap-4 text-center sm:text-left flex-col sm:flex-row min-w-0">
-            <div
-              className={`relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border-2 flex items-center justify-center font-black text-3xl sm:text-4xl tracking-tighter shrink-0 transition-all duration-700 ${
-                rank.badgeGradient
-              } ${rank.ringColor} ${rank.glowStyle} ${
-                chartAnimated ? 'scale-100 opacity-100' : 'scale-75 opacity-0'
-              }`}
-            >
-              {rank.letter === 'S' && (
-                <Crown className="w-5 h-5 absolute -top-3 -right-2 text-amber-200 drop-shadow-[0_0_8px_rgba(251,191,36,0.9)] animate-bounce" />
-              )}
-              <span>{rank.letter}</span>
-            </div>
+    <div className="relative z-10 flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-8 pb-24">
+      <div className="w-full max-w-6xl rounded-2xl bg-surface border-[1.5px] border-slate-300 dark:border-slate-700/80 border-b-4 border-b-slate-300/90 dark:border-b-slate-950 shadow-lg dark:shadow-none overflow-hidden animate-popIn transition-colors duration-200">
+        {/* Top Accent Strip sesuai Rank */}
+        <div
+          aria-hidden="true"
+          className={`h-1.5 w-full ${rank.accentStripClass}`}
+        />
 
-            <div className="space-y-0.5 min-w-0">
-              <span
-                className={`inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-widest ${rank.textColor}`}
+        <div className="p-5 sm:p-6 lg:p-7 flex flex-col gap-6">
+          {/* Header & Rank Badge */}
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pb-5 border-b border-slate-200 dark:border-border-subtle">
+            <div className="flex items-center gap-4 text-center sm:text-left flex-col sm:flex-row min-w-0">
+              <div
+                className={`relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border-2 border-b-4 flex items-center justify-center font-heading font-extrabold text-3xl sm:text-4xl tracking-tight shrink-0 transition-all duration-500 shadow-sm ${
+                  rank.badgeClass
+                } ${chartAnimated ? 'scale-100 opacity-100' : 'scale-75 opacity-0'}`}
               >
-                <Sparkles className="w-3.5 h-3.5" />
-                {rank.title}
-              </span>
-              <h2 className="text-xl sm:text-2xl font-black text-white truncate">
-                {quiz.title}
-              </h2>
-              <p className="text-xs sm:text-sm text-gray-300">{rank.subtitle}</p>
+                {rank.letter === 'S' && (
+                  <Crown className="w-5 h-5 absolute -top-3 -right-2 text-amber-400 drop-shadow-xs animate-bounce" />
+                )}
+                <span>{rank.letter}</span>
+              </div>
+
+              <div className="space-y-0.5 min-w-0">
+                <span
+                  className={`inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider ${rank.textColor}`}
+                >
+                  <AppIcon name="fluent-color:trophy-24" size={16} />
+                  <span>{rank.title}</span>
+                </span>
+                <h2 className="font-heading text-xl sm:text-2xl font-bold text-text-primary truncate">
+                  {quiz.title}
+                </h2>
+                <p className="text-xs sm:text-sm text-text-secondary font-medium">
+                  {rank.subtitle}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2.5 shrink-0">
+              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-inset border border-slate-300 dark:border-border-subtle text-xs font-bold text-text-secondary">
+                <span>Rank:</span>
+                <span className="text-danger-text font-extrabold">D</span>
+                <span className="text-text-muted">→</span>
+                <span className="text-reward-text font-extrabold">S</span>
+              </div>
+              <ThemeToggle />
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/15 text-xs font-bold text-gray-300 shrink-0">
-            <span>Skala Rank:</span>
-            <span className="text-rose-400 font-black">D</span>
-            <span className="text-gray-500">→</span>
-            <span className="text-amber-300 font-black">S</span>
-          </div>
-        </div>
-
-        {/* Konten Utama: Kiri (Ringkasan Hasil Simpel) & Kanan (Leaderboard) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch min-h-0">
-          {/* Kiri (6/12): Statistik Ringkas + Diagram Akurasi */}
-          <div className="lg:col-span-6 flex flex-col gap-4">
-            <div className="grid grid-cols-3 gap-3">
-              <div className="p-3.5 sm:p-4 rounded-2xl bg-[#0b0920]/90 border border-amber-400/40 flex flex-col justify-between gap-2">
-                <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-200/80 flex items-center gap-1.5">
-                  <Trophy className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                  <span className="truncate">Total Point</span>
-                </span>
-                <div className="text-2xl sm:text-3xl font-black text-amber-300 tabular-nums leading-none">
-                  <RollingCounter from={0} to={earnedPoints} duration={1000} />
-                </div>
-              </div>
-
-              <div className="p-3.5 sm:p-4 rounded-2xl bg-[#0b0920]/90 border border-emerald-400/40 flex flex-col justify-between gap-2">
-                <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-200/80 flex items-center gap-1.5">
-                  <Award className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                  <span className="truncate">Nilai Akhir</span>
-                </span>
-                <div className="space-y-1">
-                  <div className="text-2xl sm:text-3xl font-black text-emerald-300 tabular-nums leading-none">
-                    <RollingCounter from={0} to={finalGrade} duration={1000} />
-                    <span className="text-xs sm:text-sm font-bold text-emerald-300/70">/100</span>
-                  </div>
-                  {finalScoreBonus10Applied && (
-                    <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-[10px] font-extrabold text-emerald-200">
-                      <TrendingUp className="w-3 h-3" /> +10%
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              <div className="p-3.5 sm:p-4 rounded-2xl bg-[#ffb800]/10 border border-[#ffb800]/45 flex flex-col justify-between gap-2">
-                <div className="flex items-center justify-between gap-1">
-                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-200/85 flex items-center gap-1.5 min-w-0">
-                    <Coins className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                    <span className="truncate">Koin</span>
+          {/* Konten Utama 2 Kolom */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+            {/* Kiri (6/12): 3 Kartu Metrik + Diagram Donat Akurasi */}
+            <div className="lg:col-span-6 flex flex-col gap-4">
+              <div className="grid grid-cols-3 gap-3 tabular-nums">
+                {/* Total Point */}
+                <div className="p-3.5 sm:p-4 rounded-xl bg-amber-50/90 dark:bg-reward-soft border-[1.5px] border-amber-300 dark:border-reward/35 flex flex-col justify-between gap-2">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-reward-text flex items-center gap-1.5">
+                    <AppIcon name="fluent-color:trophy-24" size={16} />
+                    <span className="truncate">Point</span>
                   </span>
-                  {(doubleCoinsApplied || pointBonusApplied) && (
-                    <div className="flex items-center gap-1 shrink-0">
-                      {doubleCoinsApplied && (
-                        <span className="px-1.5 py-0.5 rounded-full bg-amber-400 text-[#0b1026] text-[9px] font-black">
-                          2x
-                        </span>
-                      )}
-                      {pointBonusApplied && (
-                        <span className="px-1.5 py-0.5 rounded-full bg-cyan-400/20 border border-cyan-300/50 text-cyan-200 text-[9px] font-black">
-                          +10%
-                        </span>
-                      )}
+                  <div className="font-heading text-2xl sm:text-3xl font-bold text-text-primary leading-none">
+                    <NumberTicker value={earnedPoints} />
+                  </div>
+                </div>
+
+                {/* Nilai Akhir */}
+                <div className="p-3.5 sm:p-4 rounded-xl bg-emerald-50/90 dark:bg-success-soft border-[1.5px] border-emerald-300 dark:border-success/35 flex flex-col justify-between gap-2">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-success-text flex items-center gap-1.5">
+                    <AppIcon name="fluent-color:ribbon-star-24" size={16} />
+                    <span className="truncate">Nilai</span>
+                  </span>
+                  <div className="space-y-1">
+                    <div className="font-heading text-2xl sm:text-3xl font-bold text-text-primary leading-none">
+                      <NumberTicker
+                        value={finalGrade}
+                        decimalPlaces={Number.isInteger(finalGrade) ? 0 : 1}
+                      />
+                      <span className="text-xs font-bold text-text-secondary">
+                        /100
+                      </span>
+                    </div>
+                    {finalScoreBonus10Applied && (
+                      <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-emerald-500/20 text-[10px] font-bold text-success-text">
+                        <TrendingUp className="w-3 h-3" /> +10%
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                {/* Koin Didapat */}
+                <div className="p-3.5 sm:p-4 rounded-xl bg-blue-50/90 dark:bg-accent-soft border-[1.5px] border-blue-300 dark:border-accent/35 flex flex-col justify-between gap-2">
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-accent-text flex items-center gap-1.5 min-w-0">
+                      <AppIcon name="fluent-color:coin-multiple-24" size={16} />
+                      <span className="truncate">Koin</span>
+                    </span>
+                    {(doubleCoinsApplied || pointBonusApplied) && (
+                      <div className="flex items-center gap-1 shrink-0">
+                        {doubleCoinsApplied && (
+                          <span className="px-1.5 py-0.5 rounded bg-reward text-[#0F131F] text-[9px] font-extrabold">
+                            2x
+                          </span>
+                        )}
+                        {pointBonusApplied && (
+                          <span className="px-1.5 py-0.5 rounded bg-accent text-white text-[9px] font-extrabold">
+                            +10%
+                          </span>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                  <div className="space-y-0.5">
+                    <div className="font-heading text-2xl sm:text-3xl font-bold text-reward-text leading-none">
+                      +<NumberTicker value={coinsEarned} />
+                    </div>
+                    {(doubleCoinsApplied || pointBonusApplied) && (
+                      <p className="text-[10px] text-text-secondary truncate">
+                        Dasar +
+                        {(
+                          baseCoinsEarned || Math.round(finalGrade * 10)
+                        ).toLocaleString('id-ID')}
+                        {pointBonusApplied
+                          ? ` · Bonus +${pointBonusCoins.toLocaleString('id-ID')}`
+                          : ''}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Diagram Lingkaran Akurasi */}
+              <div className="flex-1 p-5 rounded-2xl bg-inset border-[1.5px] border-slate-300 dark:border-border-subtle flex flex-col sm:flex-row items-center justify-between gap-6">
+                <div className="relative w-32 h-32 sm:w-36 sm:h-36 shrink-0 flex items-center justify-center">
+                  <svg
+                    viewBox="0 0 132 132"
+                    className="w-full h-full -rotate-90 overflow-visible"
+                  >
+                    <circle
+                      cx="66"
+                      cy="66"
+                      r={radius}
+                      fill="none"
+                      className="stroke-slate-200 dark:stroke-white/10"
+                      strokeWidth="16"
+                    />
+
+                    {fullCorrectCount > 0 && (
+                      <circle
+                        cx="66"
+                        cy="66"
+                        r={radius}
+                        fill="none"
+                        stroke="#10b981"
+                        strokeWidth="16"
+                        strokeLinecap="butt"
+                        strokeDasharray={`${chartAnimated ? correctLen : 0} ${circumference}`}
+                        strokeDashoffset={0}
+                        style={{
+                          transition:
+                            'stroke-dasharray 900ms cubic-bezier(0.22, 1, 0.36, 1)',
+                        }}
+                      />
+                    )}
+
+                    {partialCount > 0 && (
+                      <circle
+                        cx="66"
+                        cy="66"
+                        r={radius}
+                        fill="none"
+                        stroke="#f59e0b"
+                        strokeWidth="16"
+                        strokeLinecap="butt"
+                        strokeDasharray={`${chartAnimated ? partialLen : 0} ${circumference}`}
+                        strokeDashoffset={-correctLen}
+                        style={{
+                          transition:
+                            'stroke-dasharray 900ms cubic-bezier(0.22, 1, 0.36, 1) 120ms',
+                        }}
+                      />
+                    )}
+
+                    {wrongCount > 0 && (
+                      <circle
+                        cx="66"
+                        cy="66"
+                        r={radius}
+                        fill="none"
+                        stroke="#f43f5e"
+                        strokeWidth="16"
+                        strokeLinecap="butt"
+                        strokeDasharray={`${chartAnimated ? wrongLen : 0} ${circumference}`}
+                        strokeDashoffset={-(correctLen + partialLen)}
+                        style={{
+                          transition:
+                            'stroke-dasharray 900ms cubic-bezier(0.22, 1, 0.36, 1) 240ms',
+                        }}
+                      />
+                    )}
+                  </svg>
+
+                  <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+                    <span className="text-[10px] font-bold uppercase text-text-secondary">
+                      Akurasi
+                    </span>
+                    <span className="font-heading text-lg sm:text-xl font-bold text-text-primary tabular-nums">
+                      {finalGrade}%
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex-1 w-full space-y-2.5 text-xs sm:text-sm">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-text-secondary">
+                    Ringkasan Jawaban ({quiz.questions.length} Soal)
+                  </p>
+
+                  <div className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-300 dark:border-emerald-500/30">
+                    <span className="inline-flex items-center gap-2 font-bold text-success-text">
+                      <AppIcon
+                        name="fluent-color:checkmark-circle-24"
+                        size={17}
+                      />
+                      Benar
+                    </span>
+                    <span className="font-bold text-success-text tabular-nums">
+                      {fullCorrectCount} ({correctPct}%)
+                    </span>
+                  </div>
+
+                  {partialCount > 0 && (
+                    <div className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-300 dark:border-amber-500/30">
+                      <span className="inline-flex items-center gap-2 font-bold text-reward-text">
+                        <span className="w-3.5 h-3.5 rounded-full bg-reward inline-block" />
+                        Sebagian
+                      </span>
+                      <span className="font-bold text-reward-text tabular-nums">
+                        {partialCount} ({partialPct}%)
+                      </span>
                     </div>
                   )}
-                </div>
-                <div className="space-y-1">
-                  <div className="text-2xl sm:text-3xl font-black text-[#ffcf40] tabular-nums leading-none">
-                    +<RollingCounter from={0} to={coinsEarned} duration={1000} />
-                  </div>
-                  {(doubleCoinsApplied || pointBonusApplied) && (
-                    <p className="text-[10px] text-amber-100/75 truncate">
-                      Dasar +{(baseCoinsEarned || Math.round(finalGrade * 10)).toLocaleString('id-ID')}
-                      {pointBonusApplied ? ` • Bonus +${pointBonusCoins.toLocaleString('id-ID')}` : ''}
-                    </p>
-                  )}
-                </div>
-              </div>
-            </div>
 
-            {/* Diagram Lingkaran Benar / Sebagian / Salah */}
-            <div className="flex-1 p-5 sm:p-6 rounded-2xl bg-[#0b0920]/90 border border-indigo-400/25 flex flex-col sm:flex-row items-center justify-between gap-6">
-              <div className="relative w-32 h-32 sm:w-36 sm:h-36 lg:w-40 lg:h-40 shrink-0 flex items-center justify-center">
-                <svg
-                  viewBox="0 0 132 132"
-                  className="w-full h-full -rotate-90 overflow-visible"
-                >
-                  {/* Track dasar */}
-                  <circle
-                    cx="66"
-                    cy="66"
-                    r={radius}
-                    fill="none"
-                    stroke="rgba(255,255,255,0.08)"
-                    strokeWidth="16"
-                  />
-
-                  {/* Segmen Benar Penuh */}
-                  {fullCorrectCount > 0 && (
-                    <circle
-                      cx="66"
-                      cy="66"
-                      r={radius}
-                      fill="none"
-                      stroke="#10b981"
-                      strokeWidth="16"
-                      strokeLinecap="butt"
-                      strokeDasharray={`${chartAnimated ? correctLen : 0} ${circumference}`}
-                      strokeDashoffset={0}
-                      style={{
-                        transition: 'stroke-dasharray 900ms cubic-bezier(0.22, 1, 0.36, 1)',
-                      }}
-                    />
-                  )}
-
-                  {/* Segmen Sebagian (Kuning) */}
-                  {partialCount > 0 && (
-                    <circle
-                      cx="66"
-                      cy="66"
-                      r={radius}
-                      fill="none"
-                      stroke="#f59e0b"
-                      strokeWidth="16"
-                      strokeLinecap="butt"
-                      strokeDasharray={`${chartAnimated ? partialLen : 0} ${circumference}`}
-                      strokeDashoffset={-correctLen}
-                      style={{
-                        transition:
-                          'stroke-dasharray 900ms cubic-bezier(0.22, 1, 0.36, 1) 120ms',
-                      }}
-                    />
-                  )}
-
-                  {/* Segmen Salah / Kosong */}
-                  {wrongCount > 0 && (
-                    <circle
-                      cx="66"
-                      cy="66"
-                      r={radius}
-                      fill="none"
-                      stroke="#f43f5e"
-                      strokeWidth="16"
-                      strokeLinecap="butt"
-                      strokeDasharray={`${chartAnimated ? wrongLen : 0} ${circumference}`}
-                      strokeDashoffset={-(correctLen + partialLen)}
-                      style={{
-                        transition:
-                          'stroke-dasharray 900ms cubic-bezier(0.22, 1, 0.36, 1) 240ms',
-                      }}
-                    />
-                  )}
-                </svg>
-
-                <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-                  <span className="text-[10px] font-bold uppercase text-gray-400">
-                    Akurasi
-                  </span>
-                  <span className="text-lg sm:text-xl font-black text-white tabular-nums">
-                    {finalGrade}%
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex-1 w-full space-y-2.5 text-xs sm:text-sm">
-                <p className="text-[11px] font-extrabold uppercase tracking-wider text-gray-400">
-                  Ringkasan Jawaban ({quiz.questions.length} Soal)
-                </p>
-
-                <div className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-emerald-500/10 border border-emerald-400/25">
-                  <span className="inline-flex items-center gap-2 font-bold text-emerald-200">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                    Benar
-                  </span>
-                  <span className="font-black text-emerald-300 tabular-nums">
-                    {fullCorrectCount} ({correctPct}%)
-                  </span>
-                </div>
-
-                {partialCount > 0 && (
-                  <div className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-amber-500/10 border border-amber-400/30">
-                    <span className="inline-flex items-center gap-2 font-bold text-amber-200">
-                      <span className="w-3.5 h-3.5 rounded-full bg-amber-400 inline-block" />
-                      Sebagian
+                  <div className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-300 dark:border-rose-500/30">
+                    <span className="inline-flex items-center gap-2 font-bold text-danger-text">
+                      <XCircle className="w-4 h-4" />
+                      Salah
                     </span>
-                    <span className="font-black text-amber-300 tabular-nums">
-                      {partialCount} ({partialPct}%)
+                    <span className="font-bold text-danger-text tabular-nums">
+                      {wrongCount} ({wrongPct}%)
                     </span>
                   </div>
-                )}
-
-                <div className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-rose-500/10 border border-rose-400/25">
-                  <span className="inline-flex items-center gap-2 font-bold text-rose-200">
-                    <XCircle className="w-4 h-4 text-rose-400" />
-                    Salah
-                  </span>
-                  <span className="font-black text-rose-300 tabular-nums">
-                    {wrongCount} ({wrongPct}%)
-                  </span>
                 </div>
               </div>
             </div>
-          </div>
 
-          {/* Kanan (6/12): LEADERBOARD QUIZ LATIHAN */}
-          <div className="lg:col-span-6 rounded-2xl bg-[#0b0920]/90 border border-cyan-500/30 p-5 flex flex-col gap-3.5 min-h-0 shadow-[0_0_24px_rgba(34,211,238,0.08)]">
-            <div className="shrink-0 flex items-center justify-between gap-2 pb-3 border-b border-white/10">
-              <div className="space-y-0.5 min-w-0">
-                <h3 className="text-base sm:text-lg font-black text-white flex items-center gap-2">
-                  <Trophy className="w-4 h-4 sm:w-5 sm:h-5 text-amber-400 shrink-0" />
-                  <span className="truncate">Leaderboard</span>
-                  {leaderboard && (
-                    <span className="px-2.5 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/35 text-[11px] font-extrabold text-cyan-200 inline-flex items-center gap-1 shrink-0">
-                      <Users className="w-3 h-3" />
-                      {leaderboard.totalParticipants} Akun
-                    </span>
-                  )}
-                </h3>
-                <p className="text-xs text-gray-400">
-                  Berdasarkan submit pertama tiap akun
-                </p>
-              </div>
-
-              {onRefreshLeaderboard && leaderboard && (
-                <button
-                  type="button"
-                  disabled={refreshingLeaderboard}
-                  onClick={onRefreshLeaderboard}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-cyan-500/15 border border-white/15 hover:border-cyan-400/40 text-xs font-bold text-cyan-200 transition-all cursor-pointer disabled:opacity-50 shrink-0"
-                >
-                  <RefreshCw
-                    className={`w-3.5 h-3.5 ${
-                      refreshingLeaderboard ? 'animate-spin' : ''
-                    }`}
-                  />
-                  <span>{refreshingLeaderboard ? 'Memuat...' : 'Segarkan'}</span>
-                </button>
-              )}
-            </div>
-
-            {leaderboardLoading ? (
-              <div className="flex-1 py-8 flex flex-col items-center justify-center gap-2.5 text-cyan-200">
-                <Loader2 className="w-6 h-6 animate-spin" />
-                <span className="text-xs sm:text-sm font-semibold">
-                  Memuat Leaderboard...
-                </span>
-              </div>
-            ) : !leaderboard ? (
-              <div className="flex-1 py-6 flex items-center justify-center text-xs sm:text-sm text-gray-400">
-                Data Leaderboard belum tersedia.
-              </div>
-            ) : (
-              <>
-                {enteredLeaderboard ? (
-                  <div className="shrink-0 px-3.5 py-2.5 rounded-xl bg-emerald-500/12 border border-emerald-400/35 flex items-center justify-between gap-2 text-xs text-emerald-100">
-                    <span className="inline-flex items-center gap-2 font-semibold min-w-0">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                      <span className="truncate">
-                        Masuk di{' '}
-                        <strong className="text-emerald-300">
-                          Peringkat #{leaderboard.currentUserRank ?? '-'}
-                        </strong>{' '}
-                        dari {leaderboard.totalParticipants} akun
+            {/* Kanan (6/12): LEADERBOARD QUIZ LATIHAN */}
+            <div className="lg:col-span-6 rounded-2xl bg-inset border-[1.5px] border-slate-300 dark:border-border-subtle p-5 flex flex-col gap-3.5 min-h-0">
+              <div className="shrink-0 flex items-center justify-between gap-2 pb-3 border-b border-slate-200 dark:border-border-subtle">
+                <div className="space-y-0.5 min-w-0">
+                  <h3 className="font-heading text-base sm:text-lg font-bold text-text-primary flex items-center gap-2">
+                    <AppIcon name="fluent-color:trophy-24" size={20} />
+                    <span className="truncate">Leaderboard</span>
+                    {leaderboard && (
+                      <span className="px-2.5 py-0.5 rounded-lg bg-accent-soft border border-accent/30 text-[11px] font-bold text-accent-text inline-flex items-center gap-1 shrink-0 tabular-nums">
+                        <Users className="w-3 h-3" />
+                        {leaderboard.totalParticipants} Akun
                       </span>
+                    )}
+                  </h3>
+                  <p className="text-xs text-text-secondary">
+                    Berdasarkan submit pertama tiap akun
+                  </p>
+                </div>
+
+                {onRefreshLeaderboard && leaderboard && (
+                  <button
+                    type="button"
+                    disabled={refreshingLeaderboard}
+                    onClick={onRefreshLeaderboard}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface hover:bg-elevated border border-slate-300 dark:border-border-subtle text-xs font-bold text-text-primary transition-colors cursor-pointer disabled:opacity-50 shrink-0"
+                  >
+                    <RefreshCw
+                      className={`w-3.5 h-3.5 text-accent-text ${
+                        refreshingLeaderboard ? 'animate-spin' : ''
+                      }`}
+                    />
+                    <span>
+                      {refreshingLeaderboard ? 'Memuat...' : 'Segarkan'}
                     </span>
-                    <span className="px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 text-[10px] font-black shrink-0">
-                      SUBMIT #1
-                    </span>
-                  </div>
-                ) : (
-                  <div className="shrink-0 px-3.5 py-2.5 rounded-xl bg-amber-500/12 border border-amber-400/35 flex items-center justify-between gap-2 text-xs text-amber-100">
-                    <span className="inline-flex items-center gap-2 font-semibold min-w-0">
-                      <Lock className="w-4 h-4 text-amber-300 shrink-0" />
-                      <span className="truncate">
-                        Percobaan ke-{attemptNumber || leaderboard.userAttemptCount} (hanya submit #1 tercatat)
-                      </span>
-                    </span>
-                    <span className="px-2 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/35 text-rose-200 text-[10px] font-black shrink-0">
-                      ULANG
-                    </span>
-                  </div>
+                  </button>
                 )}
+              </div>
 
-                {leaderboard.entries.length === 0 ? (
-                  <div className="flex-1 py-6 flex items-center justify-center text-xs sm:text-sm text-gray-400">
-                    Belum ada akun di Leaderboard kuis ini.
-                  </div>
-                ) : (
-                  <div className="flex-1 space-y-2 max-h-[340px] overflow-y-auto pr-1">
-                    {leaderboard.entries.map((entry) => {
-                      const isTop1 = entry.rank === 1;
-                      const isTop2 = entry.rank === 2;
-                      const isTop3 = entry.rank === 3;
+              {leaderboardLoading ? (
+                <div className="flex-1 py-8 flex flex-col items-center justify-center gap-2.5 text-text-secondary">
+                  <Loader2 className="w-6 h-6 text-accent animate-spin" />
+                  <span className="text-xs sm:text-sm font-semibold">
+                    Memuat Leaderboard...
+                  </span>
+                </div>
+              ) : !leaderboard ? (
+                <div className="flex-1 py-6 flex items-center justify-center text-xs sm:text-sm text-text-secondary">
+                  Data Leaderboard belum tersedia.
+                </div>
+              ) : (
+                <>
+                  {enteredLeaderboard ? (
+                    <div className="shrink-0 px-3.5 py-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/12 border border-emerald-300 dark:border-emerald-500/35 flex items-center justify-between gap-2 text-xs">
+                      <span className="inline-flex items-center gap-2 font-semibold text-text-primary min-w-0">
+                        <CheckCircle2 className="w-4 h-4 text-success-text shrink-0" />
+                        <span className="truncate">
+                          Masuk di{' '}
+                          <strong className="text-success-text">
+                            Peringkat #{leaderboard.currentUserRank ?? '-'}
+                          </strong>{' '}
+                          dari {leaderboard.totalParticipants} akun
+                        </span>
+                      </span>
+                      <span className="px-2 py-0.5 rounded-md bg-success text-[#0F131F] text-[10px] font-extrabold shrink-0">
+                        SUBMIT #1
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="shrink-0 px-3.5 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-500/12 border border-amber-300 dark:border-amber-500/35 flex items-center justify-between gap-2 text-xs">
+                      <span className="inline-flex items-center gap-2 font-semibold text-text-primary min-w-0">
+                        <Lock className="w-4 h-4 text-reward-text shrink-0" />
+                        <span className="truncate">
+                          Percobaan ke-
+                          {attemptNumber || leaderboard.userAttemptCount} (hanya
+                          submit #1 tercatat)
+                        </span>
+                      </span>
+                      <span className="px-2 py-0.5 rounded-md bg-danger-soft border border-danger/35 text-danger-text text-[10px] font-extrabold shrink-0">
+                        ULANG
+                      </span>
+                    </div>
+                  )}
 
-                      return (
-                        <div
-                          key={entry.username}
-                          className={`rounded-xl px-3.5 py-2.5 border flex items-center justify-between gap-3 transition-all ${
-                            entry.isCurrentUser
-                              ? 'bg-cyan-500/15 border-cyan-400/55 shadow-[0_0_14px_rgba(34,211,238,0.14)]'
-                              : isTop1
-                              ? 'bg-amber-500/10 border-amber-400/35'
-                              : 'bg-[#151c36]/80 border-white/10'
-                          }`}
-                        >
-                          <div className="flex items-center gap-3 min-w-0">
-                            <div
-                              className={`w-8 h-8 rounded-lg border flex items-center justify-center text-xs font-black shrink-0 tabular-nums ${
-                                isTop1
-                                  ? 'bg-amber-400/25 border-amber-300 text-amber-200'
-                                  : isTop2
-                                  ? 'bg-slate-300/20 border-slate-300/60 text-slate-200'
-                                  : isTop3
-                                  ? 'bg-orange-500/20 border-orange-400/50 text-orange-200'
-                                  : 'bg-white/5 border-white/15 text-gray-300'
-                              }`}
-                            >
-                              {isTop1 ? (
-                                <Crown className="w-4 h-4 text-amber-300" />
-                              ) : isTop2 || isTop3 ? (
-                                <Medal className="w-4 h-4" />
-                              ) : (
-                                `#${entry.rank}`
-                              )}
-                            </div>
+                  {leaderboard.entries.length === 0 ? (
+                    <div className="flex-1 py-6 flex items-center justify-center text-xs sm:text-sm text-text-secondary">
+                      Belum ada akun di Leaderboard kuis ini.
+                    </div>
+                  ) : (
+                    <div className="flex-1 space-y-2 max-h-[340px] overflow-y-auto pr-1">
+                      {leaderboard.entries.map((entry) => {
+                        const isTop1 = entry.rank === 1;
+                        const isTop2 = entry.rank === 2;
+                        const isTop3 = entry.rank === 3;
 
-                            <UserAvatar
-                              avatarUrl={entry.avatarUrl}
-                              name={entry.name}
-                              size="sm"
-                            />
-
-                            <div className="min-w-0">
-                              <div className="flex items-center gap-1.5">
-                                <p className="text-xs sm:text-sm font-extrabold text-white truncate">
-                                  {entry.name}
-                                </p>
-                                {entry.isCurrentUser && (
-                                  <span className="px-2 py-0.5 rounded-full bg-cyan-400 text-[#071324] text-[9px] font-black shrink-0">
-                                    Kamu
-                                  </span>
+                        return (
+                          <div
+                            key={entry.username}
+                            className={`rounded-xl px-3.5 py-2.5 border-[1.5px] flex items-center justify-between gap-3 transition-all ${
+                              entry.isCurrentUser
+                                ? 'bg-blue-50/90 dark:bg-accent-soft border-accent'
+                                : isTop1
+                                  ? 'bg-amber-50/80 dark:bg-amber-500/10 border-amber-300 dark:border-amber-500/35'
+                                  : 'bg-surface border-slate-300/80 dark:border-border-subtle'
+                            }`}
+                          >
+                            <div className="flex items-center gap-3 min-w-0">
+                              <div
+                                className={`w-8 h-8 rounded-lg border flex items-center justify-center text-xs font-mono font-bold shrink-0 tabular-nums ${
+                                  isTop1
+                                    ? 'bg-amber-100 dark:bg-amber-400/25 border-amber-400 text-reward-text'
+                                    : isTop2
+                                      ? 'bg-slate-200 dark:bg-slate-300/20 border-slate-400 dark:border-slate-300/60 text-slate-700 dark:text-slate-200'
+                                      : isTop3
+                                        ? 'bg-orange-100 dark:bg-orange-500/20 border-orange-400 text-coral-text'
+                                        : 'bg-inset border-slate-300 dark:border-border-subtle text-text-secondary'
+                                }`}
+                              >
+                                {isTop1 ? (
+                                  <Crown className="w-4 h-4 text-amber-500" />
+                                ) : isTop2 || isTop3 ? (
+                                  <Medal className="w-4 h-4" />
+                                ) : (
+                                  `#${entry.rank}`
                                 )}
                               </div>
-                              <p className="text-[11px] text-gray-400 truncate">
-                                @{entry.username} • {entry.role} •{' '}
-                                {formatSchoolLevel(entry.schoolLevel)}
+
+                              <UserAvatar
+                                avatarUrl={entry.avatarUrl}
+                                name={entry.name}
+                                size="sm"
+                              />
+
+                              <div className="min-w-0">
+                                <div className="flex items-center gap-1.5">
+                                  <p className="text-xs sm:text-sm font-bold text-text-primary truncate">
+                                    {entry.name}
+                                  </p>
+                                  {entry.isCurrentUser && (
+                                    <span className="px-1.5 py-0.5 rounded-md bg-accent text-white text-[9px] font-bold shrink-0">
+                                      Kamu
+                                    </span>
+                                  )}
+                                </div>
+                                <p className="text-[11px] text-text-secondary truncate">
+                                  @{entry.username} · {entry.role} ·{' '}
+                                  {formatSchoolLevel(entry.schoolLevel)}
+                                </p>
+                              </div>
+                            </div>
+
+                            <div className="shrink-0 text-right tabular-nums">
+                              <p className="text-xs sm:text-sm font-bold text-reward-text">
+                                {entry.earnedPoints.toLocaleString('id-ID')}{' '}
+                                Poin
+                              </p>
+                              <p className="text-[11px] text-text-secondary inline-flex items-center gap-1.5 justify-end">
+                                <span>
+                                  {entry.score}% ({entry.correctCount}/
+                                  {entry.totalQuestions})
+                                </span>
+                                {entry.durationSeconds ? (
+                                  <span className="inline-flex items-center gap-0.5 text-accent-text font-semibold">
+                                    <Clock className="w-2.5 h-2.5" />
+                                    {entry.durationSeconds}d
+                                  </span>
+                                ) : null}
                               </p>
                             </div>
                           </div>
-
-                          <div className="shrink-0 text-right">
-                            <p className="text-xs sm:text-sm font-black text-amber-300 tabular-nums">
-                              {entry.earnedPoints.toLocaleString('id-ID')} Poin
-                            </p>
-                            <p className="text-[11px] text-gray-400 tabular-nums inline-flex items-center gap-1.5 justify-end">
-                              <span>
-                                {entry.score}% ({entry.correctCount}/
-                                {entry.totalQuestions})
-                              </span>
-                              {entry.durationSeconds ? (
-                                <span className="inline-flex items-center gap-0.5 text-cyan-300">
-                                  <Clock className="w-2.5 h-2.5" />
-                                  {entry.durationSeconds}d
-                                </span>
-                              ) : null}
-                            </p>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </>
-            )}
+                        );
+                      })}
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
           </div>
-        </div>
 
-        {/* Tombol Aksi */}
-        <div className="shrink-0 flex flex-wrap items-center justify-center gap-3 pt-1">
-          <button
-            type="button"
-            onClick={onPlayAgain}
-            className="px-6 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 transition-colors cursor-pointer"
-          >
-            <RotateCcw className="w-4 h-4 text-cyan-300" />
-            <span>Main Lagi</span>
-          </button>
+          {/* Tombol Aksi Tactile */}
+          <div className="shrink-0 flex flex-wrap items-center justify-center gap-3 pt-2 border-t border-slate-200 dark:border-border-subtle">
+            <button
+              type="button"
+              onClick={onPlayAgain}
+              className="px-6 py-3 rounded-xl bg-elevated hover:bg-inset border-[1.5px] border-slate-300 dark:border-border-subtle border-b-4 border-b-slate-300/90 dark:border-b-border-tactile active:translate-y-[2px] text-text-primary text-xs sm:text-sm font-bold inline-flex items-center gap-2 transition-all cursor-pointer"
+            >
+              <RotateCcw className="w-4 h-4 text-accent-text" />
+              <span>Main Lagi</span>
+            </button>
 
-          <button
-            type="button"
-            onClick={onBack}
-            className="px-7 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-[#071324] text-xs sm:text-sm font-black inline-flex items-center gap-2 transition-colors cursor-pointer"
-          >
-            <Home className="w-4 h-4" />
-            <span>Kembali ke Beranda</span>
-          </button>
+            <button
+              type="button"
+              onClick={onBack}
+              className="px-7 py-3 rounded-xl bg-accent hover:bg-accent-hover border-b-4 border-accent-lip active:border-b-0 active:translate-y-[2px] text-white text-xs sm:text-sm font-bold inline-flex items-center gap-2 transition-all cursor-pointer"
+            >
+              <Home className="w-4 h-4" />
+              <span>Kembali ke Dashboard</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>

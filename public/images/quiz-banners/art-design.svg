@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" width="640" height="240" fill="none">
+  <defs>
+    <linearGradient id="bg-art" x1="0" y1="0" x2="640" y2="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9A3412"/>
+      <stop offset="50%" stop-color="#C2410C"/>
+      <stop offset="100%" stop-color="#3B0764"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="240" fill="url(#bg-art)"/>
+  <!-- Bauhaus geometric composition -->
+  <path d="M0 240 A140 140 0 0 1 140 100 L140 240 Z" fill="#F59E0B" fill-opacity="0.22"/>
+  <circle cx="240" cy="70" r="46" fill="#F43F5E" fill-opacity="0.35"/>
+  <rect x="195" y="135" width="90" height="62" rx="14" fill="#8B5CF6" fill-opacity="0.42" stroke="#EDE9FE" stroke-opacity="0.4" stroke-width="2"/>
+  <!-- Painter Palette -->
+  <g transform="translate(365 44)">
+    <path d="M98 10 C158 10, 206 46, 206 94 C206 120, 184 134, 162 128 C146 124, 134 136, 138 150 C142 166, 126 176, 102 176 C44 176, 6 138, 6 92 C6 46, 46 10, 98 10 Z" fill="#FFF7ED" fill-opacity="0.94" stroke="#FDBA74" stroke-width="3"/>
+    <!-- Paint Swatches -->
+    <circle cx="52" cy="84" r="14" fill="#F43F5E"/>
+    <circle cx="78" cy="48" r="14" fill="#F59E0B"/>
+    <circle cx="126" cy="44" r="14" fill="#10B981"/>
+    <circle cx="164" cy="72" r="14" fill="#3B82F6"/>
+    <circle cx="98" cy="134" r="14" fill="#8B5CF6"/>
+    <!-- Thumb hole -->
+    <circle cx="158" cy="108" r="11" fill="#7C2D12"/>
+  </g>
+  <!-- Crisp Brush Stroke -->
+  <path d="M270 184 C310 156, 355 198, 415 168" stroke="#FDE047" stroke-width="8" stroke-linecap="round" stroke-opacity="0.8"/>
+</svg>

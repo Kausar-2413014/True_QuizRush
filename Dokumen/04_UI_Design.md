@@ -1,6 +1,6 @@
 # 04 — UI Design (Sitemap, Spesifikasi Layar, Wireframe & Design System) QuizRush
 
-> **Bagian Terpisah dari Living PRD QuizRush (`Versi 2.4.1` · Terakhir Diperbarui: `2027-01-01`)**
+> **Bagian Terpisah dari Living PRD QuizRush (`Versi 2.9.0` · Terakhir Diperbarui: `2027-01-02`)**
 > Dokumen induk: [PRD_QuizRush.md](./PRD_QuizRush.md) · Dokumen terkait: [01_Business_Process.md](./01_Business_Process.md) · [02_BPMN.md](./02_BPMN.md) · [03_ERD.md](./03_ERD.md)
 
 ---
@@ -41,12 +41,12 @@ graph TD
 | Rute App Router | Akses | Komponen Utama & Fungsi Antarmuka | Status Bot Rushi |
 |---|---|---|---:|
 | `/`, `/Login`, `/Login/ForgotPassword`, `/Login/ResetPassword` | Publik | `LoginForm`, `SignUpForm`, pemulihan sandi, `Background` ikon edukasi melayang. | Disembunyikan |
-| `/Dashboard` | Login | `DashboardNavbar`, `GameCodeInput` (indikator fokus `focus-within` hanya pada container luar melengkung tanpa outline persegi di dalam `<input>`), Hero Carousel 4 slide, tab eksplorasi `QuizCard` (eksklusif kuis non-`Ulangan`), `DailyChallengeSection`, `UserProfileCard`, `QuickJoinClassCard`. | Tampil + Sapaan |
-| `/Createquiz` | Login | `QuestionEditorCard` (+ gambar soal), `MiniGameManager`, `PowerUpManager`, `QuizFileImportExportBar`. | Tampil |
-| `/Play/[code]` (*Lobby*) | Login | `QuizLobbyView` (info kuis, kode 6 digit, sakelar 13 Mini-Game, tata tertib anti-curang). | Tampil |
-| `/Play/[code]` (*Playing — Latihan*) | Login | `LatihanArenaView`, `LatihanMiniGameArena`, `ShopPowerUpBag` + 3-Slot Inventory (kanan bawah), `SpinningWheelModal`. | **Tampil + Reaksi Jawaban Real-Time** |
+| `/Dashboard` | Login | `DashboardNavbar`, `GameCodeInput` (indikator fokus `focus-within` hanya pada container luar melengkung tanpa outline persegi di dalam `<input>`), Hero Carousel 4 slide, tab eksplorasi `QuizCard` (eksklusif `PUBLIC` non-`Ulangan`, mendukung tampilan penuh banner `object-cover` + scrim), `DailyChallengeSection` (modal `AnimatedModal` 10 soal + transisi soal + Confetti), `UserProfileCard`, `QuickJoinClassCard` (`ClassActionModal` via `AnimatedModal`), `CreateQuizModal` (via `AnimatedModal`). | Tampil + Sapaan |
+| `/Createquiz` | Login | Studio 2 kolom Dual-Theme: *Sticky Action Sub-Header*, kartu Identitas + Visibilitas (`PUBLIC`/`PRIVATE`) + `QuizBannerPicker` (10 SVG preset + upload maks. 3 MB), `QuizFileImportExportBar` collapsible (`.qrquiz v2.0` & `.csv`), `QuestionEditorCard`, *sticky* Live Preview `QuizCard`, panel tab `Waktu & Skor` / `MiniGameManager` (+ `MiniGameSandboxModal`) / `PowerUpManager` (+ `PowerUpSandboxModal`), serta modal sukses `AnimatedModal` (Salin Token 6 Digit). | Tampil |
+| `/Play/[code]` (*Lobby*) | Login | `QuizLobbyView` Dual-Theme (banner visual penuh/pola titik, `ThemeToggle`, kode 6 digit, 3 stat semantik `AppIcon`, sakelar 13 Mini-Game untuk Latihan, tata tertib anti-curang untuk Ulangan, tombol tactile 3D). | Tampil |
+| `/Play/[code]` (*Playing — Latihan*) | Login | `LatihanArenaView` Dual-Theme lebar lega (`max-w-[1440px]`, HUD semantik + `ThemeToggle` + modal keluar `AnimatedModal`, kartu soal padat & fokus, router `LatihanMiniGameArena` → 13 modul di `components/minigames/` dengan ruang aman `pb-32`), `ShopPowerUpBag` (`AnimatedModal`) + 3-Slot Inventory tactile (kanan bawah), `SpinningWheelModal` (`AnimatedModal`, 5 dtk). | **Tampil + Reaksi Jawaban Real-Time** |
 | `/Play/[code]` (*Playing — Ulangan*) | Login | `UlanganArenaView` (workspace CBT layar penuh, navigasi grid soal, ragu-ragu, modal pengawas 5 detik). | **Disembunyikan Otomatis** |
-| `/Play/[code]` (*Finished*) | Login | `QuizFinishedView` (badge Rank `D`–`S`, `RollingCounter`, diagram donat akurasi, panel *Leaderboard* Latihan). | **Tampil + Evaluasi Nilai & Rank** |
+| `/Play/[code]` (*Finished*) | Login | `QuizFinishedView` Dual-Theme (badge Rank `D`–`S`, `NumberTicker`, `Confetti`, diagram donat akurasi adaptif, panel *Leaderboard* Latihan, tombol aksi tactile). | **Tampil + Evaluasi Nilai & Rank** |
 | `/Class`, `/Class/[id]`, `.../item/[contentId]`, `.../submissions` | Login | `ClassCard`, `ClassActionModal`, `CreateClassContentModal`, `ClassContentCard`, submisi multi-file, penilaian guru, komentar kelas & pribadi. | Tampil |
 | `/Shop` | Login | Filter kategori & `★ Langka`, 24 kartu Power-Up neon (`ShopIcons`), indikator stok, klaim `+500 Koin`. | Tampil |
 | `/Achievement` | Login | `AchievementProfileCard`, `ChallengeListCard` (5 misi), `BadgeGridCard` & `BadgeMedallion` (16 badge). | Tampil |
@@ -71,6 +71,9 @@ graph TD
 
 2. **Dialog Pop-up Maskot (`PopupProvider.tsx` & `QuizRushPopup.tsx`)**
    - Modal global (`z-100`) berilustrasi maskot SVG untuk varian `success`, `warning`, `error`, dan `confirm`.
+
+3. **Modal Fitur Reusable Beranimasi (`AnimatedModal.tsx`)**
+   - Pembungkus modal global (`z-50`, React Portal ke `document.body`) berbasis `motion/react` (`AnimatePresence`) dengan animasi masuk spring (`stiffness: 360, damping: 28`), animasi keluar mulus (`0.2s`), *ref-counted body scroll lock*, dukungan `Escape` & klik backdrop, ukuran fleksibel (`sm`–`5xl`, `wide`, `maxWidthClass`), adaptif Dark/Light Mode (`#151C2E` / `#FFFFFF`, `border-b-4`), dan strip aksen kategori di tepi atas. Digunakan pada seluruh modal Dashboard (`ClassActionModal`, `CreateQuizModal`, `DailyChallengeSection`) dan `/Createquiz` (`MiniGameSandboxModal`, `PowerUpSandboxModal`, modal sukses token).
 
 ---
 
