@@ -11,9 +11,9 @@
 |---|---|
 | **ID Dokumen** | `PRD-QUIZRUSH-LIVING` |
 | **Judul Produk** | QuizRush — Platform Belajar & Kuis Interaktif Berbasis Gamifikasi |
-| **Versi Saat Ini** | `2.1.0` |
+| **Versi Saat Ini** | `2.4.0` |
 | **Status** | Aktif (*Living Document* — Tersinkron dengan Kode Aktual) |
-| **Terakhir Diperbarui** | `2026-12-28` |
+| **Terakhir Diperbarui** | `2027-01-01` |
 | **Tim Pengembang** | Muhammad Kausar (*Full-Stack & Backend Architect*) & Samuel Georgiou (*UI/UX & Front-End Developer*) — Sistem Informasi, Universitas Mulia Balikpapan |
 | **Stack Teknologi** | Frontend: Next.js `16.4.6` (App Router, `cacheComponents: true`), React `19.3.0`, Tailwind CSS `4.3.3` · Backend: NestJS `11`, Prisma ORM `6`, SQLite / PostgreSQL |
 | **Lokasi Kode Utama** | Frontend: `my-app/app/` · Backend & Skema DB: `my-app/my-Quiz-R/` |
@@ -26,6 +26,9 @@
 | `1.0.0` | `2026-12-04` | Rilis fondasi: Autentikasi JWT, Ruang Kelas 6 karakter, Quiz Studio (`.qrquiz`/`.csv`), Arena Latihan (13 Mini-Game & 12 Power-Up) & Ulangan (Fullscreen Proctoring), Shop 24 Item, Achievement 16 Badge, My Progress, Pencarian Global. | Bab 1, Bab 2, Bab 3, Bab 4 |
 | `2.0.0` | `2026-12-18` | Penambahan 5 jenjang (`SD`, `SMP`, `SMA`, `PERGURUAN_TINGGI`, `PUBLIC`), Tantangan Harian 10 soal acak (`DailyChallengeAttempt`), Leaderboard submit pertama Quiz Latihan, gambar soal (`imageUrl`), foto profil & 12 avatar SVG, Moderasi Konten Vulgar & Auto-Ban 3 tahap, Admin Panel (`/Admin`), Halaman Kredit (`/Credit`), Pop-up Maskot (`QuizRushPopup`), efek suara Web Audio API & Spinning Wheel 5 detik. | Bab 1, Bab 2, Bab 3, Bab 4 |
 | `2.1.0` | `2026-12-28` | Penambahan **Bot Navigasi Burung Hantu QuizRush ("Rushi")** tanpa kotak (`80px–96px`) di pojok kiri bawah layar setelah login: aktif di seluruh halaman kecuali saat mengerjakan Quiz Ulangan, memberikan ekspresi & komentar reaksi jawaban benar/salah/nilai akhir pada Quiz Latihan & Tantangan Harian, serta menyediakan Panel Shortcut Navigasi Cepat + input Kode Kuis. | Bab 1 (FR-19, BR-15, BR-16, Fase 3–4), Bab 2 (BPMN 2.3, 2.4, 2.8), Bab 4 (Komponen Global, Wireframe, Z-Index) |
+| `2.2.0` | `2026-12-30` | Inisialisasi fondasi Design System **Crisp Matte Arcade Dark** (`design-system/quizrush/MASTER.md` & `FEATURE_LOCK.md`): migrasi token global di `app/globals.css` (canvas `#0B0D12`, surface `#131720`, elevated `#1B212E`, border `rgba(255,255,255,0.08)`, aksen solid `#3B82F6`, reward amber `#F59E0B`, scrollbar matte netral, `prefers-reduced-motion`) dan tipografi `Outfit` + `Inter` + `JetBrains Mono` di `app/layout.tsx`. | Bab 4 (Design System 4.5 & `04_UI_Design.md`) |
+| `2.3.0` | `2027-01-01` | Evolusi Design System menjadi **Vibrant Tactile Arcade Dark** (`MASTER.md`, `app/globals.css`, dan seluruh halaman `/Dashboard`): base canvas `#0F131F`, card surface `#181F30` dengan gaya *tactile 3D press* (`border-b-4`), *semantic color coding* solid (`#3B82F6` Biru CTA, `#F59E0B` Amber Koin/Shop, `#10B981` Emerald Progres/Latihan/Kelas, `#F97316` Coral Streak/Tantangan Harian, `#8B5CF6` Violet Power-Up/Quiz Guru), serta mempertahankan `FloatingBackgroundIcons` putih halus. | Bab 4 (Design System 4.5 & `04_UI_Design.md`) |
+| `2.4.0` | `2027-01-01` | Penambahan sistem **Dual-Theme Global (Dark & Light Mode)** (`ThemeProvider`, `ThemeToggle` di `DashboardNavbar`, CSS variables adaptif `.dark` & `:root` Playful Tactile Light `#F3F6FB`/`#FFFFFF`, `FloatingBackgroundIcons` adaptif) serta perombakan visual kartu game **Kuis Pilihan** (`QuizCard`) dengan header berwarna berpola dot, ikon Tabler besar, badge mode, `#gameCode`, `MagicCard` spotlight, dan tombol Play tactile. | Bab 4 (Komponen Global, Design System 4.5 & `04_UI_Design.md`) |
 
 ---
 
@@ -56,7 +59,7 @@
    - [4.2 Spesifikasi Rute Halaman & Komponen Utama](#42-spesifikasi-rute-halaman--komponen-utama)
    - [4.3 Spesifikasi Komponen Global & Bot Navigasi Burung Hantu (Rushi)](#43-spesifikasi-komponen-global--bot-navigasi-burung-hantu-rushi)
    - [4.4 Wireframe Tata Letak Antarmuka](#44-wireframe-tata-letak-antarmuka)
-   - [4.5 Design System "Dark Cosmic Neon"](#45-design-system-dark-cosmic-neon)
+   - [4.5 Design System "Vibrant Tactile Arcade Dark"](#45-design-system-vibrant-tactile-arcade-dark)
 5. [Bagian 5 — Protokol Pembaruan Living PRD Saat Penambahan Fitur](#5-protokol-pembaruan-living-prd-saat-penambahan-fitur)
 
 ---
@@ -904,15 +907,15 @@ graph TD
 
 ---
 
-### 4.5 Design System "Dark Cosmic Neon"
+### 4.5 Design System "Vibrant Tactile Arcade Dark"
 
-| Aspek Desain | Spesifikasi Implementasi (`app/globals.css` & Tailwind CSS v4) |
+| Aspek Desain | Spesifikasi Implementasi (`app/globals.css`, `app/layout.tsx`, & `design-system/quizrush/MASTER.md`) |
 |---|---|
-| **Palet Latar Utama** | Cosmic Deep Navy `#0b1026` (`--background`), Surface Card `#131033` / `#151c36` / `#161B33` dengan `backdrop-blur-md` hingga `backdrop-blur-xl`. |
-| **Aksen Neon Semantik** | **Cyan Primer**: `#22d3ee` / `#06b6d4` (navigasi aktif, tombol aksi, pendaran default Rushi) · **Purple/Indigo**: `#a855f7` / `#6366f1` (mode Ulangan, Mini-Game, badge langka) · **Emerald**: `#10b981` / `#34d399` (jawaban benar, nilai lulus, status `accepted`) · **Amber/Gold**: `#fbbf24` / `#ffb800` (koin, poin, streak, Rank S, ragu-ragu) · **Rose**: `#f43f5e` (jawaban salah, pelanggaran anti-curang, aksi destruktif). |
-| **Tipografi** | `Geist Sans` (`--font-geist-sans`) untuk teks UI dengan kontras ketebalan tinggi (`font-bold` / `font-extrabold` / `font-black`), serta `Geist Mono` (`--font-geist-mono`) + `tabular-nums` untuk `gameCode`, kode kelas, timer, poin, dan koin. |
-| **Hierarki Layer (`z-index`)** | `z-0` Dekorasi latar (`Background`) → `z-10`/`z-20` Konten halaman → `z-40` `DashboardNavbar` & Dock Power-Up (`bottom-right`) → **`z-45` Bot Navigasi Burung Hantu Rushi (`bottom-left`)** → `z-50` Modal fitur (`SpinningWheelModal`, `DailyChallengeSection`, `UlanganArenaView` warning, `QuestionImageViewer`) → `z-100` Dialog global `QuizRushPopup`. |
-| **Animasi & Mikro-Interaksi** | `RollingCounter` untuk transisi angka poin/nilai, `animate-slideInRight` / `animate-slideOutLeft` untuk pergantian soal, `animate-owl-float` / `animate-owl-happy-hop` / `animate-owl-sad-wobble` / `animate-owl-blink` untuk ekspresi hidup Bot Rushi, serta *custom cosmic neon scrollbar* di seluruh kontainer gulir. |
+| **Palet Latar & Permukaan** | **Dual-Theme High-Separation**: Dark (`.dark`, default) Canvas `#0B101D`, Surface `#151C2E`, Elevated `#1E2740`, Inset `#0F1525`, tactile lip `#070B14`; Light (`:root`) Canvas `#E8EEF7`, Surface `#FFFFFF`, Elevated `#F8FAFC`, Inset `#EFF4FB`, border `1.5px solid #CBD5E1`, tactile `border-b-4` + `shadow-sm`, teks `#0F172A` & `#475569`. Saklar tema `ThemeToggle` di Navbar (`ThemeProvider` + `localStorage['quizrush_theme']`). |
+| **Semantic Color Coding Solid** | **Biru `#3B82F6`** (CTA utama, navigasi aktif, focus ring) · **Amber `#F59E0B`** (Koin, Bonus Harian, Shop, Rank `S`) · **Emerald `#10B981`** (Progres, Selesai, Latihan, Kelas) · **Coral/Oranye `#F97316`** (Streak & Tantangan Harian) · **Violet `#8B5CF6`** (Power-Up, Wheel, Quiz Guru, XP) · **Rose `#F43F5E`** (Salah & peringatan). |
+| **Tipografi & Angka** | `Outfit` (`--font-heading`) untuk judul/display, `Inter` (`--font-sans`) untuk UI/body, dan `JetBrains Mono` (`--font-mono`) untuk kode 6 digit & timer. Seluruh angka statistik, timer, skor, dan koin wajib menggunakan `tabular-nums` (`.num-tabular`). |
+| **Hierarki Layer (`z-index`)** | `z-0` Latar (`Background` + `FloatingBackgroundIcons`) → `z-10`/`z-20` Konten halaman → `z-40` `DashboardNavbar` & Dock Power-Up (`bottom-right`) → **`z-45` Bot Navigasi Burung Hantu Rushi (`bottom-left`)** → `z-50` Modal fitur → `z-100` Dialog global `QuizRushPopup`. |
+| **Animasi & Aksesibilitas** | **Sistem 3 Lapisan Ikon Offline** (`AppIcon.tsx` + `app-icon-data.ts`: Fluent Color untuk gamifikasi, Solar `bold-duotone` untuk navigasi & kontrol UI, Tabler tipis untuk `FloatingBackgroundIcons.tsx`), efek tekan fisik *tactile* (`border-b-4` + `active:translate-y-[2px]`), 4 ilustrasi vektor *bold-outline sticker* (`HeroIllustrations.tsx`), komponen Magic UI reusable (`NumberTicker`, `BorderBeam` 360°, `MagicCard`, `ShinyButton`, `fireConfettiBurst`), `focus-visible` solid `#3B82F6`, `@media (prefers-reduced-motion: reduce)`, serta keyframes `animate-quizrush-*` dan `animate-owl-*`. |
 
 ---
 

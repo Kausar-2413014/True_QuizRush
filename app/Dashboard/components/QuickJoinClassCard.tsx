@@ -7,25 +7,24 @@ import {
   ArrowRight,
   ChevronRight,
   Loader2,
-  LogIn,
   School,
-  Users,
 } from 'lucide-react';
 import { apiClient } from '@/app/lib/api-client';
 import { formatSchoolLevel } from '@/app/lib/school-level';
 import { ClassItem } from '@/app/types/api';
 import { UserData } from './UserProfileCard';
 import ClassActionModal from '@/app/Class/components/ClassActionModal';
+import AppIcon from '@/app/components/AppIcon';
 
 interface QuickJoinClassCardProps {
   user: UserData;
 }
 
-const BANNER_BADGE_STYLES: Record<ClassItem['bannerTheme'], string> = {
-  cyan: 'bg-linear-to-br from-cyan-500 to-blue-600',
-  purple: 'bg-linear-to-br from-purple-500 to-indigo-600',
-  emerald: 'bg-linear-to-br from-emerald-500 to-teal-600',
-  amber: 'bg-linear-to-br from-amber-400 to-orange-500',
+const CLASS_BADGE_COLORS: Record<ClassItem['bannerTheme'], string> = {
+  cyan: 'bg-accent text-white',
+  purple: 'bg-violet text-white',
+  emerald: 'bg-success text-[#0F131F]',
+  amber: 'bg-reward text-[#0F131F]',
 };
 
 export default function QuickJoinClassCard({
@@ -42,8 +41,8 @@ export default function QuickJoinClassCard({
       const list: ClassItem[] = Array.isArray(data?.classes)
         ? data.classes
         : Array.isArray(data)
-        ? data
-        : [];
+          ? data
+          : [];
       setClasses(list);
     } catch {
       // Abaikan jika gagal memuat daftar kelas
@@ -61,8 +60,8 @@ export default function QuickJoinClassCard({
         const list: ClassItem[] = Array.isArray(data?.classes)
           ? data.classes
           : Array.isArray(data)
-          ? data
-          : [];
+            ? data
+            : [];
         setClasses(list);
       } catch {
         // Abaikan jika gagal memuat daftar kelas awal
@@ -85,111 +84,121 @@ export default function QuickJoinClassCard({
 
   return (
     <>
-      <div className="h-full rounded-3xl bg-linear-to-b from-[#17234d]/95 via-[#151c36]/95 to-[#121630]/95 border border-emerald-400/35 p-4 sm:p-5 shadow-[0_0_25px_rgba(16,185,129,0.12)] flex flex-col justify-between gap-3.5">
+      <div className="space-y-3">
         {/* Header Pintasan Kelas */}
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-[10px] font-extrabold uppercase tracking-wider shrink-0">
-              <Users className="w-3 h-3" />
+          <div className="flex items-center gap-2">
+            <div className="w-7 h-7 rounded-lg bg-success-soft border border-success/30 text-success-text flex items-center justify-center shrink-0">
+              <AppIcon name="solar:users-group-rounded-bold-duotone" size={16} />
+            </div>
+            <h2 className="font-heading text-base font-bold text-text-primary">
               Kelas Saya
-            </span>
-            <span className="px-2 py-0.5 rounded-full bg-white/10 text-[10px] font-bold text-gray-200 tabular-nums">
-              {classes.length}
+            </h2>
+            <span className="text-xs font-mono font-bold text-text-muted tabular-nums">
+              ({classes.length})
             </span>
           </div>
 
           <Link
             href="/Class"
-            className="text-[11px] font-bold text-cyan-300 hover:text-cyan-200 inline-flex items-center gap-1 shrink-0"
+            className="text-xs font-bold text-success-text hover:underline inline-flex items-center gap-1 transition-colors shrink-0"
           >
             <span>Semua Kelas</span>
-            <ArrowRight className="w-3 h-3" />
+            <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
 
-        {/* Daftar Kelas Mini (Simple & Ringkas) */}
-        <div className="flex-1 min-h-32">
-          {loading ? (
-            <div className="h-full flex items-center justify-center gap-2 text-xs text-gray-400 py-6">
-              <Loader2 className="w-4 h-4 text-emerald-400 animate-spin" />
-              <span>Memuat kelas...</span>
-            </div>
-          ) : classes.length === 0 ? (
-            <div className="h-full rounded-2xl bg-[#0b1026]/70 border border-dashed border-white/10 p-4 flex flex-col items-center justify-center text-center gap-1.5">
-              <School className="w-6 h-6 text-emerald-300/70" />
-              <p className="text-xs font-bold text-gray-200">
-                Belum ada kelas tergabung
-              </p>
-              <p className="text-[11px] text-gray-400">
-                Klik tombol di bawah untuk gabung menggunakan kode kelas.
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-2 max-h-44 overflow-y-auto pr-0.5">
-              {classes.map((cls) => {
-                const isOwnTeacher =
-                  cls.teacherUsername?.toLowerCase() ===
-                  user.username.toLowerCase();
-                const avatarStyle =
-                  BANNER_BADGE_STYLES[cls.bannerTheme] ||
-                  BANNER_BADGE_STYLES.cyan;
-                const initial = (cls.name || 'K').trim().charAt(0).toUpperCase();
+        <div className="rounded-2xl bg-surface border-[1.5px] border-slate-300 dark:border-border-subtle border-b-4 border-b-slate-300/90 dark:border-b-border-tactile shadow-sm dark:shadow-none p-5 flex flex-col justify-between gap-4 transition-colors duration-200">
+          {/* Daftar Kelas Mini */}
+          <div className="min-h-28">
+            {loading ? (
+              <div className="flex items-center justify-center gap-2 text-xs text-text-secondary py-8">
+                <Loader2 className="w-4 h-4 text-success animate-spin" />
+                <span>Memuat kelas...</span>
+              </div>
+            ) : classes.length === 0 ? (
+              <div className="rounded-xl bg-inset border-2 border-dashed border-border-subtle p-5 flex flex-col items-center justify-center text-center gap-2">
+                <div className="w-9 h-9 rounded-xl bg-success-soft text-success-text flex items-center justify-center">
+                  <School className="w-4 h-4" />
+                </div>
+                <p className="text-xs font-bold text-text-primary">
+                  Belum ada kelas tergabung
+                </p>
+                <p className="text-[11px] text-text-secondary">
+                  Gabung menggunakan kode 6 karakter dari pengajar.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-2 max-h-48 overflow-y-auto pr-0.5">
+                {classes.map((cls) => {
+                  const isOwnTeacher =
+                    cls.teacherUsername?.toLowerCase() ===
+                    user.username.toLowerCase();
+                  const initial = (cls.name || 'K')
+                    .trim()
+                    .charAt(0)
+                    .toUpperCase();
+                  const badgeColor =
+                    CLASS_BADGE_COLORS[cls.bannerTheme] ||
+                    CLASS_BADGE_COLORS.cyan;
 
-                return (
-                  <button
-                    key={cls.id}
-                    type="button"
-                    onClick={() => router.push(`/Class/${cls.id}`)}
-                    className="w-full group flex items-center justify-between gap-2.5 rounded-2xl bg-[#0b1026]/80 hover:bg-[#10183a] border border-white/10 hover:border-emerald-400/50 px-3 py-2 text-left transition-all cursor-pointer"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div
-                        className={`w-9 h-9 rounded-xl shrink-0 flex items-center justify-center text-xs font-black text-white shadow-sm ${avatarStyle}`}
-                      >
-                        {initial}
-                      </div>
-
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <p className="text-xs font-extrabold text-white truncate group-hover:text-emerald-300 transition-colors">
-                            {cls.name}
-                          </p>
-                          <span
-                            className={`px-1.5 py-0.2 rounded text-[9px] font-bold shrink-0 ${
-                              isOwnTeacher
-                                ? 'bg-amber-500/20 text-amber-300'
-                                : 'bg-cyan-500/15 text-cyan-200'
-                            }`}
-                          >
-                            {isOwnTeacher ? 'Pengajar' : 'Siswa'}
-                          </span>
+                  return (
+                    <button
+                      key={cls.id}
+                      type="button"
+                      onClick={() => router.push(`/Class/${cls.id}`)}
+                      className="w-full group flex items-center justify-between gap-3 rounded-xl bg-inset hover:bg-elevated border-2 border-border-subtle hover:border-border-strong px-3 py-2.5 text-left transition-colors cursor-pointer"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div
+                          className={`w-9 h-9 rounded-xl shrink-0 flex items-center justify-center font-heading text-sm font-bold ${badgeColor}`}
+                        >
+                          {initial}
                         </div>
-                        <p className="text-[10px] text-gray-400 truncate mt-0.5">
-                          {cls.subject} • {formatSchoolLevel(cls.schoolLevel)} •{' '}
-                          <span className="font-mono text-emerald-300/90">
-                            {cls.code}
-                          </span>
-                        </p>
+
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <p className="text-xs font-bold text-text-primary truncate group-hover:text-success-text transition-colors">
+                              {cls.name}
+                            </p>
+                            <span
+                              className={`text-[10px] font-bold shrink-0 ${
+                                isOwnTeacher
+                                  ? 'text-violet-text'
+                                  : 'text-text-muted'
+                              }`}
+                            >
+                              · {isOwnTeacher ? 'Pengajar' : 'Siswa'}
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-text-secondary truncate mt-0.5">
+                            {cls.subject} · {formatSchoolLevel(cls.schoolLevel)}{' '}
+                            ·{' '}
+                            <span className="font-mono font-semibold text-success-text tabular-nums">
+                              {cls.code}
+                            </span>
+                          </p>
+                        </div>
                       </div>
-                    </div>
 
-                    <ChevronRight className="w-4 h-4 text-gray-500 group-hover:text-emerald-300 shrink-0 transition-transform group-hover:translate-x-0.5" />
-                  </button>
-                );
-              })}
-            </div>
-          )}
+                      <ChevronRight className="w-4 h-4 text-text-muted group-hover:text-success-text shrink-0 transition-colors" />
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Tombol Tactile Emerald Gabung Kelas */}
+          <button
+            type="button"
+            onClick={() => setModalOpen(true)}
+            className="w-full py-2.5 px-4 rounded-xl bg-success hover:bg-success-hover border-b-4 border-success-lip active:border-b-0 active:translate-y-[2px] text-[#0F131F] text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 transition-all duration-200 ease-out cursor-pointer"
+          >
+            <AppIcon name="solar:login-2-bold-duotone" size={18} />
+            <span>Gabung Kelas</span>
+          </button>
         </div>
-
-        {/* Tombol Gabung Kelas -> Membuka Pop-Up Modal */}
-        <button
-          type="button"
-          onClick={() => setModalOpen(true)}
-          className="w-full py-2.5 px-4 rounded-xl bg-linear-to-r from-emerald-400 to-teal-500 hover:brightness-110 text-[#071324] text-xs sm:text-sm font-black shadow-[0_0_16px_rgba(16,185,129,0.35)] inline-flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer"
-        >
-          <LogIn className="w-4 h-4" />
-          <span>Gabung Kelas</span>
-        </button>
       </div>
 
       {/* Pop-Up Gabung / Buat Kelas */}

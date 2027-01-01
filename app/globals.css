@@ -1,44 +1,225 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #0b1026;
-  --foreground: #f8fafc;
+  /* Playful Tactile Light — High-Separation Surfaces & Borders */
+  --bg-canvas: #e8eef7;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f8fafc;
+  --bg-inset: #eff4fb;
+  --border-tactile: #cbd5e1;
+  --border-subtle: #cbd5e1;
+  --border-strong: #94a3b8;
+
+  /* Typography Colors (Light) */
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+
+  /* Solid Semantic Accents (Light — High Contrast) */
+  --accent-primary: #3b82f6;
+  --accent-primary-hover: #2563eb;
+  --accent-primary-lip: #1d4ed8;
+  --accent-primary-soft: rgba(59, 130, 246, 0.12);
+  --accent-text: #2563eb;
+
+  --reward-amber: #f59e0b;
+  --reward-amber-hover: #d97706;
+  --reward-amber-lip: #b45309;
+  --reward-amber-soft: rgba(245, 158, 11, 0.14);
+  --reward-text: #b45309;
+
+  --status-success: #10b981;
+  --status-success-hover: #059669;
+  --status-success-lip: #047857;
+  --status-success-soft: rgba(16, 185, 129, 0.12);
+  --success-text: #047857;
+
+  --accent-coral: #f97316;
+  --accent-coral-hover: #ea580c;
+  --accent-coral-lip: #c2410c;
+  --accent-coral-soft: rgba(249, 115, 22, 0.12);
+  --coral-text: #c2410c;
+
+  --accent-violet: #8b5cf6;
+  --accent-violet-hover: #7c3aed;
+  --accent-violet-lip: #6d28d9;
+  --accent-violet-soft: rgba(139, 92, 246, 0.12);
+  --violet-text: #6d28d9;
+
+  --status-danger: #f43f5e;
+  --status-danger-lip: #be123c;
+  --status-danger-soft: rgba(244, 63, 94, 0.12);
+  --danger-text: #be123c;
+  --status-warning: #f59e0b;
+
+  /* Base Aliases */
+  --background: var(--bg-canvas);
+  --foreground: var(--text-primary);
+  color-scheme: light;
+}
+
+.dark {
+  /* Vibrant Tactile Arcade Dark — Surfaces & Borders */
+  --bg-canvas: #0b101d;
+  --bg-surface: #151c2e;
+  --bg-elevated: #1e2740;
+  --bg-inset: #0f1525;
+  --border-tactile: #070b14;
+  --border-subtle: rgba(255, 255, 255, 0.11);
+  --border-strong: rgba(255, 255, 255, 0.2);
+
+  /* Typography Colors (Dark) */
+  --text-primary: #f4f7fb;
+  --text-secondary: #9ca8c0;
+  --text-muted: #6b7894;
+
+  /* Solid Semantic Accents (Dark) */
+  --accent-primary: #3b82f6;
+  --accent-primary-hover: #2563eb;
+  --accent-primary-lip: #1d4ed8;
+  --accent-primary-soft: rgba(59, 130, 246, 0.16);
+  --accent-text: #60a5fa;
+
+  --reward-amber: #f59e0b;
+  --reward-amber-hover: #d97706;
+  --reward-amber-lip: #b45309;
+  --reward-amber-soft: rgba(245, 158, 11, 0.16);
+  --reward-text: #fbbf24;
+
+  --status-success: #10b981;
+  --status-success-hover: #059669;
+  --status-success-lip: #047857;
+  --status-success-soft: rgba(16, 185, 129, 0.16);
+  --success-text: #34d399;
+
+  --accent-coral: #f97316;
+  --accent-coral-hover: #ea580c;
+  --accent-coral-lip: #c2410c;
+  --accent-coral-soft: rgba(249, 115, 22, 0.16);
+  --coral-text: #fb923c;
+
+  --accent-violet: #8b5cf6;
+  --accent-violet-hover: #7c3aed;
+  --accent-violet-lip: #6d28d9;
+  --accent-violet-soft: rgba(139, 92, 246, 0.16);
+  --violet-text: #a78bfa;
+
+  --status-danger: #f43f5e;
+  --status-danger-lip: #be123c;
+  --status-danger-soft: rgba(244, 63, 94, 0.16);
+  --danger-text: #fb7185;
+  --status-warning: #f59e0b;
+
+  /* Base Aliases */
+  --background: var(--bg-canvas);
+  --foreground: var(--text-primary);
   color-scheme: dark;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-elevated: var(--bg-elevated);
+  --color-inset: var(--bg-inset);
+  --color-border-tactile: var(--border-tactile);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-strong: var(--border-strong);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+
+  --color-accent: var(--accent-primary);
+  --color-accent-hover: var(--accent-primary-hover);
+  --color-accent-lip: var(--accent-primary-lip);
+  --color-accent-soft: var(--accent-primary-soft);
+  --color-accent-text: var(--accent-text);
+
+  --color-reward: var(--reward-amber);
+  --color-reward-hover: var(--reward-amber-hover);
+  --color-reward-lip: var(--reward-amber-lip);
+  --color-reward-soft: var(--reward-amber-soft);
+  --color-reward-text: var(--reward-text);
+
+  --color-success: var(--status-success);
+  --color-success-hover: var(--status-success-hover);
+  --color-success-lip: var(--status-success-lip);
+  --color-success-soft: var(--status-success-soft);
+  --color-success-text: var(--success-text);
+
+  --color-coral: var(--accent-coral);
+  --color-coral-hover: var(--accent-coral-hover);
+  --color-coral-lip: var(--accent-coral-lip);
+  --color-coral-soft: var(--accent-coral-soft);
+  --color-coral-text: var(--coral-text);
+
+  --color-violet: var(--accent-violet);
+  --color-violet-hover: var(--accent-violet-hover);
+  --color-violet-lip: var(--accent-violet-lip);
+  --color-violet-soft: var(--accent-violet-soft);
+  --color-violet-text: var(--violet-text);
+
+  --color-danger: var(--status-danger);
+  --color-danger-lip: var(--status-danger-lip);
+  --color-danger-soft: var(--status-danger-soft);
+  --color-danger-text: var(--danger-text);
+  --color-warning: var(--status-warning);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-outfit), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 html,
 body {
-  background: #0b1026;
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  text-rendering: optimizeLegibility;
+  transition:
+    background-color 220ms ease-out,
+    color 220ms ease-out;
 }
 
-/* Custom Dark Cosmic Neon Scrollbar (Chrome, Edge, Safari) */
+h1,
+h2,
+h3,
+.font-heading {
+  font-family: var(--font-heading);
+}
+
+/* Numeric tabular discipline for stats, timers, scores, and coins */
+.num-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Crisp keyboard-only focus indicator */
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+/* Adaptive Matte Scrollbar (Chrome, Edge, Safari) */
 *::-webkit-scrollbar {
   width: 7px;
   height: 7px;
 }
 
 *::-webkit-scrollbar-track {
-  background: rgba(11, 16, 38, 0.72);
-  border-radius: 9999px;
+  background: var(--bg-canvas);
 }
 
 *::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, rgba(34, 211, 238, 0.75) 0%, rgba(99, 102, 241, 0.75) 55%, rgba(168, 85, 247, 0.8) 100%);
+  background: rgba(100, 116, 139, 0.32);
   border-radius: 9999px;
-  border: 1.5px solid rgba(11, 16, 38, 0.85);
+  border: 1.5px solid var(--bg-canvas);
 }
 
 *::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, #22d3ee 0%, #3b82f6 55%, #c084fc 100%);
+  background: rgba(100, 116, 139, 0.55);
 }
 
 *::-webkit-scrollbar-corner {
@@ -49,18 +230,14 @@ body {
 @supports (-moz-appearance: none) {
   * {
     scrollbar-width: thin;
-    scrollbar-color: rgba(34, 211, 238, 0.65) rgba(11, 16, 38, 0.75);
+    scrollbar-color: rgba(100, 116, 139, 0.4) var(--bg-canvas);
   }
 }
 
 @keyframes quizrushPopupIn {
   0% {
     opacity: 0;
-    transform: scale(0.88) translateY(14px);
-  }
-  70% {
-    opacity: 1;
-    transform: scale(1.02) translateY(-2px);
+    transform: scale(0.92) translateY(10px);
   }
   100% {
     opacity: 1;
@@ -73,7 +250,7 @@ body {
     transform: translateY(0px) rotate(0deg);
   }
   50% {
-    transform: translateY(-5px) rotate(4deg);
+    transform: translateY(-4px) rotate(2deg);
   }
 }
 
@@ -87,7 +264,7 @@ body {
 }
 
 .animate-quizrush-popup {
-  animation: quizrushPopupIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: quizrushPopupIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .animate-quizrush-float {
@@ -141,11 +318,7 @@ body {
 @keyframes owlBubblePopIn {
   0% {
     opacity: 0;
-    transform: scale(0.88) translateY(10px);
-  }
-  70% {
-    opacity: 1;
-    transform: scale(1.02) translateY(-2px);
+    transform: scale(0.92) translateY(8px);
   }
   100% {
     opacity: 1;
@@ -169,7 +342,7 @@ body {
   }
   50% {
     opacity: 0.65;
-    transform: scale(1.14);
+    transform: scale(1.12);
   }
 }
 
@@ -186,7 +359,7 @@ body {
 }
 
 .animate-owl-bubble-in {
-  animation: owlBubblePopIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: owlBubblePopIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .animate-owl-blink {
@@ -195,4 +368,101 @@ body {
 
 .animate-owl-sparkle {
   animation: owlSparklePulse 1.4s ease-in-out infinite;
+}
+
+/* Floating Background Icons (Smooth Matte Drift + Gentle Rotation) */
+@keyframes qrBgFloatUp {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -12px, 0) rotate(4deg);
+  }
+}
+
+@keyframes qrBgFloatDown {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, 12px, 0) rotate(-4deg);
+  }
+}
+
+@keyframes qrBgFloatDrift {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(5px, -10px, 0) rotate(3deg);
+  }
+}
+
+.qr-bg-float-up {
+  animation-name: qrBgFloatUp;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+.qr-bg-float-down {
+  animation-name: qrBgFloatDown;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+.qr-bg-float-drift {
+  animation-name: qrBgFloatDrift;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+/* Hero Bold-Outline SVG Sub-Element Gentle Float (4.5s - 6s) */
+@keyframes qrHeroFloatA {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes qrHeroFloatB {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(5px);
+  }
+}
+
+@keyframes qrHeroFloatC {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(3deg);
+  }
+}
+
+.qr-hero-float-a {
+  animation: qrHeroFloatA 4.6s ease-in-out infinite;
+}
+
+.qr-hero-float-b {
+  animation: qrHeroFloatB 5.4s ease-in-out 0.6s infinite;
+}
+
+.qr-hero-float-c {
+  animation: qrHeroFloatC 6s ease-in-out 1.1s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

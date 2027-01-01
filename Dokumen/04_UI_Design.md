@@ -1,6 +1,6 @@
 # 04 — UI Design (Sitemap, Spesifikasi Layar, Wireframe & Design System) QuizRush
 
-> **Bagian Terpisah dari Living PRD QuizRush (`Versi 2.1.0` · Terakhir Diperbarui: `2026-12-28`)**
+> **Bagian Terpisah dari Living PRD QuizRush (`Versi 2.4.0` · Terakhir Diperbarui: `2027-01-01`)**
 > Dokumen induk: [PRD_QuizRush.md](./PRD_QuizRush.md) · Dokumen terkait: [01_Business_Process.md](./01_Business_Process.md) · [02_BPMN.md](./02_BPMN.md) · [03_ERD.md](./03_ERD.md)
 
 ---
@@ -175,12 +175,12 @@ graph TD
 
 ---
 
-## 5. Design System "Dark Cosmic Neon"
+## 5. Design System "Vibrant Tactile Arcade Dark"
 
-| Aspek Desain | Token & Implementasi (`app/globals.css` & Tailwind CSS v4) |
+| Aspek Desain | Token & Implementasi (`app/globals.css`, `app/layout.tsx`, & `design-system/quizrush/MASTER.md`) |
 |---|---|
-| **Latar & Permukaan** | Cosmic Deep Navy `#0b1026`, Surface Card `#131033` / `#151c36` / `#161B33` dengan `backdrop-blur-md` – `backdrop-blur-xl`. |
-| **Aksen Semantik** | Cyan `#22d3ee` (aksi & navigasi aktif) · Purple `#a855f7` (Ulangan, Mini-Game, item langka) · Emerald `#10b981` (benar, diterima) · Amber `#fbbf24` (koin, poin, Rank S, ragu-ragu) · Rose `#f43f5e` (salah, peringatan anti-curang). |
-| **Tipografi** | `Geist Sans` untuk UI (`font-bold` / `font-extrabold` / `font-black`) & `Geist Mono` + `tabular-nums` untuk kode 6 digit, timer, poin, dan koin. |
-| **Hierarki `z-index`** | `z-0` `Background` → `z-10`/`z-20` Konten → `z-40` `DashboardNavbar` & Dock Power-Up (`bottom-right`) → **`z-45` Bot Rushi (`bottom-left`)** → `z-50` Modal Fitur → `z-100` `QuizRushPopup`. |
-| **Animasi** | `RollingCounter`, `animate-slideInRight`/`OutLeft`, `animate-owl-float`, `animate-owl-happy-hop`, `animate-owl-sad-wobble`, `animate-owl-blink`, dan *custom cosmic neon scrollbar*. |
+| **Latar & Permukaan** | **Dual-Theme High-Separation**: Dark (`.dark`, default) Canvas `#0B101D`, Surface `#151C2E`, Elevated `#1E2740`, tactile lip `#070B14`; Light (`:root`) Canvas `#E8EEF7`, Surface `#FFFFFF`, border `1.5px solid #CBD5E1`, `border-b-4` + `shadow-sm`, teks `#0F172A`/`#475569`. Saklar `ThemeToggle` (`ThemeProvider`) di `DashboardNavbar`. |
+| **Semantic Color Coding** | **Biru `#3B82F6`** (CTA & nav aktif) · **Amber `#F59E0B`** (Koin, Bonus Harian, Shop) · **Emerald `#10B981`** (Progres, Selesai, Latihan, Kelas) · **Coral `#F97316`** (Streak & Tantangan Harian) · **Violet `#8B5CF6`** (Power-Up, Wheel, Quiz Guru, XP) · **Rose `#F43F5E`** (Salah & peringatan). |
+| **Tipografi** | `Outfit` (`--font-heading`), `Inter` (`--font-sans`), dan `JetBrains Mono` (`--font-mono`) + `tabular-nums` (`.num-tabular`) wajib untuk seluruh angka statistik, kode 6 digit, timer, poin, dan koin. |
+| **Hierarki `z-index`** | `z-0` `Background` + `FloatingBackgroundIcons` → `z-10`/`z-20` Konten → `z-40` `DashboardNavbar` & Dock Power-Up (`bottom-right`) → **`z-45` Bot Rushi (`bottom-left`)** → `z-50` Modal Fitur → `z-100` `QuizRushPopup`. |
+| **Animasi & Aksesibilitas** | **Sistem 3 Lapisan Ikon Offline** (`AppIcon.tsx`: Fluent Color gamifikasi, Solar `bold-duotone` UI, Tabler tipis background), tombol *tactile 3D press*, 4 ilustrasi vektor *bold-outline* (`HeroIllustrations.tsx`), Magic UI (`NumberTicker`, `BorderBeam`, `MagicCard`, `ShinyButton`, `Confetti`), `focus-visible` `#3B82F6`, `prefers-reduced-motion`, serta keyframes `animate-quizrush-*` dan `animate-owl-*`. |

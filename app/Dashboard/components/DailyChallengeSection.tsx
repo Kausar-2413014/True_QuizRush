@@ -3,21 +3,11 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
-  CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  Clock,
-  Coins,
-  Eye,
-  Lightbulb,
   Loader2,
   Lock,
-  Play,
   Send,
-  ShoppingBag,
-  Sparkles,
-  Target,
-  Trophy,
   X,
   XCircle,
 } from 'lucide-react';
@@ -29,6 +19,7 @@ import {
 } from '@/app/lib/quiz-sounds';
 import { formatSchoolLevel } from '@/app/lib/school-level';
 import { useOwlBot } from '@/app/components/OwlBotContext';
+import AppIcon from '@/app/components/AppIcon';
 
 interface DailyQuestionItem {
   id: string;
@@ -75,32 +66,7 @@ interface DailyChallengeSectionProps {
   onCoinsUpdated?: (newCoins: number) => void;
 }
 
-const OPTION_STYLES = [
-  {
-    letter: 'A',
-    idle: 'border-cyan-400/40 bg-[#141a38] hover:border-cyan-300 hover:bg-[#192248]',
-    active: 'border-cyan-300 bg-cyan-500/20 ring-2 ring-cyan-400/50',
-    badge: 'bg-cyan-500/20 border-cyan-400 text-cyan-200',
-  },
-  {
-    letter: 'B',
-    idle: 'border-purple-400/40 bg-[#141a38] hover:border-purple-300 hover:bg-[#192248]',
-    active: 'border-purple-300 bg-purple-500/20 ring-2 ring-purple-400/50',
-    badge: 'bg-purple-500/20 border-purple-400 text-purple-200',
-  },
-  {
-    letter: 'C',
-    idle: 'border-amber-400/40 bg-[#141a38] hover:border-amber-300 hover:bg-[#192248]',
-    active: 'border-amber-300 bg-amber-500/20 ring-2 ring-amber-400/50',
-    badge: 'bg-amber-500/20 border-amber-400 text-amber-200',
-  },
-  {
-    letter: 'D',
-    idle: 'border-emerald-400/40 bg-[#141a38] hover:border-emerald-300 hover:bg-[#192248]',
-    active: 'border-emerald-300 bg-emerald-500/20 ring-2 ring-emerald-400/50',
-    badge: 'bg-emerald-500/20 border-emerald-400 text-emerald-200',
-  },
-];
+const OPTION_LETTERS = ['A', 'B', 'C', 'D'] as const;
 
 function formatCountdown(ms: number): string {
   const totalSec = Math.max(0, Math.floor(ms / 1000));
@@ -138,7 +104,7 @@ export default function DailyChallengeSection({
       setErrorMsg(
         err instanceof Error
           ? err.message
-          : 'Gagal memuat Tantangan Harian.'
+          : 'Gagal memuat Tantangan Harian.',
       );
     } finally {
       setLoading(false);
@@ -159,7 +125,7 @@ export default function DailyChallengeSection({
           setErrorMsg(
             err instanceof Error
               ? err.message
-              : 'Gagal memuat Tantangan Harian.'
+              : 'Gagal memuat Tantangan Harian.',
           );
         }
       } finally {
@@ -224,12 +190,12 @@ export default function DailyChallengeSection({
   const handleSubmitChallenge = async () => {
     if (!data || submitting) return;
     const answeredCount = data.questions.filter(
-      (q) => selectedAnswers[q.id] !== undefined
+      (q) => selectedAnswers[q.id] !== undefined,
     ).length;
 
     if (answeredCount < data.questions.length) {
       setSubmitError(
-        `Jawab semua ${data.questions.length} soal terlebih dahulu (${answeredCount}/${data.questions.length} terjawab).`
+        `Jawab semua ${data.questions.length} soal terlebih dahulu (${answeredCount}/${data.questions.length} terjawab).`,
       );
       return;
     }
@@ -256,7 +222,7 @@ export default function DailyChallengeSection({
               attempt: res.attempt,
               questions: [],
             }
-          : prev
+          : prev,
       );
       if (typeof res.newCoins === 'number') {
         onCoinsUpdated?.(res.newCoins);
@@ -274,8 +240,8 @@ export default function DailyChallengeSection({
           correct === total
             ? 'celebrate'
             : correct >= Math.ceil(total / 2)
-            ? 'correct'
-            : 'encourage',
+              ? 'correct'
+              : 'encourage',
         title:
           correct === total
             ? 'Tantangan Harian Sempurna!'
@@ -309,37 +275,46 @@ export default function DailyChallengeSection({
   const currentQuestion = data?.questions[currentIdx];
 
   return (
-    <section>
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-        <h2 className="text-xl font-bold text-white flex items-center gap-2">
-          <Target className="w-5 h-5 text-yellow-400" />
-          <span>Tantangan Harian</span>
-          <span className="px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 text-[11px] font-extrabold">
-            1x Sehari •{' '}
+    <section className="space-y-3">
+      {/* Header Section */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="w-8 h-8 rounded-xl bg-coral-soft border border-coral/30 flex items-center justify-center shrink-0">
+            <AppIcon name="fluent-color:flag-24" size={20} />
+          </div>
+          <h2 className="font-heading text-lg font-bold text-text-primary">
+            Tantangan Harian
+          </h2>
+          <p className="text-xs font-medium text-text-secondary tabular-nums">
+            1x Sehari ·{' '}
             {data
-              ? `${data.totalQuestions} Soal Acak • Maks. +${data.maxRewardCoins} Koin`
-              : '10 Soal Acak • Maks. +100 Koin'}
-          </span>
-        </h2>
+              ? `${data.totalQuestions} Soal Acak · Maks. +${data.maxRewardCoins} Koin`
+              : '10 Soal Acak · Maks. +100 Koin'}
+          </p>
+        </div>
 
         {countdownText && (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#151c36] border border-cyan-500/30 text-xs font-bold text-cyan-200 tabular-nums">
-            <Clock className="w-3.5 h-3.5 text-cyan-400" />
-            <span>Reset dalam {countdownText}</span>
+          <span className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-text-primary bg-surface border-2 border-border-subtle px-3 py-1 rounded-xl tabular-nums">
+            <AppIcon
+              name="solar:clock-circle-bold-duotone"
+              size={15}
+              className="text-coral-text"
+            />
+            <span>Reset {countdownText}</span>
           </span>
         )}
       </div>
 
       {loading ? (
-        <div className="w-full bg-[#151c36]/80 border border-cyan-500/25 rounded-2xl p-8 flex items-center justify-center gap-3">
-          <Loader2 className="w-5 h-5 text-cyan-400 animate-spin" />
-          <span className="text-sm text-gray-300 font-medium">
+        <div className="w-full bg-surface border-2 border-border-subtle border-b-4 border-b-border-tactile rounded-2xl p-6 flex items-center justify-center gap-3">
+          <Loader2 className="w-4 h-4 text-coral animate-spin" />
+          <span className="text-sm text-text-secondary font-medium">
             Menyiapkan Tantangan Harian...
           </span>
         </div>
       ) : errorMsg || !data ? (
-        <div className="w-full bg-[#151c36]/75 border border-rose-500/35 rounded-2xl p-6 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="text-xs sm:text-sm text-rose-200 font-semibold">
+        <div className="w-full bg-surface border-2 border-danger/35 border-b-4 border-b-border-tactile rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <p className="text-xs sm:text-sm text-danger font-semibold">
             {errorMsg || 'Tantangan Harian belum dapat dimuat.'}
           </p>
           <button
@@ -348,43 +323,45 @@ export default function DailyChallengeSection({
               setLoading(true);
               void loadDailyChallenge();
             }}
-            className="px-4 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-xs font-bold text-cyan-200 cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-elevated hover:bg-white/10 border-2 border-border-subtle text-xs font-bold text-text-primary cursor-pointer transition-colors"
           >
             Muat Ulang
           </button>
         </div>
       ) : data.completedToday && data.attempt ? (
-        /* STATE: SUDAH DISELESAIKAN HARI INI (TERKUNCI 1x SEHARI) */
-        <div className="relative overflow-hidden rounded-3xl bg-linear-to-br from-emerald-950/75 via-[#151c36] to-[#1a1538] border-2 border-emerald-400/40 p-6 md:p-7 shadow-[0_0_30px_rgba(16,185,129,0.14)]">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        /* STATE: SUDAH DISELESAIKAN HARI INI — Aksen Emerald */
+        <div className="rounded-2xl bg-surface border-[1.5px] border-emerald-300 dark:border-success/35 border-b-4 border-b-emerald-400/80 dark:border-b-border-tactile shadow-sm dark:shadow-none overflow-hidden transition-colors duration-200">
+          <div className="h-1.5 w-full bg-success" />
+          <div className="p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
             <div className="space-y-2.5">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-xs font-black">
-                  <CheckCircle2 className="w-3.5 h-3.5" />
+              <div className="flex flex-wrap items-center gap-2 text-xs text-text-secondary">
+                <span className="inline-flex items-center gap-1.5 text-success-text font-bold">
+                  <AppIcon name="fluent-color:checkmark-circle-24" size={17} />
                   Selesai Hari Ini
                 </span>
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 border border-white/15 text-gray-300 text-xs font-bold">
-                  <Lock className="w-3.5 h-3.5 text-amber-300" />
+                <span aria-hidden="true">·</span>
+                <span className="inline-flex items-center gap-1 font-medium">
+                  <Lock className="w-3.5 h-3.5 text-text-muted" />
                   Terkunci sampai besok (1x Sehari)
                 </span>
               </div>
 
-              <h3 className="text-lg md:text-xl font-black text-white">
-                Tantangan Harian Jenjang {levelLabel} Sudah Kamu Selesaikan!
+              <h3 className="font-heading text-lg font-bold text-text-primary">
+                Tantangan Harian Jenjang {levelLabel} Sudah Selesai
               </h3>
 
-              <div className="flex flex-wrap items-center gap-2.5 pt-1 text-xs font-extrabold">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-emerald-300">
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                  Benar: {data.attempt.correctCount} / {data.attempt.totalQuestions}
+              <div className="flex flex-wrap items-center gap-4 pt-1 text-xs font-bold tabular-nums">
+                <span className="inline-flex items-center gap-1.5 text-success-text">
+                  <AppIcon name="fluent-color:checkmark-circle-24" size={16} />
+                  Benar {data.attempt.correctCount}/{data.attempt.totalQuestions}
                 </span>
-                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-500/15 border border-rose-400/35 text-rose-300">
-                  <XCircle className="w-3.5 h-3.5" />
-                  Salah: {data.attempt.wrongCount}
+                <span className="inline-flex items-center gap-1.5 text-danger-text">
+                  <XCircle className="w-4 h-4" />
+                  Salah {data.attempt.wrongCount}
                 </span>
-                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-200">
-                  <Coins className="w-3.5 h-3.5 text-amber-400" />
-                  Hadiah Masuk: +{data.attempt.rewardCoins} Koin
+                <span className="inline-flex items-center gap-1.5 text-reward-text">
+                  <AppIcon name="fluent-color:coin-multiple-24" size={16} />
+                  +{data.attempt.rewardCoins} Koin
                 </span>
               </div>
             </div>
@@ -393,67 +370,74 @@ export default function DailyChallengeSection({
               <button
                 type="button"
                 onClick={handleOpenReview}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white text-xs font-extrabold transition-all cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-elevated hover:bg-inset border-2 border-border-subtle border-b-4 border-b-border-tactile active:translate-y-[2px] text-text-primary text-xs font-bold transition-all cursor-pointer"
               >
-                <Eye className="w-4 h-4 text-cyan-300" />
+                <AppIcon
+                  name="solar:eye-bold-duotone"
+                  size={17}
+                  className="text-accent-text"
+                />
                 <span>Lihat Pembahasan</span>
               </button>
 
               <Link
                 href="/Shop"
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-linear-to-r from-[#ffb800] to-amber-500 hover:brightness-110 text-[#0b1026] text-xs font-black shadow-[0_0_16px_rgba(255,184,0,0.3)] transition-all"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-reward hover:bg-reward-hover border-b-4 border-reward-lip active:border-b-0 active:translate-y-[2px] text-[#0F131F] text-xs font-bold transition-all"
               >
-                <ShoppingBag className="w-4 h-4" />
+                <AppIcon name="solar:bag-4-bold-duotone" size={17} />
                 <span>Beli Power-Up</span>
               </Link>
             </div>
           </div>
         </div>
       ) : (
-        /* STATE: SIAP DIMAINKAN HARI INI */
-        <div className="relative overflow-hidden rounded-3xl bg-linear-to-br from-[#23194f] via-[#151c36] to-[#0e2645] border-2 border-amber-400/45 p-6 md:p-7 shadow-[0_0_32px_rgba(251,191,36,0.14)]">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-            <div className="space-y-3">
+        /* STATE: SIAP DIMAINKAN HARI INI — Aksen Coral/Oranye + Amber */
+        <div className="rounded-2xl bg-surface border-[1.5px] border-orange-300 dark:border-coral/35 border-b-4 border-b-orange-400/80 dark:border-b-border-tactile shadow-sm dark:shadow-none overflow-hidden transition-colors duration-200">
+          <div className="h-1.5 w-full bg-coral" />
+          <div className="p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+            <div className="space-y-2.5">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/50 text-amber-200 text-xs font-black">
-                  <Sparkles className="w-3.5 h-3.5" />
-                  TANTANGAN HARI INI • JENJANG {levelLabel.toUpperCase()}
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-coral-soft border border-coral/30 text-coral-text text-[11px] font-bold uppercase tracking-wider">
+                  <AppIcon name="fluent-color:flag-24" size={15} />
+                  Jenjang {levelLabel}
                 </span>
-                <span className="px-2.5 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/35 text-cyan-200 text-[11px] font-bold">
-                  {data.totalQuestions} Soal Acak • Berbeda Tiap Hari
+                <span className="text-xs font-semibold text-text-secondary tabular-nums">
+                  {data.totalQuestions} Soal Acak · Berbeda Tiap Hari
                 </span>
               </div>
 
-              <div>
-                <h3 className="text-xl md:text-2xl font-black text-white">
-                  Jawab {data.totalQuestions} Soal Acak Harian &amp; Raih Hingga{' '}
-                  <span className="text-amber-300">+{data.maxRewardCoins} Koin!</span>
-                </h3>
-                <p className="text-xs sm:text-sm text-gray-300 mt-1 max-w-2xl leading-relaxed">
-                  Setiap hari selalu tersedia {data.totalQuestions} soal acak baru yang berbeda dari hari sebelumnya. Benar semua ({data.totalQuestions}/{data.totalQuestions}) dapat{' '}
-                  <strong className="text-amber-300">{data.maxRewardCoins} Koin</strong>{' '}
-                  penuh untuk membeli Power-Up di Shop. Jika ada yang salah, hadiah
-                  otomatis dihitung sesuai jawaban benar (
-                  <strong className="text-cyan-300">
-                    +{data.rewardPerCorrect} Koin/benar
-                  </strong>
-                  , salah 0 Koin). Hanya bisa dimainkan{' '}
-                  <strong className="text-white">1 kali sehari</strong>!
-                </p>
-              </div>
+              <h3 className="font-heading text-lg sm:text-xl font-bold text-text-primary leading-snug">
+                Jawab {data.totalQuestions} Soal Acak Harian &amp; Raih Hingga{' '}
+                <span className="text-reward-text tabular-nums">
+                  +{data.maxRewardCoins} Koin
+                </span>
+              </h3>
+
+              <p className="text-xs sm:text-sm text-text-secondary max-w-2xl leading-relaxed">
+                Benar semua mendapat{' '}
+                <span className="text-reward-text font-bold tabular-nums">
+                  {data.maxRewardCoins} Koin
+                </span>{' '}
+                (atau{' '}
+                <span className="text-text-primary font-semibold tabular-nums">
+                  +{data.rewardPerCorrect} Koin/benar
+                </span>
+                , salah 0 Koin). Hanya dapat dimainkan 1 kali sehari.
+              </p>
             </div>
 
-            <div className="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center gap-2.5 shrink-0">
+            <div className="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={handleOpenPlay}
-                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl bg-linear-to-r from-[#ffb800] via-amber-400 to-yellow-500 hover:brightness-110 text-[#0b1026] text-sm font-black shadow-[0_0_24px_rgba(255,184,0,0.4)] transition-all active:scale-95 cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-coral hover:bg-coral-hover border-b-4 border-coral-lip active:border-b-0 active:translate-y-[2px] text-white text-sm font-bold transition-all cursor-pointer"
               >
-                <Play className="w-4 h-4 fill-current" />
-                <span>Mainkan Tantangan Harian</span>
+                <AppIcon name="solar:play-bold-duotone" size={17} />
+                <span>Mainkan Tantangan</span>
               </button>
-              <span className="text-[11px] text-center text-amber-200/80 font-semibold">
-                🪙 Koin langsung masuk saldo Shop
+              <span className="inline-flex items-center justify-center gap-1.5 text-[11px] font-medium text-text-secondary">
+                <AppIcon name="fluent-color:coin-multiple-24" size={15} />
+                <span>Langsung masuk saldo Shop</span>
               </span>
             </div>
           </div>
@@ -462,27 +446,27 @@ export default function DailyChallengeSection({
 
       {/* MODAL ARENA & PEMBAHASAN TANTANGAN HARIAN */}
       {modalOpen && data && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm">
-          <div className="relative w-full max-w-2xl max-h-[90vh] flex flex-col rounded-3xl bg-[#121633] border-2 border-cyan-400/45 shadow-[0_0_45px_rgba(0,195,255,0.28)] text-white overflow-hidden">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-sm">
+          <div className="relative w-full max-w-2xl max-h-[90vh] flex flex-col rounded-2xl bg-surface border-2 border-border-strong border-b-4 border-b-border-tactile shadow-[0_20px_50px_rgba(0,0,0,0.65)] text-text-primary overflow-hidden">
             {/* Modal Header */}
-            <div className="px-5 sm:px-6 py-4 border-b border-white/10 bg-[#0d1129] flex items-center justify-between gap-3 shrink-0">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-9 h-9 rounded-xl bg-amber-400/20 border border-amber-400/50 flex items-center justify-center text-amber-300 shrink-0">
+            <div className="px-5 sm:px-6 py-4 border-b border-border-subtle bg-inset flex items-center justify-between gap-3 shrink-0">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-coral-soft border border-coral/35 flex items-center justify-center shrink-0">
                   {modalMode === 'play' ? (
-                    <Target className="w-5 h-5" />
+                    <AppIcon name="fluent-color:flag-24" size={22} />
                   ) : (
-                    <Trophy className="w-5 h-5" />
+                    <AppIcon name="fluent-color:trophy-24" size={22} />
                   )}
                 </div>
                 <div className="min-w-0">
-                  <h3 className="text-sm sm:text-base font-black text-white truncate">
+                  <h3 className="font-heading text-sm sm:text-base font-bold text-text-primary truncate">
                     {modalMode === 'play'
-                      ? `Tantangan Harian • Jenjang ${levelLabel}`
+                      ? `Tantangan Harian · Jenjang ${levelLabel}`
                       : `Hasil Tantangan Harian (${data.dateKey})`}
                   </h3>
-                  <p className="text-[11px] text-gray-400">
+                  <p className="text-xs text-text-secondary tabular-nums">
                     {modalMode === 'play'
-                      ? `Soal ${currentIdx + 1} dari ${data.questions.length} • Terjawab ${answeredTotal}/${data.questions.length}`
+                      ? `Soal ${currentIdx + 1} dari ${data.questions.length} · Terjawab ${answeredTotal}/${data.questions.length}`
                       : 'Ringkasan hadiah koin & fakta seru hari ini'}
                   </p>
                 </div>
@@ -491,24 +475,28 @@ export default function DailyChallengeSection({
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="p-2 rounded-full bg-white/5 hover:bg-white/15 text-gray-400 hover:text-white transition-colors cursor-pointer shrink-0"
+                aria-label="Tutup modal"
+                className="p-2 rounded-xl bg-surface hover:bg-elevated border border-border-subtle text-text-secondary hover:text-text-primary transition-colors cursor-pointer shrink-0"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* Modal Body */}
             {modalMode === 'play' && currentQuestion ? (
               <div className="p-5 sm:p-6 overflow-y-auto space-y-5 flex-1">
-                {/* Progress Bar & Nomor Soal */}
-                <div className="space-y-2.5">
+                {/* Progress & Nomor Soal */}
+                <div className="space-y-3">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="px-2.5 py-1 rounded-full bg-purple-500/20 border border-purple-400/45 text-purple-200 font-extrabold">
-                      {currentQuestion.category}
+                    <span className="font-medium text-text-secondary">
+                      Kategori:{' '}
+                      <span className="text-violet-text font-bold">
+                        {currentQuestion.category}
+                      </span>
                     </span>
-                    <span className="text-amber-300 font-extrabold inline-flex items-center gap-1">
-                      <Coins className="w-3.5 h-3.5" />
-                      +{data.rewardPerCorrect} Koin / soal benar
+                    <span className="text-reward-text font-bold inline-flex items-center gap-1.5 tabular-nums">
+                      <AppIcon name="fluent-color:coin-multiple-24" size={16} />
+                      +{data.rewardPerCorrect} Koin / benar
                     </span>
                   </div>
 
@@ -527,12 +515,12 @@ export default function DailyChallengeSection({
                           key={q.id}
                           type="button"
                           onClick={() => setCurrentIdx(idx)}
-                          className={`h-7 rounded-lg text-[11px] font-extrabold transition-all cursor-pointer border ${
+                          className={`h-8 rounded-xl text-xs font-bold tabular-nums transition-colors cursor-pointer border-2 ${
                             isCurr
-                              ? 'bg-cyan-400 text-[#071324] border-cyan-200 shadow-[0_0_10px_rgba(34,211,238,0.75)]'
+                              ? 'bg-accent text-white border-accent'
                               : isPicked
-                              ? 'bg-emerald-500/25 text-emerald-200 border-emerald-400/60'
-                              : 'bg-white/10 text-gray-300 border-white/10 hover:bg-white/20'
+                                ? 'bg-success-soft text-success border-success/45'
+                                : 'bg-inset text-text-secondary border-border-subtle hover:border-border-strong'
                           }`}
                           title={`Soal ${idx + 1}`}
                         >
@@ -544,8 +532,8 @@ export default function DailyChallengeSection({
                 </div>
 
                 {/* Pertanyaan */}
-                <div className="rounded-2xl bg-[#0b0f26] border border-indigo-400/35 p-5 sm:p-6">
-                  <p className="text-base sm:text-xl font-extrabold text-white leading-relaxed">
+                <div className="rounded-2xl bg-inset border-2 border-border-subtle p-5">
+                  <p className="font-heading text-base sm:text-lg font-bold text-text-primary leading-relaxed">
                     {currentQuestion.prompt}
                   </p>
                 </div>
@@ -553,7 +541,7 @@ export default function DailyChallengeSection({
                 {/* Pilihan Jawaban A-D */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {currentQuestion.options.map((opt, optIdx) => {
-                    const style = OPTION_STYLES[optIdx % 4];
+                    const letter = OPTION_LETTERS[optIdx % 4];
                     const isSelected =
                       selectedAnswers[currentQuestion.id] === optIdx;
                     return (
@@ -563,16 +551,22 @@ export default function DailyChallengeSection({
                         onClick={() =>
                           handleSelectOption(currentQuestion.id, optIdx)
                         }
-                        className={`p-4 rounded-2xl border-2 text-left flex items-center gap-3 transition-all cursor-pointer ${
-                          isSelected ? style.active : style.idle
+                        className={`p-4 rounded-xl border-2 border-b-4 text-left flex items-center gap-3 transition-all cursor-pointer active:translate-y-[2px] ${
+                          isSelected
+                            ? 'bg-accent-soft border-accent border-b-accent-lip text-text-primary'
+                            : 'bg-inset border-border-subtle border-b-border-tactile hover:border-border-strong hover:bg-elevated text-text-primary'
                         }`}
                       >
                         <span
-                          className={`w-8 h-8 rounded-lg border text-xs font-black flex items-center justify-center shrink-0 ${style.badge}`}
+                          className={`w-8 h-8 rounded-lg border text-xs font-mono font-bold flex items-center justify-center shrink-0 ${
+                            isSelected
+                              ? 'bg-accent border-accent text-white'
+                              : 'bg-surface border-border-subtle text-text-secondary'
+                          }`}
                         >
-                          {style.letter}
+                          {letter}
                         </span>
-                        <span className="text-sm font-bold text-white leading-snug">
+                        <span className="text-sm font-semibold leading-snug">
                           {opt}
                         </span>
                       </button>
@@ -581,18 +575,18 @@ export default function DailyChallengeSection({
                 </div>
 
                 {submitError && (
-                  <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-400/45 text-xs font-semibold text-rose-200">
+                  <div className="p-3 rounded-xl bg-danger-soft border border-danger/35 text-xs font-semibold text-danger">
                     {submitError}
                   </div>
                 )}
 
                 {/* Footer Navigasi */}
-                <div className="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-white/10">
+                <div className="pt-3 flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle">
                   <button
                     type="button"
                     disabled={currentIdx === 0}
                     onClick={() => setCurrentIdx((i) => Math.max(0, i - 1))}
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-gray-200 disabled:opacity-40 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-elevated hover:bg-white/10 border-2 border-border-subtle text-xs font-bold text-text-primary disabled:opacity-40 cursor-pointer transition-colors"
                   >
                     <ChevronLeft className="w-4 h-4" />
                     <span>Sebelumnya</span>
@@ -603,10 +597,10 @@ export default function DailyChallengeSection({
                       type="button"
                       onClick={() =>
                         setCurrentIdx((i) =>
-                          Math.min(data.questions.length - 1, i + 1)
+                          Math.min(data.questions.length - 1, i + 1),
                         )
                       }
-                      className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-[#071324] text-xs font-black cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-accent hover:bg-accent-hover border-b-4 border-accent-lip active:border-b-0 active:translate-y-[3px] text-white text-xs font-bold cursor-pointer transition-all"
                     >
                       <span>Soal Berikutnya</span>
                       <ChevronRight className="w-4 h-4" />
@@ -616,7 +610,7 @@ export default function DailyChallengeSection({
                       type="button"
                       disabled={submitting || answeredTotal < data.questions.length}
                       onClick={() => void handleSubmitChallenge()}
-                      className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-linear-to-r from-[#ffb800] to-amber-500 hover:brightness-110 text-[#0b1026] text-xs font-black shadow-[0_0_18px_rgba(255,184,0,0.4)] disabled:opacity-45 cursor-pointer"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-reward hover:bg-reward-hover border-b-4 border-reward-lip active:border-b-0 active:translate-y-[3px] text-[#0F131F] text-xs font-bold disabled:opacity-45 cursor-pointer transition-all"
                     >
                       {submitting ? (
                         <Loader2 className="w-4 h-4 animate-spin" />
@@ -635,28 +629,30 @@ export default function DailyChallengeSection({
             ) : data.attempt ? (
               /* MODE HASIL & PEMBAHASAN FAKTA SERU */
               <div className="p-5 sm:p-6 overflow-y-auto space-y-5 flex-1">
-                <div className="rounded-2xl bg-linear-to-br from-amber-500/15 via-[#0d122e] to-emerald-500/15 border border-amber-400/45 p-5 text-center space-y-3">
-                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-400/20 border border-amber-300/50 text-amber-200 text-xs font-black">
-                    <Coins className="w-4 h-4 text-amber-300" />
-                    <span>HADIAH TANTANGAN HARIAN</span>
-                  </div>
+                <div className="rounded-2xl bg-inset border-2 border-reward/35 p-5 text-center space-y-2.5">
+                  <p className="text-xs font-bold uppercase tracking-wider text-reward">
+                    Hadiah Tantangan Harian
+                  </p>
 
-                  <div className="text-4xl font-black text-[#ffcf40] tabular-nums">
+                  <div className="font-heading text-4xl font-bold text-reward tabular-nums">
                     +{data.attempt.rewardCoins} Koin
                   </div>
 
                   {resultMessage && (
-                    <p className="text-xs sm:text-sm font-bold text-white">
+                    <p className="text-sm font-semibold text-text-primary">
                       {resultMessage}
                     </p>
                   )}
 
-                  <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-bold pt-1">
-                    <span className="px-3 py-1 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200">
-                      Benar: {data.attempt.correctCount} × {data.rewardPerCorrect} = +
-                      {data.attempt.rewardCoins} Koin
+                  <div className="flex flex-wrap items-center justify-center gap-4 text-xs font-bold pt-1 tabular-nums">
+                    <span className="text-success">
+                      Benar: {data.attempt.correctCount} × {data.rewardPerCorrect}{' '}
+                      = +{data.attempt.rewardCoins} Koin
                     </span>
-                    <span className="px-3 py-1 rounded-xl bg-rose-500/20 border border-rose-400/40 text-rose-200">
+                    <span className="text-text-muted" aria-hidden="true">
+                      ·
+                    </span>
+                    <span className="text-danger">
                       Salah: {data.attempt.wrongCount} (0 Koin)
                     </span>
                   </div>
@@ -665,62 +661,64 @@ export default function DailyChallengeSection({
                 {/* Daftar Pembahasan + Fun Fact */}
                 {data.attempt.review.length > 0 && (
                   <div className="space-y-3">
-                    <h4 className="text-xs font-extrabold uppercase tracking-wider text-cyan-300">
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-text-secondary">
                       Pembahasan &amp; Fakta Seru ({data.attempt.review.length} Soal)
                     </h4>
 
                     {data.attempt.review.map((rev, idx) => (
                       <div
                         key={rev.questionId || idx}
-                        className={`rounded-2xl p-4 border space-y-2 ${
+                        className={`rounded-xl p-4 border-2 space-y-2 bg-inset ${
                           rev.isCorrect
-                            ? 'bg-emerald-950/35 border-emerald-400/35'
-                            : 'bg-rose-950/35 border-rose-400/35'
+                            ? 'border-success/35'
+                            : 'border-danger/35'
                         }`}
                       >
-                        <div className="flex items-start justify-between gap-2">
-                          <span className="text-[11px] font-bold text-gray-300">
-                            Soal #{idx + 1} • {rev.category}
+                        <div className="flex items-start justify-between gap-2 text-xs">
+                          <span className="text-text-secondary font-semibold tabular-nums">
+                            Soal #{idx + 1} · {rev.category}
                           </span>
                           <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-black shrink-0 ${
-                              rev.isCorrect
-                                ? 'bg-emerald-500/25 text-emerald-200'
-                                : 'bg-rose-500/25 text-rose-200'
+                            className={`font-bold shrink-0 tabular-nums ${
+                              rev.isCorrect ? 'text-success' : 'text-danger'
                             }`}
                           >
                             {rev.isCorrect
-                              ? `✓ Benar (+${data.rewardPerCorrect} Koin)`
-                              : '✕ Salah (0 Koin)'}
+                              ? `Benar (+${data.rewardPerCorrect} Koin)`
+                              : 'Salah (0 Koin)'}
                           </span>
                         </div>
 
-                        <p className="text-xs sm:text-sm font-bold text-white">
+                        <p className="text-sm font-bold text-text-primary">
                           {rev.prompt}
                         </p>
 
                         <div className="text-xs space-y-1">
                           {!rev.isCorrect && rev.selectedIndex >= 0 && (
-                            <p className="text-rose-300">
+                            <p className="text-danger">
                               Jawabanmu:{' '}
                               <strong>
-                                {OPTION_STYLES[rev.selectedIndex]?.letter}.{' '}
+                                {OPTION_LETTERS[rev.selectedIndex]}.{' '}
                                 {rev.options[rev.selectedIndex]}
                               </strong>
                             </p>
                           )}
-                          <p className="text-emerald-300">
+                          <p className="text-success">
                             Jawaban benar:{' '}
                             <strong>
-                              {OPTION_STYLES[rev.correctOptionIndex]?.letter}.{' '}
+                              {OPTION_LETTERS[rev.correctOptionIndex]}.{' '}
                               {rev.options[rev.correctOptionIndex]}
                             </strong>
                           </p>
                         </div>
 
                         {rev.funFact && (
-                          <p className="text-[11px] text-cyan-200/90 bg-[#0b0f26]/80 border border-cyan-500/25 rounded-xl px-3 py-2 flex items-start gap-2 leading-relaxed">
-                            <Lightbulb className="w-3.5 h-3.5 text-amber-300 shrink-0 mt-0.5" />
+                          <p className="text-xs text-text-secondary bg-surface border border-border-subtle rounded-lg px-3 py-2 flex items-start gap-2 leading-relaxed">
+                            <AppIcon
+                              name="fluent-color:lightbulb-filament-24"
+                              size={17}
+                              className="mt-0.5"
+                            />
                             <span>{rev.funFact}</span>
                           </p>
                         )}
@@ -729,18 +727,18 @@ export default function DailyChallengeSection({
                   </div>
                 )}
 
-                <div className="pt-2 flex flex-wrap items-center justify-end gap-2.5 border-t border-white/10">
+                <div className="pt-3 flex flex-wrap items-center justify-end gap-2.5 border-t border-border-subtle">
                   <Link
                     href="/Shop"
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-linear-to-r from-[#ffb800] to-amber-500 hover:brightness-110 text-[#0b1026] text-xs font-black"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-reward hover:bg-reward-hover border-b-4 border-reward-lip active:border-b-0 active:translate-y-[2px] text-[#0F131F] text-xs font-bold transition-all"
                   >
-                    <ShoppingBag className="w-4 h-4" />
+                    <AppIcon name="solar:bag-4-bold-duotone" size={17} />
                     <span>Belanja Power-Up di Shop</span>
                   </Link>
                   <button
                     type="button"
                     onClick={() => setModalOpen(false)}
-                    className="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-white cursor-pointer"
+                    className="px-4 py-2.5 rounded-xl bg-elevated hover:bg-white/10 border-2 border-border-subtle text-xs font-bold text-text-primary cursor-pointer transition-colors"
                   >
                     Tutup
                   </button>

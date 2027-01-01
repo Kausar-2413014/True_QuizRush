@@ -24,7 +24,7 @@ export default function CreateQuizModal({
   const [title, setTitle] = useState<string>('');
   const [subject, setSubject] = useState<string>('');
   const [schoolLevel, setSchoolLevel] = useState<string>(
-    user.schoolLevel || 'SMP'
+    user.schoolLevel || 'SMP',
   );
 
   if (!isOpen) return null;
@@ -52,23 +52,26 @@ export default function CreateQuizModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-      <div className="relative w-full max-w-lg bg-[#151c36] border-2 border-cyan-500/40 rounded-3xl p-6 md:p-8 shadow-[0_0_35px_rgba(0,195,255,0.35)] text-white">
+      <div className="relative w-full max-w-lg bg-surface border-2 border-border-strong border-b-4 border-b-border-tactile rounded-2xl p-6 md:p-7 shadow-[0_20px_50px_rgba(0,0,0,0.65)] text-text-primary">
         {/* Tombol Tutup */}
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-5 right-5 p-2 rounded-full bg-white/5 hover:bg-white/15 text-gray-400 hover:text-white transition-colors"
+          aria-label="Tutup modal"
+          className="absolute top-5 right-5 p-2 rounded-xl bg-inset hover:bg-elevated border border-border-subtle text-text-secondary hover:text-text-primary transition-colors cursor-pointer"
         >
-          <X className="w-5 h-5" />
+          <X className="w-4 h-4" />
         </button>
 
         {/* Header Modal */}
-        <div className="mb-6">
-          <span className="inline-block px-3 py-1 rounded-full text-[11px] font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 mb-2">
+        <div className="mb-6 pr-8">
+          <span className="inline-block px-2.5 py-0.5 rounded-lg bg-accent-soft border border-accent/30 text-accent-text text-[11px] font-bold mb-2">
             Role: {user.role}
           </span>
-          <h2 className="text-2xl font-bold tracking-tight">Buat Quiz Baru</h2>
-          <p className="text-xs text-gray-400 mt-1">
+          <h2 className="font-heading text-xl font-bold tracking-tight text-text-primary">
+            Buat Quiz Baru
+          </h2>
+          <p className="text-xs text-text-secondary mt-1 leading-relaxed">
             {isTeacher
               ? 'Pilih jenis kuis untuk evaluasi ulangan resmi atau latihan mandiri siswa.'
               : 'Sebagai Student, kamu dapat membuat Quiz Latihan untuk belajar mandiri atau bersama teman.'}
@@ -78,69 +81,73 @@ export default function CreateQuizModal({
         <form onSubmit={handleSubmit} className="space-y-5">
           {/* Pilihan Jenis Quiz */}
           <div>
-            <label className="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-2.5">
+            <label className="block text-xs font-bold text-text-secondary uppercase tracking-wider mb-2.5">
               Pilih Jenis Quiz
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {/* Opsi 1: Quiz Latihan */}
+              {/* Opsi 1: Quiz Latihan — Emerald */}
               <button
                 type="button"
                 onClick={() => handleSelectType('Latihan')}
-                className={`p-4 rounded-2xl border-2 text-left transition-all ${
+                className={`p-4 rounded-xl border-2 border-b-4 text-left transition-all cursor-pointer active:translate-y-[2px] ${
                   quizType === 'Latihan'
-                    ? 'bg-cyan-500/15 border-cyan-400 shadow-[0_0_15px_rgba(0,195,255,0.25)]'
-                    : 'bg-[#0b1026]/80 border-gray-700/70 hover:border-cyan-500/40'
+                    ? 'bg-success-soft border-success border-b-success-lip'
+                    : 'bg-inset border-border-subtle border-b-border-tactile hover:border-border-strong'
                 }`}
               >
                 <div className="flex items-center justify-between mb-2">
-                  <div className="p-2 rounded-xl bg-cyan-500/20 text-cyan-300">
-                    <BookOpen className="w-5 h-5" />
+                  <div className="p-2 rounded-xl bg-success-soft border border-success/30 text-success">
+                    <BookOpen className="w-4 h-4" />
                   </div>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">
+                  <span className="text-[11px] font-bold text-success">
                     Tersedia
                   </span>
                 </div>
-                <h3 className="font-bold text-sm text-white">Quiz Latihan</h3>
-                <p className="text-[11px] text-gray-400 mt-1 leading-relaxed">
+                <h3 className="font-heading font-bold text-sm text-text-primary">
+                  Quiz Latihan
+                </h3>
+                <p className="text-xs text-text-secondary mt-1 leading-relaxed">
                   Mode santai untuk latihan soal, belajar mandiri, dan Power-Ups.
                 </p>
               </button>
 
-              {/* Opsi 2: Quiz Ulangan */}
+              {/* Opsi 2: Quiz Ulangan — Violet */}
               <button
                 type="button"
                 disabled={!isTeacher}
                 onClick={() => handleSelectType('Ulangan')}
-                className={`p-4 rounded-2xl border-2 text-left transition-all ${
+                className={`p-4 rounded-xl border-2 border-b-4 text-left transition-all ${
                   !isTeacher
-                    ? 'bg-[#0b1026]/40 border-gray-800 opacity-60 cursor-not-allowed'
+                    ? 'bg-inset/50 border-border-subtle border-b-border-tactile opacity-55 cursor-not-allowed'
                     : quizType === 'Ulangan'
-                    ? 'bg-purple-500/20 border-purple-400 shadow-[0_0_15px_rgba(168,85,247,0.3)]'
-                    : 'bg-[#0b1026]/80 border-gray-700/70 hover:border-purple-500/40'
+                      ? 'bg-violet-soft border-violet border-b-violet-lip cursor-pointer active:translate-y-[2px]'
+                      : 'bg-inset border-border-subtle border-b-border-tactile hover:border-border-strong cursor-pointer active:translate-y-[2px]'
                 }`}
               >
                 <div className="flex items-center justify-between mb-2">
                   <div
-                    className={`p-2 rounded-xl ${
+                    className={`p-2 rounded-xl border ${
                       isTeacher
-                        ? 'bg-purple-500/20 text-purple-300'
-                        : 'bg-gray-800 text-gray-500'
+                        ? 'bg-violet-soft border-violet/30 text-violet-text'
+                        : 'bg-surface border-border-subtle text-text-muted'
                     }`}
                   >
-                    <ClipboardCheck className="w-5 h-5" />
+                    <ClipboardCheck className="w-4 h-4" />
                   </div>
                   {isTeacher ? (
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300">
+                    <span className="text-[11px] font-bold text-violet-text">
                       Tersedia
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-reward-text">
                       <Lock className="w-3 h-3" /> Teacher
                     </span>
                   )}
                 </div>
-                <h3 className="font-bold text-sm text-white">Quiz Ulangan</h3>
-                <p className="text-[11px] text-gray-400 mt-1 leading-relaxed">
+                <h3 className="font-heading font-bold text-sm text-text-primary">
+                  Quiz Ulangan
+                </h3>
+                <p className="text-xs text-text-secondary mt-1 leading-relaxed">
                   {isTeacher
                     ? 'Mode evaluasi resmi untuk ujian harian atau penilaian kelas.'
                     : 'Hanya akun Teacher yang dapat membuat Quiz Ulangan.'}
@@ -151,7 +158,7 @@ export default function CreateQuizModal({
 
           {/* Input Judul Quiz */}
           <div>
-            <label className="block text-xs font-bold text-gray-300 mb-1.5">
+            <label className="block text-xs font-bold text-text-secondary mb-1.5">
               Judul {quizType === 'Ulangan' ? 'Quiz Ulangan' : 'Quiz Latihan'}
             </label>
             <input
@@ -164,14 +171,14 @@ export default function CreateQuizModal({
                   ? 'Contoh: Ulangan Harian Bab 1 - Aljabar'
                   : 'Contoh: Latihan Soal Persiapan Ujian'
               }
-              className="w-full px-4 py-3 bg-[#0b1026] border border-cyan-500/30 rounded-xl text-sm text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400 transition-all"
+              className="w-full px-3.5 py-2.5 bg-inset border-2 border-border-subtle rounded-xl text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent transition-colors"
             />
           </div>
 
           {/* Mata Pelajaran & Jenjang */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold text-gray-300 mb-1.5">
+              <label className="block text-xs font-bold text-text-secondary mb-1.5">
                 Mata Pelajaran
               </label>
               <input
@@ -180,21 +187,21 @@ export default function CreateQuizModal({
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
                 placeholder="Contoh: Matematika / IPA"
-                className="w-full px-4 py-3 bg-[#0b1026] border border-cyan-500/30 rounded-xl text-sm text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400 transition-all"
+                className="w-full px-3.5 py-2.5 bg-inset border-2 border-border-subtle rounded-xl text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent transition-colors"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-gray-300 mb-1.5">
+              <label className="block text-xs font-bold text-text-secondary mb-1.5">
                 Jenjang / Kategori
               </label>
               <select
                 value={schoolLevel}
                 onChange={(e) => setSchoolLevel(e.target.value)}
-                className="w-full px-4 py-3 bg-[#0b1026] border border-cyan-500/30 rounded-xl text-sm text-white focus:outline-none focus:border-cyan-400 transition-all"
+                className="w-full px-3.5 py-2.5 bg-inset border-2 border-border-subtle rounded-xl text-sm text-text-primary focus:outline-none focus:border-accent transition-colors"
               >
                 {SCHOOL_LEVEL_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
+                  <option key={opt.value} value={opt.value} className="bg-surface">
                     {opt.description}
                   </option>
                 ))}
@@ -203,17 +210,17 @@ export default function CreateQuizModal({
           </div>
 
           {/* Tombol Lanjut */}
-          <div className="pt-2 flex items-center justify-end gap-3">
+          <div className="pt-3 flex items-center justify-end gap-2.5 border-t border-border-subtle">
             <button
               type="button"
               onClick={onClose}
-              className="px-5 py-2.5 rounded-xl text-xs font-bold text-gray-400 hover:text-white hover:bg-white/5 transition-colors"
+              className="px-4 py-2 rounded-xl text-xs font-bold text-text-secondary hover:text-text-primary hover:bg-elevated transition-colors cursor-pointer"
             >
               Batal
             </button>
             <button
               type="submit"
-              className="flex items-center gap-2 px-6 py-2.5 bg-linear-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white text-xs font-bold rounded-xl shadow-[0_0_15px_rgba(0,195,255,0.4)] transition-all active:scale-95"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-accent hover:bg-accent-hover border-b-4 border-accent-lip active:border-b-0 active:translate-y-[3px] text-white text-xs font-bold rounded-xl transition-all cursor-pointer"
             >
               <span>Lanjut Buat Soal</span>
               <ArrowRight className="w-4 h-4" />
