@@ -94,10 +94,21 @@ export default function DashboardNavbar({
 
   const allQuizzes = useMemo(() => {
     const source = externalQuizzes ?? fetchedQuizzes;
-    return [...source].sort(
-      (a, b) =>
-        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-    );
+    return [...source]
+      .filter((quiz) => {
+        const record = quiz as CreatedQuizRecord & {
+          type?: string;
+          isExam?: boolean;
+        };
+        if (record.isExam === true) return false;
+        const mode = String(record.mode ?? '').trim().toLowerCase();
+        const type = String(record.type ?? '').trim().toLowerCase();
+        return mode !== 'ulangan' && type !== 'ulangan';
+      })
+      .sort(
+        (a, b) =>
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+      );
   }, [externalQuizzes, fetchedQuizzes]);
 
   const loadQuizzes = async () => {

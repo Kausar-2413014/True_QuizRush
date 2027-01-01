@@ -1,6 +1,6 @@
 # 01 — Business Process QuizRush
 
-> **Bagian Terpisah dari Living PRD QuizRush (`Versi 2.1.0` · Terakhir Diperbarui: `2026-12-28`)**
+> **Bagian Terpisah dari Living PRD QuizRush (`Versi 2.4.1` · Terakhir Diperbarui: `2027-01-01`)**
 > Dokumen induk: [PRD_QuizRush.md](./PRD_QuizRush.md) · Dokumen terkait: [02_BPMN.md](./02_BPMN.md) · [03_ERD.md](./03_ERD.md) · [04_UI_Design.md](./04_UI_Design.md)
 
 ---
@@ -68,7 +68,7 @@
 |---|---|---|---|
 | **FR-01** | Registrasi (`Student`/`Teacher`), login *case-insensitive* + `bcrypt`, reset password token 30 menit, dan proteksi sesi boot (`proxy.ts`). | Semua | `proxy.ts`, `my-Quiz-R/src/auth/` |
 | **FR-02** | Pembaruan profil (nama, 5 jenjang) & foto profil (12 avatar SVG bawaan atau upload foto maks. 5 MB). | Semua | `app/Account/`, `auth.service.ts` |
-| **FR-03** | Pencarian kuis global di `DashboardNavbar` & `/Dashboard` (tab Semua, Quiz Guru, Rekomendasi). | Semua | `DashboardNavbar.tsx`, `Dashboard/page.tsx` |
+| **FR-03** | Pencarian kuis global & eksplorasi **Kuis Pilihan** di `DashboardNavbar` & `/Dashboard` (tab Rekomendasi, Quiz Guru, Public, Semua) khusus kuis non-`Ulangan`. | Semua | `DashboardNavbar.tsx`, `Dashboard/page.tsx` |
 | **FR-04** | Quiz Studio (`/Createquiz`) PG & Esai (`any`/`all`/`proportional`), gambar soal, 13 Mini-Game, 12 Power-Up, impor/ekspor `.qrquiz` & `.csv`. | Teacher, Student, Admin | `app/Createquiz/`, `quizzes.service.ts` |
 | **FR-05** | Arena **Quiz Latihan**: 13 Mini-Game (*Shuffle-Bag*), Web Audio API instan, *Spinning Wheel* 5 dtk, 3-Slot Inventory, dan Tas Power-Up Shop. | Semua | `app/Play/[code]/` |
 | **FR-06** | **Leaderboard Quiz Latihan** mencatat hanya *submit pertama* per akun (urut poin, skor, durasi) tanpa akun *banned*. | Semua | `QuizFinishedView.tsx`, `progress.service.ts` |
@@ -88,7 +88,7 @@
 
 ---
 
-## 5. Aturan Bisnis Aktual (`BR-01` s/d `BR-16`)
+## 5. Aturan Bisnis Aktual (`BR-01` s/d `BR-17`)
 
 | ID | Aturan Bisnis | Penegakan di Kode |
 |---|---|---|
@@ -108,3 +108,4 @@
 | **BR-14** | Mutasi koin, stok `shopInventory`, dan klaim hadiah dibungkus transaksi atomik `prisma.$transaction`. | `shop.service.ts`, `achievements.service.ts` |
 | **BR-15** | Bot Rushi hanya muncul setelah login di luar `/Login*` dan **wajib disembunyikan** saat `mode === 'Ulangan' && stage === 'playing'`. | `OwlBotContext.tsx`, `QuizRushOwlBot.tsx` |
 | **BR-16** | Pada Quiz Latihan, Bot Rushi menampilkan ekspresi & komentar kontekstual untuk setiap hasil jawaban serta evaluasi nilai akhir & Rank (`D`–`S`). | `OwlBotContext.tsx`, `Play/[code]/page.tsx` |
+| **BR-17** | Kuis bertipe **`Ulangan`** disembunyikan dari etalase publik **Kuis Pilihan**, tampilan `Lihat Semua`, penghitung kuis siap dimainkan, dan pencarian cepat Dashboard, namun tetap dapat diakses lewat kode game 6 digit, `/Class`, `/Play/[code]`, `/Account`, dan `/Admin`. | `Dashboard/page.tsx`, `DashboardNavbar.tsx`, `GameCodeInput.tsx` |

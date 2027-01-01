@@ -1,6 +1,6 @@
 # 04 — UI Design (Sitemap, Spesifikasi Layar, Wireframe & Design System) QuizRush
 
-> **Bagian Terpisah dari Living PRD QuizRush (`Versi 2.4.0` · Terakhir Diperbarui: `2027-01-01`)**
+> **Bagian Terpisah dari Living PRD QuizRush (`Versi 2.4.1` · Terakhir Diperbarui: `2027-01-01`)**
 > Dokumen induk: [PRD_QuizRush.md](./PRD_QuizRush.md) · Dokumen terkait: [01_Business_Process.md](./01_Business_Process.md) · [02_BPMN.md](./02_BPMN.md) · [03_ERD.md](./03_ERD.md)
 
 ---
@@ -41,7 +41,7 @@ graph TD
 | Rute App Router | Akses | Komponen Utama & Fungsi Antarmuka | Status Bot Rushi |
 |---|---|---|---:|
 | `/`, `/Login`, `/Login/ForgotPassword`, `/Login/ResetPassword` | Publik | `LoginForm`, `SignUpForm`, pemulihan sandi, `Background` ikon edukasi melayang. | Disembunyikan |
-| `/Dashboard` | Login | `DashboardNavbar`, `GameCodeInput`, Hero Carousel 4 slide, tab eksplorasi `QuizCard`, `DailyChallengeSection`, `UserProfileCard`, `QuickJoinClassCard`. | Tampil + Sapaan |
+| `/Dashboard` | Login | `DashboardNavbar`, `GameCodeInput` (indikator fokus `focus-within` hanya pada container luar melengkung tanpa outline persegi di dalam `<input>`), Hero Carousel 4 slide, tab eksplorasi `QuizCard` (eksklusif kuis non-`Ulangan`), `DailyChallengeSection`, `UserProfileCard`, `QuickJoinClassCard`. | Tampil + Sapaan |
 | `/Createquiz` | Login | `QuestionEditorCard` (+ gambar soal), `MiniGameManager`, `PowerUpManager`, `QuizFileImportExportBar`. | Tampil |
 | `/Play/[code]` (*Lobby*) | Login | `QuizLobbyView` (info kuis, kode 6 digit, sakelar 13 Mini-Game, tata tertib anti-curang). | Tampil |
 | `/Play/[code]` (*Playing — Latihan*) | Login | `LatihanArenaView`, `LatihanMiniGameArena`, `ShopPowerUpBag` + 3-Slot Inventory (kanan bawah), `SpinningWheelModal`. | **Tampil + Reaksi Jawaban Real-Time** |

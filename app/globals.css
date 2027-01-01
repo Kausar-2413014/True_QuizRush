@@ -196,10 +196,12 @@ h3,
   font-variant-numeric: tabular-nums;
 }
 
-/* Crisp keyboard-only focus indicator */
-:where(button, a, input, select, textarea, [tabindex]):focus-visible {
-  outline: 2px solid var(--accent-primary);
-  outline-offset: 2px;
+/* Crisp keyboard-only focus indicator (in base layer so utility classes like focus-visible:outline-none can override it) */
+@layer base {
+  :where(button, a, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+  }
 }
 
 /* Adaptive Matte Scrollbar (Chrome, Edge, Safari) */

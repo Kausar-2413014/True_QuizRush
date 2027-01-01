@@ -69,7 +69,7 @@ export default function GameCodeInput() {
             }}
             placeholder="Masukkan kode game 6 digit..."
             aria-label="Kode game 6 digit"
-            className={`flex-1 min-w-[165px] bg-transparent text-sm text-text-primary placeholder:text-slate-500 dark:placeholder:text-indigo-200/55 focus:outline-none py-1.5 ${
+            className={`flex-1 min-w-[165px] border-0 outline-none ring-0 focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 shadow-none bg-transparent text-sm text-text-primary placeholder:text-slate-500 dark:placeholder:text-indigo-200/55 py-1.5 ${
               code
                 ? 'font-mono font-bold tracking-[0.2em] uppercase tabular-nums'
                 : 'font-sans font-medium'

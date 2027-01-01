@@ -35,6 +35,15 @@ type ExploreTab = 'recommended' | 'teacher' | 'public' | 'all';
 
 const PROMO_SLIDE_COUNT = 4;
 
+const isUlanganQuiz = (
+  quiz: CreatedQuizRecord & { type?: string; isExam?: boolean },
+): boolean => {
+  if (quiz.isExam === true) return true;
+  const mode = String(quiz.mode ?? '').trim().toLowerCase();
+  const type = String(quiz.type ?? '').trim().toLowerCase();
+  return mode === 'ulangan' || type === 'ulangan';
+};
+
 export default function DashboardPage() {
   const [user, setUser] = useState<UserData | null>(null);
   const [allQuizzes, setAllQuizzes] = useState<CreatedQuizRecord[]>([]);
@@ -85,10 +94,12 @@ export default function DashboardPage() {
               : Array.isArray(quizzesData?.quizzes)
                 ? quizzesData.quizzes
                 : []
-          ).sort(
-            (a: CreatedQuizRecord, b: CreatedQuizRecord) =>
-              new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-          );
+          )
+            .filter((q: CreatedQuizRecord) => !isUlanganQuiz(q))
+            .sort(
+              (a: CreatedQuizRecord, b: CreatedQuizRecord) =>
+                new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+            );
 
           setAllQuizzes(loadedQuizzes);
 
@@ -96,8 +107,8 @@ export default function DashboardPage() {
           const filtered = loadedQuizzes
             .filter(
               (q) =>
-                q.mode !== 'Ulangan' &&
-                q.mode === 'Latihan' &&
+                !isUlanganQuiz(q) &&
+                String(q.mode || '').trim().toLowerCase() === 'latihan' &&
                 String(q.schoolLevel || '').toUpperCase() === userLevel,
             )
             .slice(0, 12);

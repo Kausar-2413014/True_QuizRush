@@ -11,7 +11,7 @@
 |---|---|
 | **ID Dokumen** | `PRD-QUIZRUSH-LIVING` |
 | **Judul Produk** | QuizRush — Platform Belajar & Kuis Interaktif Berbasis Gamifikasi |
-| **Versi Saat Ini** | `2.4.0` |
+| **Versi Saat Ini** | `2.4.1` |
 | **Status** | Aktif (*Living Document* — Tersinkron dengan Kode Aktual) |
 | **Terakhir Diperbarui** | `2027-01-01` |
 | **Tim Pengembang** | Muhammad Kausar (*Full-Stack & Backend Architect*) & Samuel Georgiou (*UI/UX & Front-End Developer*) — Sistem Informasi, Universitas Mulia Balikpapan |
@@ -29,6 +29,7 @@
 | `2.2.0` | `2026-12-30` | Inisialisasi fondasi Design System **Crisp Matte Arcade Dark** (`design-system/quizrush/MASTER.md` & `FEATURE_LOCK.md`): migrasi token global di `app/globals.css` (canvas `#0B0D12`, surface `#131720`, elevated `#1B212E`, border `rgba(255,255,255,0.08)`, aksen solid `#3B82F6`, reward amber `#F59E0B`, scrollbar matte netral, `prefers-reduced-motion`) dan tipografi `Outfit` + `Inter` + `JetBrains Mono` di `app/layout.tsx`. | Bab 4 (Design System 4.5 & `04_UI_Design.md`) |
 | `2.3.0` | `2027-01-01` | Evolusi Design System menjadi **Vibrant Tactile Arcade Dark** (`MASTER.md`, `app/globals.css`, dan seluruh halaman `/Dashboard`): base canvas `#0F131F`, card surface `#181F30` dengan gaya *tactile 3D press* (`border-b-4`), *semantic color coding* solid (`#3B82F6` Biru CTA, `#F59E0B` Amber Koin/Shop, `#10B981` Emerald Progres/Latihan/Kelas, `#F97316` Coral Streak/Tantangan Harian, `#8B5CF6` Violet Power-Up/Quiz Guru), serta mempertahankan `FloatingBackgroundIcons` putih halus. | Bab 4 (Design System 4.5 & `04_UI_Design.md`) |
 | `2.4.0` | `2027-01-01` | Penambahan sistem **Dual-Theme Global (Dark & Light Mode)** (`ThemeProvider`, `ThemeToggle` di `DashboardNavbar`, CSS variables adaptif `.dark` & `:root` Playful Tactile Light `#F3F6FB`/`#FFFFFF`, `FloatingBackgroundIcons` adaptif) serta perombakan visual kartu game **Kuis Pilihan** (`QuizCard`) dengan header berwarna berpola dot, ikon Tabler besar, badge mode, `#gameCode`, `MagicCard` spotlight, dan tombol Play tactile. | Bab 4 (Komponen Global, Design System 4.5 & `04_UI_Design.md`) |
+| `2.4.1` | `2027-01-01` | Penyempurnaan `/Dashboard`: (1) Menghilangkan outline fokus persegi biru di dalam `<input>` `GameCodeInput` (memindahkan aturan `:focus-visible` global `globals.css` ke `@layer base` agar indikator fokus hanya tampil rapi pada container luar melengkung `focus-within` di Dark & Light Mode); (2) Menyembunyikan kuis bertipe **`Ulangan`** dari seluruh tab **Kuis Pilihan** (`Rekomendasi`, `Quiz Guru`, `Public`, `Semua`), tampilan `Lihat Semua`, penghitung kuis siap dimainkan, dan pencarian cepat Dashboard tanpa membatasi akses lewat kode game 6 digit, `/Class`, `/Play`, maupun manajemen guru/admin. | Bab 1 (FR-03, BR-17 & `01_Business_Process.md`), Bab 4 (`04_UI_Design.md`) |
 
 ---
 
@@ -152,7 +153,7 @@ Sistem memiliki **3 peran pengguna (`Role`)** yang ditegakkan oleh `JwtAuthGuard
 |---|---|---|---|
 | **FR-01** | Registrasi (`Student`/`Teacher`), login *case-insensitive* (username/email + `bcrypt`), token reset password 30 menit, dan proteksi sesi per *server boot* (`proxy.ts`). | Semua | `proxy.ts`, `my-Quiz-R/src/auth/` |
 | **FR-02** | Pembaruan profil (nama, jenjang 5 kategori) dan foto profil (12 avatar SVG bawaan atau unggah foto galeri maks. 5 MB dengan pembersihan foto lama). | Semua | `app/Account/`, `auth.service.ts` |
-| **FR-03** | Pencarian kuis terpusat di `DashboardNavbar` dan `/Dashboard` dengan filter *Semua*, *Quiz Guru*, dan *Rekomendasi* berdasarkan judul, mapel, `gameCode`, jenjang, mode, atau pembuat. | Semua | `DashboardNavbar.tsx`, `Dashboard/page.tsx` |
+| **FR-03** | Pencarian kuis terpusat & eksplorasi **Kuis Pilihan** di `DashboardNavbar` dan `/Dashboard` dengan filter *Rekomendasi*, *Quiz Guru*, *Public*, dan *Semua* berdasarkan judul, mapel, `gameCode`, jenjang, atau pembuat — mengecualikan kuis bertipe `Ulangan` agar kuis ujian tidak muncul di etalase publik Dashboard. | Semua | `DashboardNavbar.tsx`, `Dashboard/page.tsx` |
 | **FR-04** | Studio pembuatan & pengeditan kuis (`/Createquiz`) untuk soal PG & Esai (`any`, `all`, `proportional`), unggah gambar soal, konfigurasi waktu, 13 Mini-Game, 12 Power-Up, serta impor/ekspor `.qrquiz` & `.csv`. | Teacher, Student, Admin | `app/Createquiz/`, `quizzes.service.ts` |
 | **FR-05** | Arena **Quiz Latihan** dengan pengacakan *Shuffle-Bag* 13 Mini-Game (9 PG, 4 Esai), efek suara Web Audio API tanpa jeda hening, *Spinning Wheel* 5 detik tiap 3 streak / 5 soal, 3-Slot Inventory, dan Tas Power-Up Shop. | Semua | `app/Play/[code]/` |
 | **FR-06** | **Leaderboard Quiz Latihan** yang mencatat dan mengurutkan hanya *submit pertama* tiap akun (berdasarkan poin tertinggi, skor, lalu durasi tercepat) dan mengabaikan akun berstatus *banned*. | Semua | `QuizFinishedView.tsx`, `progress.service.ts` |
@@ -192,6 +193,7 @@ Sistem memiliki **3 peran pengguna (`Role`)** yang ditegakkan oleh `JwtAuthGuard
 | **BR-14** | Seluruh mutasi saldo koin, stok `shopInventory`, dan klaim hadiah misi dieksekusi di dalam transaksi database atomik (`prisma.$transaction`) agar saldo tidak pernah negatif atau terduplikasi. | `shop.service.ts`, `achievements.service.ts` |
 | **BR-15** | **Bot Navigasi Rushi** hanya dirender apabila pengguna telah terautentikasi (`hasToken && user`) di luar rute publik (`/`, `/Login*`), dan **wajib disembunyikan sepenuhnya** ketika `quiz.mode === 'Ulangan' && stage === 'playing'`. | `OwlBotContext.tsx`, `QuizRushOwlBot.tsx`, `Play/[code]/page.tsx` |
 | **BR-16** | Pada Quiz Latihan, Bot Rushi wajib memberikan reaksi visual dan komentar kontekstual untuk setiap hasil jawaban (benar, kombo `≥3x`, cepat `<5 dtk`, sebagian benar, salah, penyelamat nyawa/kesempatan kedua, waktu habis, penalti mini-game) serta evaluasi nilai akhir & Rank (`D`–`S`). | `OwlBotContext.tsx`, `Play/[code]/page.tsx` |
+| **BR-17** | Kuis bertipe **`Ulangan`** disembunyikan dari etalase publik **Kuis Pilihan** (`Rekomendasi`, `Quiz Guru`, `Public`, `Semua`), tampilan `Lihat Semua`, penghitung `"X kuis siap dimainkan"`, dan pencarian cepat `DashboardNavbar`/`Dashboard`, namun tetap dapat diakses langsung melalui **input kode game 6 digit**, `/Class`, `/Play/[code]`, `/Account`, dan `/Admin`. | `Dashboard/page.tsx`, `DashboardNavbar.tsx`, `GameCodeInput.tsx` |
 
 ---
 
